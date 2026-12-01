@@ -5535,7 +5535,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b196";
+window.BUILD = "b197";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -31664,7 +31664,7 @@ function syncMergeWorkspace(base, local, remote){
   syncAddConflictCopies(out, report.copies);
   out.lastModified = Math.max(local.lastModified || 0, remote.lastModified || 0);
   const openedBefore = new Set(Object.values(local.cards || {}).filter(c => c.type === "board" && !c.shortcut).map(c => c.boardId));
-  report.repairs = syncRepairWorkspace(out, openedBefore);
+  report.repairs = syncReconcileRoots(out) + syncRepairWorkspace(out, openedBefore);
   return {workspace:out, report};
 }
 /* conflict copies: the losing text, beside the card that won (Drive and tab merges) */
@@ -31738,6 +31738,45 @@ function syncRepairWorkspace(ws, openedBefore=new Set()){
       if (seen.has(at.id)){ at.parentId = at.id === ws.rootBoardId ? null : ws.rootBoardId; fixes++; break; }
       seen.add(at.id);
     }
+  }
+  return fixes;
+}
+/* U-062: two Homes. A workspace started by a very old build has a Home with
+   an id of its own; every newer one uses "b_root". A first sync between the
+   two kept this device's Home and left Drive's as a loose board that nothing
+   pointed to, so Home looked empty (Search still found the boards). Every
+   device now settles on the same Home, the one holding more (a tie goes to
+   the smaller id), and the other becomes a board in Home's Unsorted; an empty
+   one is dropped. Also run on opening, to mend a workspace already split. */
+function syncReconcileRoots(ws){
+  const boards = ws.boards || {}, cards = ws.cards || {};
+  const pointed = new Set(Object.values(cards).filter(c => c?.type === "board" && c.boardId).map(c => c.boardId));
+  const roots = Object.values(boards).filter(b => b && b.id !== "b_trash" && b.parentId == null &&
+    (b.id === ws.rootBoardId || !pointed.has(b.id))).map(b => b.id);
+  if (roots.length < 2 && boards[ws.rootBoardId]) return 0;
+  if (!roots.length) return 0;
+  const kids = {};
+  for (const b of Object.values(boards)) if (b?.parentId != null) (kids[b.parentId] = kids[b.parentId] || []).push(b.id);
+  const weight = id => {
+    let n = 0; const seen = new Set();
+    const walk = bid => { if (seen.has(bid) || !boards[bid]) return; seen.add(bid);
+      n += (boards[bid].cardIds || []).length + (boards[bid].unsortedIds || []).length; for (const k of kids[bid] || []) walk(k); };
+    walk(id); return n;
+  };
+  const w = Object.fromEntries(roots.map(id => [id, weight(id)]));
+  const win = [...roots].sort((a, b) => (w[b] - w[a]) || (a < b ? -1 : a > b ? 1 : 0))[0];
+  let fixes = ws.rootBoardId === win ? 0 : 1;
+  ws.rootBoardId = win;
+  const home = boards[win]; home.unsortedIds = home.unsortedIds || [];
+  for (const id of roots){
+    if (id === win) continue;
+    const b = boards[id]; fixes++;
+    if (!w[id] && !(kids[id] || []).length){ delete boards[id]; continue; }
+    b.parentId = win;
+    if (!b.title || b.title === "Home") b.title = "Home (from another device)";
+    const cid = "c_home_" + id;
+    if (!cards[cid]) cards[cid] = {id:cid, type:"board", boardId:id, title:b.title, x:0, y:0, w:150, h:150, z:0, createdAt:0, updatedAt:0};
+    if (!home.unsortedIds.includes(cid) && !home.cardIds?.includes(cid)) home.unsortedIds.push(cid);
   }
   return fixes;
 }
@@ -32372,7 +32411,7 @@ async function mergeRemoteCatalogue(base, remote, meta){
   const integrity = validateWorkspace(merged);
   if (!integrity.ok) throw new Error("the merged workspace failed its integrity check: " + integrity.errors[0]);
   state = merged;
-  if (!state.boards[currentBoardId]) currentBoardId = state.rootBoardId;
+  if (!state.boards[currentBoardId] || (currentBoardId === startCopy.rootBoardId && startCopy.rootBoardId !== state.rootBoardId)) currentBoardId = state.rootBoardId;
   const waiting = Object.keys(state.cards).filter(id => hasAssetToken(state.cards[id]));
   bootPending = waiting.length ? {memo:bootPending?.memo || memo, ids:waiting} : null;
   await setAssetsComing([...new Set([...(await assetsComingSet()), ...coming])]);
@@ -34325,6 +34364,9 @@ async function bootHydrateRest(){
     c.status = c.status || "";
     if (c.layout === undefined) c.layout = null;
   }
+  /* U-062: mend a workspace an earlier sync split across two Homes */
+  let homesMended = 0;
+  if (!workspaceLoadFailure){ try { homesMended = syncReconcileRoots(state); } catch (_) {} }
   currentBoardId = state.rootBoardId;
   lastIntegrityReport = validateWorkspace(state);
   if (!lastIntegrityReport.ok) saveBroken = true;
@@ -34338,6 +34380,10 @@ async function bootHydrateRest(){
   if (!workspaceLoadFailure) applyBugAudit();
   refreshSaveHealth();
   if (bootPending) setTimeout(bootHydrateRest, 50);
+  if (homesMended){
+    markDirty();
+    setTimeout(() => toast("Fixed: an earlier sync had split Home in two. The other Home is now a board in Home\u2019s Unsorted.", 15000), 1200);
+  }
   if (location.hash === "#android-signin") androidSignInPage();
   if (ANDROID){
     setTimeout(applyWidgetActions, 800); widgetPushSoon(1500);
@@ -34359,6 +34405,9 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b197", [
+    "Fixed: syncing a device whose CORKBORK began on a very old build could leave Home empty.",
+  ]],
   ["b196", [
     "Sync shows what it's doing, gives up on a step Google never answers, and warns when stuck.",
     "Sync problems pop up a message, not just a red dot.",
@@ -34407,9 +34456,6 @@ const PATCH_NOTES = [
   ["b185", [
     "A board with nothing placed but items in Unsorted says so, with Show Unsorted.",
     "Columns show blocks, tables, palettes, comments, drawings and widgets in full.",
-  ]],
-  ["b184", [
-    "Fixed: palette card colours couldn\u2019t be edited with a mouse.",
   ]],
 ];
 function renderPatchNotes(){
