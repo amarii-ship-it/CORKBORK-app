@@ -2155,6 +2155,43 @@ body.tag-filtering .card.tag-hit{box-shadow:0 0 0 2px var(--accent), 0 8px 22px 
 #bdTagInput{flex:1; min-width:160px;}
 .lchip{display:flex; align-items:center; gap:4px; font-size:10.5px; color:var(--text-dim); max-width:110px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;}
 .lchip::before{content:""; width:7px; height:7px; border-radius:50%; background:var(--dot, var(--accent)); flex:none;}
+/* b199: a tag on a card can be taken off with its ×, shown on hover (or while the card is selected, for touch) */
+.lchip .lchip-x{display:none; border:0; background:none; color:var(--text-dim); font:inherit; font-size:12px; line-height:1; padding:0 1px; cursor:pointer; flex:none;}
+.lchip:hover .lchip-x, .card.selected .lchip .lchip-x{display:inline;}
+.lchip .lchip-x:hover{color:var(--text);}
+.card.tag-bordered:not(.selected){outline:2.5px solid var(--tagborder); outline-offset:1px;}
+#ctx .ctx-head{font-size:11px; font-weight:700; color:var(--text-dim); padding:6px 10px 2px;}
+#ctx .ctx-dot{width:10px; height:10px; border-radius:50%; margin:2px; flex:none;}
+#ctx .ctx-check{margin-left:auto; color:var(--text-dim); font-size:12px;}
+#ctx .ctx-sws{display:flex; flex-wrap:wrap; gap:7px; padding:4px 10px 8px; max-width:236px;}
+#ctx .ctx-sws button{width:22px; height:22px; padding:0; border-radius:50%; border:2px solid transparent; flex:none;}
+#ctx .ctx-sws button.on{border-color:var(--text);}
+#ctx .ctx-sws button.more{background:conic-gradient(#e85d5d,#e8c45d,#6dd38a,#5db8e8,#9a6de8,#e85d5d); color:#fff; font-weight:800; font-size:14px; display:grid; place-items:center; text-shadow:0 0 3px #0008;}
+.tagmgr{display:flex; flex-direction:column; gap:2px; border:1px solid var(--border); border-radius:12px; padding:6px; background:var(--panel);}
+.tm-top{border:1.5px dashed var(--border); border-radius:9px; padding:7px 10px; font-size:12.5px; color:var(--text-dim); margin-bottom:4px; text-align:center;}
+.tm-top.tm-over{border-color:var(--accent); color:var(--text); background:color-mix(in srgb, var(--accent) 10%, transparent);}
+.tm-row{display:flex; align-items:center; gap:8px; padding:5px 8px; border-radius:8px; border:1.5px solid transparent; position:relative; font-size:14px;}
+.tm-row:hover{background:var(--surface);}
+.tm-row.tm-into{border-color:var(--accent); background:color-mix(in srgb, var(--accent) 10%, transparent);}
+.tm-row.tm-before{box-shadow:0 -2px 0 var(--accent);}
+.tm-row.tm-after{box-shadow:0 2px 0 var(--accent);}
+.tm-row.tm-dragging{opacity:.35;}
+.tm-grip{cursor:grab; color:var(--text-dim); letter-spacing:-2px; font-size:12px; touch-action:none; user-select:none; padding:4px 2px;}
+.tm-dot{width:14px; height:14px; border-radius:50%; border:0; padding:0; cursor:pointer; flex:none;}
+.tm-name{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:text;}
+.tm-name input{width:100%; font:inherit;}
+.tm-count{font-size:12px; color:var(--text-dim);}
+.tm-btn{border:0; background:none; color:var(--text-dim); font:inherit; font-size:12.5px; padding:3px 6px; border-radius:6px; cursor:pointer;}
+.tm-btn:hover{background:var(--surface); color:var(--text);}
+.tm-btn.on{color:var(--accent);}
+.tm-opts{display:flex; flex-direction:column; gap:6px; padding:6px 10px 10px 40px; font-size:13.5px;}
+.tm-opts label{display:flex; align-items:center; gap:8px;}
+.tm-ghost{position:fixed; z-index:9999; pointer-events:none; background:var(--panel); border:1px solid var(--accent); border-radius:8px; padding:4px 10px; font-size:13px; box-shadow:0 6px 18px rgba(0,0,0,.18);}
+.bd-similar{font-size:12.5px; color:var(--text-dim); margin-top:4px;}
+.bd-similar button{border:0; background:none; padding:0 2px; font:inherit; color:var(--accent); text-decoration:underline; cursor:pointer;}
+.board-hint{position:fixed; z-index:60; background:var(--panel); border:1px solid var(--border); border-radius:9px; padding:6px 10px; font-size:12.5px; color:var(--text-dim); max-width:300px; box-shadow:0 4px 14px rgba(0,0,0,.12);}
+.board-hint button{border:0; background:none; padding:0 2px; font:inherit; color:var(--accent); text-decoration:underline; cursor:pointer;}
+.srow-add{margin-left:auto; flex:none; font-size:12px; border:1px solid var(--border); border-radius:7px; padding:2px 7px; background:var(--panel); color:var(--text-dim); cursor:pointer;}
 /* compact entity in columns */
 .cc-ent{display:flex; align-items:center; gap:9px; padding:7px 10px;}
 .cc-ent .cc-ep{width:32px; height:32px; border-radius:7px; flex:none; background:var(--canvas); overflow:hidden; display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--text-dim);}
@@ -4573,7 +4610,7 @@ body.note-full-open #textBar{visibility:hidden !important;}
       <button class="tool" data-type="doc" title="Document — long writing, kept as a small card; double-click to open">
         <svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z M14 3v4h4 M9 11h3 M10.5 11v5 M13.5 13h2 M13.5 16h2"/></svg>Document</button>
       <button class="tool" data-type="palette" title="Colour palette — a set of colours; + adds one next to the others">
-        <svg viewBox="0 0 24 24"><rect x="3.5" y="7" width="5" height="10" rx="1"/><rect x="9.5" y="7" width="5" height="10" rx="1"/><rect x="15.5" y="7" width="5" height="10" rx="1"/></svg>Colours</button>
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="7" width="5" height="10" rx="1"/><rect x="9.5" y="7" width="5" height="10" rx="1"/><rect x="15.5" y="7" width="5" height="10" rx="1"/></svg>Colors</button>
       <button class="tool" data-type="comment" title="Comment — a note to the people you share the board with">
         <svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-4 3.5V16H4z"/></svg>Comment</button>
       <button class="tool" data-type="sketch" title="Sketch — a blank page to draw on">
@@ -4585,7 +4622,7 @@ body.note-full-open #textBar{visibility:hidden !important;}
       </div>
     </div>
     <div id="railLine" class="railset railtemp" style="display:none">
-      <button class="tool" id="rlColor" title="Line colour"><i class="rl-dot"></i>Color</button>
+      <button class="tool" id="rlColor" title="Line color"><i class="rl-dot"></i>Color</button>
       <button class="tool" id="rlStart" title="Arrow at the start"><svg viewBox="0 0 24 24"><path d="M20 12H5 M10 7l-5 5 5 5"/></svg>Start</button>
       <button class="tool" id="rlEnd" title="Arrow at the end"><svg viewBox="0 0 24 24"><path d="M4 12h15 M14 7l5 5-5 5"/></svg>End</button>
       <button class="tool" id="rlLabel" title="Label"><svg viewBox="0 0 24 24"><path d="M3 12h4 M17 12h4"/><rect x="7.5" y="9" width="9" height="6" rx="1.5"/></svg>Label</button>
@@ -4632,7 +4669,7 @@ body.note-full-open #textBar{visibility:hidden !important;}
       <button class="tool txt" id="txAlign" title="Align: left, centre, right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16 M4 10h10 M4 14h16 M4 18h10"/></svg>Align</button>
       <button class="tool txt" id="txCode" title="Code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l-5 5 5 5 M15 7l5 5-5 5"/></svg>Code</button>
       <button class="tool txt" id="txLink" title="Link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Link</button>
-      <button class="tool txt" id="txColor" title="Text colour"><span class="txg" style="border-bottom:3px solid var(--accent); line-height:1">A</span>Colour</button>
+      <button class="tool txt" id="txColor" title="Text color"><span class="txg" style="border-bottom:3px solid var(--accent); line-height:1">A</span>Color</button>
       <button class="tool txt" id="txHighlight" title="Highlight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16 M7 16l8-8 3 3-8 8z M13 7l2-2"/></svg>Highlight</button>
     </div>
     <div id="railCardPage" class="railset" style="display:none">
@@ -4986,7 +5023,7 @@ body.note-full-open #textBar{visibility:hidden !important;}
       <button class="db-b" data-cmd="italic" title="Italic (Ctrl+I)"><i style="font-family:var(--font-serif)">I</i></button>
       <button class="db-b" data-cmd="underline" title="Underline (Ctrl+U)"><u>U</u></button>
       <button class="db-b" data-cmd="strikeThrough" title="Strikethrough"><s>S</s></button>
-      <button class="db-b db-col" id="dbFore" title="Text colour"><b>A</b><i class="db-sw" id="dbForeSw"></i></button>
+      <button class="db-b db-col" id="dbFore" title="Text color"><b>A</b><i class="db-sw" id="dbForeSw"></i></button>
       <button class="db-b db-col" id="dbBack" title="Highlight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11-6 6v3h9l3-3 M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><i class="db-sw" id="dbBackSw"></i></button>
     </div><span class="db-sep"></span>
     <div class="db-g">
@@ -5119,10 +5156,11 @@ body.note-full-open #textBar{visibility:hidden !important;}
       <div class="bd-topfields">
         <label class="bd-lbl" for="bdTitle">Name</label>
         <input id="bdTitle" type="text" placeholder="Untitled board">
+        <div id="bdSimilar" class="bd-similar" hidden></div>
       </div>
     </div>
     <div class="bd-sec">
-      <span class="bd-lbl">Colour</span>
+      <span class="bd-lbl">Color</span>
       <div class="swatches" id="bdSwatches"></div>
     </div>
     <div class="bd-sec">
@@ -5257,6 +5295,7 @@ body.note-full-open #textBar{visibility:hidden !important;}
       <button class="setnav" data-sec="data" style="--c:#4FA872"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/></svg></i>Sync &amp; backups</button>
       <button class="setnav" data-sec="tools" style="--c:#D9A441"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L4 16.8V20h3.2l5.3-5.3a4 4 0 0 0 5.2-5.4l-2.4 2.4-2.4-.6-.6-2.4z"/></svg></i>Tools</button>
       <button class="setnav" data-sec="toolbar" style="--c:#C9748F"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="6" height="17" rx="2"/><path d="M13 6h7 M13 12h7 M13 18h5"/></svg></i>Toolbar</button>
+      <button class="setnav" data-sec="tags" style="--c:#5F9EA0"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.2V4.5h7.7l9 9-7.7 7.7z M8 8h.01"/></svg></i>Tags</button>
       <button class="setnav" data-sec="help" style="--c:#9A6CD0"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 9a3 3 0 0 1 5.6 1c0 2-3 2.5-3 4.5 M12 18h.01"/></svg></i>Help</button>
       <button class="setnav" data-sec="patches" style="--c:#3FA3B3"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg></i>What's new</button>
       <div class="set-nohit meta" id="setNoHit" hidden>No setting matches.</div>
@@ -5287,9 +5326,9 @@ body.note-full-open #textBar{visibility:hidden !important;}
           <label class="set-row"><div class="set-t"><b>Fit to this screen</b><span id="uiFitStatus"></span></div>
             <input type="checkbox" id="uiAutoFitToggle"></label>
         </div>
-        <div class="set-label">Colour theme</div>
+        <div class="set-label">Color theme</div>
         <div class="set-card"><div id="themeGallery" class="themegallery"></div></div>
-        <div class="set-label">Your colours</div>
+        <div class="set-label">Your colors</div>
         <div class="set-card"><div id="themeEditor" class="themeeditor"></div></div>
         <div class="set-label">Name in the top bar</div>
         <div class="set-card">
@@ -5315,7 +5354,7 @@ body.note-full-open #textBar{visibility:hidden !important;}
           <span class="meta" style="margin-left:8px;">Grouped or Classic, your own groups, saved templates.</span></div>
         <div class="meta">Every tool on the left rail. Click or drag one onto the canvas, or press its key.</div>
         <div class="tool-list">
-          <div class="tool-row"><b>Note</b><kbd>N</kbd><span>A sticky note for writing. Double-click to type; text can be bold, listed, coloured.</span></div>
+          <div class="tool-row"><b>Note</b><kbd>N</kbd><span>A sticky note for writing. Double-click to type; text can be bold, listed, colored.</span></div>
           <div class="tool-row"><b>Arrow</b><kbd>—</kbd><span>Connects two cards. Click one card, then another.</span></div>
           <div class="tool-row"><b>Board</b><kbd>B</kbd><span>Creates an entirely new board/working canvas. Double-click to go inside.</span></div>
           <div class="tool-row"><b>List</b><kbd>T</kbd><span>A checklist, bulleted or numbered list.</span></div>
@@ -5351,6 +5390,13 @@ body.note-full-open #textBar{visibility:hidden !important;}
         </div>
         <div class="meta">Drag a tool onto another row to group them; the first tool in a row is the one that shows, and the one you used last takes its place. Drag between rows to give a tool its own spot. Drag a row by &#8942;&#8942; to move it.</div>
         <div class="btnrow"><button id="tbGap">+ Gap</button><button id="tbSave">Save as template&hellip;</button><button id="tbRename">Rename template</button><button id="tbDelete">Delete template</button><button id="tbUndo">Undo my changes</button></div>
+      </div>
+
+      <div class="setsec" data-sec="tags" style="display:none;">
+        <h2 class="set-title">Tags</h2>
+        <div class="meta">Drag a tag by &#8942;&#8942; onto another to put it inside. Drop it between two tags to move it there, or on Top level to take it back out. Click a name to rename it, the dot for its color, and &#8943; for its options.</div>
+        <div id="tagMgr" class="tagmgr"></div>
+        <div class="btnrow"><input id="tagMgrNew" type="text" placeholder="New tag name" style="flex:1; min-width:140px;"><button id="tagMgrAdd">Add tag</button></div>
       </div>
 
       <div class="setsec" data-sec="help" style="display:none;">
@@ -5535,7 +5581,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b198";
+window.BUILD = "b199";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -7367,13 +7413,20 @@ function buildCardEl(c){
 
   if (TAGGABLE.has(c.type) && c.labelIds?.length){
     const row = document.createElement("div"); row.className = "lchips";
+    let border = null;
     for (const lid of c.labelIds){
       const l = state.labels?.[lid]; if (!l) continue;
-      const ch = document.createElement("span"); ch.className = "lchip";
-      ch.style.setProperty("--dot", l.color); ch.textContent = l.name;
+      /* b199: a tag can color the card's border (a pinned one wins), or be hidden on cards */
+      if (l.border && (!border || (l.pinned && !border.pinned))) border = l;
+      if (l.hidden) continue;
+      const ch = document.createElement("span"); ch.className = "lchip"; ch.dataset.tag = lid;
+      ch.style.setProperty("--dot", l.color); ch.title = tagPath(l);
+      const x = document.createElement("button"); x.type = "button"; x.className = "lchip-x"; x.textContent = "\u00d7"; x.title = "Remove this tag";
+      ch.append(l.name, x);
       row.appendChild(ch);
     }
     if (row.childElementCount) el.appendChild(row);
+    if (border){ el.classList.add("tag-bordered"); el.style.setProperty("--tagborder", safeCssColor(border.color) || "#8A8F98"); }
   }
   /* a favourite wears its star, so "why can't I delete this" has a visible
      answer on the card itself rather than only in the menu */
@@ -8395,7 +8448,7 @@ function buildTodo(c, el, where = "board"){
     markDirty(); renderBoard();
   });
   const dot = document.createElement("button"); dot.className = "list-color" + (c.color ? " set" : "");
-  dot.title = "List colour (also its colour on the calendar)"; stop(dot);
+  dot.title = "List color (also its color on the calendar)"; stop(dot);
   dot.addEventListener("click", e => { e.stopPropagation(); openColorPicker({current:c.color || "", allowNone:true, onPick:v => { if (!isGradient(v)) setListColor(c.id, v); }}); });
   head.append(t, dot);
   if (host !== c){ const lk = document.createElement("span"); lk.className = "todo-linkmark"; lk.textContent = "\u2197"; lk.title = "Shortcut to a list: changes here change the list everywhere"; head.insertBefore(lk, t); }
@@ -9680,8 +9733,8 @@ function solidOf(v){
 function customPalettes(){ return state?.settings?.customPalettes || {}; }
 async function exportPalette(colors, suggested){
   const list = (colors || []).filter(c => /^#[0-9a-f]{3,8}$/i.test(c));
-  if (!list.length){ toast("Nothing to export — add some colours first."); return; }
-  const name = await askText({ title:"Export to colour profile",
+  if (!list.length){ toast("Nothing to export — add some colors first."); return; }
+  const name = await askText({ title:"Export to color profile",
     value: suggested || "My palette", placeholder:"Name this palette", okLabel:"Export" });
   if (name === null || !name.trim()) return;
   const id = uid("pal");
@@ -9691,7 +9744,7 @@ async function exportPalette(colors, suggested){
     })
   });
   markDirty();
-  toast("\u201C" + name.trim() + "\u201D added to your colour palettes.");
+  toast("\u201C" + name.trim() + "\u201D added to your color palettes.");
 }
 function deleteCustomPalette(id){
   const next = Object.assign({}, customPalettes()); delete next[id];
@@ -9712,7 +9765,7 @@ function openColorPicker(opts){
   const pop = document.createElement("div"); pop.id = "colorPicker";
 
   const head = document.createElement("div"); head.className = "cpk-head";
-  const ttl = document.createElement("span"); ttl.textContent = "Colour";
+  const ttl = document.createElement("span"); ttl.textContent = "Color";
   const x = document.createElement("button"); x.className = "cpk-x"; x.textContent = "\u2715";
   x.addEventListener("click", () => pop.remove());
   head.append(ttl, x); pop.appendChild(head);
@@ -9721,7 +9774,7 @@ function openColorPicker(opts){
   /* taking the colour off again: a crossed-out swatch first in line */
   if (allowNone){
     const none = document.createElement("button"); none.className = "cpk-none" + (!current ? " sel" : "");
-    none.innerHTML = "<i></i>"; none.append(noneLabel || "No colour");
+    none.innerHTML = "<i></i>"; none.append(noneLabel || "No color");
     none.addEventListener("click", () => choose(null));
     pop.appendChild(none);
   }
@@ -9744,7 +9797,7 @@ function openColorPicker(opts){
   row.append(hex, native);
   if (window.EyeDropper){
     const ed = document.createElement("button"); ed.className = "cpk-btn"; ed.textContent = "Pick";
-    ed.title = "Pick a colour from anywhere on screen";
+    ed.title = "Pick a color from anywhere on screen";
     ed.addEventListener("click", async () => {
       try { const r = await new EyeDropper().open(); choose(r.sRGBHex); }
       catch (err){ /* cancelled */ }
@@ -9875,7 +9928,7 @@ function drawerPreview(c, d){
   /* anything else: what it is and its name */
   const name = c.type === "card" ? (c.name || "Unnamed card") : c.type === "doc" ? (c.title || "Untitled document") : c.type === "table" ? (c.title || "Table")
     : c.type === "widget" ? (c.label || WIDGET_KINDS[c.widget]?.name || "Widget") : (c.title || c.name || line(c.text) || c.type);
-  d.append(el("span", "dp-sub", ({card:"Card", doc:"Document", table:"Table", widget:"Widget", sketch:"Drawing", palette:"Colours", comment:"Comment"})[c.type] || c.type), el("b", "dp-title", name));
+  d.append(el("span", "dp-sub", ({card:"Card", doc:"Document", table:"Table", widget:"Widget", sketch:"Drawing", palette:"Colors", comment:"Comment"})[c.type] || c.type), el("b", "dp-title", name));
 }
 /* "2 boards, 3 cards" for the things in a column */
 function boardCountsOfCards(list){
@@ -10464,18 +10517,34 @@ function deleteNeedsAsk(ids){
 async function deleteCards(ids, silent){
   ids = ids.filter(id => card(id));
   if (!ids.length) return;
+  /* b199: a board someone shared with you leaves this board but stays in
+     Search › Shared with me. Leave (right-click) is what removes it. */
+  const sharedTiles = ids.filter(id => { const c = card(id); return c.type === "board" && !c.shortcut && !!board(c.boardId)?.joined; });
+  if (sharedTiles.length){
+    pushUndo();
+    for (const id of sharedTiles) hideSharedTile(id);
+    markDirty(); renderAll();
+    ids = ids.filter(id => !sharedTiles.includes(id) && card(id));
+    if (!silent) toast((sharedTiles.length === 1 ? "Removed from this board." : sharedTiles.length + " shared boards removed from this board.") + " Find " + (sharedTiles.length === 1 ? "it" : "them") + " in Search \u203a Shared with me.", 7000, {label:"Undo", fn:() => undo()});
+    if (!ids.length) return;
+  }
+  /* b199: deleting a board you shared ends sharing for everyone */
+  const ownShared = new Set();
+  for (const id of ids){ const c = card(id); if (c?.type === "board" && !c.shortcut && board(c.boardId)) for (const bid of collectSubtree(c.boardId, {boards:new Set(), cards:new Set()}).boards) if (board(bid)?.share) ownShared.add(bid); }
   const permanent = currentBoardId === TRASH_ID || !state.settings?.deleteToRecycle;
   if (!silent){
     const what = deleteNeedsAsk(ids);
-    if (what.length){
+    if (what.length || ownShared.size){
       const one = ids.length === 1;
       const ok = await askConfirm({ title: one ? "Delete this?" : "Delete " + ids.length + " things?",
-        message: one ? "It's " + what[0] + "." : "They include " + [...new Set(what)].join(", ") + ".",
+        message: (what.length ? (one ? "It's " + what[0] + "." : "They include " + [...new Set(what)].join(", ") + ".") : "") +
+          (ownShared.size ? (what.length ? " " : "") + "Sharing stops for everyone you shared " + (ownShared.size === 1 ? "it" : "them") + " with." : ""),
         detail: permanent ? "Ctrl+Z brings it back." : "It goes to the Recycle Bin.",
         okLabel:"Delete", danger:true });
       if (!ok) return;
     }
   }
+  for (const bid of ownShared) await stopSharing(bid, {ask:false});
   if (permanent){ await hardDelete(ids, true); if (!silent) toast(ids.length === 1 ? "Deleted." : ids.length + " deleted.", 5000, {label:"Undo", fn:() => undo()}); return; }
   moveToTrash(ids);
 }
@@ -11389,8 +11458,17 @@ function editTitleInline(c, el, field, cb, placeholder, targetSel = RENAME_TARGE
   const rg = document.createRange(); rg.selectNodeContents(target);
   const sel = getSelection(); sel.removeAllRanges(); sel.addRange(rg);
   let cancelled = false, done = false;
+  /* b199: naming a board shows boards you may already have */
+  let hint = null;
+  if (c.type === "board" && field === "title"){
+    hint = document.createElement("div"); hint.className = "board-hint"; hint.hidden = true; document.body.appendChild(hint);
+    const place = () => { const z = uiz(), r = target.getBoundingClientRect(); hint.style.left = Math.max(4, r.left / z) + "px"; hint.style.top = (r.bottom / z + 6) + "px"; };
+    const update = () => { fillSimilarBoards(hint, target.textContent, c.boardId, bid => { target.blur(); openBoard(bid); }); place(); };
+    target.addEventListener("input", update);
+  }
   const finish = () => {
     if (done) return; done = true;
+    hint?.remove();
     editing = false;
     const v = cancelled ? was : target.textContent.replace(/\s+/g, " ").trim();
     target.removeAttribute("contenteditable"); target.classList.remove("renaming");
@@ -11441,6 +11519,59 @@ function editTitleInlineBox(c, el, field, cb){
 }
 /* heading created from the tool starts in edit mode via createFromTool → enterEdit */
 
+/* ---- b199: "you may already have this board" ------------------------------
+   Duplicates are usually the same topic under a new name, so this looks for
+   shared words (Wilo, Wilo's backstory), not identical titles. */
+const SIMILAR_STOP = new Set(["the","a","an","and","of","for","my","to","in","on","at","with","new","untitled","board"]);
+function similarWords(s){
+  return String(s || "").toLowerCase().replace(/['’]s\b/g, "").split(/[^\p{L}\p{N}]+/u)
+    .filter(w => w.length > 1 && !SIMILAR_STOP.has(w)).map(w => w.length > 3 ? w.replace(/ies$/, "y").replace(/([^s])s$/, "$1") : w);
+}
+function wordsClose(a, b){
+  if (a === b) return true;
+  if (a.length >= 4 && b.length >= 4 && (a.startsWith(b) || b.startsWith(a))) return true;
+  if (Math.min(a.length, b.length) < 5 || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, edits = 0;   /* one letter added, dropped or changed */
+  while (i < a.length && j < b.length){
+    if (a[i] === b[j]){ i++; j++; continue; }
+    if (++edits > 1) return false;
+    if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+  }
+  return edits + (a.length - i) + (b.length - j) <= 1;
+}
+function similarBoards(name, exceptBid){
+  const q = similarWords(name); if (!q.length) return [];
+  const inBin = bid => { for (let b = state.boards[bid], n = 0; b && n < 500; b = state.boards[b.parentId], n++) if (b.id === TRASH_ID) return true; return false; };
+  const out = [];
+  for (const b of Object.values(state.boards)){
+    if (b.id === exceptBid || b.id === state.rootBoardId || b.id === TRASH_ID || inBin(b.id)) continue;
+    const w = similarWords(b.title); if (!w.length) continue;
+    const hits = q.filter(x => w.some(y => wordsClose(x, y))).length;
+    if (hits && hits / Math.min(q.length, w.length) >= .5) out.push({b, score:hits / Math.max(q.length, w.length)});
+  }
+  return out.sort((x, y) => (y.score - x.score) || ((y.b.lastViewedAt || 0) - (x.b.lastViewedAt || 0))).slice(0, 3).map(x => x.b);
+}
+function boardPlaceText(bid){
+  const names = [];
+  for (let at = board(board(bid)?.parentId), n = 0; at && n < 6; at = board(at.parentId), n++) names.unshift(at.id === state.rootBoardId ? "Home" : at.title || "Board");
+  return names.join(" › ");
+}
+/* fills `box` with "You may already have: …"; picking one calls go(bid) */
+function fillSimilarBoards(box, name, exceptBid, go){
+  box.innerHTML = "";
+  const list = similarBoards(name, exceptBid);
+  box.hidden = !list.length; if (!list.length) return;
+  box.append("You may already have: ");
+  list.forEach((b, i) => {
+    const a = document.createElement("button"); a.type = "button"; a.textContent = b.title || "Untitled";
+    a.title = boardPlaceText(b.id) ? "In " + boardPlaceText(b.id) : "";
+    a.addEventListener("pointerdown", e => e.preventDefault());
+    a.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); go(b.id); });
+    box.append(a);
+    const where = boardPlaceText(b.id); if (where) box.append(" (" + where + ")");
+    if (i < list.length - 1) box.append(", ");
+  });
+}
 /* ---- board dialog ---- */
 /* ---- icon sprite --------------------------------------------------------
    Drawn icons, not emoji. Two sets: single-path outline icons that inherit
@@ -11539,7 +11670,7 @@ const ICON_MONO = [
   ["expand","Tools","expand open full","M14 4h6v6 M20 4l-7 7 M10 20H4v-6 M4 20l7-7"],
   ["external","Tools","external open new","M14 4h6v6 M20 4l-9 9 M18 14v6H4V6h6"],
   ["refresh","Tools","refresh repeat sync","M20 11a8 8 0 0 0-14.5-4.5L4 8 M4 4v4h4 M4 13a8 8 0 0 0 14.5 4.5L20 16 M20 20v-4h-4"],
-  ["drop","Tools","drop colour paint ink","M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"],
+  ["drop","Tools","drop color paint ink","M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"],
   ["crop","Tools","crop edit picture","M6 3v13a2 2 0 0 0 2 2h13 M3 6h13a2 2 0 0 1 2 2v13"],
   ["caption","Tools","caption subtitle","M4 16h16 M7 20h10 M6 4h12v8H6z"],
   ["details","Tools","details card document","M4 5h16v14H4z M8 9h8 M8 13h5"],
@@ -11551,21 +11682,21 @@ const ICON_MONO = [
   ["checklist","Tools","checklist todo tasks","M4 5h5v5H4z M5.2 7.6l1.3 1.2 2-2.4 M12 7.5h8 M4 14h5v5H4z M12 16.5h8"]
 ];
 const ICON_MULTI = [
-  ["m-fire","Multicolour","fire flame hot","<path fill=\"#E8703A\" d=\"M12 3c3.6 4.2 5.8 7 5.8 10.2A5.8 5.8 0 0 1 6.2 13.4c0-1.8.8-3.2 2-4.7.5 1.1 1.1 1.8 2 2.1.2-2.7.7-5.3 1.8-7.8z\"/><path fill=\"#F5C542\" d=\"M12 21a3.3 3.3 0 0 1-3.3-3.3c0-1.9 1.7-3 3.3-5.7 1.6 2.7 3.3 3.8 3.3 5.7A3.3 3.3 0 0 1 12 21z\"/>"],
-  ["m-leaf","Multicolour","leaf plant nature green","<path fill=\"#5FA85F\" d=\"M5 19c-1.5-7 3-13 14.5-14 1 9-4 14-10.5 14z\"/><path fill=\"none\" stroke=\"#2F6B3A\" stroke-width=\"1.6\" stroke-linecap=\"round\" d=\"M8.5 15.5c2-2.7 4.6-4.6 8-6\"/>"],
-  ["m-gem","Multicolour","gem jewel treasure","<path fill=\"#5EC8D8\" d=\"M7 4h10l4 6-9 10-9-10z\"/><path fill=\"#3E9DB0\" d=\"M12 20 3 10h6z\"/><path fill=\"#8FE3EE\" d=\"M7 4l3 6h4l3-6z\"/>"],
-  ["m-crown","Multicolour","crown king royal gold","<path fill=\"#E8B84B\" d=\"M4 17.5 5.5 7l4 3.5L12 5l2.5 5.5 4-3.5L20 17.5z\"/><rect fill=\"#C99A2E\" x=\"4\" y=\"17.5\" width=\"16\" height=\"2.5\" rx=\"1\"/>"],
-  ["m-potion","Multicolour","potion flask magic","<path fill=\"#A86FD8\" d=\"M9.4 9.6 6.6 16a3.4 3.4 0 0 0 3 5h4.8a3.4 3.4 0 0 0 3-5l-2.8-6.4z\"/><path fill=\"none\" stroke=\"#6E4A9E\" stroke-width=\"1.6\" stroke-linecap=\"round\" d=\"M10 3.5h4M10.7 3.6v6M13.3 3.6v6\"/>"],
-  ["m-star","Multicolour","star favourite gold","<path fill=\"#F0C24B\" d=\"M12 3.5l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17.4l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8z\"/>"],
-  ["m-heart","Multicolour","heart love red","<path fill=\"#DE5B62\" d=\"M12 20s-7.5-4.4-7.5-9.4A4.1 4.1 0 0 1 12 8.4a4.1 4.1 0 0 1 7.5 2.2c0 5-7.5 9.4-7.5 9.4z\"/>"],
-  ["m-book","Multicolour","book tome lore","<path fill=\"#B5654A\" d=\"M4 5.5h7.5v13H4z\"/><path fill=\"#8C4A36\" d=\"M12.5 5.5H20v13h-7.5z\"/><path fill=\"none\" stroke=\"#F2E3D0\" stroke-width=\"1.4\" d=\"M12 6v12\"/>"],
-  ["m-map","Multicolour","map atlas world","<path fill=\"#C9B78A\" d=\"M3.5 6.5 9 4.5v13l-5.5 2z\"/><path fill=\"#B0A074\" d=\"M9 4.5l6 2v13l-6-2z\"/><path fill=\"#C9B78A\" d=\"M15 6.5l5.5-2v13L15 19.5z\"/>"],
-  ["m-shield","Multicolour","shield guard defence","<path fill=\"#6E8FC4\" d=\"M12 3.5 5 6v6c0 4.4 3 7.2 7 8.5 4-1.3 7-4.1 7-8.5V6z\"/><path fill=\"#4A6E9E\" d=\"M12 3.5V20.5c4-1.3 7-4.1 7-8.5V6z\"/>"],
-  ["m-moon","Multicolour","moon night","<path fill=\"#D8CBEE\" d=\"M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z\"/>"],
-  ["m-sun","Multicolour","sun day light","<circle fill=\"#F2C14E\" cx=\"12\" cy=\"12\" r=\"5\"/><path fill=\"none\" stroke=\"#E8A33D\" stroke-width=\"1.8\" stroke-linecap=\"round\" d=\"M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M18.6 5.4l-1.7 1.7M7.1 16.9l-1.7 1.7\"/>"]
+  ["m-fire","Multicolor","fire flame hot","<path fill=\"#E8703A\" d=\"M12 3c3.6 4.2 5.8 7 5.8 10.2A5.8 5.8 0 0 1 6.2 13.4c0-1.8.8-3.2 2-4.7.5 1.1 1.1 1.8 2 2.1.2-2.7.7-5.3 1.8-7.8z\"/><path fill=\"#F5C542\" d=\"M12 21a3.3 3.3 0 0 1-3.3-3.3c0-1.9 1.7-3 3.3-5.7 1.6 2.7 3.3 3.8 3.3 5.7A3.3 3.3 0 0 1 12 21z\"/>"],
+  ["m-leaf","Multicolor","leaf plant nature green","<path fill=\"#5FA85F\" d=\"M5 19c-1.5-7 3-13 14.5-14 1 9-4 14-10.5 14z\"/><path fill=\"none\" stroke=\"#2F6B3A\" stroke-width=\"1.6\" stroke-linecap=\"round\" d=\"M8.5 15.5c2-2.7 4.6-4.6 8-6\"/>"],
+  ["m-gem","Multicolor","gem jewel treasure","<path fill=\"#5EC8D8\" d=\"M7 4h10l4 6-9 10-9-10z\"/><path fill=\"#3E9DB0\" d=\"M12 20 3 10h6z\"/><path fill=\"#8FE3EE\" d=\"M7 4l3 6h4l3-6z\"/>"],
+  ["m-crown","Multicolor","crown king royal gold","<path fill=\"#E8B84B\" d=\"M4 17.5 5.5 7l4 3.5L12 5l2.5 5.5 4-3.5L20 17.5z\"/><rect fill=\"#C99A2E\" x=\"4\" y=\"17.5\" width=\"16\" height=\"2.5\" rx=\"1\"/>"],
+  ["m-potion","Multicolor","potion flask magic","<path fill=\"#A86FD8\" d=\"M9.4 9.6 6.6 16a3.4 3.4 0 0 0 3 5h4.8a3.4 3.4 0 0 0 3-5l-2.8-6.4z\"/><path fill=\"none\" stroke=\"#6E4A9E\" stroke-width=\"1.6\" stroke-linecap=\"round\" d=\"M10 3.5h4M10.7 3.6v6M13.3 3.6v6\"/>"],
+  ["m-star","Multicolor","star favourite gold","<path fill=\"#F0C24B\" d=\"M12 3.5l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17.4l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8z\"/>"],
+  ["m-heart","Multicolor","heart love red","<path fill=\"#DE5B62\" d=\"M12 20s-7.5-4.4-7.5-9.4A4.1 4.1 0 0 1 12 8.4a4.1 4.1 0 0 1 7.5 2.2c0 5-7.5 9.4-7.5 9.4z\"/>"],
+  ["m-book","Multicolor","book tome lore","<path fill=\"#B5654A\" d=\"M4 5.5h7.5v13H4z\"/><path fill=\"#8C4A36\" d=\"M12.5 5.5H20v13h-7.5z\"/><path fill=\"none\" stroke=\"#F2E3D0\" stroke-width=\"1.4\" d=\"M12 6v12\"/>"],
+  ["m-map","Multicolor","map atlas world","<path fill=\"#C9B78A\" d=\"M3.5 6.5 9 4.5v13l-5.5 2z\"/><path fill=\"#B0A074\" d=\"M9 4.5l6 2v13l-6-2z\"/><path fill=\"#C9B78A\" d=\"M15 6.5l5.5-2v13L15 19.5z\"/>"],
+  ["m-shield","Multicolor","shield guard defence","<path fill=\"#6E8FC4\" d=\"M12 3.5 5 6v6c0 4.4 3 7.2 7 8.5 4-1.3 7-4.1 7-8.5V6z\"/><path fill=\"#4A6E9E\" d=\"M12 3.5V20.5c4-1.3 7-4.1 7-8.5V6z\"/>"],
+  ["m-moon","Multicolor","moon night","<path fill=\"#D8CBEE\" d=\"M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z\"/>"],
+  ["m-sun","Multicolor","sun day light","<circle fill=\"#F2C14E\" cx=\"12\" cy=\"12\" r=\"5\"/><path fill=\"none\" stroke=\"#E8A33D\" stroke-width=\"1.8\" stroke-linecap=\"round\" d=\"M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M18.6 5.4l-1.7 1.7M7.1 16.9l-1.7 1.7\"/>"]
 ];
 
-const ICON_CATS = ["Board","People","Fantasy","Animals","Nature","Places","Objects","Symbols","Multicolour","Emoji"];
+const ICON_CATS = ["Board","People","Fantasy","Animals","Nature","Places","Objects","Symbols","Multicolor","Emoji"];
 function iconEntries(){
   return ICON_MONO.map(([id,cat,kw]) => ({ id, cat, kw, multi:false }))
     .concat(ICON_MULTI.map(([id,cat,kw]) => ({ id, cat, kw, multi:true })));
@@ -11781,6 +11912,7 @@ function openBoardDialog(c){
   bdTags = [...(c.labelIds || [])].filter(id => state.labels?.[id]); bdNewTags = [];
   bdRenderTags();
   $("#bdTitle").value = c.title || "";
+  $("#bdSimilar").hidden = true;
   bdIconSel = c.icon || null;
   bdTone = c.iconTone || "normal";
   bdAccent = c.accent || null;
@@ -11869,7 +12001,7 @@ function openBoardDialog(c){
   };
   /* every Jewel colour and every gradient, always on show; More colours has the rest */
   const shownColours = [...PALETTES.find(p => p.name === "Jewel").colors.map(css => ({css, title:css})), ...GRADIENTS, {css:SHINY_CSS, name:"Shiny"}];
-  if (bdAccent && !shownColours.some(g => g.css === bdAccent)) shownColours.unshift({css:bdAccent, name:"Current colour"});
+  if (bdAccent && !shownColours.some(g => g.css === bdAccent)) shownColours.unshift({css:bdAccent, name:"Current color"});
   /* sixteen to choose from; More colours shows the gradients and the rest,
      then Any colour opens the full picker */
   const QUICK = 16;
@@ -11883,10 +12015,10 @@ function openBoardDialog(c){
     sw.appendChild(b);
   });
   const more = document.createElement("button");
-  more.className = "cpk-btn bd-more"; more.type = "button"; more.textContent = "More colours\u2026";
+  more.className = "cpk-btn bd-more"; more.type = "button"; more.textContent = "More colors\u2026";
   more.addEventListener("click", () => {
     const hid = [...sw.querySelectorAll(".bd-more-sw[hidden]")];
-    if (hid.length){ hid.forEach(x => x.hidden = false); more.textContent = "Any colour\u2026"; return; }
+    if (hid.length){ hid.forEach(x => x.hidden = false); more.textContent = "Any color\u2026"; return; }
     openColorPicker({ current: bdAccent, allowGradient: true, onPick: v => { bdAccent = v; paint(); } });
   });
   sw.append(more);
@@ -11908,6 +12040,10 @@ $("#bdTagInput").addEventListener("keydown", e => {
   e.target.value = ""; bdRenderTags();
 });
 $("#bdCancel").addEventListener("click", () => $("#boardOverlay").classList.remove("open"));
+$("#bdTitle").addEventListener("input", () => {
+  const c = card(boardEditingId);
+  fillSimilarBoards($("#bdSimilar"), $("#bdTitle").value, c?.boardId, bid => { $("#boardOverlay").classList.remove("open"); openBoard(bid); });
+});
 $("#bdOk").addEventListener("click", () => {
   const c = card(boardEditingId); if (!c) return;
   pushUndo();
@@ -12591,14 +12727,14 @@ function renderBlockKind(body, b, ctx){
       sw.append(inp, hex, x); wrap.appendChild(sw);
     });
     const add = document.createElement("button"); add.className = "blk-add"; add.textContent = "＋";
-    add.title = "Add a colour";
+    add.title = "Add a color";
     add.addEventListener("click", () => {
       ctx.set(K, { colors: [...(cur2().colors || []), "#8899AA"] }); ctx.refresh();
     });
     wrap.appendChild(add);
     const exp = document.createElement("button");
-    exp.className = "blk-export"; exp.textContent = "Export to colour profile";
-    exp.title = "Add these colours to your palettes, so the picker offers them everywhere";
+    exp.className = "blk-export"; exp.textContent = "Export to color profile";
+    exp.title = "Add these colors to your palettes, so the picker offers them everywhere";
     exp.addEventListener("click", () => exportPalette(cur2().colors, b.label || "My palette"));
     body.append(wrap, exp); return;
   }
@@ -12680,7 +12816,7 @@ function allBlockKinds(){ return [...BLOCK_KINDS, ...BLOCK_DATA_KINDS]; }
 const BLOCK_KINDS = [
   { id:"text",    label:"Writing",     hint:"Backstory, trivia, quirks — anything prose." },
   { id:"bars",    label:"Stat bars",   hint:"Rated traits. Confidence, humour, empathy…" },
-  { id:"palette", label:"Palette",     hint:"The design's colours, with hex codes." },
+  { id:"palette", label:"Palette",     hint:"The design's colors, with hex codes." },
   { id:"quote",   label:"Quote",       hint:"One line, in their voice." },
   { id:"pair",    label:"Two lists",   hint:"Likes and dislikes, strengths and flaws." },
   { id:"photo",   label:"Image",       hint:"A picture, pasted or chosen from a file." },
@@ -13251,9 +13387,9 @@ function renderCardPage(){
   {
     const b = document.createElement("button"); b.className = "cpcolor-pick";
     b.innerHTML = "<i></i>"; b.querySelector("i").style.background = entAccent(c);
-    b.append(c.accent ? "Colour" : "Colour (automatic)");
-    b.title = "Change this card's colour";
-    b.addEventListener("click", () => openColorPicker({current:c.accent || "", allowNone:true, noneLabel:"Automatic (the colour for its type)",
+    b.append(c.accent ? "Color" : "Color (automatic)");
+    b.title = "Change this card's color";
+    b.addEventListener("click", () => openColorPicker({current:c.accent || "", allowNone:true, noneLabel:"Automatic (the color for its type)",
       onPick:v => { cpSet({accent:v || null}); renderCardPage(); }}));
     cols.appendChild(b);
   }
@@ -13676,7 +13812,10 @@ function addLabel(name){
   const hit = findTagByName(name); if (hit) return hit.id;
   const id = uid("l");
   let h = 0; for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
-  state.labels[id] = { id, name, color: ACCENTS[h % ACCENTS.length] };
+  /* b199: a new tag takes a color already on this board that no tag uses yet */
+  const used = new Set(Object.values(state.labels || {}).map(l => String(l.color || "").toLowerCase()));
+  const pick = (typeof boardColors === "function" ? boardColors() : []).find(c => !used.has(c.toLowerCase()));
+  state.labels[id] = { id, name, color: pick || ACCENTS[h % ACCENTS.length] };
   markDirty();
   return id;
 }
@@ -13684,7 +13823,7 @@ function renderLabelPop(){
   const box = $("#labelList"); box.innerHTML = "";
   const ids = [...selection];
   const q = ($("#labelNew")?.value || "").trim().toLowerCase();
-  const labels = Object.values(state.labels || {}).sort((a, b) => a.name.localeCompare(b.name)).filter(l => !q || l.name.toLowerCase().includes(q));
+  const labels = tagsInOrder().map(x => x.l).filter(l => !q || l.name.toLowerCase().includes(q));
   if (!labels.length){
     const m = document.createElement("div"); m.className = "meta"; m.textContent = q ? "Press Enter to add \u201c" + $("#labelNew").value.trim() + "\u201d." : "No tags yet. Type one above.";
     box.appendChild(m);
@@ -13693,7 +13832,7 @@ function renderLabelPop(){
     const allHave = ids.length && ids.every(id => card(id)?.labelIds?.includes(l.id));
     const row = document.createElement("button"); row.className = "labelrow" + (allHave ? " on" : "");
     const dot = document.createElement("span"); dot.className = "ldot"; dot.style.background = l.color;
-    const nm = document.createElement("span"); nm.textContent = l.name;
+    const nm = document.createElement("span"); nm.textContent = tagPath(l);
     const ck = document.createElement("span"); ck.className = "lcheck"; ck.textContent = "✓";
     row.append(dot, nm, ck);
     row.addEventListener("click", () => {
@@ -13945,7 +14084,7 @@ function updateRail(){
   if (lb){
     lb.classList.toggle("can-label", selection.size > 0);
     lb.title = selection.size ? "Tag the " + (selection.size === 1 ? "selected card" : selection.size + " selected cards")
-      : "Tags \u2014 browse, filter and colour your tags";
+      : "Tags \u2014 browse, filter and color your tags";
   }
   const onCard = inCardPage();
   let mode = "tools";
@@ -14551,7 +14690,7 @@ function openCtx(x, y, c){
      (phones and iPads can't hover). Empty side menus aren't shown. */
   const sub = (label, build) => {
     const pop = document.createElement("div"); pop.className = "ctxpop";
-    build((l, fn, cls) => item(pop, l, fn, cls));
+    build((l, fn, cls) => item(pop, l, fn, cls), pop);
     if (!pop.children.length) return;
     const b = document.createElement("button"); b.className = "ctxsub";
     ctxLabel(b, label); const caret = document.createElement("span"); caret.className = "ctxcaret"; caret.textContent = "\u203A"; b.appendChild(caret);
@@ -14576,8 +14715,14 @@ function openCtx(x, y, c){
     add("Open", () => openBoard(c.boardId));
     add("Create shortcut", () => createShortcut(c));
     add("Edit\u2026 (title, icon, color)", () => openBoardDialog(c));
-    if (board(c.boardId)?.joined) add("\u{1F465} Shared with you\u2026", () => openShareDialog(c.boardId));
-    else if (board(c.boardId)?.share) add("\u{1F465} Sharing\u2026", () => openShareDialog(c.boardId));
+    if (board(c.boardId)?.joined){
+      add("\u{1F465} Shared with you\u2026", () => openShareDialog(c.boardId));
+      add("Leave shared board", () => leaveSharedBoard(c.boardId));
+    }
+    else if (board(c.boardId)?.share){
+      add("\u{1F465} Sharing\u2026", () => openShareDialog(c.boardId));
+      add("Stop sharing", () => stopSharing(c.boardId));
+    }
     else if (!shareSessionForBoard(c.boardId) && !boardIsPrivate(c.boardId)) add("\u{1F465} Share", () => openShareDialog(c.boardId));
   }
   else if (c.type === "card") add("Open card page…", () => openCardPage(c.id));
@@ -14621,14 +14766,14 @@ function openCtx(x, y, c){
   add(isFav(c.id) ? "\u2605 Unfavourite" : "\u2606 Favourite", () => toggleFav(c.id));
   if (isBoard) add(boardPrivacyInherited(c.boardId) ? "\u{1F512} Private (inside a private board)"
     : board(c.boardId).private ? "\u{1F513} Make public" : "\u{1F512} Make private", () => toggleBoardPrivate(c.boardId));
-  if (TAGGABLE.has(c.type) && c.type !== "image") add("Add tags", openTagsFor);
+  if (TAGGABLE.has(c.type) && c.type !== "image") sub("Tags", (_, pop) => buildTagSubmenu(pop, selection.has(c.id) && selection.size > 1 ? [...selection] : [c.id], openTagsFor));
   if (c.type === "todo"){
     const L = c.linkTo ? card(c.linkTo) : c;
     if (L){
       add("Create shortcut", () => createTodoShortcut(c));
       if (L !== c) add("Go to the original list", () => goToCard(L.id));
       add(L.todoHidden ? "Show in To-dos" : "Hide from To-dos", () => setTodoHidden([L.id], !L.todoHidden));
-      add("List colour…", () => openColorPicker({current:L.color || "", allowNone:true, onPick:v => { if (!isGradient(v)) setListColor(L.id, v); }}));
+      add("List color…", () => openColorPicker({current:L.color || "", allowNone:true, onPick:v => { if (!isGradient(v)) setListColor(L.id, v); }}));
       add(L.calOn === false ? "Show on calendar" : "Hide from calendar", () => setListOnCalendar(L.id, L.calOn === false));
     }
   }
@@ -14716,7 +14861,7 @@ function openCtx(x, y, c){
             const m = document.createElement("div"); m.id = "askMsg";
             m.textContent = "Copy everything inside it, or just its style?";
             const d = document.createElement("span"); d.className = "sub";
-            d.textContent = "Style only keeps the name, icon and colour, and leaves the copy empty.";
+            d.textContent = "Style only keeps the name, icon and color, and leaves the copy empty.";
             m.appendChild(d); body.appendChild(m); return {};
           },
           buttons: [ { label:"Cancel", value:null }, { label:"Style only", value:"style" },
@@ -14752,7 +14897,7 @@ function openCtx(x, y, c){
     });
   });
   const permanent = currentBoardId === TRASH_ID || !state.settings?.deleteToRecycle;
-  add(permanent ? "Delete" : "Move to Trash",
+  add(isBoard && board(c.boardId).joined ? "Remove from this board" : permanent ? "Delete" : "Move to Trash",
       () => deleteCards(selection.has(c.id) ? [...selection] : [c.id]), "danger");
   ctx.classList.add("open");
   const z = uiz(), r = ctx.getBoundingClientRect();
@@ -15509,6 +15654,12 @@ $("#tbDelete").addEventListener("click", async () => {
   railSaveTemplates(list.filter(x => x !== t)); railUseTemplate("grouped"); renderToolbarSettings();
 });
 document.querySelector('.setnav[data-sec="toolbar"]')?.addEventListener("click", renderToolbarSettings);
+document.querySelector('.setnav[data-sec="tags"]')?.addEventListener("click", () => setTimeout(renderTagManager, 0));
+{
+  const addNew = () => { const v = $("#tagMgrNew").value.trim(); if (!v) return; pushUndo(); addLabel(v); $("#tagMgrNew").value = ""; afterTagChange(); };
+  $("#tagMgrAdd").addEventListener("click", addNew);
+  $("#tagMgrNew").addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") addNew(); });
+}
 function startRailEdit(){
   if (document.body.classList.contains("rail-edit")) return;
   document.body.classList.add("rail-edit");
@@ -16071,7 +16222,7 @@ function renderDrawBar(){
     b.addEventListener("click", () => { inkPrefs.colour = col; if (erasing) inkPrefs.tool = "pen"; saveInkPrefs(); renderDrawBar(); });
     cols.appendChild(b);
   }
-  const more = document.createElement("button"); more.className = "db-more"; more.title = "Any colour…"; more.textContent = "+";
+  const more = document.createElement("button"); more.className = "db-more"; more.title = "Any color…"; more.textContent = "+";
   more.addEventListener("click", () => openColorPicker({current:inkPrefs.colour, onPick:v => {
     if (!v || isGradient(v) || !/^#[0-9a-f]{3,8}$/i.test(v)) return;
     inkPrefs.colour = v; if (erasing) inkPrefs.tool = "pen"; saveInkPrefs(); renderDrawBar();
@@ -16734,7 +16885,7 @@ function renderCommentPanel(focusReply){
     });
     const row = document.createElement("div"); row.className = "cmt-compose"; row.append(box, send);
     p.appendChild(row);
-    if (!meName()){ const tip = document.createElement("div"); tip.className = "cmt-tip"; tip.textContent = "Tip: set your name and colour in Settings › Appearance."; p.appendChild(tip); }
+    if (!meName()){ const tip = document.createElement("div"); tip.className = "cmt-tip"; tip.textContent = "Tip: set your name and color in Settings › Appearance."; p.appendChild(tip); }
   }
   p.classList.add("open");
   if (focusReply) p.querySelector(".cmt-reply")?.focus();
@@ -16804,7 +16955,7 @@ function buildPalette(c, el){
     grid.appendChild(sw);
   });
   if (!shareReadOnly()){
-    const add = document.createElement("button"); add.className = "pal-add"; add.textContent = "+"; add.title = "Add a colour";
+    const add = document.createElement("button"); add.className = "pal-add"; add.textContent = "+"; add.title = "Add a color";
     add.addEventListener("click", e => {
       if (palJustDragged(c.id)) return; e.stopPropagation();
       openColorPicker({current:"", onPick:v => {
@@ -16823,7 +16974,7 @@ function openPalMenu(id, i, anchor){
   closeCtx(); ctx.innerHTML = "";
   const item = (label, fn) => { const b = document.createElement("button"); b.textContent = label; b.addEventListener("click", () => { closeCtx(); fn(); }); ctx.appendChild(b); };
   const set = list => { pushUndo(); patchCard(id, {colors:list}); markDirty(); renderBoard(); };
-  if (!shareReadOnly()) item("Change colour…", () => openColorPicker({current:hex, onPick:v => {
+  if (!shareReadOnly()) item("Change color…", () => openColorPicker({current:hex, onPick:v => {
     if (!v || !/^#[0-9a-f]{6}$/i.test(v)) return;
     const list = [...palColours(card(id))]; list[i] = v.toUpperCase(); set(list);
   }}));
@@ -19344,8 +19495,9 @@ function renderTagPanel(){
 let tagFilter = null;
 function cardHasTag(c, lid){
   if (!c) return false;
-  if (c.labelIds?.includes(lid)) return true;
-  return [...(c.childIds || []), ...(c.attachedIds || [])].some(k => card(k)?.labelIds?.includes(lid));
+  const fam = tagFamily(lid), has = x => x?.labelIds?.some(t => fam.has(t));
+  if (has(c)) return true;
+  return [...(c.childIds || []), ...(c.attachedIds || [])].some(k => has(card(k)));
 }
 function applyTagFilter(){
   const l = tagFilter && state.labels?.[tagFilter];
@@ -19356,7 +19508,8 @@ function applyTagFilter(){
   if (!l){ bar?.remove(); return; }
   if (!bar){ bar = document.createElement("div"); bar.id = "tagFilterBar"; document.body.appendChild(bar); }
   const trash = collectSubtree(TRASH_ID, {boards:new Set(), cards:new Set()}).cards;
-  const tagged = Object.values(state.cards).filter(c => c.labelIds?.includes(tagFilter) && !trash.has(c.id));
+  const fam = tagFamily(tagFilter);
+  const tagged = Object.values(state.cards).filter(c => c.labelIds?.some(t => fam.has(t)) && !trash.has(c.id));
   const here = tagged.filter(c => findCardBoard(c.id) === currentBoardId).length, all = tagged.length;
   bar.innerHTML = "";
   const dot = document.createElement("b"); dot.style.background = l.color;
@@ -19375,8 +19528,9 @@ function renderTagMatches(lid){
   const head = document.createElement("div"); head.className = "shead"; head.innerHTML = "<b class='tag-dot'></b>";
   head.querySelector("b").style.background = l.color; head.append(l.name);
   box.appendChild(head);
-  const boards = Object.values(state.cards).filter(c => c.type === "board" && !c.shortcut && c.labelIds?.includes(lid));
-  const cards = Object.values(state.cards).filter(c => c.type !== "board" && c.labelIds?.includes(lid));
+  const fam = tagFamily(lid);
+  const boards = Object.values(state.cards).filter(c => c.type === "board" && !c.shortcut && c.labelIds?.some(t => fam.has(t)));
+  const cards = Object.values(state.cards).filter(c => c.type !== "board" && c.labelIds?.some(t => fam.has(t)));
   for (const c of [...boards, ...cards]){
     const r = cardRow(c); if (!r) continue;
     if (c.type === "board") r.addEventListener("click", () => { closeTopPanels(); openBoard(c.boardId); });
@@ -19392,7 +19546,7 @@ function labelUseCount(lid){
 }
 function renderLabelBrowse(){
   const box = $("#labelBrowse"); box.innerHTML = "";
-  const labels = Object.values(state.labels || {}).sort((a,b) => a.name.localeCompare(b.name));
+  const labels = tagsInOrder().map(x => x.l);
   if (!labels.length){
     const m = document.createElement("div"); m.className = "snone";
     m.textContent = "No tags yet. Type one below, or select cards and press this Tags button to tag them.";
@@ -19404,7 +19558,7 @@ function renderLabelBrowse(){
     const dot = document.createElement("button"); dot.className = "lmdot"; dot.title = "Change color";
     dot.style.background = l.color;
     const main = document.createElement("button"); main.className = "smain lmmain"; main.title = "Show everything with this tag";
-    const t = document.createElement("div"); t.className = "stitle"; t.textContent = l.name;
+    const t = document.createElement("div"); t.className = "stitle"; t.textContent = tagPath(l);
     const n = labelUseCount(l.id);
     const p = document.createElement("div"); p.className = "spath";
     p.textContent = n + (n === 1 ? " card" : " cards");
@@ -19415,8 +19569,7 @@ function renderLabelBrowse(){
     main.addEventListener("click", () => { setTagFilter(l.id); renderTagMatches(l.id); });
     dot.addEventListener("click", () => openColorPicker({current:l.color, onPick:v => {
       if (!v || isGradient(v)) return;
-      pushUndo(); state.labels[l.id] = { ...state.labels[l.id], color:v };
-      markDirty(); renderBoard(); renderLabelBrowse();
+      setTagProps(l.id, {color:v});
     }}));
     ed.addEventListener("click", () => {
       const inp = document.createElement("input"); inp.type = "text"; inp.value = l.name;
@@ -19444,12 +19597,7 @@ function renderLabelBrowse(){
         message:`\u201c${l.name}\u201d will be removed from ${n2} card${n2!==1?"s":""}.`,
         detail:"The cards themselves are not deleted.",
         okLabel:"Delete tag", danger:true })) return;
-      pushUndo();
-      delete state.labels[l.id];
-      for (const c of Object.values(state.cards))
-        if (c.labelIds?.includes(l.id))
-          state.cards[c.id] = { ...c, labelIds: c.labelIds.filter(x => x !== l.id) };
-      markDirty(); renderBoard(); renderLabelBrowse();
+      deleteTag(l.id);
     });
     box.appendChild(wrap);
   }
@@ -19467,6 +19615,275 @@ $("#btnTags").addEventListener("click", () => {
   closeTopPanels(); closeSearch();
   if (!was){ renderTagPanel(); p.classList.add("open"); }
 });
+/* ---- b199: tag options, nested tags, the Tags manager ----------------------
+   A tag can sit inside another (parentId), be pinned to the top of every tag
+   list, be hidden on cards, or color the border of the cards it's on. A
+   filter or "#tag" search for a tag includes the tags inside it. */
+function tagKids(lid){ return Object.values(state.labels || {}).filter(l => l?.parentId === lid); }
+function tagFamily(lid){
+  const out = new Set([lid]);
+  const walk = id => { for (const k of tagKids(id)) if (!out.has(k.id)){ out.add(k.id); walk(k.id); } };
+  walk(lid); return out;
+}
+function tagPath(l){
+  const names = [];
+  for (let at = l, n = 0; at && n < 20; at = state.labels?.[at.parentId], n++) names.unshift(at.name);
+  return names.join(" › ");
+}
+const tagCmp = (a, b) => (!!b.pinned - !!a.pinned) || ((a.order ?? 1e9) - (b.order ?? 1e9)) || searchCollator.compare(a.name, b.name);
+/* every tag in list order: pinned first, each followed by the tags inside it */
+function tagsInOrder(){
+  const all = Object.values(state.labels || {}).filter(l => l?.name), out = [], seen = new Set();
+  const parentOf = l => l.parentId && state.labels[l.parentId] ? l.parentId : null;
+  const walk = (pid, depth) => {
+    for (const l of all.filter(x => parentOf(x) === pid).sort(tagCmp)){
+      if (seen.has(l.id)) continue; seen.add(l.id); out.push({l, depth}); walk(l.id, depth + 1);
+    }
+  };
+  walk(null, 0);
+  for (const l of all) if (!seen.has(l.id)) out.push({l, depth:0});   /* a parent loop: shown flat */
+  return out;
+}
+function afterTagChange(){
+  invalidateCardEls(); renderBoard();
+  if (tagFilter) applyTagFilter();
+  if ($("#labelPanel")?.classList.contains("open")) renderLabelBrowse();
+  if ($("#tagSide")?.classList.contains("open")) renderTagSide($("#tagSideInput")?.value || "");
+  renderTagManager();
+}
+function setTagProps(lid, patch){
+  const l = state.labels?.[lid]; if (!l) return;
+  pushUndo(); state.labels[lid] = {...l, ...patch}; markDirty(); afterTagChange();
+}
+function setCardTag(ids, lid, on){
+  pushUndo();
+  for (const id of ids){
+    const c = card(id); if (!c) continue;
+    const cur0 = c.labelIds || [];
+    patchCard(id, {labelIds: on ? [...new Set([...cur0, lid])] : cur0.filter(x => x !== lid)});
+  }
+  markDirty(); invalidateCardEls(); renderBoard();
+  if (tagFilter) applyTagFilter();
+}
+/* the tags inside a deleted tag move up to its parent */
+function deleteTag(lid){
+  const l = state.labels?.[lid]; if (!l) return;
+  pushUndo();
+  for (const k of tagKids(lid)) state.labels[k.id] = {...k, parentId:l.parentId || null};
+  delete state.labels[lid];
+  for (const c of Object.values(state.cards))
+    if (c.labelIds?.includes(lid)) state.cards[c.id] = {...c, labelIds:c.labelIds.filter(x => x !== lid)};
+  if (tagFilter === lid) tagFilter = null;
+  markDirty(); afterTagChange();
+}
+async function renameTag(lid){
+  const l = state.labels?.[lid]; if (!l) return;
+  const v = (await askText({title:"Rename tag", value:l.name, okLabel:"Rename"}))?.trim();
+  if (!v || v === l.name) return;
+  const clash = findTagByName(v);
+  if (clash && clash.id !== lid){ toast("There's already a tag called “" + clash.name + "”."); return; }
+  setTagProps(lid, {name:v});
+}
+/* colors already used on this board: notes, lists, board tiles and tags, then the usual set */
+function boardColors(){
+  const out = [], seen = new Set();
+  const take = v => { const c = safeCssColor(v); if (!c || isGradient(c) || !/^#[0-9a-f]{6}$/i.test(c)) return; const k = c.toLowerCase(); if (!seen.has(k)){ seen.add(k); out.push(c); } };
+  for (const id of [...(cur()?.cardIds || []), ...(cur()?.unsortedIds || [])]){
+    const c = card(id); if (!c) continue;
+    take(c.color); take(c.accent);
+    for (const t of c.labelIds || []) take(state.labels?.[t]?.color);
+  }
+  return out.slice(0, 8);
+}
+/* the color rows used by a tag's menu and the Tags manager */
+function tagColorRows(into, lid, done){
+  const l = state.labels[lid], now = String(l.color || "").toLowerCase();
+  const row = (head, colors, more) => {
+    if (!colors.length && !more) return;
+    const h = document.createElement("div"); h.className = "ctx-head"; h.textContent = head; into.appendChild(h);
+    const sw = document.createElement("div"); sw.className = "ctx-sws";
+    for (const c of colors){
+      const b = document.createElement("button"); b.type = "button"; b.style.background = c; b.title = c;
+      if (c.toLowerCase() === now) b.classList.add("on");
+      b.addEventListener("click", () => { setTagProps(lid, {color:c}); done?.(); });
+      sw.appendChild(b);
+    }
+    if (more){
+      const b = document.createElement("button"); b.type = "button"; b.className = "more"; b.textContent = "+"; b.title = "Any color";
+      b.addEventListener("click", () => { done?.(); openColorPicker({current:l.color, onPick:v => { if (v && !isGradient(v)) setTagProps(lid, {color:v}); }}); });
+      sw.appendChild(b);
+    }
+    into.appendChild(sw);
+  };
+  const fromBoard = boardColors();
+  row("From this board", fromBoard, false);
+  row("More colors", ACCENTS.filter(c => !fromBoard.some(x => x.toLowerCase() === c.toLowerCase())), true);
+}
+/* right-click a tag on a card: its color, name and options */
+function openTagChipMenu(x, y, lid, cid){
+  if (!state.labels?.[lid]) return;
+  ctx.innerHTML = "";
+  tagColorRows(ctx, lid, closeCtx);
+  const sep = document.createElement("div"); sep.style.cssText = "height:1px;background:var(--border);margin:4px 6px;"; ctx.appendChild(sep);
+  const add = (label, fn) => { const b = document.createElement("button"); ctxLabel(b, label); b.addEventListener("click", () => { closeCtx(); fn(); }); ctx.appendChild(b); };
+  add("Rename", () => renameTag(lid));
+  add("Tag options…", () => openTagOptions(lid));
+  if (cid && card(cid)) add("Remove from this card", () => setCardTag(selection.has(cid) && selection.size > 1 ? [...selection] : [cid], lid, false));
+  ctx.classList.add("open");
+  const z = uiz(), r = ctx.getBoundingClientRect();
+  ctx.style.left = clamp(x / z, 4, innerWidth / z - r.width / z - 4) + "px";
+  ctx.style.top = clamp(y / z, 4, innerHeight / z - r.height / z - 4) + "px";
+}
+/* the Tags side menu on a card's right-click: what it has, with colors, then the rest */
+function buildTagSubmenu(pop, ids, openPicker){
+  const fill = () => {
+    pop.innerHTML = "";
+    const on = new Set(ids.flatMap(id => card(id)?.labelIds || []));
+    const row = (l, checked) => {
+      const b = document.createElement("button"); b.type = "button";
+      const d = document.createElement("span"); d.className = "ctx-dot"; d.style.background = safeCssColor(l.color) || "#8A8F98";
+      const t = document.createElement("span"); t.className = "ctx-t"; t.textContent = tagPath(l);
+      b.append(d, t);
+      if (checked){ const k = document.createElement("span"); k.className = "ctx-check"; k.textContent = "✓"; b.appendChild(k); }
+      b.addEventListener("click", e => { e.stopPropagation(); setCardTag(ids, l.id, !checked); fill(); });
+      b.addEventListener("contextmenu", e => { e.preventDefault(); e.stopPropagation(); openTagChipMenu(e.clientX, e.clientY, l.id, ids.length === 1 ? ids[0] : null); });
+      pop.appendChild(b);
+    };
+    const head = text => { const h = document.createElement("div"); h.className = "ctx-head"; h.textContent = text; pop.appendChild(h); };
+    const all = tagsInOrder().map(x => x.l), mine = all.filter(l => on.has(l.id)), rest = all.filter(l => !on.has(l.id));
+    if (mine.length){ head(ids.length > 1 ? "On these" : "On this card"); for (const l of mine) row(l, true); }
+    if (rest.length){ head("Add"); for (const l of rest.slice(0, 12)) row(l, false); }
+    const plain = (label, fn) => { const b = document.createElement("button"); b.type = "button"; ctxLabel(b, label); b.addEventListener("click", () => { closeCtx(); fn(); }); pop.appendChild(b); };
+    if (rest.length > 12) plain("More tags…", openPicker);
+    plain("New tag…", openPicker);
+  };
+  fill();
+}
+/* a tag on a card: × takes it off, right-click opens its menu */
+/* the card would take the press (and the right-click with it): a press on × or a right-press on a tag stays with the tag */
+document.addEventListener("pointerdown", e => { if (e.target.closest?.(".lchip-x") || (e.button === 2 && e.target.closest?.(".card .lchip"))) e.stopPropagation(); }, true);
+document.addEventListener("click", e => {
+  const x = e.target.closest?.(".lchip-x"); if (!x) return;
+  e.stopPropagation(); e.preventDefault();
+  const cid = x.closest(".card")?.dataset.id, lid = x.closest(".lchip")?.dataset.tag;
+  if (cid && lid) setCardTag([cid], lid, false);
+}, true);
+document.addEventListener("contextmenu", e => {
+  const ch = e.target.closest?.(".card .lchip"); if (!ch) return;
+  e.preventDefault(); e.stopPropagation();
+  openTagChipMenu(e.clientX, e.clientY, ch.dataset.tag, ch.closest(".card")?.dataset.id);
+}, true);
+
+/* Settings › Tags: drag a tag onto another to put it inside; between two to
+   move it there; onto "Top level" (or "Take out") to bring it back out. */
+let tagMgrOpen = null;   /* the tag whose options are showing */
+function openTagOptions(lid){
+  if (!$("#settingsOverlay").classList.contains("open")) openSettings();
+  tagMgrOpen = lid;
+  document.querySelector('.setnav[data-sec="tags"]')?.click();
+  setTimeout(() => $('#tagMgr .tm-row[data-id="' + lid + '"]')?.scrollIntoView({block:"center"}), 30);
+}
+function renderTagManager(){
+  const box = $("#tagMgr"); if (!box || !state) return;
+  if (box.closest(".setsec")?.style.display === "none") return;
+  box.innerHTML = "";
+  const top = document.createElement("div"); top.className = "tm-top"; top.textContent = "Top level: drop a tag here to take it out of another";
+  box.appendChild(top);
+  const list = tagsInOrder();
+  if (!list.length){ const m = document.createElement("div"); m.className = "meta"; m.style.padding = "6px 8px"; m.textContent = "No tags yet. Add one below, or right-click anything and choose Tags."; box.appendChild(m); }
+  for (const {l, depth} of list){
+    const row = document.createElement("div"); row.className = "tm-row"; row.dataset.id = l.id; row.style.marginLeft = depth * 22 + "px";
+    const grip = document.createElement("span"); grip.className = "tm-grip"; grip.textContent = "⋮⋮"; grip.title = "Drag to move or nest";
+    grip.addEventListener("pointerdown", e => tagMgrDrag(e, l.id));
+    const dot = document.createElement("button"); dot.type = "button"; dot.className = "tm-dot"; dot.style.background = safeCssColor(l.color) || "#8A8F98"; dot.title = "Color";
+    dot.addEventListener("click", e => { const r = dot.getBoundingClientRect(); ctx.innerHTML = ""; tagColorRows(ctx, l.id, closeCtx); ctx.classList.add("open"); const z = uiz(), cr = ctx.getBoundingClientRect(); ctx.style.left = clamp(r.right / z + 6, 4, innerWidth / z - cr.width / z - 4) + "px"; ctx.style.top = clamp(r.top / z, 4, innerHeight / z - cr.height / z - 4) + "px"; e.stopPropagation(); });
+    const name = document.createElement("span"); name.className = "tm-name"; name.textContent = l.name; name.title = "Click to rename";
+    name.addEventListener("click", () => {
+      const inp = document.createElement("input"); inp.value = l.name; name.textContent = ""; name.appendChild(inp); inp.focus(); inp.select();
+      let done = false;
+      const commit = keep => { if (done) return; done = true; const v = inp.value.trim();
+        if (keep && v && v !== l.name){ const clash = findTagByName(v); if (clash && clash.id !== l.id) toast("There's already a tag called “" + clash.name + "”."); else return setTagProps(l.id, {name:v}); }
+        renderTagManager(); };
+      inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") commit(true); if (e.key === "Escape") commit(false); });
+      inp.addEventListener("blur", () => commit(true));
+    });
+    const count = document.createElement("span"); count.className = "tm-count"; count.textContent = labelUseCount(l.id);
+    row.append(grip, dot, name, count);
+    if (l.parentId && state.labels[l.parentId]){
+      const out = document.createElement("button"); out.type = "button"; out.className = "tm-btn"; out.textContent = "Take out"; out.title = "Make it a top-level tag";
+      out.addEventListener("click", () => moveTag(l.id, {parentId:null}));
+      row.appendChild(out);
+    }
+    const pin = document.createElement("button"); pin.type = "button"; pin.className = "tm-btn" + (l.pinned ? " on" : ""); pin.textContent = l.pinned ? "Pinned" : "Pin"; pin.title = "Pin to the top of tag lists";
+    pin.addEventListener("click", () => setTagProps(l.id, {pinned:!l.pinned}));
+    const more = document.createElement("button"); more.type = "button"; more.className = "tm-btn"; more.textContent = "⋯"; more.title = "Options";
+    more.addEventListener("click", () => { tagMgrOpen = tagMgrOpen === l.id ? null : l.id; renderTagManager(); });
+    row.append(pin, more);
+    box.appendChild(row);
+    if (tagMgrOpen === l.id){
+      const o = document.createElement("div"); o.className = "tm-opts"; o.style.marginLeft = depth * 22 + "px";
+      const sw = (label, key, invert) => {
+        const lab = document.createElement("label"); const cb = document.createElement("input"); cb.type = "checkbox";
+        cb.checked = invert ? !l[key] : !!l[key];
+        cb.addEventListener("change", () => setTagProps(l.id, {[key]: invert ? !cb.checked : cb.checked}));
+        lab.append(cb, label); o.appendChild(lab);
+      };
+      sw("Show on cards", "hidden", true);
+      sw("Color the card's border", "border");
+      sw("Pin to top of list", "pinned");
+      const del = document.createElement("button"); del.type = "button"; del.className = "tm-btn"; del.style.alignSelf = "flex-start"; del.style.color = "#D9534A"; del.textContent = "Delete tag";
+      del.addEventListener("click", async () => {
+        const n = labelUseCount(l.id);
+        if (await askConfirm({title:"Delete this tag?", message:"“" + l.name + "” will be removed from " + n + " card" + (n === 1 ? "" : "s") + ".", detail:"The cards themselves are not deleted." + (tagKids(l.id).length ? " Tags inside it move up a level." : ""), okLabel:"Delete tag", danger:true})) deleteTag(l.id);
+      });
+      o.appendChild(del);
+      box.appendChild(o);
+    }
+  }
+}
+/* where: {parentId} to put it inside a tag (null: top level), or {before|after: id} beside one */
+function moveTag(lid, where){
+  const l = state.labels?.[lid]; if (!l) return;
+  const anchor = state.labels[where.before || where.after];
+  const parentId = anchor ? (anchor.parentId && state.labels[anchor.parentId] ? anchor.parentId : null) : (where.parentId || null);
+  if (parentId && tagFamily(lid).has(parentId)) return;   /* not inside itself */
+  pushUndo();
+  const sibs = Object.values(state.labels).filter(x => x.id !== lid && (x.parentId && state.labels[x.parentId] ? x.parentId : null) === parentId).sort(tagCmp);
+  let at = sibs.length;
+  if (anchor){ at = sibs.findIndex(x => x.id === anchor.id); if (where.after) at++; }
+  sibs.splice(Math.max(0, at), 0, l);
+  sibs.forEach((x, i) => { state.labels[x.id] = {...state.labels[x.id], order:i}; });
+  state.labels[lid] = {...state.labels[lid], parentId};
+  markDirty(); afterTagChange();
+}
+function tagMgrDrag(e, lid){
+  if (e.button > 0) return;
+  e.preventDefault();
+  const box = $("#tagMgr"), src = box.querySelector('.tm-row[data-id="' + lid + '"]');
+  const ghost = document.createElement("div"); ghost.className = "tm-ghost"; ghost.textContent = state.labels[lid]?.name || "";
+  document.body.appendChild(ghost); src?.classList.add("tm-dragging");
+  let drop = null;
+  const clear = () => box.querySelectorAll(".tm-into,.tm-before,.tm-after,.tm-over").forEach(x => x.classList.remove("tm-into", "tm-before", "tm-after", "tm-over"));
+  const move = ev => {
+    const z = uiz(); ghost.style.left = ev.clientX / z + 12 + "px"; ghost.style.top = ev.clientY / z + 8 + "px";
+    clear(); drop = null;
+    const hit = document.elementFromPoint(ev.clientX, ev.clientY);
+    if (hit?.closest?.(".tm-top")){ hit.closest(".tm-top").classList.add("tm-over"); drop = {parentId:null}; return; }
+    const row = hit?.closest?.(".tm-row"); if (!row || !box.contains(row)) return;
+    const id = row.dataset.id; if (id === lid || tagFamily(lid).has(id)) return;
+    const r = row.getBoundingClientRect(), f = (ev.clientY - r.top) / r.height;
+    if (f < .28){ row.classList.add("tm-before"); drop = {before:id}; }
+    else if (f > .72){ row.classList.add("tm-after"); drop = {after:id}; }
+    else { row.classList.add("tm-into"); drop = {parentId:id}; }
+  };
+  const up = () => {
+    removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
+    ghost.remove(); clear(); src?.classList.remove("tm-dragging");
+    if (drop) moveTag(lid, drop);
+  };
+  addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+  move(e);
+}
 /* ---- this board's folder ------------------------------------------------
    A web page can't open File Explorer, so this is the next best thing: the
    folder's exact location to paste into Explorer's address bar (Win+E,
@@ -19780,7 +20197,7 @@ let searchShown = 100;
 const SEARCH_KINDS = [
   {key:"board", label:"Boards"}, {key:"todo", label:"Lists"}, {key:"sheet", label:"D&D sheets"}, {key:"card", label:"Cards"},
   {key:"link", label:"Links"}, {key:"file", label:"Files"}, {key:"doc", label:"Documents"}, {key:"table", label:"Tables"},
-  {key:"sketch", label:"Drawings"}, {key:"palette", label:"Colours"},
+  {key:"sketch", label:"Drawings"}, {key:"palette", label:"Colors"},
   {key:"note", label:"Notes", types:["note", "heading"], folded:true}, {key:"image", label:"Images", folded:true},
   {key:"comment", label:"Comments", folded:true}, {key:"other", label:"Other", folded:true}];
 const SEARCH_FOLD_KEY = "corkbork.searchFolded";
@@ -19833,7 +20250,7 @@ function searchSection(out, key, label, list, opts = {}){
   out.appendChild(h);
   if (folded) return;
   const cap = searchOpenSections.get(key) || SEARCH_PREVIEW;
-  for (const it of list.slice(0, cap)){ const r = searchItemRow(it, opts.q || ""); if (r) out.appendChild(r); }
+  for (const it of list.slice(0, cap)){ const r = searchItemRow(it, opts.q || ""); if (r){ opts.decorate?.(r, it); out.appendChild(r); } }
   if (list.length > cap){
     const more = document.createElement("button"); more.className = "search-more";
     more.textContent = cap > SEARCH_PREVIEW ? "Show 300 more (" + (list.length - cap) + " left)" : "Show all " + list.length;
@@ -19860,12 +20277,20 @@ function renderSearch(q){
       const h = document.createElement("div"); h.className = "shead"; h.textContent = "Recently viewed"; out.appendChild(h);
       for (const b of recents) out.appendChild(boardRow(b.id));
     }
+    /* b199: boards others shared with you, including ones taken off every board */
+    const shared = items.filter(it => it.kind === "board" && board(it.id)?.joined);
+    searchSection(out, "sharedme", "Shared with me", sortSearchItems(shared), {redraw, decorate:(r, it) => {
+      if (!board(it.id)?.joinedHidden) return;
+      const b = document.createElement("button"); b.type = "button"; b.className = "srow-add"; b.textContent = "Add here"; b.title = "Put it on the board you're looking at";
+      b.addEventListener("click", e => { e.stopPropagation(); placeSharedBoardHere(it.id); redraw(); });
+      r.appendChild(b);
+    }});
     for (const k of SEARCH_KINDS) searchSection(out, k.key, k.label, sortSearchItems(items.filter(it => it.kind === k.key)), {redraw});
     if (!out.children.length){ const n = document.createElement("div"); n.className = "snone"; n.textContent = "Nothing here yet."; out.appendChild(n); }
     return;
   }
   /* "#school" finds what carries the tag School, not every mention of the word */
-  const tagQ = q.startsWith("#") && q.length > 1 ? Object.values(state.labels || {}).filter(l => l.name.toLowerCase().startsWith(q.slice(1))).map(l => l.id) : null;
+  const tagQ = q.startsWith("#") && q.length > 1 ? [...new Set(Object.values(state.labels || {}).filter(l => l.name.toLowerCase().startsWith(q.slice(1))).flatMap(l => [...tagFamily(l.id)]))] : null;
   const items = searchItems();
   let hits;
   if (tagQ) hits = sortSearchItems(items.filter(it => it.labels.some(id => tagQ.includes(id))));
@@ -19903,7 +20328,7 @@ function renderTagSide(q){
   const out = $("#tagSideScroll"); if (!out) return;
   out.innerHTML = "";
   q = (q || "").trim().toLowerCase();
-  const tags = Object.values(state.labels || {}).filter(l => l?.name).sort((a, b) => searchCollator.compare(a.name, b.name));
+  const tags = tagsInOrder().map(x => x.l);
   if (!tags.length){
     const n = document.createElement("div"); n.className = "snone";
     n.textContent = "No tags yet. Right-click anything and choose Add tags.";
@@ -19912,8 +20337,9 @@ function renderTagSide(q){
   const items = searchItems();
   for (const l of tags){
     const tagMatch = !q || l.name.toLowerCase().includes(q);
-    const list = items.filter(it => it.labels.includes(l.id) && (tagMatch || it.name.toLowerCase().includes(q)));
-    searchSection(out, "tag:" + l.id, l.name, sortSearchItems(list), {dot:safeCssColor(l.color) || ACCENTS[0], redraw:() => renderTagSide($("#tagSideInput").value)});
+    const fam = tagFamily(l.id);
+    const list = items.filter(it => it.labels.some(t => fam.has(t)) && (tagMatch || it.name.toLowerCase().includes(q)));
+    searchSection(out, "tag:" + l.id, tagPath(l), sortSearchItems(list), {dot:safeCssColor(l.color) || ACCENTS[0], redraw:() => renderTagSide($("#tagSideInput").value)});
   }
   if (!out.children.length){
     const n = document.createElement("div"); n.className = "snone";
@@ -21688,7 +22114,7 @@ function buildThemeGallery(){
     chip.append(bg, ac, tx);
     const nm = document.createElement("div"); nm.className = "themename"; nm.textContent = def.name.replace(/ \(default\)$/, "");
     b.append(chip, nm);
-    if (Object.keys(themeEditsFor(id)).length){ const dot = document.createElement("span"); dot.className = "themeedited"; dot.title = "You changed this theme's colours"; b.appendChild(dot); }
+    if (Object.keys(themeEditsFor(id)).length){ const dot = document.createElement("span"); dot.className = "themeedited"; dot.title = "You changed this theme's colors"; b.appendChild(dot); }
     b.addEventListener("click", () => {
       if (nm.isContentEditable) return;
       state.settings = Object.assign({}, state.settings, { theme: id });
@@ -21735,7 +22161,7 @@ function buildThemeEditor(){
   head.append(mk("b", "", def.name.replace(/ \(default\)$/, "")), mk("span", "meta", def.saved ? "one of your themes" : "changes stay with this theme"));
   wrap.appendChild(head);
   if (def && def.wash){
-    wrap.appendChild(mk("div", "meta", def.name + " is a gradient, so its colours can't be changed one at a time. Pick a flat theme to change colours."));
+    wrap.appendChild(mk("div", "meta", def.name + " is a gradient, so its colors can't be changed one at a time. Pick a flat theme to change colors."));
     return;
   }
   const tokens = activeThemeTokens(), custom = themeEditsFor();
@@ -21762,14 +22188,14 @@ function buildThemeEditor(){
     chip.append(inp, dot, txt); row.appendChild(chip);
   }
   wrap.appendChild(row);
-  if (layered) wrap.appendChild(mk("div", "meta set-note", "Bars, cards, lines and dim text are mixed from these. Right-click a colour for the full palette."));
+  if (layered) wrap.appendChild(mk("div", "meta set-note", "Bars, cards, lines and dim text are mixed from these. Right-click a color for the full palette."));
   const acts = mk("div", "te-actions");
   const save = mk("button", "te-btn", "\uFF0B Save as a new theme"); save.id = "themeSaveNew";
-  save.title = "Keep these colours as a theme of your own, to come back to";
+  save.title = "Keep these colors as a theme of your own, to come back to";
   save.addEventListener("click", saveCurrentTheme);
   const reset = mk("button", "te-btn", "\u21BA Reset to original"); reset.id = "themeReset";
   reset.disabled = !Object.keys(custom).length;
-  reset.title = def.saved ? "Back to the colours this theme was saved with" : "Back to the colours " + def.name + " comes with";
+  reset.title = def.saved ? "Back to the colors this theme was saved with" : "Back to the colors " + def.name + " comes with";
   reset.addEventListener("click", () => resetThemeColours(id));
   acts.append(save, reset);
   wrap.appendChild(acts);
@@ -21778,7 +22204,7 @@ function buildThemeEditor(){
 function resetThemeColours(id = state.settings?.theme || DEFAULT_THEME){
   const was = themeEditsFor(id); if (!Object.keys(was).length) return;
   setThemeEditsFor(id, {}); markDirty(); applyTheme(); buildThemeGallery(); buildThemeEditor();
-  toast("Colours reset.", 5000, {label:"Undo", fn:() => { setThemeEditsFor(id, was); markDirty(); applyTheme(); buildThemeGallery(); buildThemeEditor(); }});
+  toast("Colors reset.", 5000, {label:"Undo", fn:() => { setThemeEditsFor(id, was); markDirty(); applyTheme(); buildThemeGallery(); buildThemeEditor(); }});
 }
 
 $("#uiScaleSel").addEventListener("change", e => {
@@ -23547,7 +23973,7 @@ function buildCalendarWidget(c, body){
     chips.appendChild(b);
   }
   const plus = mk("button", "cal-chip cal-manage", Object.keys(cats).length ? "\u2699" : "\uFF0B Calendars"); stop(plus);
-  plus.title = "Calendars: colours, import from Google, export";
+  plus.title = "Calendars: colors, import from Google, export";
   plus.addEventListener("click", e => { e.stopPropagation(); openCalPanel(); });
   chips.appendChild(plus);
   const occ = calOccurrences(from, to, hidden);
@@ -23878,7 +24304,7 @@ function renderCalPanel(){
     for (const r of rows) body.appendChild(r);
   };
   const swatch = (color, onPick, allowNone) => {
-    const b = mk("button", "cal-swatch"); b.style.background = color; b.title = "Colour";
+    const b = mk("button", "cal-swatch"); b.style.background = color; b.title = "Color";
     b.addEventListener("click", () => openColorPicker({current:color, allowNone:allowNone, onPick:v => { if (!v ? allowNone : !isGradient(v)) onPick(v); }}));
     return b;
   };
@@ -23974,7 +24400,7 @@ function pickDueDate(listId, itemId, anchor){
   pop.appendChild(row);
   const off = card(listId).calOn === false;
   const hint = document.createElement("div"); hint.className = "cal-hint";
-  hint.textContent = off ? "This list is hidden from the calendar." : "Dated items show on the calendar in the list's colour.";
+  hint.textContent = off ? "This list is hidden from the calendar." : "Dated items show on the calendar in the list's color.";
   pop.appendChild(hint);
   place(); inp.focus();
 }
@@ -24317,8 +24743,8 @@ function milanoteToBoardFile(data, assets = {}, known = {}){
   const report = {boards:0, cards:0, missingPictures:0, lines:0, drawings:0, comments:0, skipped:{}, kept:{}};
   /* comments arrive beside the elements; names come from the export's users list (names only) */
   const users = plainObject(data.users) ? data.users : {};
-  const CMT_COLOURS = ["#C97D74", "#3B9ED0", "#56A36F", "#8B5CF6", "#E0792D", "#C33C84", "#2F9A9A"];
-  const cmtCol = uidv => CMT_COLOURS[[...String(uidv || "")].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7) % CMT_COLOURS.length];
+  const CMT_COLORS = ["#C97D74", "#3B9ED0", "#56A36F", "#8B5CF6", "#E0792D", "#C33C84", "#2F9A9A"];
+  const cmtCol = uidv => CMT_COLORS[[...String(uidv || "")].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7) % CMT_COLORS.length];
   const threadMsgs = tid => Object.values(plainObject(data.comments) ? data.comments : {})
     .filter(m => m && m.threadId === tid).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
     .map(m => ({id:"m" + (m._id || uid("m")), who:String(users[m.userId] || "Someone").slice(0, 40), col:cmtCol(m.userId), at:Number(m.createdAt) || t,
@@ -25423,12 +25849,12 @@ function buildMePicker(box){
   const sw = document.createElement("div"); sw.className = "me-swatches";
   for (const col of ME_COLORS){
     const b = document.createElement("button");
-    b.type = "button"; b.className = "me-swatch"; b.dataset.color = col; b.style.background = col; b.title = "Use this colour";
+    b.type = "button"; b.className = "me-swatch"; b.dataset.color = col; b.style.background = col; b.title = "Use this color";
     b.addEventListener("click", () => setMe({color:col}));
     sw.appendChild(b);
   }
   const custom = document.createElement("input");
-  custom.type = "color"; custom.className = "me-custom"; custom.title = "Any colour";
+  custom.type = "color"; custom.className = "me-custom"; custom.title = "Any color";
   custom.addEventListener("change", () => setMe({color:custom.value.toLowerCase()}));
   sw.appendChild(custom);
   box.append(input, sw);
@@ -29410,10 +29836,10 @@ function seHome(page, sh){
       b.addEventListener("click", () => set(hex));
       row.appendChild(b);
     }
-    const more = bzEl("button", "bz-btn", "More colours\u2026");
+    const more = bzEl("button", "bz-btn", "More colors\u2026");
     if (!list.some(h => h.toUpperCase() === cur)){ const mine = bzEl("span", "se-sw on"); mine.style.background = cur; mine.title = cur; more.prepend(mine); }
     more.addEventListener("click", () => openColorPicker({current:sh[key] || def, onPick:v => {
-      if (!/^#[0-9a-f]{6}$/i.test(v || "")){ toast("Pick a plain colour (not a gradient)."); return; }
+      if (!/^#[0-9a-f]{6}$/i.test(v || "")){ toast("Pick a plain color (not a gradient)."); return; }
       set(v);
     }}));
     row.appendChild(more);
@@ -31726,6 +32152,7 @@ function syncRepairWorkspace(ws, openedBefore=new Set()){
   const opened = new Set(Object.values(cards).filter(c => c.type === "board" && !c.shortcut).map(c => c.boardId));
   for (const b of Object.values(boards)){
     if (b.parentId == null || opened.has(b.id) || !openedBefore.has(b.id)) continue;
+    if (b.joined){ b.joinedHidden = true; b.parentId = ws.rootBoardId; continue; }   /* b199: Shared with me */
     const cid = "c_restored_" + b.id;
     cards[cid] = {id:cid, type:"board", boardId:b.id, title:b.title || "Board", x:0, y:0, w:150, h:150, z:0,
       createdAt:Date.now(), updatedAt:Date.now()};
@@ -31751,7 +32178,7 @@ function syncRepairWorkspace(ws, openedBefore=new Set()){
 function syncReconcileRoots(ws){
   const boards = ws.boards || {}, cards = ws.cards || {};
   const pointed = new Set(Object.values(cards).filter(c => c?.type === "board" && c.boardId).map(c => c.boardId));
-  const roots = Object.values(boards).filter(b => b && b.id !== "b_trash" && b.parentId == null &&
+  const roots = Object.values(boards).filter(b => b && b.id !== "b_trash" && !b.joined && b.parentId == null &&
     (b.id === ws.rootBoardId || !pointed.has(b.id))).map(b => b.id);
   if (roots.length < 2 && boards[ws.rootBoardId]) return 0;
   if (!roots.length) return 0;
@@ -32908,7 +33335,7 @@ if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
    Live: dragging a card or typing in a note sends throwaway "live" updates
    ten times a second, which others draw at once; the finished edit is then
    saved as usual. */
-const SHARE_LOCAL_BOARD_FIELDS = ["viewport", "share", "shareEnd", "joined", "private", "lastViewedAt"];
+const SHARE_LOCAL_BOARD_FIELDS = ["viewport", "share", "shareEnd", "joined", "joinedHidden", "private", "lastViewedAt"];
 const SHARE_LOCAL_CARD_FIELDS = ["archiveRef", "driveRef"];
 const SHARE_ASSET_MAX = 40 * 1024 * 1024;
 const SHARE_KEY_RE = /^(?:[cbl]:[A-Za-z0-9_.:-]{1,100}|m:root)$/;
@@ -33823,7 +34250,7 @@ async function shareWaitIdle(s, ms){
   throw new Error("the shared board is taking a long time to upload; it keeps going in the background");
 }
 /* open a share link: the board arrives as a new board card where you're looking */
-async function joinSharedBoard(link, {quiet=false, cardId=null, parent=null, at=null}={}){
+async function joinSharedBoard(link, {quiet=false, cardId=null, parent=null, at=null, hidden=false}={}){
   const p = typeof link === "string" ? shareParseLink(link) : link;
   if (!p) throw new Error("That isn’t a CORKBORK share link.");
   /* already here: just open it */
@@ -33846,8 +34273,18 @@ async function joinSharedBoard(link, {quiet=false, cardId=null, parent=null, at=
        put back where the board was first opened, which pulled it out of
        albums and columns on every device. */
     const keepAt = cardId && state.cards[cardId] ? findCardBoard(cardId) : null;
+    /* b199: removed from its board on another device: it opens here without a tile, in Shared with me */
+    if (hidden && !keepAt){
+      root.parentId = state.rootBoardId; root.joinedHidden = true;
+      const left = {...(state.settings?.sharedLeft || {})}; delete left[p.room];
+      state.settings = Object.assign({}, state.settings, {sharedLeft:left});
+      SAFE_STORE.set("cb_joinedHere", JSON.stringify([...new Set([...shareJoinedHere(), p.room])]));
+      s.joining = false; markDirty(); renderAll();
+      if (!shareIsHolder){ await saveNow(); shareCloseSession(s); }
+      return root.id;
+    }
     const placeIn = keepAt || parentId;
-    root.parentId = placeIn;
+    root.parentId = placeIn; delete root.joinedHidden;
     const look = s.meta?.look || {};
     const sz = defaultSize("board"), centre = at || viewCenterWorld(), t = now();
     const id = cardId && !state.cards[cardId] ? cardId : (cardId && syncIsLockedCard(state.cards[cardId]) ? cardId : uid("c"));
@@ -33862,7 +34299,8 @@ async function joinSharedBoard(link, {quiet=false, cardId=null, parent=null, at=
       for (const b of Object.values(state.boards)){ b.cardIds = (b.cardIds || []).filter(x => x !== id || b === home); b.unsortedIds = (b.unsortedIds || []).filter(x => x !== id); }
       if (!home.cardIds.includes(id)) home.cardIds.push(id);
     }
-    state.settings = Object.assign({}, state.settings, {sharedJoins:{...(state.settings?.sharedJoins || {}), [p.room]:{token:p.token, key:p.key, title:root.title || "", cardId:id, parent:placeIn, at:Date.now()}}});
+    const left = {...(state.settings?.sharedLeft || {})}; delete left[p.room];
+    state.settings = Object.assign({}, state.settings, {sharedLeft:left, sharedJoins:{...(state.settings?.sharedJoins || {}), [p.room]:{token:p.token, key:p.key, title:root.title || "", cardId:id, parent:placeIn, at:Date.now()}}});
     SAFE_STORE.set("cb_joinedHere", JSON.stringify([...new Set([...shareJoinedHere(), p.room])]));
     s.joining = false;
     markDirty(); renderAll();
@@ -33874,6 +34312,30 @@ async function joinSharedBoard(link, {quiet=false, cardId=null, parent=null, at=
     shareCloseSession(s, true);
     throw e;
   }
+}
+/* b199: take a shared-with-you board's tile off its board; the board stays, in Search › Shared with me */
+function hideSharedTile(cid){
+  const c = card(cid), b = c && board(c.boardId); if (!b?.joined) return;
+  detachEverywhere([cid]); delete state.cards[cid];
+  b.parentId = state.rootBoardId; b.joinedHidden = true;
+  const joins = {...(state.settings?.sharedJoins || {})};
+  if (joins[b.joined.room]) joins[b.joined.room] = {...joins[b.joined.room], hidden:true, cardId:null};
+  state.settings = Object.assign({}, state.settings, {sharedJoins:joins});
+}
+/* put a shared-with-you board back on the board you're looking at */
+function placeSharedBoardHere(bid){
+  const b = board(bid); if (!b?.joined) return;
+  const home = shareSessionForBoard(currentBoardId) || currentBoardId === TRASH_ID ? board(state.rootBoardId) : cur();
+  pushUndo();
+  const sz = defaultSize("board"), centre = viewCenterWorld(), t = now(), id = uid("c");
+  state.cards[id] = scrubCard({id, type:"board", boardId:bid, shortcut:false, title:b.title || "Shared board",
+    x:Math.round(centre.x - sz.w / 2), y:Math.round(centre.y - sz.h / 2), w:sz.w, h:sz.h, z:maxZ() + 1, createdAt:t, updatedAt:t});
+  home.cardIds.push(id); b.parentId = home.id; delete b.joinedHidden;
+  const joins = {...(state.settings?.sharedJoins || {})};
+  if (joins[b.joined.room]) joins[b.joined.room] = {...joins[b.joined.room], hidden:false, cardId:id, parent:home.id};
+  state.settings = Object.assign({}, state.settings, {sharedJoins:joins});
+  markDirty(); renderAll(); setSelection([id]);
+  toast("\u201c" + (b.title || "Shared board") + "\u201d is on this board again.");
 }
 function shareJoinedHere(){ try { return JSON.parse(SAFE_STORE.get("cb_joinedHere") || "[]"); } catch (_) { return []; } }
 /* remove a guest's copy: the board, everything in it, its tile, and the remembered link */
@@ -33891,7 +34353,9 @@ function shareRemoveCopy(s, message){
     if (!state.boards[currentBoardId]) currentBoardId = state.rootBoardId;
   }
   const joins = {...(state.settings?.sharedJoins || {})}; delete joins[s.room];
-  state.settings = Object.assign({}, state.settings, {sharedJoins:joins});
+  /* b199: your other devices remove their copy too */
+  const left = {...(state.settings?.sharedLeft || {}), [s.room]:Date.now()};
+  state.settings = Object.assign({}, state.settings, {sharedJoins:joins, sharedLeft:left});
   SAFE_STORE.set("cb_joinedHere", JSON.stringify(shareJoinedHere().filter(r => r !== s.room)));
   shareCloseSession(s, true);
   markDirty(); renderAll();
@@ -33907,9 +34371,9 @@ async function leaveSharedBoard(boardId){
   if (!ok) return;
   shareRemoveCopy(s || {room:b.joined.room, rootId:boardId, ws:null}, "Left the shared board.");
 }
-async function stopSharing(boardId){
+async function stopSharing(boardId, {ask = true} = {}){
   const b = board(boardId); if (!b?.share) return;
-  const ok = await askConfirm({title:"Stop sharing “" + (b.title || "board") + "”?",
+  const ok = !ask || await askConfirm({title:"Stop sharing “" + (b.title || "board") + "”?",
     message:"Everyone else loses it at once, and the copy on the server is deleted. Your board stays here, as it is now.",
     okLabel:"Stop sharing", danger:true});
   if (!ok) return false;
@@ -33953,6 +34417,10 @@ async function shareReconcile(){
       if (b.share?.room){
         rooms.add(b.share.room);
         if (!shareSessions.has(b.share.room)) await shareOpenSession({room:b.share.room, token:b.share.owner, key:b.share.key, rootId:b.id, owner:true});
+      } else if (b.joined?.room && state.settings?.sharedLeft?.[b.joined.room]){
+        /* left on another of your devices */
+        shareRemoveCopy(shareSessions.get(b.joined.room) || {room:b.joined.room, rootId:b.id, ws:null});
+        continue;
       } else if (b.joined?.room){
         rooms.add(b.joined.room);
         if (!shareSessions.has(b.joined.room)) await shareOpenSession({room:b.joined.room, token:b.joined.token, key:b.joined.key, rootId:b.id});
@@ -33972,7 +34440,7 @@ async function shareReconcile(){
     }
     const joins = state.settings?.sharedJoins || {}, here = new Set(shareJoinedHere());
     for (const [room, j] of Object.entries(joins)){
-      if (rooms.has(room) || shareSessions.has(room)) continue;
+      if (rooms.has(room) || shareSessions.has(room) || state.settings?.sharedLeft?.[room]) continue;
       if (here.has(room)){
         /* deleted on this device: forget the link everywhere */
         const next = {...joins}; delete next[room];
@@ -33982,7 +34450,7 @@ async function shareReconcile(){
       }
       if (!shareServerUrl() || navigator.onLine === false) continue;
       /* opened on another of your devices: open it here too */
-      try { await joinSharedBoard({room, token:j.token, key:j.key}, {quiet:true, cardId:j.cardId, parent:j.parent}); }
+      try { await joinSharedBoard({room, token:j.token, key:j.key}, {quiet:true, cardId:j.cardId, parent:j.parent, hidden:!!j.hidden}); }
       catch (e){ console.warn("Couldn't open a shared board from your other device:", e); }
     }
   } finally { shareReconcileBusy = false; shareUpdateBar(); }
@@ -34020,7 +34488,7 @@ async function openShareDialog(boardId){
         row("Edit link", shareLink(root.share.room, root.share.edit, root.share.key), [["Copy", () => copy(shareLink(root.share.room, root.share.edit, root.share.key)), "primary"], ["New link", replace("edit")]]);
         row("View link", shareLink(root.share.room, root.share.view, root.share.key), [["Copy", () => copy(shareLink(root.share.room, root.share.view, root.share.key))], ["New link", replace("view")]]);
         msg("Anyone with a link can open this board; changes show up for everyone in about a second. It stays in your Google Drive. The server keeps an encrypted copy it can\u2019t read.");
-        if (!meName()) msg("Tip: set your name and colour in Settings \u203a Appearance, so people see who is editing.");
+        if (!meName()) msg("Tip: set your name and color in Settings \u203a Appearance, so people see who is editing.");
         status();
       } else if (guest){
         msg((live?.role === "view" ? "You can look at this board but not change it. " : "Changes you make show up for everyone in about a second. ") + "It isn\u2019t saved to your Google Drive: it stays with its owner, and this device keeps a copy so it opens offline.");
@@ -34413,6 +34881,17 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b199", [
+    "Tags can sit inside other tags. Filtering a tag includes the ones inside it.",
+    "Right-click › Tags: tick tags on or off, with their colors.",
+    "Right-click a tag: color (from this board or any), rename, options, remove.",
+    "Hover a tag on a card for \u00d7 to remove it.",
+    "Settings \u203a Tags: drag to nest, unnest and reorder; pin, hide on cards, color card borders.",
+    "Naming a board lists boards you may already have.",
+    "Removing a board shared with you keeps it in Search \u203a Shared with me. Leave removes it everywhere.",
+    "Deleting a board you shared stops sharing for everyone.",
+    "American spelling: color.",
+  ]],
   ["b198", [
     "Fixed: boards shared with you jumped out of the album you put them in.",
   ]],
@@ -34446,23 +34925,6 @@ const PATCH_NOTES = [
   ]],
   ["b190", [
     "Fixed: Android app\u2019s top bar sat under the camera and status icons.",
-  ]],
-  ["b189", [
-    "Android app: home-screen widgets for to-dos, Today, next up and boards.",
-    "Android: tick items from the widget. Quick note widget sends to Home \u203a Unsorted.",
-    "Android: sign in through Chrome.",
-  ]],
-  ["b188", [
-    "Phones and tablets load only the open board\u2019s pictures, and don\u2019t pre-download every original.",
-  ]],
-  ["b187", [
-    "New app icon (the CORKBORK raven) for phones and tablets.",
-    "D&D backgrounds show their description (imported ones: import again).",
-    "Freezes of 4+ seconds are noted in the bug list.",
-  ]],
-  ["b186", [
-    "Fixed: dragging out of a column could freeze it.",
-    "Touch: tap or hold a toolbar group to see its tools.",
   ]],
 ];
 function renderPatchNotes(){
