@@ -239,6 +239,8 @@ body.narrow-nav #crumbs button, body.narrow-nav #cpCrumbs button{max-width:160px
 #barCentre.crowded{visibility:hidden;}
 /* narrow windows: fold buttons into ••• instead of letting them fall off */
 #topbar .bar-folded{display:none !important;}
+/* U-061: no double-tap zoom on the chrome, without cancelling quick taps */
+#topbar, #rail{touch-action:manipulation;}
 #topbar.squeezed .barsep, #topbar.squeezed #buildStamp, #topbar.squeezed #wordmark{display:none;}
 #topbar.tight #cloudChip .cc-text{display:none;}
 #barMoreWrap{position:relative; flex:none;}
@@ -5533,7 +5535,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b195";
+window.BUILD = "b196";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -10051,6 +10053,7 @@ function openBoard(id){
   if (typeof noteFullId !== "undefined" && noteFullId) closeNoteFull();   /* the top bar stays usable over a document */
   currentBoardId = id;
   board(id).lastViewedAt = now();
+  countBoardOpen(id);
   selection.clear();
   markDirty();
   renderAll();
@@ -17535,16 +17538,10 @@ let pinchGesture = false;
     gestureScale = e.scale;
   }, { passive:false });
   addEventListener("gestureend", e => { e.preventDefault(); pinchGesture = false; }, { passive:false });
-  /* iPad: a double-tap on the chrome zooms the page. Restricted to the top
-     bar and rail on purpose — cancelling this over the canvas would also
-     kill double-tap-to-open on cards. */
-  let lastTouchEnd = 0;
-  addEventListener("touchend", e => {
-    if (!e.target.closest || !e.target.closest("#topbar, #rail")) return;
-    const now = Date.now();
-    if (now - lastTouchEnd < 320) e.preventDefault();
-    lastTouchEnd = now;
-  }, { passive:false });
+  /* iPad: a double-tap on the chrome zooms the page. That is stopped with
+     touch-action:manipulation on the top bar and rail (CSS). U-061: it used to
+     be stopped by cancelling any second tap within 0.32 s there, which also
+     swallowed quick taps on two different buttons. */
 })();
 
 /* iPad: tapping the board does not take focus away from the last text box,
@@ -31805,8 +31802,28 @@ function authWorkerUrl(){
 const SYNC = {
   get clientId(){ return SAFE_STORE.get("cb_clientId") || ""; },
   set clientId(v){ v ? SAFE_STORE.set("cb_clientId", v) : SAFE_STORE.del("cb_clientId"); },
-  token: null, tokenExp: 0, status: "off", lastError: "", detail: "", progress: null, lastSync: 0, layout: null
+  token: null, tokenExp: 0, status: "off", lastError: "", detail: "", progress: null, lastSync: 0, layout: null,
+  stage: "", stageAt: 0, slow: false, slowWarned: false, alerted: ""
 };
+/* U-060: the step sync is on right now. It shows in the chip's tip and the
+   sync menu, and a step that goes quiet too long is called out, so
+   "Connecting…" never sits there unexplained. */
+function syncStage(text){
+  SYNC.stage = text || ""; SYNC.stageAt = text ? Date.now() : 0; SYNC.slowWarned = false;
+  if (SYNC.slow){ SYNC.slow = false; }
+  refreshSyncUI();
+}
+/* U-060: a request to Google or the sign-in helper that never answered used
+   to hang sync for good. Each now gives up after a while (until its answer
+   starts arriving; a long download is watched separately). */
+async function fetchWithin(url, opts = {}, ms = 90000){
+  const wait = window.__fetchTimeoutMs ?? ms, ac = new AbortController(), t = setTimeout(() => ac.abort(), wait);
+  try { return await fetch(url, {...opts, signal:ac.signal}); }
+  catch (e){
+    if (!ac.signal.aborted) throw e;
+    const err = new Error(new URL(url, location.href).host + " didn't answer for " + Math.round(wait / 1000) + " s"); err.timeout = true; throw err;
+  } finally { clearTimeout(t); }
+}
 function loadGIS(){
   return new Promise((res, rej) => {
     if (window.google?.accounts?.oauth2) return res();
@@ -31836,7 +31853,7 @@ function storeToken(token, expiresIn){
   return token;
 }
 async function workerCall(path, body){
-  const r = await fetch(authWorkerUrl() + path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  const r = await fetchWithin(authWorkerUrl() + path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)}, 30000);
   const j = await r.json().catch(() => ({}));
   if (!r.ok){ const e = new Error(j.error || "sign-in helper error " + r.status); e.status = r.status; e.code = j.error; throw e; }
   return j;
@@ -31861,6 +31878,7 @@ function workerSignIn(){
       login_hint: SAFE_STORE.get("cb_hint") || undefined,
       callback: async r => {
         if (!r.code){ rej(new Error(r.error || "Google didn't grant access.")); return; }
+        syncStage("Finishing the Google sign-in…");
         try {
           const j = await workerCall("/exchange", {code:r.code});
           if (j.refresh_token) SAFE_STORE.set("cb_refresh", j.refresh_token);
@@ -31869,11 +31887,16 @@ function workerSignIn(){
           res(SYNC.token);
         } catch (e){ rej(e); }
       },
-      error_callback: e => rej(new Error(e.type || "Sign-in was closed."))
+      error_callback: e => rej(new Error(signInErrorText(e)))
     });
     /* "consent" makes Google issue the refresh pass even if access was granted before */
     cc.requestCode({prompt: SAFE_STORE.get("cb_refresh") ? "" : "consent"});
   });
+}
+function signInErrorText(e){
+  return e?.type === "popup_failed_to_open" ? "the browser blocked Google's sign-in window. Allow pop-ups for this site, then try again"
+    : e?.type === "popup_closed" ? "Google's sign-in window was closed before it finished"
+    : e?.type || "sign-in was closed";
 }
 async function getToken(interactive){
   if (!SYNC.token) rememberedToken();
@@ -31881,10 +31904,13 @@ async function getToken(interactive){
   if (tokenRequest) return tokenRequest;
   tokenRequest = (async () => {
     if (authWorkerUrl()){
+      if (SAFE_STORE.get("cb_refresh")) syncStage("Renewing the Google sign-in…");
       const silent = await workerRefresh();
       if (silent) return silent;
       if (ANDROID) return androidSignIn();   /* b189: in the Android app, sign in through Chrome */
+      syncStage("Loading Google sign-in…");
       await loadGIS();
+      syncStage("Waiting for Google's sign-in window. If none opened, allow pop-ups for this site and try again.");
       try { return await workerSignIn(); }
       catch (e){ if (!(e.status >= 500)) throw e; }   /* helper broken: fall back to hourly sign-in */
     }
@@ -31904,12 +31930,15 @@ async function getToken(interactive){
             res(SYNC.token);
           } else rej(new Error(t.error || "Google didn't grant access."));
         },
-        error_callback: e => rej(new Error(e.type || "Sign-in was closed."))
+        error_callback: e => rej(new Error(signInErrorText(e)))
       });
       tc.requestAccessToken({ prompt: interactive ? "" : "none" });
     });
   })();
-  try { return await tokenRequest; } finally { tokenRequest = null; }
+  try { return await tokenRequest; } finally {
+    tokenRequest = null;
+    if (SYNC.status !== "syncing" && /sign-in/i.test(SYNC.stage)) syncStage("");   /* not left on the chip once done */
+  }
 }
 async function rememberAccountHint(){
   try {
@@ -31947,7 +31976,12 @@ const DRIVE_RETRY_MS = [1000, 2000, 4000, 8000, 16000];
 async function driveFetch(path, opts = {}){
   for (let attempt = 0; ; attempt++){
     const t = await getToken(false);
-    const r = await fetch(DRIVE_API + path, {...opts, headers:{...(opts.headers || {}), Authorization:"Bearer " + t}});
+    let r;
+    try { r = await fetchWithin(DRIVE_API + path, {...opts, headers:{...(opts.headers || {}), Authorization:"Bearer " + t}}, path.startsWith("/upload") ? 300000 : 90000); }
+    catch (e){
+      if (!e.timeout || attempt >= DRIVE_RETRY_MS.length) throw e.timeout ? new Error("Google Drive " + e.message.replace(/^\S+ /, "")) : e;
+      continue;   /* no answer: ask again */
+    }
     if (r.status === 401){ SYNC.token = null; SAFE_STORE.del("cb_token"); throw new Error("Google needs a fresh sign-in."); }
     if (r.ok) return r;
     let err = null; try { err = (await r.json())?.error || null; } catch (_) {}
@@ -32008,7 +32042,7 @@ async function driveUploadBlob(meta, blob, onProgress){
   let at = 0;
   while (at < blob.size){
     const end = Math.min(blob.size, at + DRIVE_CHUNK);
-    const r = await fetch(session, {method:"PUT", headers:{"Content-Range":`bytes ${at}-${end - 1}/${blob.size}`}, body:blob.slice(at, end)});
+    const r = await fetchWithin(session, {method:"PUT", headers:{"Content-Range":`bytes ${at}-${end - 1}/${blob.size}`}, body:blob.slice(at, end)}, 300000);
     if (r.status === 308){ const range = r.headers.get("Range"); at = range ? Number(range.split("-")[1]) + 1 : end; onProgress?.(at / blob.size); continue; }
     if (!r.ok) throw new Error("Drive upload stopped (" + r.status + ").");
     return r.json();
@@ -32066,7 +32100,34 @@ async function driveAssetLookup(ids, folder){
   for (const id of ids){ const f = await driveFind("asset:" + id, folder); if (f) found.set(id, f.id); }
   return found;
 }
+/* U-060: the boards file can be tens of MB; it now shows how far along it
+   is, and a download that stops sending for a minute is given up on */
+async function readWithProgress(r, what){
+  const reader = r.body?.getReader?.();
+  if (!reader) return r.text();
+  const total = Number(r.headers.get("Content-Length")) || 0, dec = new TextDecoder(), parts = [], mb = n => (n / 1048576).toFixed(1);
+  let got = 0, shown = 0;
+  try {
+    for (;;){
+      let timer;
+      const stalled = new Promise((_, rej) => { timer = setTimeout(() => rej(new Error("Google Drive stopped sending for " + Math.round((window.__fetchTimeoutMs ?? 60000) / 1000) + " s")), window.__fetchTimeoutMs ?? 60000); });
+      let step; try { step = await Promise.race([reader.read(), stalled]); } finally { clearTimeout(timer); }
+      if (step.done) break;
+      got += step.value.length; parts.push(dec.decode(step.value, {stream:true})); SYNC.stageAt = Date.now();
+      if (Date.now() - shown > 250){
+        shown = Date.now();
+        SYNC.progress = total ? Math.min(99, Math.floor(got / total * 100)) : null;
+        SYNC.detail = what + ": " + mb(got) + (total ? " of " + mb(total) : "") + " MB";
+        refreshSyncUI();
+      }
+    }
+  } catch (e){ try { reader.cancel(); } catch (_) {} throw e; }
+  finally { SYNC.progress = null; SYNC.detail = ""; }
+  parts.push(dec.decode());
+  return parts.join("");
+}
 function syncProgress(verb, done, total){
+  SYNC.stageAt = Date.now();   /* moving along: not stuck */
   if (total < 2){ SYNC.progress = null; SYNC.detail = ""; }
   else {
     SYNC.progress = Math.floor(done / total * 100);
@@ -32244,7 +32305,8 @@ async function driveOriginalBlob(ref, quiet=false){
 }
 
 async function readRemoteCatalogue(fileId){
-  const text = await (await driveFetch(`/drive/v3/files/${fileId}?alt=media`)).text();
+  syncStage("Downloading your boards from Drive…");
+  const text = await readWithProgress(await driveFetch(`/drive/v3/files/${fileId}?alt=media`), "Downloading your boards from Drive");
   let remote; try { remote = JSON.parse(text); } catch (_) { throw new Error("Drive's copy is not readable."); }
   const integrity = validateWorkspace(remote);
   if (!integrity.ok) throw new Error("Drive's copy failed its integrity check: " + integrity.errors[0]);
@@ -32381,7 +32443,11 @@ function requestCloudSync(){
   syncRunning = (async () => {
     let result = false;
     /* one tab talks to Drive at a time; the others wait their turn */
-    do { syncAgain = false; result = await withLock("corkbork-cloud", cloudSyncOnce); } while (syncAgain && result);
+    do {
+      syncAgain = false;
+      if (SYNC.status !== "syncing") syncStage("Waiting for another CORKBORK tab or window to finish syncing…");
+      result = await withLock("corkbork-cloud", cloudSyncOnce);
+    } while (syncAgain && result);
     return result;
   })();
   return syncRunning.finally(() => { syncRunning = null; });
@@ -32435,38 +32501,51 @@ async function syncSpellLibrary(layout){
    stops after the one small lookup; a full pass still runs every 10 minutes. */
 let syncedState = null, syncedModified = null, syncedAt = 0;
 async function cloudSyncOnce(){
-  if (tabPaused || workspaceLoadFailure || !validateWorkspace(state).ok) return false;
+  /* U-060: these used to stop sync without a word, leaving "Connecting…" up */
+  const blocked = tabPaused ? "another tab or window has an older CORKBORK open. Close or refresh it"
+    : workspaceLoadFailure ? "this device's copy couldn't be opened. Restore or import a copy first"
+    : (() => { const v = validateWorkspace(state); return v.ok ? "" : "this device's copy failed its check (" + v.errors[0] + ")"; })();
+  if (blocked){ SYNC.status = "error"; SYNC.lastError = blocked; syncStage(""); tabShareSync(); return false; }
   if (navigator.onLine === false){ SYNC.status = "offline"; SYNC.pending = false; refreshSyncUI(); return false; }
   try {
     SYNC.status = "syncing"; SYNC.pending = false; refreshSyncUI(); tabShareSync();
     /* start from everything every tab has saved */
+    syncStage("Reading what this device saved…");
     await withSaveLock(() => tabAbsorbLocked());
     const startState = state, startModified = editCount;
+    syncStage("Finding the CORKBORK folder in your Google Drive…");
     const layout = await driveLayout();
     const meta = await syncMeta();
     await downloadAssetsComing(meta);   /* U-058: a pull cut short last time */
     let base = await idbGetRaw(SYNC_BASE_KEY) || null;
+    syncStage("Checking Drive for changes…");
     let file = await driveFind("catalogue", layout.root);
     let readRev = file?.headRevisionId || "";
     /* Another device changed something. Don't swap the workspace out from
-       under a drag, an open editor or an open card page; try again shortly. */
+       under a drag, an open editor or an open card page; try again shortly.
+       U-060: it says so, instead of claiming "Synced". */
     if (file && readRev !== meta.rev && syncUserBusy()){
       setTimeout(requestCloudSync, 4000);
-      SYNC.status = "ok"; refreshSyncUI(); return true;
+      SYNC.status = "ok"; SYNC.pending = true;
+      syncStage("Drive has changes. They come in when you close the open window or finish editing.");
+      SYNC.stageAt = 0; tabShareSync(); return true;
     }
     if (file && readRev === meta.rev && syncedState === startState && syncedModified === startModified && Date.now() - syncedAt < 10 * 60 * 1000){
       await syncSpellLibrary(layout);   /* another device may have changed it */
       SYNC.status = "ok"; SYNC.lastError = ""; SYNC.lastSync = Date.now();
-      refreshSyncUI(); tabShareSync(); return true;
+      syncStage(""); tabShareSync(); return true;
     }
     if (file && readRev !== meta.rev){
       const remote = await readRemoteCatalogue(file.id);
+      syncStage("Bringing Drive's boards onto this device…");
       await mergeRemoteCatalogue(base, remote, meta);
       base = remote;
     }
     let readBase = base, purged = false;
+    syncStage("Sending new files to Drive…");
     await uploadLibraryPending();
     await uploadOriginals();
+    syncStage("Saving your boards to Drive…");
     for (let attempt = 0; attempt < 3; attempt++){
       const catalogue = await cloudCatalogue(base);
       if (await purgePrivateFromDrive(catalogue, meta)) purged = true;
@@ -32504,8 +32583,11 @@ async function cloudSyncOnce(){
     setTimeout(async () => { if (!await mirrorCloudFilesToArchive()) keepOriginalsOffline(); }, 0);
     syncedState = startState; syncedModified = startModified; syncedAt = Date.now();
     SYNC.status = "ok"; SYNC.lastError = ""; SYNC.lastSync = Date.now();
-    refreshSyncUI(); tabShareSync(); return true;
+    syncStage(""); tabShareSync(); return true;
   } catch (e){
+    /* the step it failed on goes into the message, so a report says where */
+    if (SYNC.stage && !e.syncStageNoted){ try { e.message += " — while: " + SYNC.stage.replace(/…$/, ""); e.syncStageNoted = true; } catch (_) {} }
+    SYNC.stage = ""; SYNC.stageAt = 0; SYNC.slow = false;
     SYNC.status = syncLooksOffline(e) ? "offline" : SYNC.token ? "error" : "reconnect";
     SYNC.lastError = e.message; SYNC.detail = ""; SYNC.progress = null;
     refreshSyncUI(); tabShareSync(); return false;
@@ -32543,14 +32625,23 @@ function updateCloudChip(){
     st = SYNC.status === "syncing" ? "syncing" : SYNC.pending ? "pending" : SYNC.status;
     const t = SYNC.lastSync ? new Date(SYNC.lastSync).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"}) : "";
     ({
-      syncing:  () => { text = SYNC.progress != null ? "Syncing " + SYNC.progress + "%" : "Syncing…"; tip = SYNC.detail || "Sending changes to Google Drive."; },
-      pending:  () => { text = "Saved · syncing soon"; tip = "Saved on this device. Sending to Drive in a moment."; },
+      syncing:  () => { text = SYNC.progress != null ? "Syncing " + SYNC.progress + "%" : "Syncing…"; tip = SYNC.detail || SYNC.stage || "Sending changes to Google Drive."; },
+      pending:  () => { text = "Saved · syncing soon"; tip = SYNC.stage || "Saved on this device. Sending to Drive in a moment."; },
       ok:       () => { text = t ? "Synced " + t : "Synced"; tip = "Everything is saved on this device and in Google Drive."; },
       offline:  () => { text = "Offline · saved here"; tip = "No internet. Everything is saved on this device and will sync when you're back online."; },
       reconnect:() => { text = "Sign in to sync"; tip = "Saved on this device. Google needs a fresh sign-in — click, then Sync now."; },
       error:    () => { text = "Sync problem"; tip = "Saved on this device, but Drive sync failed: " + (SYNC.lastError || "unknown error"); },
-      off:      () => { st = "pending"; text = "Connecting…"; tip = "Starting Google Drive sync."; }
+      off:      () => { st = "pending"; text = "Connecting…"; tip = SYNC.stage || "Starting Google Drive sync."; }
     }[st] || (() => { st = "ok"; text = "Synced"; }))();
+    /* U-060: a step that has gone quiet, or changes that haven't reached Drive in a long while */
+    if (SYNC.slow && (SYNC.status === "syncing" || SYNC.status === "off")){
+      const mins = Math.max(1, Math.round((Date.now() - SYNC.stageAt) / 60000));
+      st = "reconnect"; text = "Sync is stuck?";
+      tip = "No progress for " + mins + " min on: " + (SYNC.stage || "starting sync").replace(/…$/, "") + ". Your work is saved on this device. Try Sync now, or reload the page.";
+    } else if (SYNC.pending && SYNC.status !== "syncing" && SYNC.lastSync && Date.now() - SYNC.lastSync > 15 * 60000 && navigator.onLine !== false){
+      st = "reconnect"; text = "Not synced since " + t;
+      tip = "Saved on this device, but not sent to Drive since " + t + ". " + (SYNC.stage || "Try Sync now.");
+    }
   }
   chip.dataset.state = st;
   if (chip.querySelector(".cc-text").textContent !== text) queueFitTopbar();
@@ -32558,7 +32649,31 @@ function updateCloudChip(){
   chip.dataset.tip = tip;
   chip.title = tip + " Click for sync and backups.";
   if ($("#cloudMenu")?.classList.contains("open")) $("#cloudMenuStatus").textContent = tip;
+  syncAlert(st);
 }
+/* U-060: a sync problem gets a message once, not only a red dot */
+function syncAlert(st){
+  if (!SYNC.clientId || !syncAvailable()) return;
+  if (st === "ok" || st === "syncing"){ if (SYNC.status === "ok") SYNC.alerted = ""; return; }
+  const key = SYNC.status === "error" ? "error:" + SYNC.lastError : SYNC.status === "reconnect" ? "reconnect" : "";
+  if (!key || key === SYNC.alerted) return;
+  SYNC.alerted = key;
+  const details = {label:"Details", fn:() => $("#cloudChip").click()};
+  if (SYNC.status === "reconnect") toast("Sync paused: Google needs you to sign in again. Your work is saved on this device.", 12000, {label:"Sign in", fn:() => $("#syncNow").click()});
+  else toast("Sync problem: " + (SYNC.lastError || "unknown error") + ". Your work is saved on this device.", 12000, details);
+}
+/* U-060: watch for a step that goes quiet */
+setInterval(() => {
+  if (!SYNC.clientId || !syncAvailable()) return;
+  const busy = SYNC.status === "syncing" || SYNC.status === "off";
+  const quiet = busy && !!SYNC.stageAt && Date.now() - SYNC.stageAt > (window.__syncSlowMs ?? 90000);
+  if (quiet !== SYNC.slow){ SYNC.slow = quiet; updateCloudChip(); }
+  if (quiet && !SYNC.slowWarned){
+    SYNC.slowWarned = true;
+    toast("Sync has made no progress for a while: " + (SYNC.stage || "starting").replace(/…$/, "") + ". Your work is saved on this device.", 12000,
+      {label:"Details", fn:() => $("#cloudChip").click()});
+  }
+}, window.__syncWatchMs ?? 5000);
 function refreshSyncUI(){
   updateCloudChip();
   const st = $("#syncStatus"), setup = $("#syncSetup"), active = $("#syncActive");
@@ -32614,15 +32729,17 @@ $("#syncConnect").addEventListener("click", async () => {
   const cid = $("#syncClientId").value.trim() || builtinClientId();
   if (!cid){ toast("Paste the Client ID from the setup guide first."); return; }
   SYNC.clientId = cid;
+  syncStage("Opening Google sign-in…");
   try {
     await getToken(true);
+    syncStage("Signed in. Starting the first sync…");
     const ok = await requestCloudSync();
     if (!ok) throw new Error(SYNC.lastError || "the first sync did not finish");
     startCloudPolling();
     toast("Google Drive connected.");
   } catch(e){
-    SYNC.clientId = ""; SYNC.layout = null;
-    toast("Couldn't connect: " + e.message);
+    SYNC.clientId = ""; SYNC.layout = null; syncStage("");
+    toast("Couldn't connect: " + e.message, 12000);
   }
   refreshSyncUI();
 });
@@ -33966,8 +34083,18 @@ async function widgetSnapshot(){
   const all = Object.values(state.boards).filter(b => b.id !== TRASH_ID).map(b => ({id:b.id, title:widgetBoardTitle(b.id)}))
     .sort((a, b) => a.title.localeCompare(b.title)).slice(0, 400);
   let chosen = []; try { chosen = JSON.parse(window.CorkborkAndroid?.chosenBoards?.() || "[]"); } catch (_) {}
-  return {v:1, at:Date.now(), home:state.rootBoardId, lists, recent:await boardOut(recent), favs:await boardOut(favs), all,
+  const counts = boardOpenCounts();
+  const used = Object.keys(counts).filter(id => state.boards[id] && id !== TRASH_ID).sort((a, b) => counts[b] - counts[a]).slice(0, 8);
+  return {v:1, at:Date.now(), home:state.rootBoardId, lists, recent:await boardOut(recent), favs:await boardOut(favs), all, used:await boardOut(used),
     picked:await boardOut((Array.isArray(chosen) ? chosen : []).slice(0, 60))};
+}
+/* b196: how often each board is opened on this device, for "Most used"
+   board widgets. Kept on the device, not synced: it's this device's habits. */
+function boardOpenCounts(){ try { return JSON.parse(SAFE_STORE.get("cb_boardOpens") || "{}") || {}; } catch (_) { return {}; } }
+function countBoardOpen(id){
+  if (!id || id === state?.rootBoardId) return;   /* Home opens itself every time */
+  const n = boardOpenCounts(); n[id] = (n[id] || 0) + 1;
+  try { SAFE_STORE.set("cb_boardOpens", JSON.stringify(n)); } catch (_) {}
 }
 let widgetPushT = 0, widgetLastJson = "";
 function widgetPushSoon(ms = 2500){
@@ -34232,6 +34359,13 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b196", [
+    "Sync shows what it's doing, gives up on a step Google never answers, and warns when stuck.",
+    "Sync problems pop up a message, not just a red dot.",
+    "Fixed: sync could sit on \u201cConnecting\u2026\u201d forever with no reason given.",
+    "Fixed: on phones and tablets, a quick second tap on the toolbar did nothing.",
+    "Android: boards widgets can show your most used boards.",
+  ]],
   ["b195", [
     "Android: boards widgets can show boards you choose (Recent stays the default).",
   ]],
@@ -34276,15 +34410,6 @@ const PATCH_NOTES = [
   ]],
   ["b184", [
     "Fixed: palette card colours couldn\u2019t be edited with a mouse.",
-  ]],
-  ["b183", [
-    "Toolbar: plain tiles, coloured icons, one colour per group. Bigger icons.",
-  ]],
-  ["b182", [
-    "Toolbar: click picks a tool; double-click or drag to add it.",
-    "Toolbar: More and Widgets open on hover.",
-    "Toolbar: no gap between Column and Arrow. Upload and Library share one light tile.",
-    "Settings \u203a Toolbar: Same toolbar on all my devices.",
   ]],
 ];
 function renderPatchNotes(){
