@@ -2200,6 +2200,11 @@ body.tag-filtering .card.tag-hit{box-shadow:0 0 0 2px var(--accent), 0 8px 22px 
 .auto-prev label{display:flex; align-items:center; gap:8px; font-size:13.5px;}
 .auto-prev small{margin-left:auto; color:var(--text-dim); font-size:11.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:45%;}
 .tm-opts input[type=text]{font:inherit; font-size:13px; padding:4px 7px; border:1px solid var(--border); border-radius:7px; background:var(--panel); color:var(--text); flex:1; min-width:0;}
+.type-grid.is-smart .chead::after{content:"Live"; margin-left:8px; font-size:10px; font-weight:800; color:#fff; background:var(--accent); border-radius:999px; padding:1px 7px; vertical-align:middle;}
+.type-grid .g-rule{font-size:11px; color:var(--text-dim); padding:2px 10px 8px; line-height:1.35;}
+.type-grid .g-rule button{border:0; background:none; padding:0; font:inherit; color:var(--accent); text-decoration:underline; cursor:pointer;}
+.merge-prev{margin-top:10px; padding:10px 12px; border:1.5px solid var(--accent); border-radius:10px; font-size:13px;}
+.mp-seg button.on{background:var(--accent); color:#fff; border-color:var(--accent);}
 .srow-add{margin-left:auto; flex:none; font-size:12px; border:1px solid var(--border); border-radius:7px; padding:2px 7px; background:var(--panel); color:var(--text-dim); cursor:pointer;}
 /* compact entity in columns */
 .cc-ent{display:flex; align-items:center; gap:9px; padding:7px 10px;}
@@ -5598,7 +5603,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b200";
+window.BUILD = "b201";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -7125,6 +7130,7 @@ function renderBoard(){
        board left the tile reading its old count until a full reload. Board
        cards therefore carry the count they were drawn with. */
     const dependency = c.type === "board" ? subBoardCounts(c.boardId) + (boardIsPrivate(c.boardId) ? ":private" : "") + (board(c.boardId)?.share ? ":shared" : board(c.boardId)?.joined ? ":joined" : "") :
+      c.type === "grid" && c.smart ? "S" + editCount :
       (c.type === "column" || c.type === "grid")
         ? (c.childIds || []).map(k => k + ":" + (card(k)?.updatedAt || 0) + (card(k)?.linkTo ? ":" + (card(card(k).linkTo)?.updatedAt || 0) : "")).join("|") :
       c.type === "widget" && c.widget === "calendar" ? calSignature(id) :
@@ -8979,7 +8985,7 @@ function columnElAt(ev, excludeIds, gridOk){
     const el = (hit.closest && hit.closest(".type-column")) || hit;
     if (!el.classList) continue;
     if (el.classList.contains("type-column") && !excludeIds.includes(el.dataset.id)) return el;
-    if (gridOk && el.classList.contains("type-grid") && !excludeIds.includes(el.dataset.id)) return el;
+    if (gridOk && el.classList.contains("type-grid") && !excludeIds.includes(el.dataset.id) && !card(el.dataset.id)?.smart) return el;
   }
   return null;
 }
@@ -9367,7 +9373,10 @@ function buildGrid(c, el){
     editTitleInline(c, el, "title", v => patchCard(c.id, { title: v }));
   });
   const cells = document.createElement("div"); cells.className = "gridcells";
-  for (const kid of (c.childIds || [])){
+  const smart = !!c.smart;
+  el.classList.toggle("is-smart", smart);
+  const kidIds = smart ? smartAlbumItems(c).map(k => k.id) : (c.childIds || []);
+  for (const kid of kidIds){
     const k = card(kid); if (!k || !albumTakes(k)) continue;
     const cell = document.createElement("div"); cell.className = "gcell"; cell.dataset.id = kid;
     if (k.type === "board"){
@@ -9389,16 +9398,35 @@ function buildGrid(c, el){
       const img = document.createElement("img"); lazySrc(img, k.dataUrl); img.alt = k.caption || "";
       cell.appendChild(img);
     }
-    cell.addEventListener("pointerdown", e => startChildDrag(e, cell, c.id, kid));
+    if (!smart) cell.addEventListener("pointerdown", e => startChildDrag(e, cell, c.id, kid));
     cell.addEventListener("dblclick", e => {
       e.stopPropagation();
       if (k.type === "board") openBoard(k.boardId); else openLightbox(kid);
     });
     cell.addEventListener("contextmenu", e => {
       e.preventDefault(); e.stopPropagation();
+      if (smart){
+        ctx.innerHTML = "";
+        const add = (label, fn) => { const b = document.createElement("button"); ctxLabel(b, label); b.addEventListener("click", () => { closeCtx(); fn(); }); ctx.appendChild(b); };
+        if (k.type === "board") add("Open", () => openBoard(k.boardId)); else add("Open", () => openLightbox(kid));
+        add("Go to where it is", () => goToCard(kid));
+        ctx.classList.add("open"); const z = uiz(), r = ctx.getBoundingClientRect();
+        ctx.style.left = clamp(e.clientX / z, 4, innerWidth / z - r.width / z - 4) + "px"; ctx.style.top = clamp(e.clientY / z, 4, innerHeight / z - r.height / z - 4) + "px";
+        return;
+      }
       openChildCtx(e.clientX, e.clientY, c.id, kid);
     });
     cells.appendChild(cell);
+  }
+  if (smart){
+    if (!kidIds.length){ const hint = document.createElement("div"); hint.className = "ghint"; hint.textContent = "Nothing carries these tags yet."; cells.appendChild(hint); }
+    const rule = document.createElement("div"); rule.className = "g-rule"; rule.append(smartRuleText(c.smart) + " · ");
+    const ed = document.createElement("button"); ed.type = "button"; ed.textContent = "Edit rule";
+    ed.addEventListener("pointerdown", e => e.stopPropagation());
+    ed.addEventListener("click", e => { e.stopPropagation(); editSmartAlbum(card(c.id)); });
+    rule.appendChild(ed);
+    el.append(head, cells, rule);
+    return;
   }
   if (!(c.childIds || []).length){
     const hint = document.createElement("div"); hint.className = "ghint";
@@ -14775,6 +14803,8 @@ function openCtx(x, y, c){
     });
   }
   else add("Edit", () => enterEdit(c));
+  if (c.type === "grid") add(c.smart ? "Edit smart album rule\u2026" : "Make it a smart album\u2026", () => c.smart ? editSmartAlbum(c) : (async () => { const r = await editSmartRule({}); if (!r) return; pushUndo(); patchCard(c.id, {smart:r}); markDirty(); invalidateCardEls(c.id); renderBoard(); })());
+  if (isBoard && !board(c.boardId).joined && !c.shortcut) add("Merge into another board\u2026", () => openMergeBoards(c.boardId));
   /* additive, not part of the chain above: a column keeps Rename as well */
   if (c.type === "column")
     add(c.layout === "pairs" ? "Layout: single column" : "Layout: two side by side", () => {
@@ -19555,8 +19585,10 @@ function applyTagFilter(){
   const dot = document.createElement("b"); dot.style.background = l.color;
   const t = document.createElement("span"); t.textContent = l.name + " \u00b7 " + here + " on this board" + (all > here ? ", " + all + " in all" : "");
   const list = document.createElement("button"); list.textContent = "See all"; list.addEventListener("click", () => { $("#labelPanel").classList.add("open"); renderTagMatches(l.id); });
+  const smartBtn = document.createElement("button"); smartBtn.textContent = "Smart album"; smartBtn.title = "An album that fills itself with what has this tag";
+  smartBtn.addEventListener("click", () => makeSmartAlbum([l.id]));
   const x = document.createElement("button"); x.textContent = "\u2715"; x.title = "Stop filtering"; x.addEventListener("click", () => setTagFilter(null));
-  bar.append(dot, t, list, x);
+  bar.append(dot, t, list, smartBtn, x);
 }
 function setTagFilter(lid){ tagFilter = lid || null; applyTagFilter(); }
 function renderTagMatches(lid){
@@ -19774,6 +19806,7 @@ function openTagChipMenu(x, y, lid, cid){
   const add = (label, fn) => { const b = document.createElement("button"); ctxLabel(b, label); b.addEventListener("click", () => { closeCtx(); fn(); }); ctx.appendChild(b); };
   add("Rename", () => renameTag(lid));
   add("Tag options…", () => openTagOptions(lid));
+  add("Smart album of this tag\u2026", () => makeSmartAlbum([lid]));
   if (cid && card(cid)) add("Remove from this card", () => setCardTag(selection.has(cid) && selection.size > 1 ? [...selection] : [cid], lid, false));
   ctx.classList.add("open");
   const z = uiz(), r = ctx.getBoundingClientRect();
@@ -20116,6 +20149,161 @@ function refreshTagSuggest(){
   }
   for (const ev of ["pointerdown", "dblclick", "contextmenu"]) el.addEventListener(ev, e => e.stopPropagation());
   worldEl.appendChild(el); tagSuggestEl = el;
+}
+/* ---- b201: smart albums ------------------------------------------------------
+   An album with a rule (c.smart = {tags, any, kind, sort}) fills itself with
+   the pictures and boards that carry those tags, from anywhere (a board's
+   "Tag inside contents" counts). Nothing moves: double-click opens, right-click
+   goes to where it lives. Cards can't be dropped into one. */
+function smartAlbumItems(c){
+  const r = c?.smart; if (!r) return [];
+  const fams = (r.tags || []).filter(t => state.labels?.[t]).map(tagFamily);
+  if (!fams.length) return [];
+  const inBin = new Set(collectSubtree(TRASH_ID, {boards:new Set(), cards:new Set()}).cards);
+  const out = [];
+  for (const k of Object.values(state.cards)){
+    if (!k || k.id === c.id || !albumTakes(k) || inBin.has(k.id)) continue;
+    if (k.type === "board" && (k.shortcut || !board(k.boardId))) continue;
+    if (r.kind && k.type !== r.kind) continue;
+    const home = findCardBoard(k.id); if (!home) continue;
+    const tags = cardAllTags(k, home);
+    const hit = f => tags.some(t => f.has(t));
+    if (r.any ? fams.some(hit) : fams.every(hit)) out.push(k);
+  }
+  return out.sort(r.sort === "name" ? (a, b) => searchCollator.compare(cardDisplayName(a), cardDisplayName(b))
+    : (a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0)).slice(0, 400);
+}
+function smartRuleText(r){
+  const names = (r.tags || []).map(t => state.labels?.[t]).filter(Boolean).map(tagPath);
+  const what = r.kind === "image" ? "Pictures" : r.kind === "board" ? "Boards" : "Pictures and boards";
+  return what + " tagged " + (names.length ? names.join(r.any ? " or " : " and ") : "(no tags)") + " · " + (r.sort === "name" ? "A–Z" : "newest first");
+}
+/* the rule editor; resolves to the rule, or null if cancelled */
+async function editSmartRule(rule = {}){
+  const r = {tags:[...(rule.tags || [])], any:!!rule.any, kind:rule.kind || "", sort:rule.sort || "recent"};
+  const ok = await askOpen({title:rule.tags ? "Smart album rule" : "New smart album", wide:true, build(body){
+    const m = document.createElement("div"); m.className = "meta"; m.textContent = "It fills itself with what carries these tags, wherever it is. Nothing moves.";
+    body.appendChild(m);
+    const list = document.createElement("div"); list.className = "auto-prev";
+    for (const {l, depth} of tagsInOrder()){
+      const lab = document.createElement("label"); lab.style.paddingLeft = depth * 18 + "px";
+      const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = r.tags.includes(l.id);
+      cb.addEventListener("change", () => { r.tags = cb.checked ? [...r.tags, l.id] : r.tags.filter(x => x !== l.id); });
+      const d = document.createElement("span"); d.className = "ldot"; d.style.cssText = "width:10px;height:10px;border-radius:50%;display:inline-block;background:" + (safeCssColor(l.color) || "#8A8F98");
+      const t = document.createElement("span"); t.textContent = l.name;
+      lab.append(cb, d, t); list.appendChild(lab);
+    }
+    if (!list.children.length){ const n = document.createElement("div"); n.className = "meta"; n.textContent = "No tags yet: make one first."; list.appendChild(n); }
+    body.appendChild(list);
+    const seg = (label, opts, key) => {
+      const row = document.createElement("div"); row.className = "mp-seg"; row.style.marginTop = "10px";
+      const lb = document.createElement("span"); lb.className = "meta"; lb.textContent = label; lb.style.marginRight = "6px"; row.appendChild(lb);
+      for (const [v, text] of opts){
+        const b = document.createElement("button"); b.type = "button"; b.textContent = text; b.classList.toggle("on", r[key] === v);
+        b.addEventListener("click", () => { r[key] = v; row.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); });
+        row.appendChild(b);
+      }
+      body.appendChild(row);
+    };
+    seg("Match", [[false, "All of these tags"], [true, "Any of them"]], "any");
+    seg("Show", [["", "Pictures and boards"], ["image", "Pictures"], ["board", "Boards"]], "kind");
+    seg("Order", [["recent", "Newest first"], ["name", "A–Z"]], "sort");
+    return {};
+  }, buttons:[{label:"Cancel", value:false}, {label:rule.tags ? "Save" : "Make album", value:true, primary:true}]});
+  if (!ok) return null;
+  if (!r.tags.length){ toast("Pick at least one tag."); return null; }
+  return r;
+}
+async function makeSmartAlbum(tags = []){
+  const r = await editSmartRule(tags.length ? {tags, any:false, kind:"", sort:"recent"} : {});
+  if (!r) return null;
+  pushUndo();
+  const centre = viewCenterWorld();
+  const title = r.tags.map(t => state.labels[t]?.name).filter(Boolean).join(" + ");
+  const c = addCard("grid", Math.round(centre.x - 170), Math.round(centre.y - 120), {title, smart:r});
+  markDirty(); renderAll(); setSelection([c.id]);
+  return c;
+}
+async function editSmartAlbum(c){
+  const r = await editSmartRule(c.smart); if (!r) return;
+  pushUndo(); patchCard(c.id, {smart:r}); markDirty(); invalidateCardEls(c.id); renderBoard();
+}
+
+/* ---- b201: merge boards ----------------------------------------------------------
+   Everything on one board moves onto another, placed to the right of what's
+   there; its boards inside come along. The emptied board's card becomes a
+   shortcut to the other, where it was. One Undo takes it all back. */
+function boardsMergeable(fromBid, toBid){
+  const a = board(fromBid), b = board(toBid);
+  if (!a || !b || fromBid === toBid) return "";
+  if (fromBid === state.rootBoardId || fromBid === TRASH_ID || toBid === TRASH_ID) return "";
+  if (a.joined || b.joined || a.share || b.share || shareSessionForBoard(fromBid) || shareSessionForBoard(toBid)) return "Shared boards can't be merged.";
+  if (collectSubtree(fromBid, {boards:new Set(), cards:new Set()}).boards.has(toBid)) return "That board is inside this one.";
+  return "ok";
+}
+function mergeBoards(fromBid, toBid){
+  if (boardsMergeable(fromBid, toBid) !== "ok") return false;
+  const A = board(fromBid), B = board(toBid);
+  pushUndo();
+  const ext = ids => { const cs = ids.map(card).filter(Boolean); return cs.length ? {l:Math.min(...cs.map(c => c.x)), t:Math.min(...cs.map(c => c.y)), r:Math.max(...cs.map(c => c.x + (c.w || 0)))} : null; };
+  const ea = ext(A.cardIds), eb = ext(B.cardIds);
+  const dx = ea ? (eb ? eb.r + 160 - ea.l : 0) : 0, dy = ea && eb ? eb.t - ea.t : 0;
+  const z0 = Math.max(0, ...B.cardIds.map(id => card(id)?.z || 0));
+  for (const id of A.cardIds){ const c = card(id); if (!c) continue; state.cards[id] = {...c, x:c.x + dx, y:c.y + dy, z:(c.z || 0) + z0}; }
+  B.cardIds.push(...A.cardIds.filter(id => !B.cardIds.includes(id)));
+  B.unsortedIds = [...(B.unsortedIds || []), ...(A.unsortedIds || []).filter(id => !(B.unsortedIds || []).includes(id))];
+  if (Array.isArray(A.connectors) && A.connectors.length) B.connectors = [...(B.connectors || []), ...A.connectors];
+  for (const sub of Object.values(state.boards)) if (sub.parentId === fromBid) sub.parentId = toBid;
+  const tileA = boardCardFor(fromBid), tileB = boardCardFor(toBid);
+  if (tileA && tileB){
+    const tags = [...new Set([...(tileB.labelIds || []), ...(tileA.labelIds || [])])];
+    if (tags.length) state.cards[tileB.id] = {...tileB, labelIds:tags, updatedAt:now()};
+  }
+  /* shortcuts to the old board now open the new one; its own card becomes one (not on the board it now leads to) */
+  for (const c of Object.values(state.cards)) if (c.type === "board" && c.boardId === fromBid){
+    if (B.cardIds.includes(c.id) || (B.unsortedIds || []).includes(c.id)){ detachEverywhere([c.id]); delete state.cards[c.id]; continue; }
+    state.cards[c.id] = {...c, boardId:toBid, shortcut:true, title:B.title || c.title, updatedAt:now()};
+  }
+  delete state.boards[fromBid];
+  if (currentBoardId === fromBid) currentBoardId = toBid;
+  invalidateCardEls(); markDirty(); renderAll();
+  return true;
+}
+async function openMergeBoards(fromBid){
+  const A = board(fromBid); if (!A) return;
+  if (A.joined || A.share || shareSessionForBoard(fromBid)){ toast("Shared boards can't be merged."); return; }
+  const pathOf = bid => boardPlaceText(bid);
+  const listed = new Set([state.rootBoardId, ...searchItems().filter(it => it.kind === "board").map(it => it.id)]);
+  const candidates = [...listed].filter(bid => boardsMergeable(fromBid, bid) === "ok");
+  const similar = new Set(similarBoards(A.title, fromBid).map(b => b.id));
+  let target = null;
+  const summary = bid => {
+    const B = board(bid), n = A.cardIds.length + (A.unsortedIds || []).length;
+    return "Everything on “" + (A.title || "this board") + "” (" + n + (n === 1 ? " item" : " items") + ") moves onto “" + (bid === state.rootBoardId ? "Home" : B.title || "Untitled") + "”, to the right of what's there. Its tags go with it. Undo takes it back.";
+  };
+  const ok = await askOpen({title:"Merge “" + (A.title || "board") + "” into…", wide:true, build(body){
+    const q = document.createElement("input"); q.type = "text"; q.placeholder = "Find a board"; q.style.width = "100%";
+    const list = document.createElement("div"); list.className = "auto-prev";
+    const prev = document.createElement("div"); prev.className = "merge-prev"; prev.hidden = true;
+    const draw = () => {
+      list.innerHTML = ""; const t = q.value.trim().toLowerCase();
+      const ids = candidates.filter(bid => !t || (board(bid).title || "Home").toLowerCase().includes(t))
+        .sort((a, b) => (similar.has(b) - similar.has(a)) || searchCollator.compare(board(a).title || "", board(b).title || ""));
+      for (const bid of ids.slice(0, 60)){
+        const lab = document.createElement("label");
+        const rb = document.createElement("input"); rb.type = "radio"; rb.name = "mergeTo"; rb.checked = target === bid;
+        rb.addEventListener("change", () => { target = bid; prev.hidden = false; prev.textContent = summary(bid); });
+        const nm = document.createElement("span"); nm.textContent = bid === state.rootBoardId ? "Home" : board(bid).title || "Untitled";
+        const w = document.createElement("small"); w.textContent = (similar.has(bid) ? "similar name · " : "") + pathOf(bid);
+        lab.append(rb, nm, w); list.appendChild(lab);
+      }
+    };
+    q.addEventListener("input", draw); q.addEventListener("keydown", e => e.stopPropagation());
+    body.append(q, list, prev); draw(); setTimeout(() => q.focus(), 30);
+    return {};
+  }, buttons:[{label:"Cancel", value:false}, {label:"Merge", value:() => !!target, primary:true}]});
+  if (!ok || !target) return;
+  if (mergeBoards(fromBid, target)) toast("Merged into “" + (target === state.rootBoardId ? "Home" : board(target)?.title || "the board") + "”.", 7000, {label:"Undo", fn:() => undo()});
 }
 /* ---- this board's folder ------------------------------------------------
    A web page can't open File Explorer, so this is the next best thing: the
@@ -35114,6 +35302,11 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b201", [
+    "Smart albums: an album that fills itself with what carries chosen tags. Nothing moves.",
+    "Make one from a tag's right-click, the tag filter bar, or an album's right-click.",
+    "Merge boards: right-click a board \u203a Merge into another board. Preview first; Undo takes it back.",
+  ]],
   ["b200", [
     "Automatic tags: a tag can tag every card whose title names it (whole words, plurals, aliases). Preview first.",
     "A removed automatic tag stays off that card.",
@@ -35147,14 +35340,6 @@ const PATCH_NOTES = [
   ]],
   ["b195", [
     "Android: boards widgets can show boards you choose (Recent stays the default).",
-  ]],
-  ["b194", [
-    "Android: fixed the 2x2 Today widget.",
-    "Android: boards widget at 4x1 and 2x1 shows just the tiles.",
-    "Android: quick note takes several photos at once, and looks like CORKBORK.",
-  ]],
-  ["b193", [
-    "Fixed: a new device showed no boards until every picture had downloaded.",
   ]],
 ];
 function renderPatchNotes(){
