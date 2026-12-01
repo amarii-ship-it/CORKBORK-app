@@ -2191,6 +2191,15 @@ body.tag-filtering .card.tag-hit{box-shadow:0 0 0 2px var(--accent), 0 8px 22px 
 .bd-similar button{border:0; background:none; padding:0 2px; font:inherit; color:var(--accent); text-decoration:underline; cursor:pointer;}
 .board-hint{position:fixed; z-index:60; background:var(--panel); border:1px solid var(--border); border-radius:9px; padding:6px 10px; font-size:12.5px; color:var(--text-dim); max-width:300px; box-shadow:0 4px 14px rgba(0,0,0,.12);}
 .board-hint button{border:0; background:none; padding:0 2px; font:inherit; color:var(--accent); text-decoration:underline; cursor:pointer;}
+.tag-suggest{position:absolute; z-index:99990; display:flex; flex-wrap:wrap; gap:5px; align-items:center; font-size:11.5px; color:var(--text-dim); max-width:420px; pointer-events:auto;}
+.tag-suggest .ts-chip{display:inline-flex; align-items:center; border:1px dashed color-mix(in srgb, var(--text-dim) 60%, transparent); border-radius:999px; background:color-mix(in srgb, var(--panel) 85%, transparent);}
+.tag-suggest button{border:0; background:none; font:inherit; color:var(--text-dim); cursor:pointer; padding:1px 4px 1px 8px;}
+.tag-suggest .ts-no{padding:1px 7px 1px 2px; opacity:.6;}
+.tag-suggest button:hover{color:var(--accent); opacity:1;}
+.auto-prev{max-height:46vh; overflow:auto; display:flex; flex-direction:column; gap:4px; margin-top:8px;}
+.auto-prev label{display:flex; align-items:center; gap:8px; font-size:13.5px;}
+.auto-prev small{margin-left:auto; color:var(--text-dim); font-size:11.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:45%;}
+.tm-opts input[type=text]{font:inherit; font-size:13px; padding:4px 7px; border:1px solid var(--border); border-radius:7px; background:var(--panel); color:var(--text); flex:1; min-width:0;}
 .srow-add{margin-left:auto; flex:none; font-size:12px; border:1px solid var(--border); border-radius:7px; padding:2px 7px; background:var(--panel); color:var(--text-dim); cursor:pointer;}
 /* compact entity in columns */
 .cc-ent{display:flex; align-items:center; gap:9px; padding:7px 10px;}
@@ -5396,6 +5405,14 @@ body.note-full-open #textBar{visibility:hidden !important;}
         <h2 class="set-title">Tags</h2>
         <div class="meta">Drag a tag by &#8942;&#8942; onto another to put it inside. Drop it between two tags to move it there, or on Top level to take it back out. Click a name to rename it, the dot for its color, and &#8943; for its options.</div>
         <div id="tagMgr" class="tagmgr"></div>
+        <div class="set-label">Suggested tags</div>
+        <div class="set-card" id="tagSuggestPrefs">
+          <label class="set-row"><div class="set-t"><b>Under a selected card</b><span>A small grey line of tags you might add.</span></div><input type="checkbox" data-k="under"></label>
+          <label class="set-row"><div class="set-t"><b>In the tag menus</b><span>Suggested tags first when you add tags, including ones you dismissed.</span></div><input type="checkbox" data-k="picker"></label>
+          <label class="set-row"><div class="set-t"><b>From what a card says</b><span>Suggest a tag when the card's text mentions it. Text never adds a tag by itself.</span></div><input type="checkbox" data-k="body"></label>
+          <label class="set-row"><div class="set-t"><b>From the board it's on</b><span>Suggest the tags of the board a card sits on.</span></div><input type="checkbox" data-k="board"></label>
+          <label class="set-row"><div class="set-t"><b>For pictures, from the pictures around them</b><span>Suggest a tag most pictures on the same board have.</span></div><input type="checkbox" data-k="pictures"></label>
+        </div>
         <div class="btnrow"><input id="tagMgrNew" type="text" placeholder="New tag name" style="flex:1; min-width:140px;"><button id="tagMgrAdd">Add tag</button></div>
       </div>
 
@@ -5581,7 +5598,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b199";
+window.BUILD = "b200";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -6373,6 +6390,7 @@ function markDirty(){
   saveTimer = setTimeout(saveNow, 500);
   shareSchedule();
   if (typeof widgetPushSoon === "function") widgetPushSoon();
+  if (typeof scheduleAutoTags === "function") scheduleAutoTags();
 }
 /* ---- several tabs at once ----------------------------------------------
    Every tab can edit. Each tab remembers the copy it last read or wrote
@@ -7074,6 +7092,7 @@ function renderBoard(){
      restarts, a map re-fetches). Stacking comes from z-index, so only new
      or rebuilt cards are added, and anything not wanted is removed. */
   const keep = new Set([connectorSvg]);
+  if (typeof tagSuggestEl !== "undefined" && tagSuggestEl){ keep.add(tagSuggestEl); scheduleTagSuggest(); }
   if (typeof guidesEl !== "undefined"){ keep.add(guidesEl); if (guidesEl.parentNode !== worldEl) worldEl.prepend(guidesEl); }
   if (connectorSvg.parentNode !== worldEl) worldEl.insertBefore(connectorSvg, typeof guidesEl !== "undefined" ? guidesEl.nextSibling : worldEl.firstChild);
   const b = cur();
@@ -10552,6 +10571,7 @@ async function deleteCards(ids, silent){
 /* ---------------- selection ---------------- */
 function setSelection(ids){
   selection = new Set(ids);
+  if (typeof scheduleTagSuggest === "function") scheduleTagSuggest();
   for (const id of [...albumFree]) if (!selection.has(id)){ albumFree.delete(id); worldEl.querySelector('.card[data-id="' + id + '"]')?.classList.remove("album-free"); }
   worldEl.querySelectorAll(".card").forEach(el =>
     el.classList.toggle("selected", selection.has(el.dataset.id)));
@@ -13828,6 +13848,22 @@ function renderLabelPop(){
     const m = document.createElement("div"); m.className = "meta"; m.textContent = q ? "Press Enter to add \u201c" + $("#labelNew").value.trim() + "\u201d." : "No tags yet. Type one above.";
     box.appendChild(m);
   }
+  /* b200: suggested first (dismissed ones too: the picker is where you go to add them) */
+  const sugg = !q && ids.length === 1 && tagSuggestPref("picker") ? suggestTagsFor(card(ids[0]), {withSkipped:true}) : [];
+  if (sugg.length){
+    const h = document.createElement("div"); h.className = "meta"; h.style.margin = "2px 4px 4px"; h.textContent = "Suggested"; box.appendChild(h);
+    for (const {lid, why} of sugg){
+      const l = state.labels[lid];
+      const row = document.createElement("button"); row.className = "labelrow";
+      const dot = document.createElement("span"); dot.className = "ldot"; dot.style.background = l.color;
+      const nm = document.createElement("span"); nm.textContent = tagPath(l);
+      const w = document.createElement("span"); w.className = "lcheck"; w.style.opacity = ".7"; w.style.fontSize = "11px"; w.textContent = SUGGEST_WHY[why];
+      row.append(dot, nm, w);
+      row.addEventListener("click", () => { setCardTag(ids, lid, true); renderLabelPop(); });
+      box.appendChild(row);
+    }
+    const h2 = document.createElement("div"); h2.className = "meta"; h2.style.margin = "6px 4px 4px"; h2.textContent = "All tags"; box.appendChild(h2);
+  }
   for (const l of labels){
     const allHave = ids.length && ids.every(id => card(id)?.labelIds?.includes(l.id));
     const row = document.createElement("button"); row.className = "labelrow" + (allHave ? " on" : "");
@@ -13837,12 +13873,8 @@ function renderLabelPop(){
     row.append(dot, nm, ck);
     row.addEventListener("click", () => {
       pushUndo();
-      for (const id of ids){
-        const cc = card(id); if (!cc) continue;
-        const cur0 = cc.labelIds || [];
-        patchCard(id, { labelIds: allHave ? cur0.filter(x => x !== l.id) : [...new Set([...cur0, l.id])] });
-      }
-      markDirty(); renderBoard(); renderLabelPop();
+      setCardTag(ids, l.id, !allHave);
+      renderLabelPop();
       worldEl.querySelectorAll(".card").forEach(el2 =>
         el2.classList.toggle("selected", selection.has(el2.dataset.id)));
     });
@@ -15654,7 +15686,14 @@ $("#tbDelete").addEventListener("click", async () => {
   railSaveTemplates(list.filter(x => x !== t)); railUseTemplate("grouped"); renderToolbarSettings();
 });
 document.querySelector('.setnav[data-sec="toolbar"]')?.addEventListener("click", renderToolbarSettings);
-document.querySelector('.setnav[data-sec="tags"]')?.addEventListener("click", () => setTimeout(renderTagManager, 0));
+document.querySelector('.setnav[data-sec="tags"]')?.addEventListener("click", () => setTimeout(() => {
+  renderTagManager();
+  for (const cb of document.querySelectorAll("#tagSuggestPrefs input[data-k]")) cb.checked = tagSuggestPref(cb.dataset.k);
+}, 0));
+for (const cb of document.querySelectorAll("#tagSuggestPrefs input[data-k]")) cb.addEventListener("change", () => {
+  state.settings = Object.assign({}, state.settings, {tagSuggest:{...(state.settings?.tagSuggest || {}), [cb.dataset.k]:cb.checked}});
+  markDirty(); refreshTagSuggest();
+});
 {
   const addNew = () => { const v = $("#tagMgrNew").value.trim(); if (!v) return; pushUndo(); addLabel(v); $("#tagMgrNew").value = ""; afterTagChange(); };
   $("#tagMgrAdd").addEventListener("click", addNew);
@@ -19497,6 +19536,7 @@ function cardHasTag(c, lid){
   if (!c) return false;
   const fam = tagFamily(lid), has = x => x?.labelIds?.some(t => fam.has(t));
   if (has(c)) return true;
+  if (boardInsideTags(currentBoardId).some(t => fam.has(t))) return true;   /* b200: Tag inside contents */
   return [...(c.childIds || []), ...(c.attachedIds || [])].some(k => has(card(k)));
 }
 function applyTagFilter(){
@@ -19509,7 +19549,7 @@ function applyTagFilter(){
   if (!bar){ bar = document.createElement("div"); bar.id = "tagFilterBar"; document.body.appendChild(bar); }
   const trash = collectSubtree(TRASH_ID, {boards:new Set(), cards:new Set()}).cards;
   const fam = tagFamily(tagFilter);
-  const tagged = Object.values(state.cards).filter(c => c.labelIds?.some(t => fam.has(t)) && !trash.has(c.id));
+  const tagged = Object.values(state.cards).filter(c => !trash.has(c.id) && cardAllTags(c).some(t => fam.has(t)));
   const here = tagged.filter(c => findCardBoard(c.id) === currentBoardId).length, all = tagged.length;
   bar.innerHTML = "";
   const dot = document.createElement("b"); dot.style.background = l.color;
@@ -19529,8 +19569,8 @@ function renderTagMatches(lid){
   head.querySelector("b").style.background = l.color; head.append(l.name);
   box.appendChild(head);
   const fam = tagFamily(lid);
-  const boards = Object.values(state.cards).filter(c => c.type === "board" && !c.shortcut && c.labelIds?.some(t => fam.has(t)));
-  const cards = Object.values(state.cards).filter(c => c.type !== "board" && c.labelIds?.some(t => fam.has(t)));
+  const boards = Object.values(state.cards).filter(c => c.type === "board" && !c.shortcut && cardAllTags(c).some(t => fam.has(t)));
+  const cards = Object.values(state.cards).filter(c => c.type !== "board" && findCardBoard(c.id) && cardAllTags(c).some(t => fam.has(t)));
   for (const c of [...boards, ...cards]){
     const r = cardRow(c); if (!r) continue;
     if (c.type === "board") r.addEventListener("click", () => { closeTopPanels(); openBoard(c.boardId); });
@@ -19657,13 +19697,19 @@ function setTagProps(lid, patch){
 }
 function setCardTag(ids, lid, on){
   pushUndo();
+  const auto = !!state.labels?.[lid]?.auto;
   for (const id of ids){
     const c = card(id); if (!c) continue;
     const cur0 = c.labelIds || [];
-    patchCard(id, {labelIds: on ? [...new Set([...cur0, lid])] : cur0.filter(x => x !== lid)});
+    const patch = {labelIds: on ? [...new Set([...cur0, lid])] : cur0.filter(x => x !== lid)};
+    /* b200: an automatic tag taken off stays off; adding one by hand clears that */
+    if (!on && auto) patch.tagOff = [...new Set([...(c.tagOff || []), lid])];
+    if (on && c.tagOff?.includes(lid)) patch.tagOff = c.tagOff.filter(x => x !== lid);
+    patchCard(id, patch);
   }
   markDirty(); invalidateCardEls(); renderBoard();
   if (tagFilter) applyTagFilter();
+  refreshTagSuggest();
 }
 /* the tags inside a deleted tag move up to its parent */
 function deleteTag(lid){
@@ -19750,8 +19796,20 @@ function buildTagSubmenu(pop, ids, openPicker){
       pop.appendChild(b);
     };
     const head = text => { const h = document.createElement("div"); h.className = "ctx-head"; h.textContent = text; pop.appendChild(h); };
-    const all = tagsInOrder().map(x => x.l), mine = all.filter(l => on.has(l.id)), rest = all.filter(l => !on.has(l.id));
+    const all = tagsInOrder().map(x => x.l), mine = all.filter(l => on.has(l.id));
+    const sugg = ids.length === 1 && tagSuggestPref("picker") ? suggestTagsFor(card(ids[0]), {withSkipped:true}).map(x => state.labels[x.lid]) : [];
+    const rest = all.filter(l => !on.has(l.id) && !sugg.includes(l));
     if (mine.length){ head(ids.length > 1 ? "On these" : "On this card"); for (const l of mine) row(l, true); }
+    /* b200: a board can lend its tags to everything inside it */
+    const one = ids.length === 1 ? card(ids[0]) : null;
+    if (one?.type === "board" && !one.shortcut && mine.length){
+      const b = document.createElement("button"); b.type = "button";
+      ctxLabel(b, (one.tagInside ? "\u2713 " : "\u2003") + "Tag inside contents");
+      b.title = "Everything inside this board counts as having its tags";
+      b.addEventListener("click", e => { e.stopPropagation(); pushUndo(); patchCard(one.id, {tagInside:!one.tagInside}); markDirty(); afterTagChange(); closeCtx(); });
+      pop.appendChild(b);
+    }
+    if (sugg.length){ head("Suggested"); for (const l of sugg) row(l, false); }
     if (rest.length){ head("Add"); for (const l of rest.slice(0, 12)) row(l, false); }
     const plain = (label, fn) => { const b = document.createElement("button"); b.type = "button"; ctxLabel(b, label); b.addEventListener("click", () => { closeCtx(); fn(); }); pop.appendChild(b); };
     if (rest.length > 12) plain("More tags…", openPicker);
@@ -19828,6 +19886,23 @@ function renderTagManager(){
         cb.addEventListener("change", () => setTagProps(l.id, {[key]: invert ? !cb.checked : cb.checked}));
         lab.append(cb, label); o.appendChild(lab);
       };
+      /* b200: automatic, with a preview of the cards it would tag */
+      {
+        const lab = document.createElement("label"); const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!l.auto;
+        cb.addEventListener("change", async () => { if (cb.checked){ if (!await turnTagAutomatic(l.id)) cb.checked = false; } else setTagProps(l.id, {auto:false}); });
+        const t = document.createElement("span"); t.textContent = "Automatic: tag cards whose title names it";
+        lab.append(cb, t); o.appendChild(lab);
+      }
+      sw("Match inside words (\u201cart\u201d also finds \u201cparty\u201d)", "inside");
+      {
+        const lab = document.createElement("label"); lab.textContent = "Aliases";
+        const inp = document.createElement("input"); inp.type = "text"; inp.placeholder = "Other names, separated by commas"; inp.value = (l.aliases || []).join(", ");
+        /* new names on an automatic tag: preview what they'd tag, as when it was turned on */
+        const commit = () => { const v = inp.value.split(",").map(x => x.trim()).filter(Boolean); if (JSON.stringify(v) === JSON.stringify(l.aliases || [])) return; setTagProps(l.id, {aliases:v}); if (l.auto) turnTagAutomatic(l.id); };
+        inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") inp.blur(); });
+        inp.addEventListener("blur", commit);
+        lab.appendChild(inp); o.appendChild(lab);
+      }
       sw("Show on cards", "hidden", true);
       sw("Color the card's border", "border");
       sw("Pin to top of list", "pinned");
@@ -19883,6 +19958,164 @@ function tagMgrDrag(e, lid){
   };
   addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
   move(e);
+}
+/* ---- b200: automatic tags, Tag inside contents, suggested tags ----------
+   An automatic tag goes on any card whose title names it (or one of its
+   aliases), as a whole word, plurals and "'s" included; "Match inside words"
+   lets it match within longer words too. Body text never tags anything: it
+   can only suggest. Taking an automatic tag off a card keeps it off
+   (card.tagOff). A board with "Tag inside contents" lends its tags to
+   everything inside it without writing them onto the cards. Suggestions
+   (up to 10) come from names, body mentions, the board a card is on and,
+   for pictures, the board's other pictures; a dismissed one stays dismissed
+   for that card (card.tagSkip). Nothing automatic runs inside boards other
+   people shared with you. */
+const TAG_SUGGEST_DEFAULTS = {under:true, picker:true, body:true, board:true, pictures:true};
+function tagSuggestPref(k){ const v = state.settings?.tagSuggest?.[k]; return v === undefined ? TAG_SUGGEST_DEFAULTS[k] : !!v; }
+const tagRxCache = new Map();
+function tagNames(l){ return [l.name, ...(l.aliases || [])].map(x => String(x || "").trim()).filter(x => x.length > 1); }
+function tagMatches(l, text, inside = !!l.inside){
+  if (!text) return false;
+  const key = l.id + "|" + inside + "|" + tagNames(l).join("\u0001");
+  let rx = tagRxCache.get(key);
+  if (!rx){
+    const alt = tagNames(l).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+    rx = !alt ? null : inside ? new RegExp(alt, "iu") : new RegExp("(^|[^\\p{L}\\p{N}])(?:" + alt + ")(?:s|es|'s|’s)?(?=$|[^\\p{L}\\p{N}])", "iu");
+    tagRxCache.set(key, rx);
+  }
+  return !!rx && rx.test(text);
+}
+function cardTitleText(c){ return c.type === "board" ? (c.title || "") : cardDisplayName(c); }
+function cardBodyText(c){
+  return [c.text, c.html?.replace(/<[^>]+>/g, " "), c.desc, c.caption, ...(c.items || []).map(i => i.text)].filter(Boolean).join(" ").slice(0, 20000);
+}
+/* inside a board someone else shared with you: nothing automatic happens there */
+function inJoinedBoard(cid){
+  for (let bid = findCardBoard(cid), n = 0; bid && n < 60; n++){
+    const b = board(bid); if (!b) return false; if (b.joined) return true;
+    bid = b.parentId;
+  }
+  return false;
+}
+/* tags a board lends to what's inside it ("Tag inside contents"), up through its parents */
+let insideTagCache = {at:-1, map:new Map()};
+function boardInsideTags(bid){
+  if (insideTagCache.at !== editCount || insideTagCache.state !== state) insideTagCache = {at:editCount, state, map:new Map()};
+  const memo = insideTagCache.map;
+  const walk = (id, depth) => {
+    if (!id || depth > 60) return [];
+    if (memo.has(id)) return memo.get(id);
+    memo.set(id, []);
+    const b = board(id), tile = b && boardCardFor(id);
+    const mine = tile?.tagInside ? (tile.labelIds || []) : [];
+    const out = [...new Set([...mine, ...walk(b?.parentId, depth + 1)])];
+    memo.set(id, out); return out;
+  };
+  return walk(bid, 0);
+}
+function cardAllTags(c, home){
+  const own = c?.labelIds || [];
+  const lent = boardInsideTags(home ?? findCardBoard(c.id));
+  return lent.length ? [...new Set([...own, ...lent])] : own;
+}
+/* the automatic pass: runs a moment after edits, on cards changed since the last pass */
+let autoTagAt = 0, autoTagTimer = null;
+function scheduleAutoTags(){ clearTimeout(autoTagTimer); autoTagTimer = setTimeout(runAutoTags, window.__autoTagMs ?? 700); }
+function autoTagsFor(c, autos){
+  if (!TAGGABLE.has(c.type) || c.type === "todo" && c.linkTo) return [];
+  const title = cardTitleText(c), have = new Set(c.labelIds || []), off = new Set(c.tagOff || []);
+  return autos.filter(l => !have.has(l.id) && !off.has(l.id) && tagMatches(l, title)).map(l => l.id);
+}
+function runAutoTags(all = false){
+  if (!state || workspaceLoadFailure) return 0;
+  const autos = Object.values(state.labels || {}).filter(l => l?.auto && l.name);
+  const since = autoTagAt; autoTagAt = Date.now();
+  if (!autos.length) return 0;
+  let n = 0;
+  for (const c of Object.values(state.cards)){
+    if (!c || (!all && (c.updatedAt || 0) < since - 1000)) continue;
+    const add = autoTagsFor(c, autos); if (!add.length || inJoinedBoard(c.id)) continue;
+    state.cards[c.id] = {...c, labelIds:[...(c.labelIds || []), ...add], updatedAt:now()};
+    invalidateCardEls(c.id); n++;
+  }
+  if (n){ markDirty(); renderBoard(); if (tagFilter) applyTagFilter(); }
+  return n;
+}
+/* switching a tag to automatic: see what it would tag, untick mistakes, confirm */
+async function turnTagAutomatic(lid){
+  const l = state.labels?.[lid]; if (!l) return;
+  const want = Object.values(state.cards).filter(c => TAGGABLE.has(c.type) && !(c.type === "todo" && c.linkTo) && !(c.labelIds || []).includes(lid) && tagMatches(l, cardTitleText(c)) && findCardBoard(c.id) && !inJoinedBoard(c.id));
+  let picked = new Set(want.map(c => c.id));
+  if (want.length){
+    const ok = await askOpen({title:"Make “" + l.name + "” automatic?", wide:true, build(body){
+      const m = document.createElement("div"); m.className = "meta";
+      m.textContent = want.length + (want.length === 1 ? " card's title names it." : " cards' titles name it.") + " Untick any that shouldn't get the tag.";
+      body.appendChild(m);
+      const list = document.createElement("div"); list.className = "auto-prev";
+      for (const c of want.slice(0, 300)){
+        const lab = document.createElement("label"); const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = true;
+        cb.addEventListener("change", () => cb.checked ? picked.add(c.id) : picked.delete(c.id));
+        const t = document.createElement("span"); t.textContent = cardTitleText(c) || c.type;
+        const w = document.createElement("small"); w.textContent = boardPathText(findCardBoard(c.id));
+        lab.append(cb, t, w); list.appendChild(lab);
+      }
+      body.appendChild(list); return {};
+    }, buttons:[{label:"Cancel", value:false}, {label:"Tag " + (want.length === 1 ? "it" : "them") + " and turn on", value:true, primary:true}]});
+    if (!ok) return false;
+  }
+  pushUndo();
+  state.labels[lid] = {...state.labels[lid], auto:true};
+  for (const c of want){
+    const cc = card(c.id); if (!cc) continue;
+    state.cards[c.id] = picked.has(c.id) ? {...cc, labelIds:[...(cc.labelIds || []), lid], updatedAt:now()} : {...cc, tagOff:[...new Set([...(cc.tagOff || []), lid])]};
+  }
+  autoTagAt = Date.now();
+  markDirty(); afterTagChange();
+  if (want.length) toast("“" + l.name + "” is automatic. Tagged " + picked.size + (picked.size === 1 ? " card." : " cards."), 6000, {label:"Undo", fn:() => undo()});
+  return true;
+}
+/* what to suggest for a card: [{lid, why}], up to 10 */
+function suggestTagsFor(c, {withSkipped = false} = {}){
+  if (!c || !TAGGABLE.has(c.type) || inJoinedBoard(c.id)) return [];
+  const have = new Set(c.labelIds || []), skip = new Set(withSkipped ? [] : (c.tagSkip || [])), out = new Map();
+  const add = (lid, why) => { if (!have.has(lid) && !skip.has(lid) && !out.has(lid) && state.labels?.[lid]) out.set(lid, why); };
+  const labels = tagsInOrder().map(x => x.l), title = cardTitleText(c);
+  for (const l of labels) if (tagMatches(l, title)) add(l.id, "name");
+  if (tagSuggestPref("body")){ const body = cardBodyText(c); if (body) for (const l of labels) if (tagMatches(l, body)) add(l.id, "mentions"); }
+  const home = findCardBoard(c.id);
+  if (tagSuggestPref("board") && home){ const tile = boardCardFor(home); for (const t of tile?.labelIds || []) add(t, "board"); }
+  if (tagSuggestPref("pictures") && c.type === "image" && home){
+    const pics = [...(board(home)?.cardIds || []), ...(board(home)?.unsortedIds || [])].map(card).filter(x => x?.type === "image" && x.id !== c.id);
+    if (pics.length >= 3){
+      const n = new Map(); for (const x of pics) for (const t of x.labelIds || []) n.set(t, (n.get(t) || 0) + 1);
+      for (const [t, k] of n) if (k / pics.length >= .5) add(t, "pictures");
+    }
+  }
+  return [...out].slice(0, 10).map(([lid, why]) => ({lid, why}));
+}
+const SUGGEST_WHY = {name:"its name", mentions:"mentioned in it", board:"its board has it", pictures:"most pictures here have it"};
+/* the grey line under a selected card */
+let tagSuggestEl = null, tagSuggestFrame = 0;
+function scheduleTagSuggest(){ if (!tagSuggestFrame) tagSuggestFrame = requestAnimationFrame(() => { tagSuggestFrame = 0; try { refreshTagSuggest(); } catch (_) {} }); }
+function refreshTagSuggest(){
+  tagSuggestEl?.remove(); tagSuggestEl = null;
+  if (!state || !tagSuggestPref("under") || selection.size !== 1 || isEditing() || currentBoardId === TRASH_ID) return;
+  const c = card([...selection][0]); if (!c || !cur().cardIds.includes(c.id)) return;
+  const list = suggestTagsFor(c); if (!list.length) return;
+  const el = document.createElement("div"); el.className = "tag-suggest";
+  el.style.left = c.x + "px"; el.style.top = (c.y + (c.h || elForCard(c.id)?.offsetHeight || 100) + 6) + "px";
+  el.append("Suggested:");
+  for (const {lid, why} of list){
+    const l = state.labels[lid];
+    const b = document.createElement("span"); b.className = "ts-chip"; b.title = "Add " + l.name + " (" + SUGGEST_WHY[why] + ")";
+    const add = document.createElement("button"); add.type = "button"; add.textContent = "+ " + l.name;
+    add.addEventListener("click", e => { e.stopPropagation(); setCardTag([c.id], lid, true); refreshTagSuggest(); });
+    const no = document.createElement("button"); no.type = "button"; no.className = "ts-no"; no.textContent = "×"; no.title = "Not this one";
+    no.addEventListener("click", e => { e.stopPropagation(); const cc = card(c.id); if (!cc) return; state.cards[c.id] = {...cc, tagSkip:[...new Set([...(cc.tagSkip || []), lid])]}; markDirty(); refreshTagSuggest(); });
+    b.append(add, no); el.appendChild(b);
+  }
+  for (const ev of ["pointerdown", "dblclick", "contextmenu"]) el.addEventListener(ev, e => e.stopPropagation());
+  worldEl.appendChild(el); tagSuggestEl = el;
 }
 /* ---- this board's folder ------------------------------------------------
    A web page can't open File Explorer, so this is the next best thing: the
@@ -20220,12 +20453,12 @@ function searchItems(){
   for (const b of Object.values(state.boards)){
     if (b.id === state.rootBoardId || inBin(b.id)) continue;
     const tile = boardCardFor(b.id);
-    items.push({kind:"board", id:b.id, name:b.title || "Untitled", at:Math.max(b.lastViewedAt || 0, tile?.updatedAt || 0), labels:tile?.labelIds || []});
+    items.push({kind:"board", id:b.id, name:b.title || "Untitled", at:Math.max(b.lastViewedAt || 0, tile?.updatedAt || 0), labels:tile ? cardAllTags(tile) : []});
   }
   for (const c of Object.values(state.cards)){
     if (!c || SEARCH_HIDDEN_TYPES.has(c.type) || (c.type === "todo" && c.linkTo)) continue;
     const home = findCardBoard(c.id); if (!home || inBin(home)) continue;
-    items.push({kind:searchKindOf(c), id:c.id, card:c, name:cardDisplayName(c), at:c.updatedAt || c.createdAt || 0, labels:c.labelIds || []});
+    items.push({kind:searchKindOf(c), id:c.id, card:c, name:cardDisplayName(c), at:c.updatedAt || c.createdAt || 0, labels:cardAllTags(c, home)});
   }
   return items;
 }
@@ -34881,6 +35114,13 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b200", [
+    "Automatic tags: a tag can tag every card whose title names it (whole words, plurals, aliases). Preview first.",
+    "A removed automatic tag stays off that card.",
+    "Tag inside contents: a board's tags count for everything inside it.",
+    "Suggested tags under a selected card and in the tag menus: from names, mentions, its board, nearby pictures.",
+    "Settings \u203a Tags: aliases, match inside words, suggestion switches.",
+  ]],
   ["b199", [
     "Tags can sit inside other tags. Filtering a tag includes the ones inside it.",
     "Right-click › Tags: tick tags on or off, with their colors.",
@@ -34915,16 +35155,6 @@ const PATCH_NOTES = [
   ]],
   ["b193", [
     "Fixed: a new device showed no boards until every picture had downloaded.",
-  ]],
-  ["b192", [
-    "Android: syncing carries on while the app is open but off screen.",
-  ]],
-  ["b191", [
-    "Fixed: Android app\u2019s top bar still under the status bar.",
-    "Android: app version shown next to the build number.",
-  ]],
-  ["b190", [
-    "Fixed: Android app\u2019s top bar sat under the camera and status icons.",
   ]],
 ];
 function renderPatchNotes(){
