@@ -5535,7 +5535,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b197";
+window.BUILD = "b198";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -33841,7 +33841,13 @@ async function joinSharedBoard(link, {quiet=false, cardId=null, parent=null, at=
     const root = state.boards[s.rootId || ""];
     if (!root) throw new Error(s.rootId ? "the shared board is empty or still uploading. Try again in a minute." : "the shared board hasn’t been set up by its owner yet");
     root.joined = {room:p.room, token:p.token, key:p.key};
-    root.parentId = parentId;
+    /* U-063: the board's tile is already here, where you put it on another of
+       your devices (Drive brought its place). It stays there. It used to be
+       put back where the board was first opened, which pulled it out of
+       albums and columns on every device. */
+    const keepAt = cardId && state.cards[cardId] ? findCardBoard(cardId) : null;
+    const placeIn = keepAt || parentId;
+    root.parentId = placeIn;
     const look = s.meta?.look || {};
     const sz = defaultSize("board"), centre = at || viewCenterWorld(), t = now();
     const id = cardId && !state.cards[cardId] ? cardId : (cardId && syncIsLockedCard(state.cards[cardId]) ? cardId : uid("c"));
@@ -33851,10 +33857,12 @@ async function joinSharedBoard(link, {quiet=false, cardId=null, parent=null, at=
       ...(typeof look.icon === "string" ? {icon:look.icon} : {}), ...(typeof look.iconTone === "string" ? {iconTone:look.iconTone} : {}), ...(typeof look.accent === "string" ? {accent:look.accent} : {})});
     if (state.cards[id]) for (const k of ["x", "y"]) tile[k] = state.cards[id][k];
     state.cards[id] = tile;
-    const home = board(parentId);
-    for (const b of Object.values(state.boards)){ b.cardIds = (b.cardIds || []).filter(x => x !== id || b === home); b.unsortedIds = (b.unsortedIds || []).filter(x => x !== id); }
-    if (!home.cardIds.includes(id)) home.cardIds.push(id);
-    state.settings = Object.assign({}, state.settings, {sharedJoins:{...(state.settings?.sharedJoins || {}), [p.room]:{token:p.token, key:p.key, title:root.title || "", cardId:id, parent:parentId, at:Date.now()}}});
+    if (!keepAt){
+      const home = board(parentId);
+      for (const b of Object.values(state.boards)){ b.cardIds = (b.cardIds || []).filter(x => x !== id || b === home); b.unsortedIds = (b.unsortedIds || []).filter(x => x !== id); }
+      if (!home.cardIds.includes(id)) home.cardIds.push(id);
+    }
+    state.settings = Object.assign({}, state.settings, {sharedJoins:{...(state.settings?.sharedJoins || {}), [p.room]:{token:p.token, key:p.key, title:root.title || "", cardId:id, parent:placeIn, at:Date.now()}}});
     SAFE_STORE.set("cb_joinedHere", JSON.stringify([...new Set([...shareJoinedHere(), p.room])]));
     s.joining = false;
     markDirty(); renderAll();
@@ -34405,6 +34413,9 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b198", [
+    "Fixed: boards shared with you jumped out of the album you put them in.",
+  ]],
   ["b197", [
     "Fixed: syncing a device whose CORKBORK began on a very old build could leave Home empty.",
   ]],
@@ -34452,10 +34463,6 @@ const PATCH_NOTES = [
   ["b186", [
     "Fixed: dragging out of a column could freeze it.",
     "Touch: tap or hold a toolbar group to see its tools.",
-  ]],
-  ["b185", [
-    "A board with nothing placed but items in Unsorted says so, with Show Unsorted.",
-    "Columns show blocks, tables, palettes, comments, drawings and widgets in full.",
   ]],
 ];
 function renderPatchNotes(){
