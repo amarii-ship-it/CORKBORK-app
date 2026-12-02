@@ -2807,6 +2807,110 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
 }
 .chead.is-blank{min-height:6px; padding-bottom:0;}
 .gcell.drag-src{opacity:.35;}
+/* b208: Photos, every picture in CORKBORK in one window */
+#btnPhotos svg{width:20px; height:20px;}
+#btnPhotos.on{color:var(--accent); background:color-mix(in srgb, var(--accent) 16%, transparent);}
+#photos{position:fixed; inset:0; z-index:8900; display:none; background:var(--canvas); color:var(--text); font-family:var(--font-ui);}
+#photos.open{display:flex;}
+#phSide{width:210px; flex:0 0 auto; background:var(--surface); border-right:1px solid var(--border); padding:14px 10px; display:flex; flex-direction:column; gap:2px; overflow-y:auto;}
+#phSide h2{font-family:var(--font-serif); font-size:20px; margin:2px 10px 12px;}
+.ph-nav{display:flex; align-items:center; gap:10px; width:100%; padding:8px 10px; border-radius:9px; font-size:14.5px; text-align:left;}
+.ph-nav svg{width:17px; height:17px; fill:currentColor; flex:0 0 auto;}
+.ph-nav span{margin-left:auto; font-size:12.5px; color:var(--text-dim);}
+.ph-nav:hover{background:color-mix(in srgb, var(--text) 7%, transparent);}
+.ph-nav.on{background:color-mix(in srgb, var(--accent) 18%, transparent); color:var(--accent); font-weight:700;}
+.ph-nav.on span{color:inherit;}
+#phShowHead{font-size:12.5px; color:var(--text-dim); margin:16px 10px 4px;}
+.ph-tg{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 10px; font-size:13.5px; cursor:pointer; border-radius:8px;}
+.ph-tg:hover{background:color-mix(in srgb, var(--text) 5%, transparent);}
+.ph-tg input{position:absolute; opacity:0; pointer-events:none;}
+.ph-tg i{width:30px; height:18px; border-radius:9px; background:var(--border); position:relative; flex:0 0 auto; transition:background .15s;}
+.ph-tg i::after{content:""; position:absolute; left:2px; top:2px; width:14px; height:14px; border-radius:50%; background:#fff; transition:transform .15s;}
+.ph-tg input:checked + i{background:var(--accent);}
+.ph-tg input:checked + i::after{transform:translateX(12px);}
+.ph-tg input:focus-visible + i{outline:2px solid var(--accent); outline-offset:2px;}
+#phMain{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; position:relative;}
+#phBar{display:flex; align-items:center; gap:8px; padding:10px 14px; border-bottom:1px solid var(--border); flex-wrap:wrap;}
+.ph-search{flex:1 1 180px; display:flex; align-items:center; gap:8px; background:var(--surface); border-radius:10px; padding:0 10px; min-height:36px;}
+.ph-search svg{width:17px; height:17px; flex:0 0 auto; fill:none; stroke:var(--text-dim); stroke-width:2; stroke-linecap:round;}
+.ph-search input{flex:1; min-width:0; border:none; background:none; outline:none; padding:7px 0; font-size:14.5px;}
+.ph-chip{display:inline-flex; align-items:center; gap:6px; border:1px solid var(--border); border-radius:999px; padding:4px 10px; font-size:13px; white-space:nowrap; background:var(--surface);}
+.ph-chip i{width:9px; height:9px; border-radius:50%; flex:0 0 auto;}
+.ph-chip.on{border-color:var(--accent); color:var(--accent); font-weight:700;}
+.ph-chip b{font-weight:inherit;}
+#phChips{display:contents;}
+#phSort{border:1px solid var(--border); background:var(--surface); border-radius:8px; padding:5px 6px; font-size:13px;}
+#phClose{width:34px; height:34px; border-radius:9px; font-size:20px; line-height:1;}
+#phClose:hover{background:color-mix(in srgb, var(--text) 8%, transparent);}
+#phScroll{flex:1 1 auto; overflow-y:auto; overflow-x:hidden; position:relative; padding:0 46px 0 14px; overscroll-behavior:contain;}
+#phSpacer{position:relative;}
+.ph-h{position:absolute; left:0; right:0; display:flex; align-items:flex-end; justify-content:space-between; padding-bottom:4px; gap:10px;}
+.ph-h b{font-size:11.5px; font-weight:600; color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.ph-h span{font-size:11px; color:var(--text-dim); opacity:.75; white-space:nowrap;}
+.ph-t{position:absolute; border-radius:2px; overflow:hidden; background:color-mix(in srgb, var(--text) 7%, transparent); cursor:pointer; user-select:none; -webkit-user-select:none;}
+.ph-t img{width:100%; height:100%; object-fit:cover; display:block; -webkit-user-drag:none;}
+.ph-t img.pic-waiting{min-height:0;}
+.ph-t:hover img{filter:brightness(.92);}
+.ph-ck{position:absolute; left:6px; top:6px; width:22px; height:22px; border-radius:50%; border:2px solid #fff; background:rgba(0,0,0,.25); opacity:0; transition:opacity .12s; display:grid; place-items:center; color:#fff; font-size:13px; padding:0;}
+.ph-t:hover .ph-ck, #photos.selecting .ph-ck{opacity:1;}
+.ph-t.sel{outline:3px solid var(--accent); outline-offset:-3px;}
+.ph-t.sel .ph-ck{opacity:1; background:var(--accent); border-color:var(--accent);}
+.ph-t.sel .ph-ck::after{content:"\2713";}
+.ph-badge{position:absolute; right:5px; bottom:5px; background:rgba(0,0,0,.6); color:#fff; font-size:10.5px; padding:1px 6px; border-radius:4px; pointer-events:none;}
+.ph-badge.lib{left:5px; right:auto;}
+.ph-vid{display:grid; place-items:center; background:#26292c; color:#ddd; font-size:12px; text-align:center; padding:8px;}
+.ph-vid::before{content:""; display:block; width:0; height:0; border-style:solid; border-width:11px 0 11px 18px; border-color:transparent transparent transparent #fff; margin:0 auto 6px;}
+.ph-vid span{display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+#photos [hidden], #phTagPop [hidden]{display:none !important;}
+#phQ, #phQ:focus{background:transparent !important; border:none !important; box-shadow:none !important; outline:none;}
+#phCovers{display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:14px; padding:14px 0 30px;}
+.ph-cover{display:flex; flex-direction:column; gap:6px; text-align:left; border-radius:10px; padding:0;}
+.ph-cover .pc-img{aspect-ratio:1; border-radius:10px; overflow:hidden; background:color-mix(in srgb, var(--text) 8%, transparent); display:grid; place-items:center; font-size:30px;}
+.ph-cover .pc-img img{width:100%; height:100%; object-fit:cover; display:block;}
+.ph-cover b{font-size:14px; display:flex; align-items:center; gap:6px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.ph-cover b i{width:10px; height:10px; border-radius:50%; flex:0 0 auto;}
+.ph-cover span{font-size:12.5px; color:var(--text-dim);}
+.ph-cover:hover .pc-img{filter:brightness(.93);}
+#phEmpty{padding:60px 20px; text-align:center; color:var(--text-dim); font-size:15px;}
+#phScrub{position:absolute; right:4px; top:60px; bottom:12px; width:36px; cursor:pointer; touch-action:none; user-select:none;}
+#phScrub .ps-m{position:absolute; right:4px; font-size:10.5px; color:var(--text-dim); transform:translateY(-50%); white-space:nowrap; pointer-events:none;}
+#phScrub .ps-y{font-weight:700; color:var(--text);}
+#phScrub .ps-k{position:absolute; right:2px; background:var(--accent); color:#fff; border-radius:6px; padding:1px 6px; font-size:11.5px; transform:translateY(-50%); white-space:nowrap; pointer-events:none; opacity:0; transition:opacity .2s;}
+#phScrub:hover .ps-k, #phScrub.live .ps-k{opacity:1;}
+#phSel{position:absolute; left:50%; bottom:16px; transform:translateX(-50%); background:var(--text); color:var(--canvas); border-radius:12px; padding:7px 8px; display:flex; gap:4px; align-items:center; font-size:13.5px; white-space:nowrap; max-width:calc(100% - 24px); overflow-x:auto; box-shadow:0 6px 20px rgba(0,0,0,.25); z-index:2;}
+#phSel b{padding:0 8px;}
+#phSel button{padding:6px 10px; border-radius:8px; background:color-mix(in srgb, var(--canvas) 15%, transparent);}
+#phSel button:hover{background:color-mix(in srgb, var(--canvas) 28%, transparent);}
+#phTagPop{position:fixed; z-index:8950; display:none; flex-direction:column; min-width:200px; max-height:60vh; overflow-y:auto; background:var(--surface-hi); padding:5px; border-radius:12px; box-shadow:0 2px 6px rgba(0,0,0,.1), 0 14px 34px rgba(0,0,0,.22);}
+#phTagPop button{padding:7px 10px; text-align:left; font-size:13px; display:flex; align-items:center; gap:10px; border-radius:8px; width:100%;}
+#phTagPop button:hover{background:var(--surface);}
+#phTagPop .ctx-head{font-size:11px; font-weight:700; color:var(--text-dim); padding:6px 10px 2px;}
+#phTagPop .ctx-dot{width:10px; height:10px; border-radius:50%; margin:2px; flex:none;}
+#phTagPop .ctx-t{flex:1;}
+#phTagPop .ctx-check{margin-left:auto; color:var(--text-dim); font-size:12px;}
+#phTagPop.open{display:flex;}
+#albumGallery.from-photos #agGrid, #albumGallery.from-photos #agBack{display:none !important;}
+@media (max-width:700px){
+  #photos{flex-direction:column;}
+  #phSide{width:auto; flex-direction:row; flex-wrap:wrap; border-right:none; border-bottom:1px solid var(--border); padding:8px 10px; gap:4px; max-height:none;}
+  #phSide h2{display:none;}
+  .ph-nav{width:auto; padding:6px 10px;}
+  .ph-nav span{display:none;}
+  #phShowHead{display:none;}
+  #phShowWrap{display:flex; flex-wrap:wrap; gap:0 6px; width:100%;}
+  .ph-tg{padding:4px 6px; font-size:12.5px;}
+  #phScroll{padding-right:14px;}
+  #phScrub{display:none;}
+}
+#phTagPop .pt-row{gap:8px; font-size:13px;}
+#phTagPop .pt-row .pt-n{font-size:11.5px; color:var(--text-dim); min-width:1.5em; text-align:right;}
+#phTagPop .pt-none{opacity:.55;}
+#phTagPop .pt-all{font-weight:700; color:var(--accent);}
+#phTagPop .pt-all:disabled{color:var(--text-dim); font-weight:400; cursor:default;}
+#phTagPop .pt-new{display:flex; gap:6px; padding:5px;}
+#phTagPop .pt-new input{flex:1; min-width:0; font-size:13px; padding:5px 8px;}
+#phTagPop .pt-new button{width:auto; padding:5px 10px; background:var(--accent); color:#fff;}
+#phTagPop .pt-new button:hover{background:var(--accent); filter:brightness(1.08);}
 /* b206: a squished column: every card a strip, thumbnails first, text hidden */
 .card.type-column.col-squish{overflow:hidden; display:flex; flex-direction:column;}
 .card.type-column.col-squish > .csub{display:none;}
@@ -3591,7 +3695,7 @@ select.cp-pill{appearance:none; padding-right:22px;
 #toast{
   position:fixed; left:50%; bottom:24px; transform:translateX(-50%);
   background:var(--surface); border:none; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,.08), 0 10px 28px rgba(0,0,0,.16);
-  padding:9px 14px; font-size:13px; z-index:400; display:none; max-width:80%;
+  padding:9px 14px; font-size:13px; z-index:9500; display:none; max-width:80%;
 }
 .toast-act{margin-left:10px; font-weight:700; color:var(--accent); padding:2px 6px; border-radius:6px; font-size:13px;}
 .toast-act:hover{background:color-mix(in srgb, var(--accent) 12%, transparent);}
@@ -4415,6 +4519,9 @@ body.note-full-open #textBar{visibility:hidden !important;}
   <button class="barbtn iconbtn" id="btnLabels" title="Tags">
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12.3 2.8H20a1.2 1.2 0 0 1 1.2 1.2v7.7a2 2 0 0 1-.6 1.4l-8.2 8.2a2 2 0 0 1-2.8 0L4 15.7a2 2 0 0 1 0-2.8l8.3-8.3a2 2 0 0 1 0 0z"/><circle cx="16.4" cy="7.6" r="1.5"/></svg>
   </button>
+  <button class="barbtn iconbtn" id="btnPhotos" title="Photos">
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h2l1.6-2h5.8l1.6 2h2A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="4"/><circle cx="12" cy="13" r="1.3" fill="currentColor" stroke="none"/><path d="M17.6 9.3h.01"/></svg>
+  </button>
   <button class="barbtn iconbtn" id="btnTodos" title="To-dos">
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.2l2.8 2.8L16.5 9"/></svg>
   </button>
@@ -4436,7 +4543,7 @@ body.note-full-open #textBar{visibility:hidden !important;}
     <button class="barbtn iconbtn small" id="btnDone" title="Done">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M9.3 9.2l1.9 1.9 3.6-3.8 M8.5 14.2 7 21l5-2.6 5 2.6-1.5-6.8"/></svg>
     </button>
-    <button class="barbtn iconbtn small" id="btnBugs" title="Bug list — jot down anything broken">
+    <button class="barbtn iconbtn small" id="btnBugs" style="display:none" title="Bug list — jot down anything broken">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8V6a3 3 0 0 1 6 0v2 M6 10h12v6a6 6 0 0 1-12 0v-6z M4 10l2.5 1.5 M20 10l-2.5 1.5 M4 17l2.5-1.5 M20 17l-2.5-1.5 M12 10v9"/></svg>
     </button>
     <button class="barbtn iconbtn small" id="btnSettings" title="Settings">
@@ -5042,6 +5149,40 @@ body.note-full-open #textBar{visibility:hidden !important;}
     <button class="ag-nav" id="agNext" type="button" aria-label="Next">&rsaquo;</button>
   </div>
 </div>
+<div id="photos" role="dialog" aria-modal="true" aria-label="Photos">
+  <div id="phSide">
+    <h2>Photos</h2>
+    <button class="ph-nav on" type="button" data-v="all"><svg viewBox="0 0 24 24"><path d="M11 21v-8.5h2V21z"/><path d="M12 13.5C12 8.8 9.2 6.2 4 6.2c0 4.8 2.9 7.3 8 7.3z"/><path d="M12 11.5c0-4.6 2.7-7.5 8-7.5 0 4.9-3 7.5-8 7.5z"/><rect x="7" y="20" width="10" height="2" rx="1"/></svg>Photos<span></span></button>
+    <button class="ph-nav" type="button" data-v="boards"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/></svg>Boards<span></span></button>
+    <button class="ph-nav" type="button" data-v="tags"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M3 4.5A1.5 1.5 0 0 1 4.5 3H11l10 10-8 8L3 11zM7.5 6a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>Tags<span></span></button>
+    <button class="ph-nav" type="button" data-v="albums"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="13" height="13" rx="3" opacity=".45"/><rect x="3" y="8" width="13" height="13" rx="3"/></svg>Albums<span></span></button>
+    <button class="ph-nav" type="button" data-v="library"><svg viewBox="0 0 24 24"><path d="M7 19a5 5 0 0 1-.6-9.96A6.5 6.5 0 0 1 19 9.5 4.75 4.75 0 0 1 18 19z"/></svg>Library<span></span></button>
+    <div id="phShowHead">Show</div>
+    <div id="phShowWrap">
+      <label class="ph-tg"><span>Pictures</span><input type="checkbox" data-k="pic"><i></i></label>
+      <label class="ph-tg"><span>GIFs</span><input type="checkbox" data-k="gif"><i></i></label>
+      <label class="ph-tg"><span>Videos</span><input type="checkbox" data-k="video"><i></i></label>
+      <label class="ph-tg"><span>Link thumbnails</span><input type="checkbox" data-k="link"><i></i></label>
+      <label class="ph-tg"><span>Shared with me</span><input type="checkbox" data-k="shared"><i></i></label>
+      <label class="ph-tg" id="phPrivRow"><span>Private boards</span><input type="checkbox" data-k="priv"><i></i></label>
+    </div>
+  </div>
+  <div id="phMain">
+    <div id="phBar">
+      <label class="ph-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input id="phQ" type="search" aria-label="Search photos" autocomplete="off"></label>
+      <div id="phChips"></div>
+      <button class="ph-chip" id="phAddTag" type="button" aria-haspopup="true">Tags &#9662;</button>
+      <select id="phSort" aria-label="Sort">
+        <option value="new">Newest</option><option value="old">Oldest</option><option value="board">By board</option><option value="tag">By tag</option>
+      </select>
+      <button id="phClose" type="button" title="Close (Esc)">&times;</button>
+    </div>
+    <div id="phScroll"><div id="phSpacer"></div><div id="phCovers" hidden></div><div id="phEmpty" hidden></div></div>
+    <div id="phScrub" hidden><span class="ps-k"></span></div>
+    <div id="phSel" hidden><b id="phSelN"></b><button type="button" data-a="tag">Tag</button><button type="button" data-a="lib">Save to Library</button><button type="button" data-a="place">Place on board</button><button type="button" data-a="dl">Download</button><button type="button" data-a="clear" title="Clear selection">&times;</button></div>
+  </div>
+</div>
+<div id="phTagPop"></div>
 <div id="lightbox">
   <button id="lbClose" title="Close (Esc)">✕</button>
   <div id="lbStage">
@@ -5427,7 +5568,8 @@ body.note-full-open #textBar{visibility:hidden !important;}
         <h2 class="set-title">Toolbar</h2>
         <div class="set-card"><div class="set-row"><div class="set-t"><b>Layout</b></div></div>
           <div class="mp-seg" id="tbPick" style="margin:0 0 12px; flex-wrap:wrap;"></div>
-          <label class="set-row"><div class="set-t"><b>Same toolbar on all my devices</b></div><input type="checkbox" id="tbShared"></label></div>
+          <label class="set-row"><div class="set-t"><b>Same toolbar on all my devices</b></div><input type="checkbox" id="tbShared"></label>
+          <label class="set-row"><div class="set-t"><b>Show bug button</b></div><input type="checkbox" id="bugBtnToggle"></label></div>
         <div class="set-label">Edit <span id="tbState" style="text-transform:none; letter-spacing:0; font-weight:600;"></span></div>
         <div class="tb-wrap">
           <div id="tbEd"></div>
@@ -5509,6 +5651,10 @@ body.note-full-open #textBar{visibility:hidden !important;}
               <option value="2560" data-short="2560 px">Large — downscale to 2560 px</option>
             </select></div>
           <label class="set-row"><div class="set-t"><b>Link embeds and thumbnails</b><span>Requires internet connection.</span></div><input type="checkbox" id="lpToggle"></label>
+        </div>
+        <div class="set-label">Photos</div>
+        <div class="set-card">
+          <label class="set-row"><div class="set-t"><b>Hide private boards</b></div><input type="checkbox" id="phPrivToggle"></label>
         </div>
       </div>
 
@@ -5657,7 +5803,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b207";
+window.BUILD = "b208";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -14328,7 +14474,7 @@ function fitBarTitle(){
 }
 /* Least-needed first. Settings, the bug list, zoom and the cloud status
    always stay in the bar. */
-const BAR_FOLD_ORDER = ["#btnTags", "#btnBoardFolder", "#btnLabels", "#btnShortcuts", "#btnRecenter", "#btnTextBar", "#btnSnap", "#btnFavs", "#btnSearch"];
+const BAR_FOLD_ORDER = ["#btnTags", "#btnBoardFolder", "#btnLabels", "#btnShortcuts", "#btnRecenter", "#btnTextBar", "#btnSnap", "#btnFavs", "#btnPhotos", "#btnSearch"];
 const BAR_LABELS = {btnBoardFolder:"Board folder", btnRecenter:"Center view", btnSnap:"Snap to grid", btnTextBar:"Text formatting", btnFavs:"Favourites", btnSearch:"Search"};
 function barItemLabel(el){
   if (BAR_LABELS[el.id]) return BAR_LABELS[el.id];
@@ -15113,6 +15259,10 @@ function openCtx(x, y, c){
   };
   if (c.type === "image") add("View full size", () => openLightbox(c.id));
   if (c.type === "image" && cardCanOpen(c)) add("Download image", () => downloadStoredImage(c));
+  if ((c.type === "image" && cardCanOpen(c)) || (c.type === "file" && VIDEO_EXT.has(fileExt(c.fileName)) && cardCanOpen(c))){
+    const ids = selection.has(c.id) && selection.size > 1 ? [...selection] : [c.id];
+    add(ids.length === 1 && libHolds(c) ? "In Library" : "Save to Library", () => saveCardsToLibrary(ids));
+  }
   if (c.type === "link"){
     const flip = (key, label) => add(
       (c[key] !== false ? "\u2713 " : "\u2003") + label,
@@ -15189,6 +15339,7 @@ function openCtx(x, y, c){
       });
     more("Copy", copyCard);
     if (c.type !== "board" && !isContainer(c)) more("Duplicate", duplicateCard);
+    if (c.type === "image") more("View in Photos", () => openPhotos({focus:c.id}));
     if (c.type === "image") more("Copy image address", () => copyImageAddress(c));
     if (c.type === "image") more("Edit metadata\u2026", () => editImageMetadata(c));
     if (c.type === "image") more("Add tags", openTagsFor);
@@ -20698,7 +20849,7 @@ function agTileEl(k, cls){
 function agName(k){ return k.type === "board" ? (k.title || "Untitled board") : k.type === "link" ? (k.title || linkHost(k)) : (k.caption || ""); }
 function openAlbumGallery(albumId, startId = null){
   const c = card(albumId); if (!c) return;
-  AG.albumId = albumId; AG.ids = albumItemIds(c);
+  AG.albumId = albumId; AG.ids = albumItemIds(c); AG.fromPhotos = false; $("#albumGallery").classList.remove("from-photos");
   $("#agTitle").textContent = c.title || "Album";
   $("#agCount").textContent = AG.ids.length + (AG.ids.length === 1 ? " item" : " items");
   $("#albumGallery").classList.add("open");
@@ -20706,8 +20857,10 @@ function openAlbumGallery(albumId, startId = null){
   if (startId && AG.ids.includes(startId)) agShow(AG.ids.indexOf(startId)); else agShowGrid();
 }
 function closeAlbumGallery(){
-  $("#albumGallery").classList.remove("open", "viewing");
-  $("#agStage").innerHTML = ""; AG.albumId = null; AG.idx = -1;
+  const fromPhotos = AG.fromPhotos;
+  $("#albumGallery").classList.remove("open", "viewing", "from-photos");
+  $("#agStage").innerHTML = ""; AG.albumId = null; AG.idx = -1; AG.fromPhotos = false;
+  if (fromPhotos) phRefresh();
 }
 function agRenderGrid(){
   const g = $("#agGrid"); g.innerHTML = "";
@@ -20731,16 +20884,43 @@ function agShowGrid(){ $("#albumGallery").classList.remove("viewing"); $("#agSta
 function agShow(i){
   if (!AG.ids.length) return;
   AG.idx = (i + AG.ids.length) % AG.ids.length;
-  const k = card(AG.ids[AG.idx]); if (!k){ agShowGrid(); return; }
-  $("#albumGallery").classList.add("viewing"); $("#agBack").hidden = false;
+  const id = AG.ids[AG.idx];
+  const libIt = typeof id === "string" && id.startsWith("lib:") ? state.library?.[id.slice(4)] : null;
+  const k = libIt ? null : card(id);
+  if (!k && !libIt){ if (AG.fromPhotos) closeAlbumGallery(); else agShowGrid(); return; }
+  $("#albumGallery").classList.add("viewing"); $("#agBack").hidden = !!AG.fromPhotos;
   const stage = $("#agStage"), info = $("#agInfo"), acts = $("#agActs");
   stage.innerHTML = ""; info.innerHTML = ""; acts.innerHTML = "";
   const btn = (label, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "ag-btn"; b.textContent = label; b.addEventListener("click", fn); acts.appendChild(b); return b; };
-  const title = document.createElement("b"); title.textContent = agName(k); info.appendChild(title);
-  if (k.type === "image"){
-    const img = document.createElement("img"); img.alt = k.caption || ""; lazySrc(img, k.dataUrl); stage.appendChild(img);
-    if (k.archiveRef || k.driveRef){ const id = k.id; cardSourceUrl(k, true).then(url => { if (AG.ids[AG.idx] === id) img.src = url; }).catch(() => {}); }
-    btn("Open picture", () => { closeAlbumGallery(); openLightbox(k.id); });
+  const title = document.createElement("b"); title.textContent = libIt ? (libIt.name || "") : agName(k); info.appendChild(title);
+  const leave = () => { closeAlbumGallery(); if ($("#photos").classList.contains("open")) closePhotos(); };
+  if (libIt){
+    const img = document.createElement("img"); img.alt = ""; if (libIt.thumb) img.src = libIt.thumb; stage.appendChild(img);
+    libItemBlob(libIt).then(blob => {
+      if (AG.ids[AG.idx] !== id) return;
+      const url = URL.createObjectURL(blob);
+      if (libIt.kind === "video"){ const v = document.createElement("video"); v.controls = true; v.playsInline = true; v.src = url; stage.innerHTML = ""; stage.appendChild(v); }
+      else img.src = url;
+    }).catch(() => {});
+    btn("Place on board", async () => { leave(); const p = viewCenterWorld(); await placeLibraryItem(libIt, p.x, p.y); });
+    /* a dialog would open under the viewer, so this asks with a second click */
+    const rm = btn("Remove from Library", async () => {
+      if (!rm.dataset.sure){ rm.dataset.sure = "1"; rm.textContent = "Click again to remove"; setTimeout(() => { if (rm.isConnected){ delete rm.dataset.sure; rm.textContent = "Remove from Library"; } }, 3000); return; }
+      await removeFromLibrary(libIt.id, false);
+      AG.ids = AG.ids.filter(x => x !== id);
+      if (!AG.ids.length) closeAlbumGallery(); else agShow(AG.idx);
+    });
+  } else if (k.type === "image"){
+    const img = document.createElement("img"); img.alt = k.caption || ""; stage.appendChild(img);
+    /* the small copy first, if there is one; the original replaces it once decoded */
+    const small = thumbable(k.dataUrl) ? thumbMem.get(thumbKey(k.dataUrl)) : null;
+    if (small && !(k.archiveRef || k.driveRef)){
+      img.src = small;
+      const full = new Image(); full.src = k.dataUrl;
+      full.decode().then(() => { if (AG.ids[AG.idx] === id) img.src = k.dataUrl; }).catch(() => { if (AG.ids[AG.idx] === id) img.src = k.dataUrl; });
+    } else lazySrc(img, k.dataUrl);
+    if (k.archiveRef || k.driveRef){ cardSourceUrl(k, true).then(url => { if (AG.ids[AG.idx] === id) img.src = url; }).catch(() => {}); }
+    if (!AG.fromPhotos) btn("Open picture", () => { closeAlbumGallery(); openLightbox(k.id); });
   } else if (k.type === "link"){
     const yt = ytVideoId(k.url), src = linkThumbSrc(k);
     if (src){ const img = document.createElement("img"); img.alt = ""; img.src = src; stage.appendChild(img); }
@@ -20751,14 +20931,25 @@ function agShow(i){
   } else if (k.type === "board"){
     stage.appendChild(agTileEl(k, "ag-bigtile"));
     const n = document.createElement("small"); n.textContent = subBoardCounts(k.boardId); info.appendChild(n);
-    btn("Open board", () => { closeAlbumGallery(); openBoard(k.boardId); });
+    btn("Open board", () => { leave(); openBoard(k.boardId); });
+  } else if (k.type === "file"){
+    const v = document.createElement("video"); v.controls = true; v.playsInline = true; v.preload = "metadata"; stage.appendChild(v);
+    cardSourceUrl(k, true).then(url => { if (AG.ids[AG.idx] === id) v.src = url; }).catch(() => { if (k.dataUrl) v.src = safeDataUrl(k.dataUrl); });
   }
-  btn("Go to where it is", () => { closeAlbumGallery(); goToCard(k.id); });
+  if (k){
+    if (AG.fromPhotos){ const bid = findCardBoard(k.id); if (bid){ const s = document.createElement("small"); s.textContent = board(bid)?.title || ""; info.appendChild(s); } }
+    if (k.type === "image" || k.type === "file"){
+      const has = libHolds(k);
+      const b = btn(has ? "In Library" : "Save to Library", async () => { if (await saveCardsToLibrary([k.id])) { b.textContent = "In Library"; b.disabled = true; } });
+      b.disabled = has;
+    }
+    btn("Go to where it is", () => { leave(); goToCard(k.id); });
+  }
   $("#agCount").textContent = (AG.idx + 1) + " of " + AG.ids.length;
   $("#agPrev").hidden = $("#agNext").hidden = AG.ids.length < 2;
 }
 $("#agClose").addEventListener("click", closeAlbumGallery);
-$("#agBack").addEventListener("click", () => { agShowGrid(); $("#agCount").textContent = AG.ids.length + (AG.ids.length === 1 ? " item" : " items"); });
+$("#agBack").addEventListener("click", () => { if (AG.fromPhotos){ closeAlbumGallery(); return; } agShowGrid(); $("#agCount").textContent = AG.ids.length + (AG.ids.length === 1 ? " item" : " items"); });
 $("#agPrev").addEventListener("click", () => agShow(AG.idx - 1));
 $("#agNext").addEventListener("click", () => agShow(AG.idx + 1));
 document.addEventListener("keydown", e => {
@@ -20774,6 +20965,554 @@ document.addEventListener("keydown", e => {
     if (sx == null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) agShow(AG.idx + (dx < 0 ? 1 : -1));
   });
+}
+/* ---- b208: Photos ------------------------------------------------------------
+   Every picture in CORKBORK in one window, like a phone's photo app: a grid by
+   date, with Boards, Tags, Albums and Library views. Built to stay fast with
+   thousands of pictures: the grid's rows are worked out from each picture's
+   stored size (no picture has to load for that), only the rows on screen and
+   about two screens ahead exist in the page, and every tile shows the small
+   copy from thumbFor(). An original loads only in the viewer. */
+const PH = {view:"all", q:"", tags:[], board:null, sort:"new", sel:new Set(), items:[], list:[], blocks:[], total:0,
+  shown:new Map(), lastClick:null, raf:0, W:0, libKeys:null};
+function phPrefs(){ return Object.assign({pic:true, gif:true, video:true, link:false, shared:true, priv:false}, state.settings?.photosShow || {}); }
+function phSetPref(k, v){
+  state.settings = Object.assign({}, state.settings, {photosShow:Object.assign({}, state.settings?.photosShow, {[k]:v})});
+  markDirty(); phRefresh();
+}
+function phLibKeys(){
+  const keys = new Set(), drive = new Set();
+  for (const it of Object.values(state.library || {})){ if (it?.srcKey) keys.add(it.srcKey); if (it?.driveId) drive.add(it.driveId); }
+  return {keys, drive};
+}
+function libHolds(c, lk = phLibKeys()){
+  if (!c) return false;
+  if (c.driveRef?.id && lk.drive.has(c.driveRef.id)) return true;
+  return typeof c.dataUrl === "string" && c.dataUrl.startsWith("data:") && lk.keys.has(thumbKey(c.dataUrl));
+}
+/* everything Photos can show, before the Show switches and filters */
+function phCollect(){
+  const ix = cardIndex(), privSet = workspacePrivacy().boards, out = [];
+  const homeOf = id => {
+    for (let cur = id, n = 0; cur && n < 40; n++){
+      const b = ix.onBoard.get(cur); if (b) return b;
+      cur = ix.holder.get(cur)?.id;
+    }
+    return null;
+  };
+  const upMemo = new Map();
+  const up = bid => {     /* {trash, joined} for a board, through its parents */
+    if (upMemo.has(bid)) return upMemo.get(bid);
+    let r = {trash:false, joined:false};
+    for (let b = board(bid), n = 0; b && n < 80; b = b.parentId ? board(b.parentId) : null, n++){
+      if (b.id === TRASH_ID){ r.trash = true; break; }
+      if (b.joined) r.joined = true;
+    }
+    upMemo.set(bid, r); return r;
+  };
+  const hidePriv = !!state.settings?.photosHidePrivate;
+  for (const c of Object.values(state.cards)){
+    if (!c) continue;
+    let kind = null, src = null, w = 0, h = 0, name = "";
+    if (c.type === "image"){
+      if (!c.dataUrl && !c.driveRef && !c.archiveRef) continue;
+      src = c.dataUrl || null; kind = /^data:image\/gif/i.test(src || "") || /\.gif$/i.test(c.fileName || "") ? "gif" : "pic";
+      w = c.naturalW || c.w; h = c.naturalH || c.h; name = c.caption || c.fileName || "";
+    } else if (c.type === "link"){
+      src = state.settings?.linkPreviews === false ? null : linkThumbSrc(c); if (!src) continue;
+      kind = "link"; w = 16; h = 9; name = c.title || linkHost(c);
+    } else if (c.type === "file" && VIDEO_EXT.has(fileExt(c.fileName))){
+      kind = "video"; w = 16; h = 9; name = c.fileName || "";
+    } else continue;
+    const bid = homeOf(c.id); if (!bid) continue;
+    const u = up(bid); if (u.trash) continue;
+    const priv = privSet.has(bid) && !u.joined;
+    if (priv && hidePriv) continue;
+    out.push({id:c.id, kind, src, w:w > 0 ? w : 4, h:h > 0 ? h : 3, at:c.createdAt || c.updatedAt || 0, bid, priv, shared:u.joined,
+      tags:cardAllTags(c, bid), name, yt:kind === "link" && !!ytVideoId(c.url)});
+  }
+  return out;
+}
+function phLibItems(){
+  return Object.values(state.library || {}).filter(it => it && (it.kind === "image" || it.kind === "video"))
+    .map(it => ({id:"lib:" + it.id, lib:it, kind:it.kind === "video" ? "video" : (/gif/i.test(it.type || "") ? "gif" : "pic"),
+      src:it.thumb || null, w:it.w || 4, h:it.h || 3, at:it.addedAt || 0, bid:null, tags:[], name:it.name || ""}));
+}
+function phMatches(it, prefs){
+  if (!prefs[it.kind]) return false;
+  if (it.shared && !prefs.shared) return false;
+  if (it.priv && !prefs.priv) return false;
+  if (PH.board && it.bid !== PH.board) return false;
+  if (PH.tags.length && !PH.tags.some(t => it.tags.includes(t))) return false;
+  if (PH.q){
+    const hay = (it.name + " " + (board(it.bid)?.title || "") + " " + it.tags.map(t => state.labels?.[t]?.name || "").join(" ")).toLowerCase();
+    if (!PH.q.split(/\s+/).every(w => hay.includes(w))) return false;
+  }
+  return true;
+}
+function phMonthLabel(t){
+  const d = new Date(t), y = new Date().getFullYear();
+  return d.toLocaleDateString([], d.getFullYear() === y ? {month:"long"} : {month:"long", year:"numeric"});
+}
+function phGroups(list){
+  const groups = [], byKey = new Map();
+  const add = (key, label, it, order) => { let g = byKey.get(key); if (!g){ g = {key, label, items:[], order}; byKey.set(key, g); groups.push(g); } g.items.push(it); };
+  if (PH.sort === "board"){
+    for (const it of list) add(it.bid || "-", it.bid ? (board(it.bid)?.title || "Untitled board") : "Library", it, (board(it.bid)?.title || "").toLowerCase());
+    groups.sort((a, b) => a.order < b.order ? -1 : a.order > b.order ? 1 : 0);
+  } else if (PH.sort === "tag"){
+    const order = new Map(tagsInOrder().map((x, i) => [x.l.id, i]));
+    for (const it of list){
+      const t = [...it.tags].sort((a, b) => (order.get(a) ?? 1e9) - (order.get(b) ?? 1e9))[0];
+      add(t || "-", t ? (state.labels?.[t]?.name || "Tag") : "No tag", it, t ? (order.get(t) ?? 1e8) : 1e9);
+    }
+    groups.sort((a, b) => a.order - b.order);
+  } else {
+    /* by month: a mass of pictures with light date marks, not a diary */
+    for (const it of list){ const d = new Date(it.at); add(d.getFullYear() + "-" + d.getMonth(), phMonthLabel(it.at), it, 0); }
+  }
+  return groups;
+}
+function phCurrentList(){
+  const prefs = phPrefs();
+  const base = PH.view === "library" ? phLibItems().filter(it => prefs[it.kind] !== false || it.kind === "pic") : phCollect().filter(it => phMatches(it, prefs));
+  base.sort((a, b) => PH.sort === "old" ? a.at - b.at : b.at - a.at);
+  return base;
+}
+/* rows of equal height that fill the width, worked out from sizes alone */
+function phLayout(){
+  const sc = $("#phScroll"), W = Math.max(200, $("#phSpacer").clientWidth || sc.clientWidth - 28);
+  const rowH = W < 520 ? 104 : W < 900 ? 150 : 190, gap = 2, headH = 24;
+  const blocks = []; let y = 0;
+  const groups = phGroups(PH.list);
+  PH.list = groups.flatMap(g => g.items);     /* the viewer walks them in the order shown */
+  for (const g of groups){
+    blocks.push({type:"h", top:y, h:headH, label:g.label, n:g.items.length, key:g.key, at:g.items[0]?.at || 0}); y += headH;
+    let row = [], sum = 0;
+    const flush = last => {
+      if (!row.length) return;
+      const free = W - gap * (row.length - 1);
+      /* a day's last row stretches too once it's most of the way across */
+      const h = last && sum * rowH < free * .7 ? Math.min(rowH, free / sum) : free / sum;
+      blocks.push({type:"r", top:y, h, items:row.map(it => ({it, w:h * clamp(it.w / it.h, .5, 2.6)}))});
+      y += h + gap; row = []; sum = 0;
+    };
+    for (const it of g.items){
+      row.push(it); sum += clamp(it.w / it.h, .5, 2.6);
+      if (sum * rowH + gap * (row.length - 1) >= W) flush(false);
+    }
+    flush(true);
+  }
+  PH.blocks = blocks; PH.total = y + 80; PH.W = W;
+  $("#phSpacer").style.height = PH.total + "px";
+}
+function phTileEl(it, x, w, h){
+  const t = document.createElement("div"); t.className = "ph-t"; t.dataset.id = it.id;
+  t.style.cssText = `left:${x}px;width:${w}px;height:${h}px;`;
+  if (PH.sel.has(it.id)) t.classList.add("sel");
+  if (it.kind === "video" && !it.src){
+    t.classList.add("ph-vid"); const s = document.createElement("span"); s.textContent = it.name; t.appendChild(s);
+  } else {
+    const img = document.createElement("img"); img.alt = ""; img.decoding = "async"; img.draggable = false;
+    if (it.kind === "link" || it.lib){ img.loading = "lazy"; if (it.src) img.src = it.src; img.addEventListener("error", () => img.remove()); }
+    else if (it.src) thumbImg(img, it.src, {w:it.w, h:it.h});
+    else img.classList.add("pic-waiting");
+    t.appendChild(img);
+  }
+  const badge = it.kind === "gif" ? "GIF" : it.kind === "video" ? "▶ video" : it.yt ? "▶" : "";
+  if (badge){ const b = document.createElement("span"); b.className = "ph-badge"; b.textContent = badge; t.appendChild(b); }
+  if (!it.lib && PH.libKeys && (it.kind === "pic" || it.kind === "gif" || it.kind === "video") && libHolds(card(it.id), PH.libKeys)){
+    const b = document.createElement("span"); b.className = "ph-badge lib"; b.textContent = "Library"; t.appendChild(b);
+  }
+  const ck = document.createElement("button"); ck.type = "button"; ck.className = "ph-ck"; ck.setAttribute("aria-label", "Select"); t.appendChild(ck);
+  return t;
+}
+function phBlockEl(b){
+  const el = document.createElement("div");
+  if (b.type === "h"){
+    el.className = "ph-h"; el.style.cssText = `top:${b.top}px;height:${b.h}px;`;
+    const l = document.createElement("b"); l.textContent = b.label;
+    const n = document.createElement("span"); n.textContent = b.n + (b.n === 1 ? " item" : " items");
+    el.append(l, n);
+  } else {
+    el.style.cssText = `position:absolute;left:0;right:0;top:${b.top}px;height:${b.h}px;`;
+    let x = 0;
+    for (const {it, w} of b.items){ el.appendChild(phTileEl(it, x, w, b.h)); x += w + 2; }
+  }
+  return el;
+}
+function phPaint(){
+  PH.raf = 0;
+  const sc = $("#phScroll"), top = sc.scrollTop, vh = sc.clientHeight || innerHeight;
+  const lo = top - vh, hi = top + vh * 2.5, sp = $("#phSpacer"), want = new Set();
+  /* blocks are in order: find the first one in range by halving */
+  let a = 0, z = PH.blocks.length;
+  while (a < z){ const m = (a + z) >> 1, b = PH.blocks[m]; if (b.top + b.h < lo) a = m + 1; else z = m; }
+  for (let i = a; i < PH.blocks.length && PH.blocks[i].top <= hi; i++){
+    want.add(i);
+    if (!PH.shown.has(i)){ const el = phBlockEl(PH.blocks[i]); PH.shown.set(i, el); sp.appendChild(el); }
+  }
+  for (const [i, el] of PH.shown) if (!want.has(i)){
+    for (const im of el.querySelectorAll("img")) im._thumbOf = null;   /* a copy finishing later is ignored */
+    el.remove(); PH.shown.delete(i);
+  }
+  phScrubUpdate();
+}
+function phQueuePaint(){ if (!PH.raf) PH.raf = requestAnimationFrame(phPaint); }
+function phClearGrid(){
+  for (const el of PH.shown.values()) el.remove();
+  PH.shown.clear();
+}
+/* the month marks on the right; drag along them to fly through the years */
+function phScrubBuild(){
+  const s = $("#phScrub"), sc = $("#phScroll");
+  for (const m of s.querySelectorAll(".ps-m")) m.remove();
+  const dated = PH.sort === "new" || PH.sort === "old";
+  const show = PH.view !== "library" && PH.view === "all" && dated && PH.total > sc.clientHeight * 3;
+  s.hidden = !(show || (PH.view === "library" && dated && PH.total > sc.clientHeight * 3));
+  if (s.hidden) return;
+  const H = s.clientHeight || 1; let lastY = -99, lastMonth = "", lastYear = null;
+  for (const b of PH.blocks){
+    if (b.type !== "h") continue;
+    const d = new Date(b.at), month = d.getFullYear() + "-" + d.getMonth();
+    if (month === lastMonth) continue; lastMonth = month;
+    const y = b.top / PH.total * H; if (y - lastY < 16) continue;
+    const m = document.createElement("span"); m.className = "ps-m";
+    const newYear = d.getFullYear() !== lastYear; lastYear = d.getFullYear();
+    if (newYear){ m.classList.add("ps-y"); m.textContent = String(d.getFullYear()); }
+    else m.textContent = d.toLocaleDateString([], {month:"short"});
+    m.style.top = y + "px"; s.appendChild(m); lastY = y;
+  }
+}
+function phScrubUpdate(){
+  const s = $("#phScrub"); if (s.hidden) return;
+  const sc = $("#phScroll"), k = s.querySelector(".ps-k");
+  const frac = sc.scrollTop / Math.max(1, PH.total - sc.clientHeight);
+  k.style.top = clamp(frac, 0, 1) * s.clientHeight + "px";
+  let at = null;
+  for (const b of PH.blocks){ if (b.top > sc.scrollTop + 10) break; if (b.type === "h") at = b; }
+  at = at || PH.blocks.find(b => b.type === "h");
+  if (at) k.textContent = new Date(at.at).toLocaleDateString([], {month:"short", year:"numeric"});
+}
+{
+  const s = $("#phScrub"); let drag = false;
+  const go = e => { const r = s.getBoundingClientRect(), sc = $("#phScroll"); sc.scrollTop = clamp((e.clientY - r.top) / r.height, 0, 1) * (PH.total - sc.clientHeight); };
+  s.addEventListener("pointerdown", e => { drag = true; s.classList.add("live"); try { s.setPointerCapture(e.pointerId); } catch (_) {} go(e); });
+  s.addEventListener("pointermove", e => { if (drag) go(e); });
+  const end = () => { drag = false; s.classList.remove("live"); };
+  s.addEventListener("pointerup", end); s.addEventListener("pointercancel", end);
+}
+/* Boards, Tags and Albums: a cover for each, newest picture first */
+function phCoverEl(title, sub, it, color, onClick){
+  const b = document.createElement("button"); b.type = "button"; b.className = "ph-cover";
+  const box = document.createElement("div"); box.className = "pc-img";
+  if (it?.src){
+    const img = document.createElement("img"); img.alt = ""; img.decoding = "async";
+    if (it.kind === "link" || it.lib){ img.loading = "lazy"; img.src = it.src; } else thumbImg(img, it.src, {w:it.w, h:it.h});
+    box.appendChild(img);
+  } else box.textContent = "□";
+  const t = document.createElement("b");
+  if (color){ const i = document.createElement("i"); i.style.background = color; t.appendChild(i); }
+  t.appendChild(document.createTextNode(title));
+  const s = document.createElement("span"); s.textContent = sub;
+  b.append(box, t, s); b.addEventListener("click", onClick);
+  return b;
+}
+function phRenderCovers(){
+  const host = $("#phCovers"); host.innerHTML = "";
+  const prefs = phPrefs(), all = phCollect().filter(it => phMatches(it, prefs)).sort((a, b) => b.at - a.at);
+  const n = k => k + (k === 1 ? " item" : " items");
+  if (PH.view === "boards"){
+    const by = new Map(); for (const it of all){ if (!by.has(it.bid)) by.set(it.bid, []); by.get(it.bid).push(it); }
+    const rows = [...by].sort((a, b) => (board(a[0])?.title || "").localeCompare(board(b[0])?.title || ""));
+    for (const [bid, its] of rows) host.appendChild(phCoverEl(board(bid)?.title || "Untitled board", n(its.length), its.find(x => x.src), null, () => { PH.board = bid; phSetView("all"); }));
+  } else if (PH.view === "tags"){
+    for (const {l} of tagsInOrder()){
+      const its = all.filter(it => it.tags.includes(l.id)); if (!its.length) continue;
+      host.appendChild(phCoverEl(l.name, n(its.length), its.find(x => x.src), safeCssColor(l.color) || "#8A8F98", () => { if (!PH.tags.includes(l.id)) PH.tags = [...PH.tags, l.id]; phSetView("all"); }));
+    }
+  } else if (PH.view === "albums"){
+    const ix = cardIndex();
+    for (const c of Object.values(state.cards)){
+      if (c?.type !== "grid") continue;
+      let bid = ix.onBoard.get(c.id) || findCardBoard(c.id); if (!bid) continue;
+      let gone = false; for (let b = board(bid), k = 0; b && k < 80; b = b.parentId ? board(b.parentId) : null, k++) if (b.id === TRASH_ID){ gone = true; break; }
+      if (gone) continue;
+      const ids = albumItemIds(c), first = ids.map(card).find(k => k?.type === "image" && k.dataUrl) || ids.map(card).find(k => k?.type === "link" && linkThumbSrc(k));
+      const it = first ? (first.type === "image" ? {src:first.dataUrl, kind:"pic", w:first.naturalW, h:first.naturalH} : {src:linkThumbSrc(first), kind:"link"}) : null;
+      host.appendChild(phCoverEl(c.title || "Album", n(ids.length), it, null, () => openAlbumGallery(c.id)));
+    }
+  }
+  $("#phEmpty").hidden = !!host.children.length;
+  if (!host.children.length) $("#phEmpty").textContent = PH.view === "albums" ? "No albums yet." : "Nothing to show.";
+}
+function phRenderChips(){
+  const host = $("#phChips"); host.innerHTML = "";
+  const chip = (label, color, drop) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "ph-chip on";
+    if (color){ const i = document.createElement("i"); i.style.background = color; b.appendChild(i); }
+    const t = document.createElement("b"); t.textContent = label + " ✕"; b.appendChild(t);
+    b.addEventListener("click", () => { drop(); phRefresh(); }); host.appendChild(b);
+  };
+  if (PH.board) chip(board(PH.board)?.title || "Board", null, () => { PH.board = null; });
+  for (const lid of PH.tags){ const l = state.labels?.[lid]; if (l) chip(l.name, safeCssColor(l.color) || "#8A8F98", () => { PH.tags = PH.tags.filter(x => x !== lid); }); }
+}
+function phRenderNav(){
+  const prefs = phPrefs(), all = phCollect().filter(it => phMatches(it, prefs));
+  const counts = {
+    all:all.length, boards:new Set(all.map(it => it.bid)).size,
+    tags:new Set(all.flatMap(it => it.tags)).size,
+    albums:Object.values(state.cards).filter(c => c?.type === "grid").length,
+    library:phLibItems().length};
+  for (const b of document.querySelectorAll(".ph-nav")){
+    b.classList.toggle("on", b.dataset.v === PH.view);
+    b.querySelector("span").textContent = (counts[b.dataset.v] || 0).toLocaleString();
+  }
+  for (const i of document.querySelectorAll("#phShowWrap input")) i.checked = !!prefs[i.dataset.k];
+  $("#phPrivRow").hidden = !!state.settings?.photosHidePrivate;
+}
+function phRefresh(keepScroll = true){
+  if (!$("#photos").classList.contains("open")) return;
+  const sc = $("#phScroll"), at = keepScroll ? sc.scrollTop : 0;
+  PH.libKeys = phLibKeys();
+  phRenderNav(); phRenderChips();
+  const grid = PH.view === "all" || PH.view === "library";
+  phClearGrid();
+  $("#phCovers").hidden = grid; $("#phSpacer").hidden = !grid;
+  $("#phAddTag").hidden = $("#phSort").hidden = !grid;
+  if (grid){
+    PH.list = phCurrentList();
+    phLayout();
+    $("#phEmpty").hidden = !!PH.list.length;
+    if (!PH.list.length) $("#phEmpty").textContent = PH.view === "library" ? "Your Library is empty." : PH.q || PH.tags.length || PH.board ? "No matches." : "No pictures yet.";
+    for (const id of [...PH.sel]) if (!PH.list.some(it => it.id === id)) PH.sel.delete(id);
+    sc.scrollTop = at; phScrubBuild(); phPaint();
+  } else { PH.blocks = []; PH.list = []; phRenderCovers(); $("#phScrub").hidden = true; }
+  phSelUpdate();
+}
+function phSetView(v){ PH.view = v; PH.sel.clear(); $("#phScroll").scrollTop = 0; phRefresh(false); }
+function openPhotos(opts = {}){
+  closeCtx?.();
+  $("#photos").classList.add("open"); $("#btnPhotos")?.classList.add("on");
+  if (opts.focus){ PH.view = "all"; PH.board = null; PH.tags = []; PH.q = ""; $("#phQ").value = ""; }
+  phRefresh(false);
+  if (opts.focus){
+    const i = PH.list.findIndex(it => it.id === opts.focus);
+    if (i >= 0){ const b = PH.blocks.find(b => b.type === "r" && b.items.some(x => x.it.id === opts.focus)); if (b) $("#phScroll").scrollTop = Math.max(0, b.top - 80); phOpenViewer(opts.focus); }
+  }
+}
+function closePhotos(){
+  $("#photos").classList.remove("open"); $("#btnPhotos")?.classList.remove("on");
+  $("#phTagPop").classList.remove("open");
+  phClearGrid(); PH.sel.clear();
+}
+function phOpenViewer(id){
+  const ids = PH.list.filter(it => it.kind !== "video" || !it.lib).map(it => it.id);
+  if (!ids.includes(id)) return;
+  AG.fromPhotos = true; AG.albumId = null; AG.ids = ids;
+  $("#albumGallery").classList.add("open", "from-photos");
+  $("#agTitle").textContent = PH.view === "library" ? "Library" : "Photos";
+  agShow(ids.indexOf(id));
+}
+/* selecting: the circle, Shift for a run, or a long press on a phone */
+function phSelUpdate(){
+  const n = PH.sel.size;
+  $("#phSel").hidden = !n; $("#photos").classList.toggle("selecting", n > 0);
+  $("#phSelN").textContent = n + " selected";
+  const lib = PH.view === "library";
+  for (const b of $("#phSel").querySelectorAll("button[data-a]")){
+    const a = b.dataset.a;
+    b.hidden = lib ? (a === "tag" || a === "lib") : false;
+  }
+  for (const el of PH.shown.values()) for (const t of el.querySelectorAll(".ph-t")) t.classList.toggle("sel", PH.sel.has(t.dataset.id));
+}
+function phToggle(id, range){
+  if (range && PH.lastClick){
+    const a = PH.list.findIndex(it => it.id === PH.lastClick), b = PH.list.findIndex(it => it.id === id);
+    if (a >= 0 && b >= 0){ for (let i = Math.min(a, b); i <= Math.max(a, b); i++) PH.sel.add(PH.list[i].id); PH.lastClick = id; phSelUpdate(); return; }
+  }
+  PH.sel.has(id) ? PH.sel.delete(id) : PH.sel.add(id);
+  PH.lastClick = id; phSelUpdate();
+}
+{
+  const sc = $("#phScroll"); let press = null, pressed = false;
+  sc.addEventListener("scroll", phQueuePaint, {passive:true});
+  sc.addEventListener("click", e => {
+    const t = e.target.closest(".ph-t"); if (!t) return;
+    if (pressed){ pressed = false; return; }
+    const id = t.dataset.id;
+    if (e.target.closest(".ph-ck") || PH.sel.size || e.shiftKey || e.ctrlKey || e.metaKey) phToggle(id, e.shiftKey);
+    else phOpenViewer(id);
+  });
+  sc.addEventListener("pointerdown", e => {
+    const t = e.target.closest(".ph-t"); if (!t || e.pointerType === "mouse") return;
+    const x = e.clientX, y = e.clientY;
+    press = {x, y, timer:setTimeout(() => { pressed = true; phToggle(t.dataset.id, false); try { navigator.vibrate?.(15); } catch (_) {} }, 450)};
+  });
+  const cancel = e => { if (press && (!e || e.type !== "pointermove" || Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10)){ clearTimeout(press.timer); press = null; } };
+  sc.addEventListener("pointermove", cancel); sc.addEventListener("pointerup", () => { if (press){ clearTimeout(press.timer); press = null; } }); sc.addEventListener("pointercancel", cancel);
+  sc.addEventListener("contextmenu", e => { if (e.target.closest(".ph-t")) e.preventDefault(); });
+}
+async function phSelAction(a){
+  const ids = [...PH.sel], cards = ids.filter(id => !id.startsWith("lib:")).map(card).filter(Boolean);
+  if (a === "clear"){ PH.sel.clear(); phSelUpdate(); return; }
+  if (a === "tag"){
+    const pop = $("#phTagPop"), r = $("#phSel").querySelector('[data-a="tag"]').getBoundingClientRect();
+    const ok = cards.filter(c => TAGGABLE.has(c.type)).map(c => c.id);
+    pop.classList.remove("ph-tagsel");
+    /* dialogs sit under Photos, so a new tag is named right in the menu */
+    buildTagSubmenu(pop, ok, () => {
+      pop.innerHTML = "";
+      const row = document.createElement("form"); row.className = "pt-new";
+      const inp = document.createElement("input"); inp.setAttribute("aria-label", "New tag");
+      const go = document.createElement("button"); go.type = "submit"; go.textContent = "Add";
+      row.append(inp, go); pop.appendChild(row);
+      row.addEventListener("submit", ev => { ev.preventDefault(); const name = inp.value.trim(); if (!name) return; setCardTag(ok, addLabel(name), true); afterTagChange?.(); pop.classList.remove("open"); phRefresh(); });
+      setTimeout(() => inp.focus(), 0);
+    });
+    pop.classList.add("open");
+    const ph = pop.getBoundingClientRect();
+    pop.style.left = clamp(r.left, 6, innerWidth - ph.width - 6) + "px";
+    pop.style.top = Math.max(6, r.top - ph.height - 8) + "px";
+    return;
+  }
+  if (a === "lib"){ await saveCardsToLibrary(cards.map(c => c.id)); phRefresh(); return; }
+  if (a === "place"){
+    const b = cur(); if (!b){ return; }
+    pushUndo();
+    const made = [];
+    for (const id of ids){
+      if (id.startsWith("lib:")){ const it = state.library?.[id.slice(4)]; if (it){ const c = await placeLibraryItem(it, 0, 0); if (c) made.push(c.id); } continue; }
+      const c = card(id); if (!c) continue;
+      const nid = uid("c");
+      state.cards[nid] = {...cloneCardShallow(c), id:nid, x:0, y:0, pinned:undefined, createdAt:now(), updatedAt:now()};
+      b.unsortedIds = [...(b.unsortedIds || []), nid]; made.push(nid);
+    }
+    /* a Library item lands on the board itself: tuck it into Unsorted with the rest */
+    for (const nid of made) if (b.cardIds.includes(nid)){ b.cardIds = b.cardIds.filter(x => x !== nid); if (!b.unsortedIds.includes(nid)) b.unsortedIds = [...b.unsortedIds, nid]; }
+    markDirty(); invalidateCardEls(); renderAll();
+    toast(made.length === 1 ? "Placed in this board’s Unsorted." : made.length + " placed in this board’s Unsorted.");
+    PH.sel.clear(); phSelUpdate(); return;
+  }
+  if (a === "dl"){
+    for (const id of ids){
+      if (id.startsWith("lib:")){
+        const it = state.library?.[id.slice(4)]; if (!it) continue;
+        try { const blob = await libItemBlob(it); const url = URL.createObjectURL(blob); const l = document.createElement("a"); l.href = url; l.download = it.name || "file"; l.click(); setTimeout(() => URL.revokeObjectURL(url), 4000); }
+        catch (e){ toast("Couldn't download " + (it.name || "that file") + ": " + (e?.message || "unknown error")); }
+      } else {
+        const c = card(id); if (!c) continue;
+        if (c.type === "image") await downloadStoredImage(c);
+        else if (c.type === "file") await downloadCardSource(c);
+        else if (c.type === "link") continue;
+      }
+      await new Promise(r => setTimeout(r, 350));
+    }
+  }
+}
+$("#phSel").addEventListener("click", e => { const b = e.target.closest("button[data-a]"); if (b) phSelAction(b.dataset.a); });
+document.addEventListener("pointerdown", e => { const p = $("#phTagPop"); if (p.classList.contains("open") && !p.contains(e.target) && !e.target.closest?.('#phSel [data-a="tag"], #phAddTag')){ p.classList.remove("open"); if (!p.classList.contains("ph-tagsel")) phRefresh(); } }, true);
+for (const b of document.querySelectorAll(".ph-nav")) b.addEventListener("click", () => { if (b.dataset.v === "all"){ PH.board = null; } phSetView(b.dataset.v); });
+for (const i of document.querySelectorAll("#phShowWrap input")) i.addEventListener("change", () => phSetPref(i.dataset.k, i.checked));
+$("#phQ").addEventListener("input", () => { PH.q = $("#phQ").value.trim().toLowerCase(); clearTimeout(PH.qt); PH.qt = setTimeout(() => phRefresh(false), 150); });
+$("#phSort").addEventListener("change", () => { PH.sort = $("#phSort").value; phRefresh(false); });
+$("#phClose").addEventListener("click", closePhotos);
+/* Tags: every tag with its own switch; the menu stays open while you flip them */
+function phTagMenuFill(){
+  const pop = $("#phTagPop"); pop.innerHTML = ""; pop.classList.add("ph-tagsel");
+  const prefs = phPrefs(), all = phCollect().filter(it => prefs[it.kind]);
+  const top = document.createElement("button"); top.type = "button"; top.className = "pt-all";
+  top.textContent = PH.tags.length ? "Show all" : "All tags shown";
+  top.disabled = !PH.tags.length;
+  top.addEventListener("click", () => { PH.tags = []; phTagMenuFill(); phRefresh(false); });
+  pop.appendChild(top);
+  const rows = tagsInOrder();
+  if (!rows.length){ const s = document.createElement("div"); s.className = "ctx-head"; s.textContent = "No tags yet."; pop.appendChild(s); return; }
+  for (const {l, depth} of rows){
+    const n = all.filter(it => it.tags.includes(l.id)).length;
+    const row = document.createElement("label"); row.className = "ph-tg pt-row"; if (!n) row.classList.add("pt-none");
+    row.style.paddingLeft = (10 + depth * 14) + "px";
+    const d = document.createElement("span"); d.className = "ctx-dot"; d.style.background = safeCssColor(l.color) || "#8A8F98";
+    const t = document.createElement("span"); t.className = "ctx-t"; t.textContent = l.name;
+    const k = document.createElement("span"); k.className = "pt-n"; k.textContent = String(n);
+    const inp = document.createElement("input"); inp.type = "checkbox"; inp.checked = PH.tags.includes(l.id);
+    inp.addEventListener("change", () => {
+      PH.tags = inp.checked ? [...new Set([...PH.tags, l.id])] : PH.tags.filter(x => x !== l.id);
+      top.textContent = PH.tags.length ? "Show all" : "All tags shown"; top.disabled = !PH.tags.length;
+      phRefresh(false);
+    });
+    row.append(d, t, k, inp, document.createElement("i"));
+    pop.appendChild(row);
+  }
+}
+$("#phAddTag").addEventListener("click", e => {
+  const pop = $("#phTagPop");
+  if (pop.classList.contains("open") && pop.classList.contains("ph-tagsel")){ pop.classList.remove("open"); return; }
+  phTagMenuFill(); pop.classList.add("open");
+  const r = e.currentTarget.getBoundingClientRect(), ph = pop.getBoundingClientRect();
+  pop.style.left = clamp(r.left, 6, innerWidth - ph.width - 6) + "px"; pop.style.top = (r.bottom + 6) + "px";
+});
+$("#btnPhotos").addEventListener("click", () => $("#photos").classList.contains("open") ? closePhotos() : openPhotos());
+/* the window, the sidebar or the app's own size setting changed the width: lay the rows out again */
+if (typeof ResizeObserver === "function") new ResizeObserver(() => requestAnimationFrame(() => {
+  if (!$("#photos").classList.contains("open") || !(PH.view === "all" || PH.view === "library") || $("#phSpacer").hidden) return;
+  const w = $("#phSpacer").clientWidth; if (!w || Math.abs(w - PH.W) < 1) return;
+  phLayout(); phClearGrid(); phScrubBuild(); phPaint();
+})).observe($("#phScroll"));
+document.addEventListener("keydown", e => {
+  if (e.defaultPrevented || !$("#photos").classList.contains("open") || $("#albumGallery").classList.contains("open")) return;
+  if (document.querySelector(".overlay.open")) return;
+  if (e.key === "Escape"){
+    e.preventDefault(); e.stopPropagation();
+    if ($("#phTagPop").classList.contains("open")) $("#phTagPop").classList.remove("open");
+    else if (PH.sel.size){ PH.sel.clear(); phSelUpdate(); }
+    else closePhotos();
+  } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "a" && !isTextEntry()){
+    e.preventDefault(); e.stopPropagation(); for (const it of PH.list) PH.sel.add(it.id); phSelUpdate();
+  }
+}, true);
+/* ---- Save to Library: a copy of a board's picture or video in the cloud Library ---- */
+function libNameFor(c, type){
+  if (c.fileName) return c.fileName;
+  const ext = (/image\/(\w+)/.exec(type || "") || [, "jpg"])[1].replace("jpeg", "jpg");
+  return (String(c.caption || "").trim().slice(0, 60) || "picture-" + new Date(c.createdAt || Date.now()).toISOString().slice(0, 10)) + "." + ext;
+}
+async function saveCardsToLibrary(ids){
+  state.library = state.library || {};
+  const lk = phLibKeys(), known = new Map(Object.values(state.library).map(it => [it.sha256, it]));
+  let added = 0, had = 0, failed = 0;
+  for (const id of ids){
+    const c = card(id); if (!c || !(c.type === "image" || c.type === "file")) continue;
+    if (libHolds(c, lk)){ had++; continue; }
+    const srcKey = typeof c.dataUrl === "string" && c.dataUrl.startsWith("data:") ? thumbKey(c.dataUrl) : undefined;
+    try {
+      if (c.driveRef?.id){
+        /* already in Drive: the Library points at that file, nothing uploads */
+        const blob = c.dataUrl ? await dataUrlToBlob(c.dataUrl) : null;
+        const t = blob ? await libThumbnail(blob, c.type === "image" ? "image" : "video") : null;
+        const lid = uid("lib"), type = c.driveRef.type || c.fileType || blob?.type || "";
+        state.library[lid] = {id:lid, name:libNameFor(c, type), type, size:c.driveRef.size || 0, kind:libKind(type, c.fileName || ""), sha256:c.driveRef.sha256 || "",
+          thumb:t?.thumb || null, w:t?.w || c.naturalW || 0, h:t?.h || c.naturalH || 0, addedAt:Date.now(), driveId:c.driveRef.id, srcKey};
+        lk.drive.add(c.driveRef.id); added++; continue;
+      }
+      const blob = await cardSourceBlob(c);
+      let sha = ""; try { sha = await sha256Hex(blob); } catch (_) {}
+      const same = sha && known.get(sha);
+      if (same){ if (srcKey && !same.srcKey) state.library[same.id] = {...same, srcKey}; had++; continue; }
+      const kind = libKind(blob.type || c.fileType || "", c.fileName || "");
+      const t = await libThumbnail(blob, kind);
+      const lid = uid("lib");
+      await idbSet(LIB_BLOB_PREFIX + lid, blob);
+      state.library[lid] = {id:lid, name:libNameFor(c, blob.type), type:blob.type || c.fileType || "", size:blob.size, kind, sha256:sha,
+        thumb:t?.thumb || null, w:t?.w || 0, h:t?.h || 0, addedAt:Date.now(), srcKey};
+      known.set(sha, state.library[lid]); if (srcKey) lk.keys.add(srcKey); added++;
+    } catch (e){ failed++; console.warn("Save to Library:", e); }
+  }
+  if (added){ markDirty(); renderLibrary(); }
+  toast(failed ? "Couldn’t save " + failed + (failed === 1 ? " item" : " items") + " to your Library."
+    : added ? (added === 1 ? "Saved to your Library." : added + " saved to your Library.")
+    : had ? "Already in your Library." : "Nothing to save.");
+  return added;
 }
 /* ---- this board's folder ------------------------------------------------
    A web page can't open File Explorer, so this is the next best thing: the
@@ -21838,10 +22577,10 @@ async function placeLibraryItem(it, wx, wy){
   } catch (e){ toast("Couldn't place " + it.name + ": " + (e?.message || "unknown error"), 7000); return null; }
   finally { tile?.classList.remove("busy"); }
 }
-async function removeFromLibrary(id){
+async function removeFromLibrary(id, ask = true){
   const it = state.library?.[id]; if (!it) return;
   const used = it.driveId && Object.values(state.cards).some(c => c?.driveRef?.id === it.driveId);
-  if (!await askConfirm({title:"Remove “" + it.name + "” from your Library?",
+  if (ask && !await askConfirm({title:"Remove “" + it.name + "” from your Library?",
     message: it.picked ? "Your original stays in Google Drive where it was." :
       used ? "It's used on a board, so the file stays in Drive for that card." : "It will be deleted from the CORKBORK Library in your Drive.",
     okLabel:"Remove", danger:true})) return;
@@ -22598,6 +23337,9 @@ $("#imgQuality").addEventListener("change", e => {
 /* ---- appearance and interface prefs ---- */
 function applyUiPrefs(){
   const s = state.settings || {};
+  /* b208: the bug button is off unless Settings › Toolbar turns it on */
+  const bug = $("#btnBugs");
+  if (bug && (bug.style.display !== "none") !== !!s.showBugButton){ bug.style.display = s.showBugButton ? "" : "none"; if (typeof queueFitTopbar === "function") queueFitTopbar(); }
   const wanted = UI_SCALES[s.uiScale || "medium"] || 1;
   /* CSS pixels already include Windows display scaling. Re-evaluating this
      cap on resize therefore follows the app between differently scaled
@@ -23145,6 +23887,14 @@ $("#blockSnapToggle").addEventListener("change", e => {
 $("#deleteToRecycleToggle").addEventListener("change", e => {
   state.settings = Object.assign({}, state.settings, { deleteToRecycle: e.target.checked });
   markDirty();
+});
+$("#bugBtnToggle").addEventListener("change", e => {
+  state.settings = Object.assign({}, state.settings, { showBugButton: e.target.checked });
+  markDirty(); applyUiPrefs();
+});
+$("#phPrivToggle").addEventListener("change", e => {
+  state.settings = Object.assign({}, state.settings, { photosHidePrivate: e.target.checked });
+  markDirty(); phRefresh();
 });
 $("#lpToggle").addEventListener("change", e => {
   state.settings = Object.assign({}, state.settings, { linkPreviews: e.target.checked });
@@ -26932,6 +27682,8 @@ document.addEventListener("keydown", e => {
 function fillSettings(){
   $("#imgQuality").value = String(state.settings?.imageMax ?? 0);
   $("#lpToggle").checked = state.settings?.linkPreviews !== false;
+  $("#bugBtnToggle").checked = !!state.settings?.showBugButton;
+  $("#phPrivToggle").checked = !!state.settings?.photosHidePrivate;
   $("#uiScaleSel").value = state.settings?.uiScale || "medium";
   $("#uiAutoFitToggle").checked = state.settings?.uiAutoFit !== false;
   applyUiPrefs();
@@ -35777,6 +36529,11 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b208", [
+    "Photos button: every picture in CORKBORK in one place. Boards, tags, albums, Library.",
+    "Save to Library: right-click a picture, or from Photos.",
+    "Bug button is off by default. Settings \u203a Toolbar.",
+  ]],
   ["b207", [
     "Done page loads small copies of pictures. No more lag.",
   ]],
@@ -35808,13 +36565,6 @@ const PATCH_NOTES = [
     "Smart albums: an album that fills itself with what carries chosen tags. Nothing moves.",
     "Make one from a tag's right-click, the tag filter bar, or an album's right-click.",
     "Merge boards: right-click a board \u203a Merge into another board. Preview first; Undo takes it back.",
-  ]],
-  ["b200", [
-    "Automatic tags: a tag can tag every card whose title names it (whole words, plurals, aliases). Preview first.",
-    "A removed automatic tag stays off that card.",
-    "Tag inside contents: a board's tags count for everything inside it.",
-    "Suggested tags under a selected card and in the tag menus: from names, mentions, its board, nearby pictures.",
-    "Settings \u203a Tags: aliases, match inside words, suggestion switches.",
   ]],
 ];
 function renderPatchNotes(){
