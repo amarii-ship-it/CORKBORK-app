@@ -5593,7 +5593,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b202";
+window.BUILD = "b203";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -10320,6 +10320,19 @@ async function lookupLinkMetadata(url){
   else if (vim) endpoints.push(["Vimeo", "https://vimeo.com/api/oembed.json?url=" + encodeURIComponent(url)]);
   endpoints.push(["noembed", "https://noembed.com/embed?url=" + encodeURIComponent(url)]);
   endpoints.push(["microlink", "https://api.microlink.io?url=" + encodeURIComponent(url)]);
+  /* b203: CORKBORK's own server reads the page's preview first: the free
+     services above allow only a few dozen lookups a day (noembed doesn't
+     know most sites, Microlink stops after ~50), which left many links blank */
+  const server = typeof shareServerUrl === "function" ? shareServerUrl() : "";
+  if (server && !yt && !vim){
+    try {
+      const r = await fetch(server + "/preview", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({url})});
+      if (r.ok){
+        const j = await r.json();
+        if (j && (j.image || j.title)) return {title:j.title || "", author:"", authorUrl:"", thumbUrl:safeWebUrl(j.image), previewProvider:j.site || "", description:j.description || ""};
+      }
+    } catch (_) { /* fall back to the services below */ }
+  }
   for (const [provider, api] of endpoints){
     try {
       const r = await fetch(api); if (!r.ok) continue;
@@ -10331,10 +10344,12 @@ async function lookupLinkMetadata(url){
 }
 /* U-066: a link still without a preview may try again (a busy or rate-limited preview service gave up on many in a row) */
 const LINK_RETRY_MS = 12 * 60 * 60 * 1000;
+const LINK_PREVIEW_GEN = 2;   /* b203: previews from CORKBORK's own server; links still blank try once more */
 function linkWantsPreview(c){
   if (!c?.url || c.previewDone || state.settings?.linkPreviews === false) return false;
   if (!c.previewTried) return true;
   if (c.thumbUrl || c.thumbDataUrl || ytVideoId(c.url)) return false;
+  if ((c.previewGen || 0) < LINK_PREVIEW_GEN) return true;
   return typeof c.previewTried !== "number" || Date.now() - c.previewTried > LINK_RETRY_MS;
 }
 /* one lookup at a time, spaced out, so a column of links doesn't trip the services' limits */
@@ -10351,7 +10366,7 @@ function queueLinkPreview(c){
 }
 async function fetchLinkMetadata(c, force=false){
   if (!c?.url || (!force && c.previewTried && !linkWantsPreview(c))) return null;
-  patchCard(c.id, { previewTried:Date.now(), embedTitleTried:true }); markDirty();
+  patchCard(c.id, { previewTried:Date.now(), previewGen:LINK_PREVIEW_GEN, embedTitleTried:true }); markDirty();
   const meta = await lookupLinkMetadata(c.url); if (!meta) return null;
   const existing = card(c.id); if (!existing) return null;
   const hostTitle = (() => { try { return new URL(existing.url).hostname; } catch (_) { return existing.url; } })();
@@ -35419,6 +35434,9 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b203", [
+    "Fixed: many link previews stayed blank (e.g. Modrinth). Previews now come from CORKBORK's own server.",
+  ]],
   ["b202", [
     "Refreshing keeps the board you're on.",
     "Middle-click a board (on the board, in Search, an album or a column) to open it in a new tab.",
@@ -35453,9 +35471,6 @@ const PATCH_NOTES = [
   ]],
   ["b198", [
     "Fixed: boards shared with you jumped out of the album you put them in.",
-  ]],
-  ["b197", [
-    "Fixed: syncing a device whose CORKBORK began on a very old build could leave Home empty.",
   ]],
 ];
 function renderPatchNotes(){
