@@ -118,6 +118,7 @@ input,textarea{font:inherit; color:var(--text); background:var(--canvas);
   animation:saveWarnPulse 2s ease-in-out infinite;
 }
 #saveWarn:hover{background:#C95046;}
+#saveWarn .sw-dl{color:#FFE08A; text-decoration:underline; text-underline-offset:2px;}
 @keyframes saveWarnPulse{0%,100%{opacity:1;} 50%{opacity:.72;}}
 .backup-primary{font-weight:650; border:1px solid transparent !important;}
 
@@ -4287,9 +4288,9 @@ body.note-full-open #textBar{visibility:hidden !important;}
     <div id="wordmark">CORKBORK</div>
   </div>
   <div id="buildStamp" title="Build number — tell this to the AI when reporting bugs"></div>
-  <button id="saveWarn" title="Autosave is failing — click to download a copy now">
+  <button id="saveWarn" title="Autosave failed. Download a copy.">
     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4 2.5 20.5h19z M12 10v4.5 M12 17.5h.01"/></svg>
-    <span>Not saving \u2014 back up now</span>
+    <span>Autosave failed. <u class="sw-dl">Download</u> a copy.</span>
   </button>
   <div id="crumbs"></div>
   <!-- Title and the zoom control travel together as one centred unit, so the
@@ -4310,7 +4311,7 @@ body.note-full-open #textBar{visibility:hidden !important;}
   </button>
   <span class="barsep"></span>
   <div class="barSet">
-  <button class="barbtn iconbtn" id="btnSnap" title="Snapping — cards line up with each other and the grid (Ctrl while dragging overrides)">
+  <button class="barbtn iconbtn" id="btnSnap" title="Snapping (S)">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9h16 M4 15h16 M9 4v16 M15 4v16"/></svg>
   </button>
   <button class="barbtn iconbtn small" id="btnRecenter" title="Center the view on this board's content">
@@ -4333,20 +4334,20 @@ body.note-full-open #textBar{visibility:hidden !important;}
   </div>
   </div>
   </div>
-  <button class="barbtn iconbtn" id="btnTags" title="Cards — jump to any character, place or item card" style="display:none">
+  <button class="barbtn iconbtn" id="btnTags" title="Cards" style="display:none">
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8" cy="10.5" r="2"/><path d="M5.5 16c.4-1.6 1.4-2.4 2.5-2.4s2.1.8 2.5 2.4 M14 9.5h4 M14 13h4"/></svg>
   </button>
   <span class="barsep"></span>
   <!-- the sync chip sits between the view tools and Search -->
   <div id="cloudWrap">
-    <button class="barbtn" id="cloudChip" data-state="local" title="Cloud save — click for sync and backups" aria-live="polite" aria-haspopup="true">
+    <button class="barbtn" id="cloudChip" data-state="local" title="Cloud save" aria-live="polite" aria-haspopup="true">
       <span class="cc-dot"></span><span class="cc-text">On this device</span>
     </button>
     <div id="cloudMenu" role="menu">
       <div class="meta" id="cloudMenuStatus"></div>
-      <button class="wide backup-primary" id="cmBackup" title="Verify the current save and keep a restore point in local version history">Back up now</button>
+      <button class="wide backup-primary" id="cmBackup" title="Back up now">Back up now</button>
       <button class="wide" id="cmSync"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4"/></svg><span>Sync now</span></button>
-      <button class="wide" id="cmCopy" title="Save a self-contained dated CORKBORK package"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Save a copy (.corkbork file)</button>
+      <button class="wide" id="cmCopy" title="Download a .corkbork backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Save a copy (.corkbork file)</button>
       <button class="wide" id="cmFolder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h6l2 2h10v10H3z"/></svg>Open this board’s folder</button>
       <button class="wide" id="cmSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Sync settings…</button>
     </div>
@@ -4361,7 +4362,7 @@ body.note-full-open #textBar{visibility:hidden !important;}
   <button class="barbtn iconbtn" id="btnLabels" title="Tags">
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12.3 2.8H20a1.2 1.2 0 0 1 1.2 1.2v7.7a2 2 0 0 1-.6 1.4l-8.2 8.2a2 2 0 0 1-2.8 0L4 15.7a2 2 0 0 1 0-2.8l8.3-8.3a2 2 0 0 1 0 0z"/><circle cx="16.4" cy="7.6" r="1.5"/></svg>
   </button>
-  <button class="barbtn iconbtn" id="btnTodos" title="To-dos — every list, in a window you can keep open">
+  <button class="barbtn iconbtn" id="btnTodos" title="To-dos">
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.2l2.8 2.8L16.5 9"/></svg>
   </button>
   <button class="barbtn iconbtn" id="btnFavs" style="display:none" title="Favourites — starred boards and cards">
@@ -4379,7 +4380,7 @@ body.note-full-open #textBar{visibility:hidden !important;}
   </div>
   <div class="barGroup">
     <button class="barbtn" id="focusChip" title="Focus session: click for the timer"><i></i><span id="focusChipT">0:00</span></button>
-    <button class="barbtn iconbtn small" id="btnDone" title="Done: what you've done, habits and stickers">
+    <button class="barbtn iconbtn small" id="btnDone" title="Done">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M9.3 9.2l1.9 1.9 3.6-3.8 M8.5 14.2 7 21l5-2.6 5 2.6-1.5-6.8"/></svg>
     </button>
     <button class="barbtn iconbtn small" id="btnBugs" title="Bug list — jot down anything broken">
@@ -4534,12 +4535,12 @@ body.note-full-open #textBar{visibility:hidden !important;}
 <!-- To-dos: every list, in a window over the workspace that stays open -->
 <div id="todoWin" role="dialog" aria-label="To-dos">
   <div id="twHead"><span class="tw-grip" aria-hidden="true">⋮⋮</span><span class="tw-title">To-dos</span><span id="twCount"></span>
-    <button id="twHideDone" type="button" aria-pressed="false" title="Hide ticked items here (they stay on the board)">Hide done</button>
+    <button id="twHideDone" type="button" aria-pressed="false" title="Hide ticked items">Hide done</button>
     <button id="twNew" type="button" title="New list">＋<span class="tw-newword"> New list</span></button><button id="twClose" type="button" title="Close">✕</button></div>
   <div id="twSelBar"><span id="twSelN"></span><button type="button" id="twSelHide">Hide</button><button type="button" id="twSelClear">Clear</button></div>
   <div id="twBody"></div>
   <button type="button" id="twHiddenBtn">‹ Hidden lists <span id="twHiddenN"></span></button>
-  <span id="twResize" title="Drag to resize · double-click for the usual size"></span>
+  <span id="twResize" title="Resize"></span>
 </div>
 <!-- the lists hidden from To-dos, beside the window -->
 <div id="twHiddenPop" role="dialog" aria-label="Hidden lists">
@@ -4561,7 +4562,7 @@ body.note-full-open #textBar{visibility:hidden !important;}
     <div id="railTools" class="railset">
     <button class="tool" data-type="note" title="Note [N]">
       <svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z M8 9h8 M8 13h8 M8 17h5"/></svg>Note</button>
-    <button class="tool" data-type="block" title="Block [K] — a titled panel. Anything stuck to its edges moves with it.">
+    <button class="tool" data-type="block" title="Block [K]">
       <svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="1.6"/><path d="M3.5 8.5h17"/></svg>Block</button>
     <!-- Board is a filled rounded tile with two small punched-through
          windows, not an outline — the outline read as a browser window and
@@ -4570,21 +4571,21 @@ body.note-full-open #textBar{visibility:hidden !important;}
          so the windows look cut out rather than drawn on top. -->
     <button class="tool" data-type="board" title="Board [B]">
       <svg viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><path class="boardwin" transform="translate(5.4 5.7) scale(.55)" d="M4 9.5 5.5 3l4 3.5h5L18.5 3 20 9.5v7.5a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/></svg>Board</button>
-    <button class="tool" data-type="todo" title="List [T] — checklist, bulleted or numbered">
+    <button class="tool" data-type="todo" title="List [T]">
       <svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z M8 9l1.5 1.5L12.5 7.5 M8 15h8"/></svg>List</button>
-    <button class="tool" id="toolWidget" title="Widgets — clock, timer, countdown, mood, calendar">
+    <button class="tool" id="toolWidget" title="Widgets">
       <svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><circle cx="16.5" cy="16.5" r="3.5"/></svg>Widgets</button>
-    <button class="tool" id="toolArrow" title="Arrow — click one card, then another, to connect them">
+    <button class="tool" id="toolArrow" title="Arrow">
       <svg viewBox="0 0 24 24"><path d="M5 19L19 5 M12 5h7v7"/></svg>Arrow</button>
-    <button class="tool" id="toolDraw" title="Draw (P) — circle and mark up pictures, or draw anywhere">
+    <button class="tool" id="toolDraw" title="Draw [P]">
       <svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L15.8 4.8a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z M13.5 7l3.5 3.5"/></svg>Draw</button>
-    <button class="tool" id="toolLine" title="Line — drag on the board to draw a line; drop an end on a card to attach it">
+    <button class="tool" id="toolLine" title="Line">
       <svg viewBox="0 0 24 24"><path d="M5 19L19 5"/><circle cx="5" cy="19" r="1.6"/><circle cx="19" cy="5" r="1.6"/></svg>Line</button>
     <div class="railDivider"></div>
     <!-- organizing tools, grouped -->
-    <button class="tool" data-type="column" title="Column [C] — drag cards in to group them">
+    <button class="tool" data-type="column" title="Column [C]">
       <svg viewBox="0 0 24 24"><path d="M6 4h12v16H6z M6 9h12 M9 13h6 M9 16h6"/></svg>Column</button>
-    <button class="tool" data-type="grid" title="Album [G] — drag photos or boards in to organize them">
+    <button class="tool" data-type="grid" title="Album [G]">
       <svg viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2.5h8.5A1.5 1.5 0 0 1 21 10v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z M3 11h18"/></svg>Album</button>
     <div class="railDivider"></div>
     <!-- Less-used tools tuck behind one button instead of eating three rail
@@ -4602,12 +4603,12 @@ body.note-full-open #textBar{visibility:hidden !important;}
          which read as broken rather than as an import feature). Click-only
          on purpose — see openUploadPicker() for why, and for where a future
          source-choice flyout (cloud, mobile gallery) plugs in. -->
-    <button class="tool" id="toolUpload" title="Upload [U] — a file from this device">
+    <button class="tool" id="toolUpload" title="Upload [U]">
       <svg viewBox="0 0 24 24"><path d="M13 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V8z M13 3v5h5 M9 16h6 M12 11v5 M9.5 13.5 12 11l2.5 2.5"/></svg>Upload</button>
     <!-- Library: CORKBORK's own media shelf (like Canva's Uploads). Files are
          kept in Drive and only small thumbnails come to each device; a file
          downloads when it is placed on a board. -->
-    <button class="tool" id="toolLibrary" title="Library — your uploaded images, videos and files, on every device">
+    <button class="tool" id="toolLibrary" title="Library">
       <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="12" height="14" rx="1.5"/><path d="M18 7.5v12a1.5 1.5 0 0 1-1.5 1.5H7 M6.5 15l2.8-3 2.2 2.2 1.5-1.5 2 2.3"/><circle cx="8.3" cy="9.2" r="1.1"/></svg>Library</button>
     </div>
     <!-- Flyout for the rail tools that are real but rarely reached
@@ -4619,19 +4620,19 @@ body.note-full-open #textBar{visibility:hidden !important;}
         <svg viewBox="0 0 24 24"><path d="M5 5h6 M8 5v14 M13 12h6 M16 12v7"/></svg>Heading</button>
       <button class="tool" data-type="link" title="Link [L]">
         <svg viewBox="0 0 24 24"><path d="M9 15l6-6 M8 12l-2.5 2.5a3.5 3.5 0 0 0 5 5L13 17 M16 12l2.5-2.5a3.5 3.5 0 0 0-5-5L11 7"/></svg>Link</button>
-      <button class="tool" data-type="table" title="Table [E] — an editable grid with formulas">
+      <button class="tool" data-type="table" title="Table [E]">
         <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z M4 10h16 M4 15h16 M9.5 5v14 M15 5v14"/></svg>Table</button>
-      <button class="tool" data-type="doc" title="Document — long writing, kept as a small card; double-click to open">
+      <button class="tool" data-type="doc" title="Document">
         <svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z M14 3v4h4 M9 11h3 M10.5 11v5 M13.5 13h2 M13.5 16h2"/></svg>Document</button>
-      <button class="tool" data-type="palette" title="Colour palette — a set of colours; + adds one next to the others">
+      <button class="tool" data-type="palette" title="Palette">
         <svg viewBox="0 0 24 24"><rect x="3.5" y="7" width="5" height="10" rx="1"/><rect x="9.5" y="7" width="5" height="10" rx="1"/><rect x="15.5" y="7" width="5" height="10" rx="1"/></svg>Colors</button>
-      <button class="tool" data-type="comment" title="Comment — a note to the people you share the board with">
+      <button class="tool" data-type="comment" title="Comment">
         <svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-4 3.5V16H4z"/></svg>Comment</button>
       <button class="tool" data-type="sketch" title="Sketch — a blank page to draw on">
         <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M7.5 15c1.8-4 3.4-4.6 4.2-2.6s2.2 1.6 4.8-3.4"/></svg>Sketch</button>
-      <button class="tool" data-type="card" title="Card [D] — a character/item/place; mentions of its name auto-link in notes">
+      <button class="tool" data-type="card" title="Card [D] (character/item/place/prop)">
         <svg viewBox="0 0 24 24"><rect x="7" y="3.5" width="10" height="17" rx="1.6"/></svg>Card</button>
-      <button class="tool" data-type="sheet" title="Character Sheet [R] — a fillable D&D 5e character sheet">
+      <button class="tool" data-type="sheet" title="Character Sheet [R] (D&amp;D 5e character sheet)">
         <svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z M14 3v4h4 M9 12h6 M9 15h6 M9 18h4"/></svg><span style="font-size:9.5px; letter-spacing:-.2px;">D&amp;D sheet</span></button>
       </div>
     </div>
@@ -4710,9 +4711,9 @@ body.note-full-open #textBar{visibility:hidden !important;}
     <div id="world"></div>
     <!-- Recycle and Trash float over the board's bottom-left corner -->
     <div id="binFloat">
-      <button class="tool" id="toolTrash" title="Recycle Bin — drag cards here, or click to open">
+      <button class="tool" id="toolTrash" title="Recycle Bin (click to open)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5l3.6 6.2H8.4z" opacity=".95"/><path d="M6.6 13.6l-2.4 4.1h6.9"/><path d="M17.4 13.6l2.4 4.1h-6.9"/></svg>Recycle</button>
-      <button class="tool" id="toolDelete" title="Trash — drag here to delete permanently">
+      <button class="tool" id="toolDelete" title="Trash (deletes permanently)">
         <svg viewBox="0 0 24 24">
           <g class="lid"><path d="M4 7h16 M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></g>
           <path d="M6.5 7l1 12a1.5 1.5 0 0 0 1.5 1.4h6a1.5 1.5 0 0 0 1.5-1.4l1-12 M10 11v6 M14 11v6"/>
@@ -4724,13 +4725,13 @@ body.note-full-open #textBar{visibility:hidden !important;}
     <div id="scrollV" class="scrollbar"><div class="sbthumb"></div></div>
     <div id="scrollH" class="scrollbar"><div class="sbthumb"></div></div>
     <div id="modeBar">
-      <button id="mbFocus" title="Focus mode — hide all UI (Esc or F to exit)">
+      <button id="mbFocus" title="Focus mode (F)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4 M20 9V5a1 1 0 0 0-1-1h-4 M4 15v4a1 1 0 0 0 1 1h4 M20 15v4a1 1 0 0 1-1 1h-4"/></svg>
       </button>
       <button id="mbTimer" title="Focus timer: a countdown or a stopwatch">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 13V9 M9 2h6 M18 6l1.5-1.5"/></svg>
       </button>
-      <button id="mbExport" title="Share: share this board live, export a copy, or open what someone sent you">
+      <button id="mbExport" title="Share">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4 M8 8l4-4 4 4 M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg>
       </button>
     </div>
@@ -5089,7 +5090,7 @@ body.note-full-open #textBar{visibility:hidden !important;}
       <span id="pdfZoomPct">100%</span>
       <button id="pdfZoomIn" class="barbtn" title="Zoom in">+</button>
     </span>
-    <button id="pdfHlMode" class="barbtn" title="Highlight: anything you select is highlighted">Highlight</button>
+    <button id="pdfHlMode" class="barbtn" title="Highlight">Highlight</button>
     <button id="pdfAsNote" class="barbtn" title="Turn this PDF's text into a document you can edit">Convert to document</button>
     <button id="pdfSaveFilled" class="barbtn" style="display:none" title="Download a copy of this PDF with your answers filled in">Download filled PDF</button>
     <button id="pdfOcr" class="barbtn">OCR this page</button><span id="pdfOcrStatus"></span>
@@ -5150,7 +5151,7 @@ body.note-full-open #textBar{visibility:hidden !important;}
     <input id="linkThumbFile" type="file" accept="image/*" hidden>
     <div class="link-preview-picked" id="linkThumbPicked"></div>
     <div class="link-preview-row"><button id="linkFetch" type="button">Fetch title and preview</button><div class="meta" id="linkPreviewStatus"></div></div>
-    <div class="meta">Preview lookup uses the internet and may be blocked by the source site. The original link and anything you enter here are always kept.</div>
+    <div class="meta">Requires internet connection.</div>
     <div class="row">
       <button id="linkCancel">Cancel</button>
       <button id="linkOk" class="primary">Save</button>
@@ -5221,7 +5222,6 @@ body.note-full-open #textBar{visibility:hidden !important;}
 <div class="overlay" id="firstRunOverlay">
   <div class="panel" id="firstRunPanel">
     <h2>First time setup</h2>
-    <div class="meta">Every step is optional, and all of it is in Settings later.</div>
     <ol class="first-run-steps setup-steps">
       <li><b>What’s your name?</b> People you share boards with see it, in your colour, on whatever you’re editing.
         <div class="setup-act me-picker" id="setupMe"></div></li>
@@ -5270,7 +5270,6 @@ body.note-full-open #textBar{visibility:hidden !important;}
 <div class="overlay" id="personalizeOverlay">
   <div class="panel" id="personalizePanel">
     <h2>Make CORKBORK fit you</h2>
-    <div class="meta">These are only defaults. You can change every choice later in Settings.</div>
     <div class="personalize-grid">
       <label>Color theme<select id="personalizeTheme"></select></label>
       <label>Interface size
@@ -5307,7 +5306,6 @@ body.note-full-open #textBar{visibility:hidden !important;}
       <button class="setnav sel" data-sec="appearance" style="--c:#E0867C"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18z M12 3a9 9 0 0 1 0 18"/></svg></i>Appearance</button>
       <button class="setnav" data-sec="canvas" style="--c:#6E86D6"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z"/></svg></i>Board &amp; canvas</button>
       <button class="setnav" data-sec="data" style="--c:#4FA872"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/></svg></i>Sync &amp; backups</button>
-      <button class="setnav" data-sec="tools" style="--c:#D9A441"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L4 16.8V20h3.2l5.3-5.3a4 4 0 0 0 5.2-5.4l-2.4 2.4-2.4-.6-.6-2.4z"/></svg></i>Tools</button>
       <button class="setnav" data-sec="toolbar" style="--c:#C9748F"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="6" height="17" rx="2"/><path d="M13 6h7 M13 12h7 M13 18h5"/></svg></i>Toolbar</button>
       <button class="setnav" data-sec="tags" style="--c:#5F9EA0"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.2V4.5h7.7l9 9-7.7 7.7z M8 8h.01"/></svg></i>Tags</button>
       <button class="setnav" data-sec="help" style="--c:#9A6CD0"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 9a3 3 0 0 1 5.6 1c0 2-3 2.5-3 4.5 M12 18h.01"/></svg></i>Help</button>
@@ -5323,11 +5321,10 @@ body.note-full-open #textBar{visibility:hidden !important;}
         <div class="set-label">You</div>
         <div class="set-card">
           <div class="me-picker" id="settingsMe"></div>
-          <div class="meta set-note">Shown to people you share boards with. It follows you to your other devices.</div>
         </div>
         <div class="set-label">Size</div>
         <div class="set-card">
-          <div class="set-row"><div class="set-t"><b>Interface size</b><span>How big buttons and text are</span></div>
+          <div class="set-row"><div class="set-t"><b>Interface size</b></div>
             <div class="mp-seg set-seg" data-for="uiScaleSel"></div>
             <select id="uiScaleSel" hidden>
               <option value="small" data-short="Small">Small (85%)</option>
@@ -5346,7 +5343,7 @@ body.note-full-open #textBar{visibility:hidden !important;}
         <div class="set-card"><div id="themeEditor" class="themeeditor"></div></div>
         <div class="set-label">Name in the top bar</div>
         <div class="set-card">
-          <div class="set-row"><div class="set-t"><b>Wordmark</b><span>The name beside the dog</span></div>
+          <div class="set-row"><div class="set-t"><b>Wordmark</b></div>
             <div class="mp-seg set-seg" data-for="wordmarkSel"></div>
             <select id="wordmarkSel" hidden>
               <option value="CORKBORK">CORKBORK</option>
@@ -5362,38 +5359,11 @@ body.note-full-open #textBar{visibility:hidden !important;}
         <div id="patchNotes" class="patchlist"></div>
       </div>
 
-      <div class="setsec" data-sec="tools" style="display:none;">
-        <h2 class="set-title">Tools</h2>
-        <div><button id="setEditRail" class="primary" style="padding:7px 14px; border-radius:8px;">Edit toolbar…</button>
-          <span class="meta" style="margin-left:8px;">Grouped or Classic, your own groups, saved templates.</span></div>
-        <div class="meta">Every tool on the left rail. Click or drag one onto the canvas, or press its key.</div>
-        <div class="tool-list">
-          <div class="tool-row"><b>Note</b><kbd>N</kbd><span>A sticky note for writing. Double-click to type; text can be bold, listed, colored.</span></div>
-          <div class="tool-row"><b>Arrow</b><kbd>—</kbd><span>Connects two cards. Click one card, then another.</span></div>
-          <div class="tool-row"><b>Board</b><kbd>B</kbd><span>Creates an entirely new board/working canvas. Double-click to go inside.</span></div>
-          <div class="tool-row"><b>List</b><kbd>T</kbd><span>A checklist, bulleted or numbered list.</span></div>
-          <div class="tool-row"><b>Block</b><kbd>K</kbd><span>A titled panel (writing, timeline, list…). Drop cards against its edge to stick them on; they move with it. Select it to see chain links — tap one to unstick. Click it, then Edit to change its type.</span></div>
-          <div class="tool-row"><b>Column</b><kbd>C</kbd><span>Groups cards in a vertical stack. Drag cards into it.</span></div>
-          <div class="tool-row"><b>Album</b><kbd>G</kbd><span>Holds photos and boards in a tidy grid. Resize it to scale everything inside; double-click it to resize the grid itself.</span></div>
-          <div class="tool-row"><b>Link</b><kbd>L</kbd><span>Saves a web address with its title and preview.</span></div>
-          <div class="tool-row"><b>Heading</b><kbd>H</kbd><span>Big text for labelling parts of a board.</span></div>
-          <div class="tool-row"><b>Image</b><kbd>I</kbd><span>Adds a picture from your device. (Grouped toolbar: use Upload, or press I.)</span></div>
-          <div class="tool-row"><b>Upload</b><kbd>U</kbd><span>Upload files from your computer's local storage.</span></div>
-          <div class="tool-row"><b>Library</b><kbd>—</kbd><span>Cloud-based library of images, videos and files. Upload your own files to access them from anywhere.</span></div>
-          <div class="tool-row"><b>Table</b><kbd>E</kbd><span>(Under More.) A spreadsheet with formulas.</span></div>
-          <div class="tool-row"><b>Card</b><kbd>D</kbd><span>(Grouped with D&amp;D sheet.) A character, item or place. Mentions of its name link to it in notes.</span></div>
-          <div class="tool-row"><b>D&amp;D sheet</b><kbd>R</kbd><span>A fillable D&amp;D 5e character sheet.</span></div>
-        </div>
-        <div class="meta"><b>Everywhere:</b> <kbd>Ctrl+K</kbd> search · <kbd>Ctrl+Z</kbd> undo · <kbd>Delete</kbd> remove ·
-          <kbd>Z</kbd> fit everything · <kbd>S</kbd> snap to grid · <kbd>F</kbd> focus mode · <kbd>?</kbd> all shortcuts.
-          Right-click any card for more, such as making a board private.</div>
-      </div>
-
       <div class="setsec" data-sec="toolbar" style="display:none;">
         <h2 class="set-title">Toolbar</h2>
-        <div class="set-card"><div class="set-row"><div class="set-t"><b>Layout</b><span>Grouped keeps similar tools together: hover one with a corner triangle to see the rest. Classic is the toolbar from before build 181.</span></div></div>
+        <div class="set-card"><div class="set-row"><div class="set-t"><b>Layout</b></div></div>
           <div class="mp-seg" id="tbPick" style="margin:0 0 12px; flex-wrap:wrap;"></div>
-          <label class="set-row"><div class="set-t"><b>Same toolbar on all my devices</b><span>On: this toolbar and your templates go to every device that syncs this workspace, and a change on any of them applies everywhere. Off: each device keeps its own.</span></div><input type="checkbox" id="tbShared"></label></div>
+          <label class="set-row"><div class="set-t"><b>Same toolbar on all my devices</b></div><input type="checkbox" id="tbShared"></label></div>
         <div class="set-label">Edit <span id="tbState" style="text-transform:none; letter-spacing:0; font-weight:600;"></span></div>
         <div class="tb-wrap">
           <div id="tbEd"></div>
@@ -5402,21 +5372,44 @@ body.note-full-open #textBar{visibility:hidden !important;}
             <div class="tb-box" id="tbHidden"><b>Hidden</b><div class="tb-chips"></div></div>
           </div>
         </div>
-        <div class="meta">Drag a tool onto another row to group them; the first tool in a row is the one that shows, and the one you used last takes its place. Drag between rows to give a tool its own spot. Drag a row by &#8942;&#8942; to move it.</div>
+        <div class="meta">Drag tools to group or reorder them.</div>
         <div class="btnrow"><button id="tbGap">+ Gap</button><button id="tbSave">Save as template&hellip;</button><button id="tbRename">Rename template</button><button id="tbDelete">Delete template</button><button id="tbUndo">Undo my changes</button></div>
+        <div class="btnrow"><button id="setEditRail">Edit toolbar in place…</button></div>
+        <details id="toolListFold" class="synchelp"><summary>What each tool does</summary>
+        <div class="tool-list">
+          <div class="tool-row"><b>Note</b><kbd>N</kbd><span>A sticky note for writing.</span></div>
+          <div class="tool-row"><b>Arrow</b><kbd>—</kbd><span>Connects two cards.</span></div>
+          <div class="tool-row"><b>Board</b><kbd>B</kbd><span>Creates an entirely new board/working canvas.</span></div>
+          <div class="tool-row"><b>List</b><kbd>T</kbd><span>A checklist, bulleted or numbered list.</span></div>
+          <div class="tool-row"><b>Block</b><kbd>K</kbd><span>A titled panel with multiple functions. Right click to edit block type. There are a lot...</span></div>
+          <div class="tool-row"><b>Column</b><kbd>C</kbd><span>Organize cards into a collapsible stack</span></div>
+          <div class="tool-row"><b>Album</b><kbd>G</kbd><span>Create album for boards or images. Double click to resize grid.</span></div>
+          <div class="tool-row"><b>Link</b><kbd>L</kbd><span>You know what a link is, yeah?</span></div>
+          <div class="tool-row"><b>Heading</b><kbd>H</kbd><span>BIG TEXT</span></div>
+          <div class="tool-row"><b>Image</b><kbd>I</kbd><span></span></div>
+          <div class="tool-row"><b>Upload</b><kbd>U</kbd><span>Upload files (any type: .jpg, .png, .gif, .webp, .pdf, .docx, .txt, .csv, .zip, .exe, or any other file)</span></div>
+          <div class="tool-row"><b>Library</b><kbd>—</kbd><span>Upload files to access them from the cloud.</span></div>
+          <div class="tool-row"><b>Table</b><kbd>E</kbd><span>Excel/Sheets-style spreadsheet</span></div>
+          <div class="tool-row"><b>Card</b><kbd>D</kbd><span>A character, item or place. Used for worldbuilding mostly</span></div>
+          <div class="tool-row"><b>D&amp;D sheet</b><kbd>R</kbd><span>A fillable D&amp;D 5e character sheet.</span></div>
+        </div>
+        <div class="meta"><b>Everywhere:</b> <kbd>Ctrl+K</kbd> search · <kbd>Ctrl+Z</kbd> undo · <kbd>Delete</kbd> remove ·
+          <kbd>Z</kbd> fit everything · <kbd>S</kbd> snap to grid · <kbd>F</kbd> focus mode · <kbd>?</kbd> all shortcuts.
+          Right-click any card for more, such as making a board private.</div>
+        </details>
       </div>
 
       <div class="setsec" data-sec="tags" style="display:none;">
         <h2 class="set-title">Tags</h2>
-        <div class="meta">Drag a tag by &#8942;&#8942; onto another to put it inside. Drop it between two tags to move it there, or on Top level to take it back out. Click a name to rename it, the dot for its color, and &#8943; for its options.</div>
+        <div class="meta">Drag tags to nest or reorder them.</div>
         <div id="tagMgr" class="tagmgr"></div>
         <div class="set-label">Suggested tags</div>
         <div class="set-card" id="tagSuggestPrefs">
-          <label class="set-row"><div class="set-t"><b>Under a selected card</b><span>A small grey line of tags you might add.</span></div><input type="checkbox" data-k="under"></label>
-          <label class="set-row"><div class="set-t"><b>In the tag menus</b><span>Suggested tags first when you add tags, including ones you dismissed.</span></div><input type="checkbox" data-k="picker"></label>
-          <label class="set-row"><div class="set-t"><b>From what a card says</b><span>Suggest a tag when the card's text mentions it. Text never adds a tag by itself.</span></div><input type="checkbox" data-k="body"></label>
-          <label class="set-row"><div class="set-t"><b>From the board it's on</b><span>Suggest the tags of the board a card sits on.</span></div><input type="checkbox" data-k="board"></label>
-          <label class="set-row"><div class="set-t"><b>For pictures, from the pictures around them</b><span>Suggest a tag most pictures on the same board have.</span></div><input type="checkbox" data-k="pictures"></label>
+          <label class="set-row"><div class="set-t"><b>Under a selected card</b></div><input type="checkbox" data-k="under"></label>
+          <label class="set-row"><div class="set-t"><b>In the tag menus</b></div><input type="checkbox" data-k="picker"></label>
+          <label class="set-row"><div class="set-t"><b>From card text</b></div><input type="checkbox" data-k="body"></label>
+          <label class="set-row"><div class="set-t"><b>From its board</b></div><input type="checkbox" data-k="board"></label>
+          <label class="set-row"><div class="set-t"><b>From nearby pictures</b></div><input type="checkbox" data-k="pictures"></label>
         </div>
         <div class="btnrow"><input id="tagMgrNew" type="text" placeholder="New tag name" style="flex:1; min-width:140px;"><button id="tagMgrAdd">Add tag</button></div>
       </div>
@@ -5424,9 +5417,9 @@ body.note-full-open #textBar{visibility:hidden !important;}
       <div class="setsec" data-sec="help" style="display:none;">
         <h2 class="set-title">Help</h2>
         <div class="tutorial-actions">
-          <button class="tutorial-card" id="tutorialTour"><b>Tutorial</b><span>A quick walk through the main tools, pointing at each one.</span></button>
-          <button class="tutorial-card" id="tutorialArchive"><b>First time setup</b><span>Sync with Google Drive, a folder on this computer, installing the app.</span></button>
-          <button class="tutorial-card" id="tutorialKeys"><b>Keyboard shortcuts</b><span>Every shortcut on one page. Press ? any time.</span></button>
+          <button class="tutorial-card" id="tutorialTour"><b>Tutorial</b></button>
+          <button class="tutorial-card" id="tutorialArchive"><b>First time setup</b></button>
+          <button class="tutorial-card" id="tutorialKeys"><b>Keyboard shortcuts</b><span>Press ?</span></button>
         </div>
       </div>
 
@@ -5434,24 +5427,24 @@ body.note-full-open #textBar{visibility:hidden !important;}
         <h2 class="set-title">Board &amp; canvas</h2>
         <div class="set-label">Moving cards</div>
         <div class="set-card">
-          <label class="set-row"><div class="set-t"><b>Snapping</b><span>Cards line up with each other and the grid while you drag. Same as the # button; hold Ctrl to skip it once.</span></div><input type="checkbox" id="snapToggle"></label>
-          <label class="set-row"><div class="set-t"><b>Stick cards to blocks</b><span>A card dropped right against a block's edge sticks on. Drop it a little further away to keep a gap.</span></div><input type="checkbox" id="blockSnapToggle"></label>
-          <label class="set-row"><div class="set-t"><b>Keep the board within reach</b><span>Stop panning a screen or so past the outermost card, so you can't drift into empty space.</span></div><input type="checkbox" id="boundedPanToggle"></label>
+          <label class="set-row"><div class="set-t"><b>Enable snapping</b></div><input type="checkbox" id="snapToggle"></label>
+          <label class="set-row"><div class="set-t"><b>Sticky blocks</b><span>Cards dropped next to a block will stick together.</span></div><input type="checkbox" id="blockSnapToggle"></label>
+          <label class="set-row"><div class="set-t"><b>Workspace Borders</b></div><input type="checkbox" id="boundedPanToggle"></label>
         </div>
         <div class="set-label">Deleting</div>
         <div class="set-card">
-          <label class="set-row"><div class="set-t"><b>Delete sends to the Recycle Bin</b><span>Instead of deleting at once. Undo works either way.</span></div><input type="checkbox" id="deleteToRecycleToggle"></label>
+          <label class="set-row"><div class="set-t"><b>Delete sends to the Recycle Bin</b></div><input type="checkbox" id="deleteToRecycleToggle"></label>
         </div>
         <div class="set-label">Pictures and links</div>
         <div class="set-card">
-          <div class="set-row"><div class="set-t"><b>Imported picture size</b><span>Original keeps the file you add</span></div>
+          <div class="set-row"><div class="set-t"><b>Imported picture size</b></div>
             <div class="mp-seg set-seg" data-for="imgQuality"></div>
             <select id="imgQuality" hidden>
               <option value="0" data-short="Original">Original — retain the imported file (default)</option>
               <option value="1600" data-short="1600 px">Standard — downscale to 1600 px</option>
               <option value="2560" data-short="2560 px">Large — downscale to 2560 px</option>
             </select></div>
-          <label class="set-row"><div class="set-t"><b>Link previews</b><span>Video thumbnails and site icons. Uses the internet.</span></div><input type="checkbox" id="lpToggle"></label>
+          <label class="set-row"><div class="set-t"><b>Link embeds and thumbnails</b><span>Requires internet connection.</span></div><input type="checkbox" id="lpToggle"></label>
         </div>
       </div>
 
@@ -5494,8 +5487,7 @@ body.note-full-open #textBar{visibility:hidden !important;}
           </label>
           <div class="btnrow"><button id="syncNow">Sync now</button><button id="syncOff">Disconnect</button></div>
         </div>
-        <div class="meta">Your boards and files sync to a <b>CORKBORK</b> folder in your Google Drive, shared by all your devices.
-          Private boards (right-click a board → Make private) stay on their own device.
+        <div class="meta">Your boards and files sync to a <b>CORKBORK</b> folder in your Google Drive.
           <a href="privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="terms.html" target="_blank" rel="noopener">Terms</a></div>
 
         <h3 class="sethead">Backups</h3>
@@ -5504,8 +5496,7 @@ body.note-full-open #textBar{visibility:hidden !important;}
           <button id="btnSaveCopy2">Save a copy</button>
           <button id="btnOpenFile">Open a copy…</button>
         </div>
-        <div class="meta"><b>Back up now</b> keeps a restore point on this device. <b>Save a copy</b> downloads one .corkbork file
-          holding everything. <b>Open a copy</b> loads one back.</div>
+        <div class="meta"><b>Back up now</b> keeps a restore point on this device.</div>
         <details class="synchelp">
           <summary>Restore an earlier version</summary>
           <div class="meta"><b>Version history.</b> A snapshot of the whole workspace is
@@ -5516,7 +5507,7 @@ body.note-full-open #textBar{visibility:hidden !important;}
         </details>
 
         <h3 class="sethead">Folder on this computer <span class="meta">(optional)</span></h3>
-        <div class="meta">Keeps a readable copy of your originals in a folder you choose, e.g. Documents/CORKBORK.</div>
+        <div class="meta">Saves your original files to a folder on this computer. ie: Documents/CORKBORK</div>
         <div class="meta" id="archiveUnsupported" style="display:none;"><b>Not available in this browser.</b>
           Archive folders work in Chrome or Edge on a computer. iPad and iPhone browsers cannot use folders, so here
           your files are kept in this browser's storage. Use “Save a copy” below for a backup.</div>
@@ -5536,7 +5527,6 @@ body.note-full-open #textBar{visibility:hidden !important;}
             <button id="storagePersist">Protect local data</button>
             <button id="storageCompact">Compact storage</button>
           </div>
-          <div class="meta">Your boards are saved automatically in this browser as a fast working cache. The selected archive folder is the durable master. “Back up now” adds a local restore point. “Save a copy” packages the catalogue and its files together; very large archives are copied directly to another folder instead.<br><br>New image imports retain their original bytes in the master archive while CORKBORK keeps a smaller viewing preview.</div>
         <div class="meta" style="margin-top:14px;">The saved workspace lives in the browser, not in the HTML file — every corkboard file opened from this computer shares the same boards. That is why a newly downloaded build opens with your existing boards instead of empty. To test a build against a truly blank workspace:</div>
           <button class="wide" id="btnEraseAll" style="margin-top:8px; color:#C08078;">Start fresh — erase workspace, keep backups…</button>
         </details>
@@ -5603,7 +5593,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b201";
+window.BUILD = "b202";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -6688,7 +6678,7 @@ function refreshSaveHealth(){
     el.style.display = "flex";
     return;
   }
-  if (label) label.textContent = integrityFailed ? "Workspace needs repair" : "Not saving — back up now";
+  if (label){ if (integrityFailed) label.textContent = "Workspace needs repair"; else label.innerHTML = 'Autosave failed. <u class="sw-dl">Download</u> a copy.'; }
   el.title = integrityFailed
     ? "Saving is blocked because the workspace failed an integrity check. Open Backup & data for details."
     : "Autosave is failing — click to download a copy now";
@@ -7347,7 +7337,7 @@ function buildCardEl(c){
         el.appendChild(au);
       }
     }
-    if (state.settings?.linkPreviews !== false && !c.previewTried) fetchLinkMetadata(c);
+    queueLinkPreview(c);
     if (c.note){ const n = document.createElement("div"); n.className="lnote"; n.textContent = c.note; el.appendChild(n); }
     if (c.thumbDataUrl){
       const th = document.createElement("img"); th.className="thumb"; th.src = c.thumbDataUrl; th.alt="";
@@ -8697,6 +8687,7 @@ function buildColumnChild(col, k){
   else if (k.type === "link"){
     let h = ""; try { h = new URL(k.url).hostname; } catch(e){ h = k.url; }
     const yt = ytVideoId(k.url);
+    queueLinkPreview(k);   /* U-066: links inside a column fetch their preview too */
     if (previews && (yt || k.thumbUrl) && !k.thumbDataUrl){
       const v = document.createElement("div"); v.className = "cc-vthumb";
       const img = document.createElement("img");
@@ -8935,30 +8926,28 @@ function setDepositing(ids, on){
 }
 /* move cards into another board, keeping their arrangement relative to each
    other, placed clear of that board's existing content */
+/* b202: what's dropped into a board goes into its Unsorted, to place later,
+   from wherever it was (the board you're on, a column, or a Search result) */
+function boardInside(innerBid, outerBid){
+  for (let b = board(innerBid), n = 0; b && n < 500; b = board(b.parentId), n++) if (b.id === outerBid) return true;
+  return false;
+}
 function moveCardsIntoBoard(ids, boardId){
   const b = board(boardId); if (!b) return;
+  /* a board can't go inside itself, or inside a board within it */
+  ids = ids.filter(id => { const c = card(id); return c && !(c.type === "board" && !c.shortcut && c.boardId && boardInside(boardId, c.boardId)); });
+  if (!ids.length){ toast("A board can't go inside itself."); return; }
   pushUndo();
-  cur().cardIds = cur().cardIds.filter(x => !ids.includes(x));
-  cur().unsortedIds = cur().unsortedIds.filter(x => !ids.includes(x));
-  let ox = 40, oy = 40;
-  if (b.cardIds.length){
-    let x2 = -1e9, y1 = 1e9;
-    for (const id of b.cardIds){ const c = card(id); if (!c) continue;
-      x2 = Math.max(x2, c.x + c.w); y1 = Math.min(y1, c.y); }
-    ox = x2 + 60; oy = y1;
-  }
-  let minX = 1e9, minY = 1e9;
-  for (const id of ids){ const c = card(id); if (!c) continue;
-    minX = Math.min(minX, c.x); minY = Math.min(minY, c.y); }
-  let z = Math.max(0, ...b.cardIds.map(id => card(id)?.z || 0));
+  detachEverywhere(ids);
+  b.unsortedIds = b.unsortedIds || [];
   for (const id of ids){
     const c = card(id); if (!c) continue;
-    b.cardIds.push(id);
-    patchCard(id, { x: ox + (c.x - minX), y: oy + (c.y - minY), z: ++z });
+    if (!b.unsortedIds.includes(id)) b.unsortedIds.push(id);
+    if (c.type === "board" && !c.shortcut && board(c.boardId)) board(c.boardId).parentId = boardId;
   }
   selection.clear();
   markDirty(); renderAll();
-  toast("Moved into “" + (b.title || "Untitled") + "”.");
+  toast("Moved into \u201c" + (b.title || "Untitled") + "\u201d, in its Unsorted.");
 }
 /* file cards into an entity's Attached section, as references */
 function attachCardsToEntity(ids, entityId){
@@ -10154,6 +10143,7 @@ function openBoard(id){
   currentBoardId = id;
   board(id).lastViewedAt = now();
   countBoardOpen(id);
+  rememberBoardInAddress(id);
   selection.clear();
   markDirty();
   renderAll();
@@ -10339,9 +10329,29 @@ async function lookupLinkMetadata(url){
   }
   return null;
 }
+/* U-066: a link still without a preview may try again (a busy or rate-limited preview service gave up on many in a row) */
+const LINK_RETRY_MS = 12 * 60 * 60 * 1000;
+function linkWantsPreview(c){
+  if (!c?.url || c.previewDone || state.settings?.linkPreviews === false) return false;
+  if (!c.previewTried) return true;
+  if (c.thumbUrl || c.thumbDataUrl || ytVideoId(c.url)) return false;
+  return typeof c.previewTried !== "number" || Date.now() - c.previewTried > LINK_RETRY_MS;
+}
+/* one lookup at a time, spaced out, so a column of links doesn't trip the services' limits */
+let linkPreviewChain = Promise.resolve();
+const linkPreviewQueued = new Set();
+function queueLinkPreview(c){
+  if (!linkWantsPreview(c) || linkPreviewQueued.has(c.id)) return;
+  linkPreviewQueued.add(c.id);
+  linkPreviewChain = linkPreviewChain.then(async () => {
+    try { const cc = card(c.id); if (cc && linkWantsPreview(cc)) await fetchLinkMetadata(cc); } catch (_) {}
+    linkPreviewQueued.delete(c.id);
+    await new Promise(r => setTimeout(r, window.__linkGapMs ?? 1200));
+  });
+}
 async function fetchLinkMetadata(c, force=false){
-  if (!c?.url || (!force && c.previewTried)) return null;
-  patchCard(c.id, { previewTried:true, embedTitleTried:true }); markDirty();
+  if (!c?.url || (!force && c.previewTried && !linkWantsPreview(c))) return null;
+  patchCard(c.id, { previewTried:Date.now(), embedTitleTried:true }); markDirty();
   const meta = await lookupLinkMetadata(c.url); if (!meta) return null;
   const existing = card(c.id); if (!existing) return null;
   const hostTitle = (() => { try { return new URL(existing.url).hostname; } catch (_) { return existing.url; } })();
@@ -10353,7 +10363,8 @@ async function fetchLinkMetadata(c, force=false){
   if (meta.embedUrl && (!existing.embedUrl || force)) patch.embedUrl = meta.embedUrl;
   if (meta.previewProvider) patch.previewProvider = meta.previewProvider;
   if (meta.description && !existing.note) patch.note = meta.description.slice(0, 500);
-  patchCard(c.id, patch); markDirty(); renderBoard(); renderDrawer();
+  patch.previewDone = true;
+  patchCard(c.id, patch); markDirty(); invalidateCardEls(); renderBoard(); renderDrawer();
   return patch;
 }
 function vimeoId(url){
@@ -10572,7 +10583,7 @@ async function deleteCards(ids, silent){
     for (const id of sharedTiles) hideSharedTile(id);
     markDirty(); renderAll();
     ids = ids.filter(id => !sharedTiles.includes(id) && card(id));
-    if (!silent) toast((sharedTiles.length === 1 ? "Removed from this board." : sharedTiles.length + " shared boards removed from this board.") + " Find " + (sharedTiles.length === 1 ? "it" : "them") + " in Search \u203a Shared with me.", 7000, {label:"Undo", fn:() => undo()});
+    if (!silent) toast("Removed. Find in Search \u203a Shared with me", 7000, {label:"Undo", fn:() => undo()});
     if (!ids.length) return;
   }
   /* b199: deleting a board you shared ends sharing for everyone */
@@ -14835,6 +14846,7 @@ function openCtx(x, y, c){
       add("Create shortcut", () => createTodoShortcut(c));
       if (L !== c) add("Go to the original list", () => goToCard(L.id));
       add(L.todoHidden ? "Show in To-dos" : "Hide from To-dos", () => setTodoHidden([L.id], !L.todoHidden));
+      add("Copy list text", () => copyListText(L));
       add("List color…", () => openColorPicker({current:L.color || "", allowNone:true, onPick:v => { if (!isGradient(v)) setListColor(L.id, v); }}));
       add(L.calOn === false ? "Show on calendar" : "Hide from calendar", () => setListOnCalendar(L.id, L.calOn === false));
     }
@@ -15289,7 +15301,7 @@ $("#toolArrow").addEventListener("click", () => {
 $("#toolUpload").addEventListener("click", () => openUploadPicker(viewCenterWorld()));
 $("#toolDraw").addEventListener("click", () => setDrawMode(!drawMode));
 $("#toolLine").addEventListener("click", () => setLineMode(!lineMode));
-$("#rlColor").addEventListener("click", () => openColorPicker({current:selectedLines()[0]?.color || "", allowNone:true, noneLabel:"Default (the text colour)",
+$("#rlColor").addEventListener("click", () => openColorPicker({current:selectedLines()[0]?.color || "", allowNone:true, noneLabel:"Default",
   onPick:v => { if (v && (isGradient(v) || !/^#[0-9a-f]{3,8}$/i.test(v))) return; patchLines(() => ({color:v || undefined})); }}));
 $("#rlStart").addEventListener("click", () => patchLines(c => ({heads:toggleHead(c, "start")})));
 $("#rlEnd").addEventListener("click", () => patchLines(c => ({heads:toggleHead(c, "end")})));
@@ -15738,7 +15750,7 @@ function startRailEdit(){
   let bar = $("#railEditBar");
   if (!bar){
     bar = document.createElement("div"); bar.id = "railEditBar";
-    bar.innerHTML = '<b>Edit toolbar</b><span>Drag tools to move them, or into More. Tap a divider to remove it. The numbers are how many of each you have.</span>' +
+    bar.innerHTML = '<b>Edit toolbar</b><span>Drag tools to move them.</span>' +
       '<div><button id="railAddDiv">+ Divider</button><button id="railReset">Reset</button><button id="railDone" class="primary">Done</button></div>';
     document.body.appendChild(bar);
     bar.querySelector("#railAddDiv").addEventListener("click", () => {
@@ -17944,7 +17956,7 @@ document.addEventListener("keydown", e => {
     if (selection.size){
       e.preventDefault();
       const ids = [...selection].filter(id => !card(id)?.pinned);
-      if (ids.length < selection.size) toast("Locked cards stay put. Unlock them to delete.");
+      if (ids.length < selection.size) toast("Locked cards can't be deleted. Unlock to delete.");
       if (ids.length) deleteCards(ids);
     } return;
   }
@@ -19878,7 +19890,7 @@ function renderTagManager(){
   const box = $("#tagMgr"); if (!box || !state) return;
   if (box.closest(".setsec")?.style.display === "none") return;
   box.innerHTML = "";
-  const top = document.createElement("div"); top.className = "tm-top"; top.textContent = "Top level: drop a tag here to take it out of another";
+  const top = document.createElement("div"); top.className = "tm-top"; top.textContent = "Top level";
   box.appendChild(top);
   const list = tagsInOrder();
   if (!list.length){ const m = document.createElement("div"); m.className = "meta"; m.style.padding = "6px 8px"; m.textContent = "No tags yet. Add one below, or right-click anything and choose Tags."; box.appendChild(m); }
@@ -19923,7 +19935,7 @@ function renderTagManager(){
       {
         const lab = document.createElement("label"); const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!l.auto;
         cb.addEventListener("change", async () => { if (cb.checked){ if (!await turnTagAutomatic(l.id)) cb.checked = false; } else setTagProps(l.id, {auto:false}); });
-        const t = document.createElement("span"); t.textContent = "Automatic: tag cards whose title names it";
+        const t = document.createElement("span"); t.textContent = "Automatic";
         lab.append(cb, t); o.appendChild(lab);
       }
       sw("Match inside words (\u201cart\u201d also finds \u201cparty\u201d)", "inside");
@@ -20082,7 +20094,7 @@ async function turnTagAutomatic(lid){
   if (want.length){
     const ok = await askOpen({title:"Make “" + l.name + "” automatic?", wide:true, build(body){
       const m = document.createElement("div"); m.className = "meta";
-      m.textContent = want.length + (want.length === 1 ? " card's title names it." : " cards' titles name it.") + " Untick any that shouldn't get the tag.";
+      m.textContent = want.length + (want.length === 1 ? " card matches." : " cards match.") + " Untick any to skip.";
       body.appendChild(m);
       const list = document.createElement("div"); list.className = "auto-prev";
       for (const c of want.slice(0, 300)){
@@ -20182,8 +20194,6 @@ function smartRuleText(r){
 async function editSmartRule(rule = {}){
   const r = {tags:[...(rule.tags || [])], any:!!rule.any, kind:rule.kind || "", sort:rule.sort || "recent"};
   const ok = await askOpen({title:rule.tags ? "Smart album rule" : "New smart album", wide:true, build(body){
-    const m = document.createElement("div"); m.className = "meta"; m.textContent = "It fills itself with what carries these tags, wherever it is. Nothing moves.";
-    body.appendChild(m);
     const list = document.createElement("div"); list.className = "auto-prev";
     for (const {l, depth} of tagsInOrder()){
       const lab = document.createElement("label"); lab.style.paddingLeft = depth * 18 + "px";
@@ -20279,7 +20289,7 @@ async function openMergeBoards(fromBid){
   let target = null;
   const summary = bid => {
     const B = board(bid), n = A.cardIds.length + (A.unsortedIds || []).length;
-    return "Everything on “" + (A.title || "this board") + "” (" + n + (n === 1 ? " item" : " items") + ") moves onto “" + (bid === state.rootBoardId ? "Home" : B.title || "Untitled") + "”, to the right of what's there. Its tags go with it. Undo takes it back.";
+    return "Moves " + n + (n === 1 ? " item" : " items") + " from “" + (A.title || "this board") + "” onto “" + (bid === state.rootBoardId ? "Home" : B.title || "Untitled") + "”.";
   };
   const ok = await askOpen({title:"Merge “" + (A.title || "board") + "” into…", wide:true, build(body){
     const q = document.createElement("input"); q.type = "text"; q.placeholder = "Find a board"; q.style.width = "100%";
@@ -20305,6 +20315,108 @@ async function openMergeBoards(fromBid){
   if (!ok || !target) return;
   if (mergeBoards(fromBid, target)) toast("Merged into “" + (target === state.rootBoardId ? "Home" : board(target)?.title || "the board") + "”.", 7000, {label:"Undo", fn:() => undo()});
 }
+/* ---- b202: rows dragged out of Search; middle-click opens a new tab ---------- */
+/* U-065: a list as plain text, for pasting anywhere */
+function listPlainText(L){
+  const lines = [L.title || "List"];
+  for (const it of L.items || []) lines.push((it.done ? "✓ " : "• ") + String(it.text || "").replace(/\s+/g, " ").trim());
+  return lines.join("\n");
+}
+async function copyListText(L){
+  const text = listPlainText(L);
+  try { await navigator.clipboard.writeText(text); toast("List copied as text."); }
+  catch (_){
+    const ta = document.createElement("textarea"); ta.value = text; ta.style.cssText = "position:fixed;left:-9999px"; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast("List copied as text."); } catch (__) { toast("Couldn't reach the clipboard."); }
+    ta.remove();
+  }
+}
+/* U-068: open a board in a new browser tab (middle-click a board, or a result in Search) */
+function boardUrl(bid){ return location.href.split("#")[0] + (bid && bid !== state.rootBoardId ? "#board=" + encodeURIComponent(bid) : ""); }
+function openBoardInNewTab(bid){ if (board(bid)) window.open(boardUrl(bid), "_blank", "noopener"); }
+function middleTargetBoard(t){
+  const row = t.closest?.(".srow[data-board-id], .srow[data-card-id]");
+  if (row) return row.dataset.boardId || findCardBoard(row.dataset.cardId);
+  const el = t.closest?.(".card.type-board"); const c = el && card(el.dataset.id);
+  if (c?.boardId) return c.boardId;
+  const cell = t.closest?.(".gcell, .colchild"); const k = cell && card(cell.dataset.id);
+  return k?.type === "board" ? k.boardId : null;
+}
+document.addEventListener("mousedown", e => { if (e.button === 1 && middleTargetBoard(e.target)) e.preventDefault(); }, true);   /* no autoscroll */
+document.addEventListener("auxclick", e => {
+  if (e.button !== 1) return;
+  const bid = middleTargetBoard(e.target); if (!bid) return;
+  e.preventDefault(); e.stopPropagation(); openBoardInNewTab(bid);
+}, true);
+/* U-064: the board you're on stays in the address, so a refresh (or a new tab) opens it */
+function rememberBoardInAddress(bid){
+  try {
+    if (location.hash && !/^#board=/.test(location.hash)) return;
+    const want = bid && bid !== state.rootBoardId ? "#board=" + encodeURIComponent(bid) : "";
+    if (location.hash !== want) history.replaceState(history.state, "", location.pathname + location.search + want);
+  } catch (_) {}
+}
+function boardFromAddress(){
+  const m = /^#board=([^&]+)/.exec(location.hash || ""); if (!m) return null;
+  let bid; try { bid = decodeURIComponent(m[1]); } catch (_) { return null; }
+  if (!state.boards[bid] || bid === TRASH_ID) return null;
+  for (let b = state.boards[bid], n = 0; b && n < 500; b = state.boards[b.parentId], n++) if (b.id === TRASH_ID) return null;
+  return bid;
+}
+/* U-067: drag a Search result onto a board on the canvas, or onto a board in the list */
+let srowDrag = null, srowSuppressClick = 0;
+function srowDropTarget(x, y){
+  const hit = document.elementFromPoint(x, y);
+  const row = hit?.closest?.(".srow[data-board-id]"); if (row) return {bid:row.dataset.boardId, el:row};
+  const el = hit?.closest?.(".card.type-board"); const c = el && card(el.dataset.id);
+  if (c?.boardId && board(c.boardId)) return {bid:c.boardId, el};
+  return null;
+}
+function srowStart(row, e){
+  const bid = row.dataset.boardId, cid = row.dataset.cardId;
+  const id = cid || boardCardFor(bid)?.id; if (!id || !card(id)) return;
+  const ghost = document.createElement("div"); ghost.className = "tm-ghost"; ghost.textContent = row.querySelector(".stitle")?.textContent || "Card";
+  document.body.appendChild(ghost);
+  srowDrag = {id, ghost, row, last:null};
+  row.classList.add("tm-dragging");
+}
+function srowMove(e){
+  if (!srowDrag) return;
+  const z = uiz(); srowDrag.ghost.style.left = e.clientX / z + 12 + "px"; srowDrag.ghost.style.top = e.clientY / z + 8 + "px";
+  srowDrag.last?.el?.classList.remove("droptgt", "tm-into");
+  const t = srowDropTarget(e.clientX, e.clientY);
+  const c = card(srowDrag.id);
+  srowDrag.last = t && !(c?.type === "board" && (t.bid === c.boardId || boardInside(t.bid, c.boardId))) ? t : null;
+  srowDrag.last?.el?.classList.add(srowDrag.last.el.classList.contains("srow") ? "tm-into" : "droptgt");
+}
+function srowEnd(){
+  if (!srowDrag) return;
+  const d = srowDrag; srowDrag = null;
+  d.ghost.remove(); d.row.classList.remove("tm-dragging");
+  d.last?.el?.classList.remove("droptgt", "tm-into");
+  srowSuppressClick = Date.now();
+  if (d.last){
+    moveCardsIntoBoard([d.id], d.last.bid);
+    if ($("#searchPanel")?.classList.contains("open")) renderSearch($("#searchInput").value);
+  }
+}
+document.addEventListener("pointerdown", e => {
+  const row = e.target.closest?.(".srow[data-board-id], .srow[data-card-id]");
+  if (!row || e.button !== 0 || e.target.closest?.(".srow-add")) return;
+  const sx = e.clientX, sy = e.clientY, touch = e.pointerType !== "mouse";
+  let started = false, hold = null;
+  const begin = ev => { if (started) return; started = true; srowStart(row, ev); srowMove(ev); };
+  if (touch) hold = setTimeout(() => begin(e), 420);   /* on touch, hold first so the list still scrolls */
+  const move = ev => {
+    if (started){ ev.preventDefault(); srowMove(ev); return; }
+    if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 7){ if (touch){ clearTimeout(hold); cleanup(); } else begin(ev); }
+  };
+  const up = () => { clearTimeout(hold); cleanup(); if (started) srowEnd(); };
+  const cleanup = () => { removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); };
+  addEventListener("pointermove", move, {passive:false}); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+}, true);
+/* the click that ends a drag isn't also an "open" */
+document.addEventListener("click", e => { if (Date.now() - srowSuppressClick < 350 && e.target.closest?.(".srow")){ e.stopPropagation(); e.preventDefault(); } }, true);
 /* ---- this board's folder ------------------------------------------------
    A web page can't open File Explorer, so this is the next best thing: the
    folder's exact location to paste into Explorer's address bar (Win+E,
@@ -20549,7 +20661,7 @@ function cardDisplayName(c){
 }
 function cardRow(c, query=""){
   const homeBid = findCardBoard(c.id); if (!homeBid) return null;
-  const row = document.createElement("button"); row.className = "srow";
+  const row = document.createElement("button"); row.className = "srow"; row.dataset.cardId = c.id;
   const tile = document.createElement("div"); tile.className = "stile";
   tile.style.fontSize = "15px"; tile.style.color = "var(--text-dim)"; tile.style.fontWeight = "400";
   tile.textContent = { note:"📝", image:"🖼️", link:"🔗", todo:"✅", column:"▤", board:"▣", heading:"𝐓", grid:"▦", card:"👤", sheet:"📜", file:"📎", sketch:"✏️" }[c.type] || "▢";
@@ -22144,10 +22256,10 @@ function applyUiPrefs(){
   document.body.classList.toggle("ui-auto-compacted", scale < wanted - .01);
   const fitStatus = document.getElementById("uiFitStatus");
   if (fitStatus) fitStatus.textContent = s.uiAutoFit === false
-    ? `Using ${Math.round(wanted * 100)}%. Automatic fitting is off.`
+    ? ""
     : scale < wanted - .01
-      ? `This window fits at ${Math.round(scale * 100)}%; your preferred size is ${Math.round(wanted * 100)}%.`
-      : `Using your preferred ${Math.round(wanted * 100)}% size.`;
+      ? ""
+      : "";
   applyTheme();
   const wm = s.wordmark || DEFAULT_WORDMARK;
   $("#wordmark").textContent = wm; document.title = wm;
@@ -22579,7 +22691,7 @@ function buildThemeEditor(){
   const def = themeDef(id);
   const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const head = mk("div", "te-head");
-  head.append(mk("b", "", def.name.replace(/ \(default\)$/, "")), mk("span", "meta", def.saved ? "one of your themes" : "changes stay with this theme"));
+  head.append(mk("b", "", def.name.replace(/ \(default\)$/, "")), mk("span", "meta", def.saved ? "one of your themes" : ""));
   wrap.appendChild(head);
   if (def && def.wash){
     wrap.appendChild(mk("div", "meta", def.name + " is a gradient, so its colors can't be changed one at a time. Pick a flat theme to change colors."));
@@ -22609,7 +22721,6 @@ function buildThemeEditor(){
     chip.append(inp, dot, txt); row.appendChild(chip);
   }
   wrap.appendChild(row);
-  if (layered) wrap.appendChild(mk("div", "meta set-note", "Bars, cards, lines and dim text are mixed from these. Right-click a color for the full palette."));
   const acts = mk("div", "te-actions");
   const save = mk("button", "te-btn", "\uFF0B Save as a new theme"); save.id = "themeSaveNew";
   save.title = "Keep these colors as a theme of your own, to come back to";
@@ -26314,7 +26425,8 @@ $("#tutorialArchive").addEventListener("click", () => { closeOverlay("#settingsO
 $("#tutorialTour").addEventListener("click", () => { closeOverlay("#settingsOverlay"); startTour(); });
 $("#tutorialKeys").addEventListener("click", () => { closeOverlay("#settingsOverlay"); openOverlay("#shortcutOverlay"); });
 $("#shortcutTools").addEventListener("click", () => {
-  closeOverlay("#shortcutOverlay"); openSettings(); document.querySelector('.setnav[data-sec="tools"]')?.click();
+  closeOverlay("#shortcutOverlay"); openSettings(); document.querySelector('.setnav[data-sec="toolbar"]')?.click();
+  const fold = $("#toolListFold"); if (fold){ fold.open = true; setTimeout(() => fold.scrollIntoView({block:"start"}), 30); }
 });
 /* ---- first visit: a dismissible bar instead of a window in the way ---- */
 function showWelcomeBar(){ $("#welcomeBar").classList.add("show"); }
@@ -26375,24 +26487,24 @@ const TOUR_STEPS = [
   {target:"#railTools", place:"right", title:"Tools",
     text:"Click or drag a tool to add it to the canvas. Look under <b>?</b> in the top right to view each tool's keybind."},
   {target:'#railTools .tool[data-type="board"]', place:"right", title:"Boards inside boards",
-    text:"Creates an entirely new board/working canvas. Double-click to go inside. Shortcut: <b>B</b>."},
+    text:"Creates an entirely new board/working canvas. Shortcut: <b>B</b>."},
   {target:'#railTools .tool[data-type="block"]', place:"right", title:"Blocks",
-    text:"A titled panel for writing, timelines, lists and more. Drop a card right against a block's edge and it sticks (the edge glows first). Stuck cards move with the block; select it to see the chain links, and tap one to unstick. Click a block, then <b>Edit</b> to change its type. Shortcut: <b>K</b>."},
+    text:"A titled panel with multiple functions. Right click to edit block type. Shortcut: <b>K</b>."},
   {target:"#crumbs", place:"down", title:"Navigation",
     text:"Used to navigate your boards. Click any part of the trail to go back up."},
   {target:"#canvas", place:"center", title:"Move around",
     text:"Scroll to move, <b>Ctrl</b>+scroll or pinch to zoom, <b>Z</b> to fit everything. Right-click any card for more options."},
   {target:"#toolUpload", place:"right", title:"Upload",
-    text:"Upload files from your computer's local storage."},
+    text:"Upload files (any type: .jpg, .png, .gif, .webp, .pdf, .docx, .txt, .csv, .zip, .exe, or any other file)"},
   {target:"#toolLibrary", place:"right", title:"Library",
-    text:"Cloud-based library of images, videos and files. Upload your own files to access them from anywhere."},
+    text:"Upload files to access them from the cloud."},
   {target:"#btnSearch", place:"down", title:"Search everything",
     text:"Pretty self-explanatory. Finds any board, card or note. Shortcut: <b>Ctrl+K</b>."},
   {target:"#cloudWrap", place:"down", title:"Google Drive cloud save",
-    text:"Shows whether your work is backed up via Google Drive. Click it for Sync now, Back up now and Save a copy."},
+    text:"Shows your Google Drive backup status."},
   {target:"#btnBugs", place:"down", title:"Bug reports",
     text:"PLEASE PLEASE PLEASE if you encounter a bug (or have a suggestion), send them here! Your suggestions help shape the future of CORKBORK."},
-  {title:"That's the basics", text:"An explanation of ALL tools can be found under <b>Settings → Tools</b>. Happy BORKing!"}
+  {title:"That's the basics", text:"An explanation of ALL tools can be found under <b>Settings → Toolbar</b>. Happy BORKing!"}
 ];
 let tourAt = -1;
 function tourVisible(sel){
@@ -32130,7 +32242,7 @@ $("#lbCapInput").addEventListener("blur", () => {
 $("#lbEditBtn").addEventListener("click", () => {
   const c = lbCard(); if (!c) return;
   if (c.dataUrl.startsWith("data:image/gif")){
-    toast("GIFs can't be cropped or rotated — that would freeze the animation.");
+    toast("GIFs can't be cropped or rotated.");
     return;
   }
   LB.mode = "edit"; LB.crop = null; lbRender();
@@ -33640,7 +33752,7 @@ $("#syncOff").addEventListener("click", async () => {
   clearInterval(cloudPoll);
   try { await idbDel(SYNC_BASE_KEY); await idbDel(SYNC_STATE_KEY); for (const L of LIBRARY_FILES) await idbDel(L.key); } catch (_) {}
   refreshSyncUI();
-  toast("Disconnected. Your boards stay on this device; the CORKBORK folder stays in your Drive.");
+  toast("Disconnected.");
 });
 $("#syncKeepOffline").checked = keepOfflineEnabled();
 $("#syncKeepOffline").addEventListener("change", e => {
@@ -35148,7 +35260,10 @@ function hasAssetToken(v){
 async function bootReadWorkspace(){
   const raw = await idbGetRaw("workspace");
   if (!raw || !raw._assetStorageVersion || !raw.cards || !raw.boards) return raw ? unpackStoredWorkspace(raw, new Map()) : raw;
-  const memo = new Map(), root = raw.boards[raw.rootBoardId] || {}, first = new Set([...(root.cardIds || []), ...(root.unsortedIds || [])]);
+  /* U-064: the board in the address (a refresh, a new tab) loads first, along with Home */
+  let addrBid = null; try { const m = /^#board=([^&]+)/.exec(location.hash || ""); if (m) addrBid = decodeURIComponent(m[1]); } catch (_) {}
+  const opening = addrBid && raw.boards[addrBid] ? raw.boards[addrBid] : null;
+  const memo = new Map(), root = raw.boards[raw.rootBoardId] || {}, first = new Set([...(root.cardIds || []), ...(root.unsortedIds || []), ...(opening?.cardIds || []), ...(opening?.unsortedIds || [])]);
   for (const id of [...first]) for (const k of [...(raw.cards[id]?.childIds || []), ...(raw.cards[id]?.attachedIds || [])]) first.add(k);
   const {cards, ...rest} = raw, firstCards = [...first].map(id => cards[id]).filter(Boolean);
   await fetchAssetsInto(memo, [...collectAssetTokens([rest, firstCards]).keys()]);
@@ -35265,6 +35380,8 @@ async function bootHydrateRest(){
   let homesMended = 0;
   if (!workspaceLoadFailure){ try { homesMended = syncReconcileRoots(state); } catch (_) {} }
   currentBoardId = state.rootBoardId;
+  /* U-064: a refresh, or a board opened in a new tab, opens that board */
+  { const fromAddr = boardFromAddress(); if (fromAddr) currentBoardId = fromAddr; }
   lastIntegrityReport = validateWorkspace(state);
   if (!lastIntegrityReport.ok) saveBroken = true;
   if (!workspaceLoadFailure) tabBase = cloneWorkspaceForSave(state);
@@ -35294,7 +35411,7 @@ async function bootHydrateRest(){
     ? "Local storage is incomplete. A readable restore point is open, but saving is blocked until you restore or import a valid copy."
     : "Local storage is incomplete. Saving is blocked so CORKBORK cannot overwrite it. Restore or import a valid copy in Backup & data.", 12000), 300);
   if (!lastIntegrityReport.ok) setTimeout(() =>
-    toast("Workspace integrity check failed. Saving is blocked; open Settings > Backup & data.", 10000), 300);
+    toast("Saving is blocked: the workspace failed its check. Open Settings \u203a Sync & backups.", 10000), 300);
   updateCloudChip();
   if (SYNC.clientId && location.protocol !== "file:"){ startCloudPolling(); requestCloudSync(); }
   if (!workspaceLoadFailure) shareBoot();
@@ -35302,6 +35419,15 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b202", [
+    "Refreshing keeps the board you're on.",
+    "Middle-click a board (on the board, in Search, an album or a column) to open it in a new tab.",
+    "Drag a note or board out of Search onto a board.",
+    "Anything dropped into a board goes to its Unsorted.",
+    "Right-click a list \u203a Copy list text.",
+    "Fixed: links in a column stopped showing previews after a few.",
+    "Shorter settings and tool descriptions. Tools and Toolbar are one settings section.",
+  ]],
   ["b201", [
     "Smart albums: an album that fills itself with what carries chosen tags. Nothing moves.",
     "Make one from a tag's right-click, the tag filter bar, or an album's right-click.",
@@ -35330,16 +35456,6 @@ const PATCH_NOTES = [
   ]],
   ["b197", [
     "Fixed: syncing a device whose CORKBORK began on a very old build could leave Home empty.",
-  ]],
-  ["b196", [
-    "Sync shows what it's doing, gives up on a step Google never answers, and warns when stuck.",
-    "Sync problems pop up a message, not just a red dot.",
-    "Fixed: sync could sit on \u201cConnecting\u2026\u201d forever with no reason given.",
-    "Fixed: on phones and tablets, a quick second tap on the toolbar did nothing.",
-    "Android: boards widgets can show your most used boards.",
-  ]],
-  ["b195", [
-    "Android: boards widgets can show boards you choose (Recent stays the default).",
   ]],
 ];
 function renderPatchNotes(){
