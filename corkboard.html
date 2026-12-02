@@ -2806,6 +2806,44 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
 }
 .chead.is-blank{min-height:6px; padding-bottom:0;}
 .gcell.drag-src{opacity:.35;}
+/* b205: links in an album; the full-screen album gallery */
+.gcell.g-link{background:var(--surface-hi, var(--canvas));}
+.card.type-grid .g-gridrsz{position:absolute; right:18px; bottom:1px; width:18px; height:14px; cursor:nwse-resize; opacity:0; z-index:3; border-radius:3px;
+  background:linear-gradient(var(--text-dim), var(--text-dim)) 3px 3px/5px 3px no-repeat, linear-gradient(var(--text-dim), var(--text-dim)) 10px 3px/5px 3px no-repeat,
+    linear-gradient(var(--text-dim), var(--text-dim)) 3px 8px/5px 3px no-repeat, linear-gradient(var(--text-dim), var(--text-dim)) 10px 8px/5px 3px no-repeat;}
+.card.type-grid:hover .g-gridrsz, .card.type-grid.selected .g-gridrsz{opacity:.75;}
+.card.type-grid .g-gridrsz:hover{opacity:1; background-color:color-mix(in srgb, var(--text) 10%, transparent);}
+.gcell.g-link .g-ltitle{position:absolute; left:0; right:0; bottom:0; padding:3px 5px; font-size:calc(9.5px * var(--gs, 1)); line-height:1.2; color:#fff; background:linear-gradient(transparent, rgba(0,0,0,.72)); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none;}
+.gcell .g-play, .ag-item .g-play{position:absolute; left:50%; top:42%; width:26%; aspect-ratio:1; transform:translate(-50%,-50%); border-radius:50%; background:rgba(0,0,0,.6); pointer-events:none;}
+.gcell .g-play::after, .ag-item .g-play::after{content:""; position:absolute; left:40%; top:30%; border-left:13px solid #fff; border-top:8px solid transparent; border-bottom:8px solid transparent;}
+#albumGallery{position:fixed; inset:0; z-index:9000; background:rgba(14,11,12,.96); color:#f4ece9; display:none; flex-direction:column;}
+#albumGallery.open{display:flex;}
+#agBar{display:flex; align-items:center; gap:10px; padding:calc(10px + env(safe-area-inset-top,0px)) max(16px, env(safe-area-inset-right,0px)) 10px max(16px, env(safe-area-inset-left,0px)); flex:none;}
+#agBar b{font-size:18px; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+#agBar span{font-size:13px; opacity:.7;}
+#albumGallery button.ag-btn{border:1px solid rgba(255,255,255,.22); background:rgba(255,255,255,.08); color:#fff; border-radius:9px; padding:7px 12px; font:inherit; font-size:14px; cursor:pointer;}
+#albumGallery button.ag-btn:hover{background:rgba(255,255,255,.18);}
+#agGrid{flex:1; overflow:auto; display:grid; grid-template-columns:repeat(auto-fill, minmax(min(220px, 44vw), 1fr)); gap:12px; padding:4px max(16px, env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px, env(safe-area-inset-left,0px)); align-content:start;}
+.ag-item{position:relative; border-radius:12px; overflow:hidden; background:rgba(255,255,255,.06); cursor:pointer; aspect-ratio:4/3; border:0; padding:0; color:inherit; font:inherit;}
+.ag-item img{width:100%; height:100%; object-fit:cover; display:block;}
+.ag-item .ag-cap{position:absolute; left:0; right:0; bottom:0; padding:18px 10px 8px; font-size:13px; text-align:left; background:linear-gradient(transparent, rgba(0,0,0,.78)); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.ag-item .ag-tile{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:44px; font-weight:700; color:#1B1D1F;}
+.ag-item .ag-tile .ic{width:40%; height:40%;}
+#agView{flex:1; min-height:0; display:none; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:0 max(16px, env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px, env(safe-area-inset-left,0px)); position:relative;}
+#albumGallery.viewing #agView{display:flex;} #albumGallery.viewing #agGrid{display:none;}
+#agStage{flex:1; min-height:0; width:100%; display:flex; align-items:center; justify-content:center; position:relative;}
+#agStage img{max-width:100%; max-height:100%; object-fit:contain; border-radius:6px;}
+#agStage iframe{width:min(100%, calc((100vh - 200px) * 16 / 9)); aspect-ratio:16/9; border:0; border-radius:8px; background:#000;}
+#agStage .ag-bigtile{width:min(40vh, 60vw); aspect-ratio:1; border-radius:22%; display:flex; align-items:center; justify-content:center; font-size:min(14vh, 20vw); font-weight:700; color:#1B1D1F;}
+#agStage .ag-bigtile .ic{width:55%; height:55%;}
+#agInfo{text-align:center; max-width:760px;}
+#agInfo b{display:block; font-size:17px;} #agInfo small{opacity:.7;}
+#agActs{display:flex; gap:8px; flex-wrap:wrap; justify-content:center;}
+#agActs a{color:#fff; text-decoration:none;}
+.ag-nav{position:absolute; top:50%; transform:translateY(-50%); width:44px; height:64px; border-radius:10px; border:0; background:rgba(255,255,255,.08); color:#fff; font-size:28px; cursor:pointer; z-index:2;}
+.ag-nav:hover{background:rgba(255,255,255,.2);}
+#agPrev{left:max(8px, env(safe-area-inset-left,0px));} #agNext{right:max(8px, env(safe-area-inset-right,0px));}
+@media (max-width:600px){ .ag-nav{width:36px; height:52px;} }
 .ghint{grid-column:1/-1; font-size:12px; color:var(--text-dim); padding:8px 2px 4px; text-align:center;}
 
 /* wiki links (auto-linked board mentions) */
@@ -4978,6 +5016,17 @@ body.note-full-open #textBar{visibility:hidden !important;}
 </div>
 
 <!-- image lightbox -->
+<div id="albumGallery" role="dialog" aria-modal="true" aria-label="Album">
+  <div id="agBar"><button class="ag-btn" id="agBack" type="button" hidden>&lsaquo; All</button><b id="agTitle"></b><span id="agCount"></span><button class="ag-btn" id="agClose" type="button" title="Close (Esc)">&times;</button></div>
+  <div id="agGrid"></div>
+  <div id="agView">
+    <button class="ag-nav" id="agPrev" type="button" aria-label="Previous">&lsaquo;</button>
+    <div id="agStage"></div>
+    <div id="agInfo"></div>
+    <div id="agActs"></div>
+    <button class="ag-nav" id="agNext" type="button" aria-label="Next">&rsaquo;</button>
+  </div>
+</div>
 <div id="lightbox">
   <button id="lbClose" title="Close (Esc)">✕</button>
   <div id="lbStage">
@@ -5383,7 +5432,7 @@ body.note-full-open #textBar{visibility:hidden !important;}
           <div class="tool-row"><b>List</b><kbd>T</kbd><span>A checklist, bulleted or numbered list.</span></div>
           <div class="tool-row"><b>Block</b><kbd>K</kbd><span>A titled panel with multiple functions. Right click to edit block type. There are a lot...</span></div>
           <div class="tool-row"><b>Column</b><kbd>C</kbd><span>Organize cards into a collapsible stack</span></div>
-          <div class="tool-row"><b>Album</b><kbd>G</kbd><span>Create album for boards or images. Double click to resize grid.</span></div>
+          <div class="tool-row"><b>Album</b><kbd>G</kbd><span>Create album for boards, images or links. Double click for full screen. Drag the bottom-right anchor to resize the grid.</span></div>
           <div class="tool-row"><b>Link</b><kbd>L</kbd><span>You know what a link is, yeah?</span></div>
           <div class="tool-row"><b>Heading</b><kbd>H</kbd><span>BIG TEXT</span></div>
           <div class="tool-row"><b>Image</b><kbd>I</kbd><span></span></div>
@@ -5593,7 +5642,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b204";
+window.BUILD = "b205";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -8967,7 +9016,12 @@ function attachCardsToEntity(ids, entityId){
    BOARDS, so a set of boards can be grouped the way phone apps live in a
    folder — and because they become the album's children, dragging the album
    carries them with it. */
-function albumTakes(c){ return !!c && (c.type === "image" || c.type === "board"); }
+function albumTakes(c){ return !!c && (c.type === "image" || c.type === "board" || c.type === "link"); }
+/* a link's picture: its video thumbnail or preview image */
+function linkThumbSrc(k){
+  const yt = ytVideoId(k.url);
+  return k.thumbDataUrl || (yt ? "https://i.ytimg.com/vi/" + yt + "/hqdefault.jpg" : k.thumbUrl || "");
+}
 function columnElAt(ev, excludeIds, gridOk){
   if (onlyLines(excludeIds)) return null;
   for (const hit of hitsAt(ev)){
@@ -9383,6 +9437,14 @@ function buildGrid(c, el){
       const nm = document.createElement("div"); nm.className = "g-name";
       nm.textContent = k.title || "Untitled";
       cell.append(tile, nm);
+    } else if (k.type === "link"){
+      /* b205: links in an album show their thumbnail, title along the bottom */
+      cell.classList.add("g-link");
+      queueLinkPreview(k);
+      const src = linkThumbSrc(k);
+      if (src){ const img = document.createElement("img"); img.src = src; img.alt = ""; img.addEventListener("error", () => img.remove()); cell.appendChild(img); }
+      if (ytVideoId(k.url)){ const pl = document.createElement("span"); pl.className = "g-play"; cell.appendChild(pl); }
+      const t = document.createElement("span"); t.className = "g-ltitle"; t.textContent = k.title || linkHost(k); cell.appendChild(t);
     } else {
       const img = document.createElement("img"); lazySrc(img, k.dataUrl); img.alt = k.caption || "";
       cell.appendChild(img);
@@ -9390,7 +9452,7 @@ function buildGrid(c, el){
     if (!smart) cell.addEventListener("pointerdown", e => startChildDrag(e, cell, c.id, kid));
     cell.addEventListener("dblclick", e => {
       e.stopPropagation();
-      if (k.type === "board") openBoard(k.boardId); else openLightbox(kid);
+      if (k.type === "board") openBoard(k.boardId); else openAlbumGallery(c.id, kid);
     });
     cell.addEventListener("contextmenu", e => {
       e.preventDefault(); e.stopPropagation();
@@ -9407,6 +9469,18 @@ function buildGrid(c, el){
     });
     cells.appendChild(cell);
   }
+  /* b205: the bottom-right anchor resizes the grid itself; the corner handle scales everything */
+  const gr = document.createElement("div"); gr.className = "g-gridrsz"; gr.title = "Resize grid";
+  gr.addEventListener("pointerdown", e => {
+    if (e.button > 0) return;
+    e.stopPropagation(); e.preventDefault();
+    albumFree.add(c.id);
+    const done = () => { removeEventListener("pointerup", done, true); removeEventListener("pointercancel", done, true);
+      setTimeout(() => { albumFree.delete(c.id); worldEl.querySelector('.card[data-id="' + c.id + '"]')?.classList.remove("album-free"); }, 0); };
+    addEventListener("pointerup", done, true); addEventListener("pointercancel", done, true);
+    startResize(e, el);
+  });
+  el.appendChild(gr);
   if (smart){
     if (!kidIds.length){ const hint = document.createElement("div"); hint.className = "ghint"; hint.textContent = "Nothing carries these tags yet."; cells.appendChild(hint); }
     const rule = document.createElement("div"); rule.className = "g-rule"; rule.append(smartRuleText(c.smart) + " · ");
@@ -14852,6 +14926,9 @@ function openCtx(x, y, c){
     });
   }
   else add("Edit", () => enterEdit(c));
+  if (c.type === "grid"){
+    add("View full screen", () => openAlbumGallery(c.id));
+  }
   if (c.type === "grid") add(c.smart ? "Edit smart album rule\u2026" : "Make it a smart album\u2026", () => c.smart ? editSmartAlbum(c) : (async () => { const r = await editSmartRule({}); if (!r) return; pushUndo(); patchCard(c.id, {smart:r}); markDirty(); invalidateCardEls(c.id); renderBoard(); })());
   if (isBoard && !board(c.boardId).joined && !c.shortcut) add("Merge into another board\u2026", () => openMergeBoards(c.boardId));
   /* additive, not part of the chain above: a column keeps Rename as well */
@@ -17733,7 +17810,7 @@ function boardDblClick(e){
     e.stopPropagation();
     const head = el.querySelector(".chead")?.getBoundingClientRect();
     if (head && e.clientY <= head.bottom && e.clientY >= head.top) { enterEdit(c); return; }
-    toggleAlbumFree(c.id, el);
+    openAlbumGallery(c.id);   /* b205: full screen; the grid resizes from its corner anchor */
     return;
   }
   /* an image opens big, with crop, download and the board's other images */
@@ -20225,7 +20302,7 @@ function smartAlbumItems(c){
 }
 function smartRuleText(r){
   const names = (r.tags || []).map(t => state.labels?.[t]).filter(Boolean).map(tagPath);
-  const what = r.kind === "image" ? "Pictures" : r.kind === "board" ? "Boards" : "Pictures and boards";
+  const what = r.kind === "image" ? "Pictures" : r.kind === "board" ? "Boards" : r.kind === "link" ? "Links" : "Pictures, boards and links";
   return what + " tagged " + (names.length ? names.join(r.any ? " or " : " and ") : "(no tags)") + " · " + (r.sort === "name" ? "A–Z" : "newest first");
 }
 /* the rule editor; resolves to the rule, or null if cancelled */
@@ -20254,7 +20331,7 @@ async function editSmartRule(rule = {}){
       body.appendChild(row);
     };
     seg("Match", [[false, "All of these tags"], [true, "Any of them"]], "any");
-    seg("Show", [["", "Pictures and boards"], ["image", "Pictures"], ["board", "Boards"]], "kind");
+    seg("Show", [["", "Everything"], ["image", "Pictures"], ["board", "Boards"], ["link", "Links"]], "kind");
     seg("Order", [["recent", "Newest first"], ["name", "A–Z"]], "sort");
     return {};
   }, buttons:[{label:"Cancel", value:false}, {label:rule.tags ? "Save" : "Make album", value:true, primary:true}]});
@@ -20455,6 +20532,103 @@ document.addEventListener("pointerdown", e => {
 }, true);
 /* the click that ends a drag isn't also an "open" */
 document.addEventListener("click", e => { if (Date.now() - srowSuppressClick < 350 && e.target.closest?.(".srow")){ e.stopPropagation(); e.preventDefault(); } }, true);
+/* ---- b205: albums full screen --------------------------------------------------
+   Double-click an album (or right-click › View full screen) for a gallery of
+   everything in it: pictures, boards and links with their thumbnails. Pick one
+   to see it large; arrows, keys and swipes move through them. */
+const AG = {albumId:null, ids:[], idx:-1};
+function albumItemIds(c){
+  const ids = c?.smart ? smartAlbumItems(c).map(k => k.id) : (c?.childIds || []);
+  return ids.filter(id => albumTakes(card(id)));
+}
+function agTileEl(k, cls){
+  const t = document.createElement("div"); t.className = cls;
+  if (k.iconTone) t.classList.add("tone-" + k.iconTone);
+  t.style.background = k.accent || "var(--surface-hi, #ddd)";
+  const shown = k.icon || autoIcon(k.title);
+  if (isIconRef(shown)) t.appendChild(iconEl(shown, k.iconTone)); else t.textContent = shown || (k.title || "U").trim().charAt(0).toUpperCase();
+  return t;
+}
+function agName(k){ return k.type === "board" ? (k.title || "Untitled board") : k.type === "link" ? (k.title || linkHost(k)) : (k.caption || ""); }
+function openAlbumGallery(albumId, startId = null){
+  const c = card(albumId); if (!c) return;
+  AG.albumId = albumId; AG.ids = albumItemIds(c);
+  $("#agTitle").textContent = c.title || "Album";
+  $("#agCount").textContent = AG.ids.length + (AG.ids.length === 1 ? " item" : " items");
+  $("#albumGallery").classList.add("open");
+  agRenderGrid();
+  if (startId && AG.ids.includes(startId)) agShow(AG.ids.indexOf(startId)); else agShowGrid();
+}
+function closeAlbumGallery(){
+  $("#albumGallery").classList.remove("open", "viewing");
+  $("#agStage").innerHTML = ""; AG.albumId = null; AG.idx = -1;
+}
+function agRenderGrid(){
+  const g = $("#agGrid"); g.innerHTML = "";
+  if (!AG.ids.length){ const n = document.createElement("div"); n.style.cssText = "grid-column:1/-1;opacity:.7;padding:20px 0;"; n.textContent = "This album is empty."; g.appendChild(n); return; }
+  AG.ids.forEach((id, i) => {
+    const k = card(id); if (!k) return;
+    const b = document.createElement("button"); b.type = "button"; b.className = "ag-item"; b.dataset.id = id;
+    if (k.type === "board") b.appendChild(agTileEl(k, "ag-tile"));
+    else {
+      const src = k.type === "link" ? linkThumbSrc(k) : k.dataUrl;
+      if (src){ const img = document.createElement("img"); img.alt = ""; if (k.type === "image") lazySrc(img, src); else img.src = src; img.addEventListener("error", () => img.remove()); b.appendChild(img); }
+      if (k.type === "link"){ queueLinkPreview(k); if (ytVideoId(k.url)){ const pl = document.createElement("span"); pl.className = "g-play"; b.appendChild(pl); } }
+    }
+    const nm = agName(k);
+    if (nm){ const cap = document.createElement("span"); cap.className = "ag-cap"; cap.textContent = nm; b.appendChild(cap); }
+    b.addEventListener("click", () => agShow(i));
+    g.appendChild(b);
+  });
+}
+function agShowGrid(){ $("#albumGallery").classList.remove("viewing"); $("#agStage").innerHTML = ""; $("#agBack").hidden = true; AG.idx = -1; }
+function agShow(i){
+  if (!AG.ids.length) return;
+  AG.idx = (i + AG.ids.length) % AG.ids.length;
+  const k = card(AG.ids[AG.idx]); if (!k){ agShowGrid(); return; }
+  $("#albumGallery").classList.add("viewing"); $("#agBack").hidden = false;
+  const stage = $("#agStage"), info = $("#agInfo"), acts = $("#agActs");
+  stage.innerHTML = ""; info.innerHTML = ""; acts.innerHTML = "";
+  const btn = (label, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "ag-btn"; b.textContent = label; b.addEventListener("click", fn); acts.appendChild(b); return b; };
+  const title = document.createElement("b"); title.textContent = agName(k); info.appendChild(title);
+  if (k.type === "image"){
+    const img = document.createElement("img"); img.alt = k.caption || ""; lazySrc(img, k.dataUrl); stage.appendChild(img);
+    if (k.archiveRef || k.driveRef){ const id = k.id; cardSourceUrl(k, true).then(url => { if (AG.ids[AG.idx] === id) img.src = url; }).catch(() => {}); }
+    btn("Open picture", () => { closeAlbumGallery(); openLightbox(k.id); });
+  } else if (k.type === "link"){
+    const yt = ytVideoId(k.url), src = linkThumbSrc(k);
+    if (src){ const img = document.createElement("img"); img.alt = ""; img.src = src; stage.appendChild(img); }
+    const host = document.createElement("small"); host.textContent = linkHost(k); info.appendChild(host);
+    if (yt) btn("Play", () => { stage.innerHTML = ""; const f = document.createElement("iframe"); f.src = "https://www.youtube-nocookie.com/embed/" + yt + "?autoplay=1"; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true; stage.appendChild(f); });
+    const a = document.createElement("a"); a.className = "ag-btn"; a.href = safeWebUrl(k.url) || "#"; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open link";
+    a.style.cssText = "border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);border-radius:9px;padding:7px 12px;font-size:14px;"; acts.appendChild(a);
+  } else if (k.type === "board"){
+    stage.appendChild(agTileEl(k, "ag-bigtile"));
+    const n = document.createElement("small"); n.textContent = subBoardCounts(k.boardId); info.appendChild(n);
+    btn("Open board", () => { closeAlbumGallery(); openBoard(k.boardId); });
+  }
+  btn("Go to where it is", () => { closeAlbumGallery(); goToCard(k.id); });
+  $("#agCount").textContent = (AG.idx + 1) + " of " + AG.ids.length;
+  $("#agPrev").hidden = $("#agNext").hidden = AG.ids.length < 2;
+}
+$("#agClose").addEventListener("click", closeAlbumGallery);
+$("#agBack").addEventListener("click", () => { agShowGrid(); $("#agCount").textContent = AG.ids.length + (AG.ids.length === 1 ? " item" : " items"); });
+$("#agPrev").addEventListener("click", () => agShow(AG.idx - 1));
+$("#agNext").addEventListener("click", () => agShow(AG.idx + 1));
+document.addEventListener("keydown", e => {
+  if (!$("#albumGallery").classList.contains("open")) return;
+  if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); if ($("#albumGallery").classList.contains("viewing")) $("#agBack").click(); else closeAlbumGallery(); }
+  else if ($("#albumGallery").classList.contains("viewing") && (e.key === "ArrowLeft" || e.key === "ArrowRight")){ e.preventDefault(); e.stopPropagation(); agShow(AG.idx + (e.key === "ArrowLeft" ? -1 : 1)); }
+}, true);
+/* swipe left or right on a phone or tablet */
+{
+  let sx = null, sy = 0;
+  $("#agStage").addEventListener("pointerdown", e => { if (e.pointerType !== "mouse"){ sx = e.clientX; sy = e.clientY; } });
+  $("#agStage").addEventListener("pointerup", e => {
+    if (sx == null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) agShow(AG.idx + (dx < 0 ? 1 : -1));
+  });
+}
 /* ---- this board's folder ------------------------------------------------
    A web page can't open File Explorer, so this is the next best thing: the
    folder's exact location to paste into Explorer's address bar (Win+E,
@@ -35457,6 +35631,12 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b205", [
+    "Albums open full screen: double-click, or right-click \u203a View full screen.",
+    "Full-screen albums: arrows, keys and swipes move through pictures, boards and links.",
+    "Albums hold links, shown with their thumbnails. YouTube links play in place.",
+    "Drag an album's bottom-right anchor to resize its grid.",
+  ]],
   ["b204", [
     "Fixed: Modrinth links showed \u201cJust a moment\u201d. They now show the mod's name and gallery picture.",
   ]],
@@ -35483,17 +35663,6 @@ const PATCH_NOTES = [
     "Tag inside contents: a board's tags count for everything inside it.",
     "Suggested tags under a selected card and in the tag menus: from names, mentions, its board, nearby pictures.",
     "Settings \u203a Tags: aliases, match inside words, suggestion switches.",
-  ]],
-  ["b199", [
-    "Tags can sit inside other tags. Filtering a tag includes the ones inside it.",
-    "Right-click › Tags: tick tags on or off, with their colors.",
-    "Right-click a tag: color (from this board or any), rename, options, remove.",
-    "Hover a tag on a card for \u00d7 to remove it.",
-    "Settings \u203a Tags: drag to nest, unnest and reorder; pin, hide on cards, color card borders.",
-    "Naming a board lists boards you may already have.",
-    "Removing a board shared with you keeps it in Search \u203a Shared with me. Leave removes it everywhere.",
-    "Deleting a board you shared stops sharing for everyone.",
-    "American spelling: color.",
   ]],
 ];
 function renderPatchNotes(){
