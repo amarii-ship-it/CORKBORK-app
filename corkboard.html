@@ -1680,6 +1680,7 @@ details[open] > summary .se-chev{transform:rotate(-135deg); margin-top:4px;}
 .dn-addh input{flex:1; border:none; outline:none; background:color-mix(in srgb, var(--text) 5%, transparent); border-radius:8px; padding:6px 10px; font:inherit; font-size:12.5px; color:var(--text);}
 .dn-pics{display:grid; grid-template-columns:repeat(auto-fill, minmax(52px,1fr)); gap:4px;}
 .dn-pics img{width:100%; aspect-ratio:1; object-fit:cover; border-radius:6px; display:block; background:color-mix(in srgb, var(--text) 6%, transparent); cursor:pointer;}
+.dn-pics img.pic-waiting{min-height:0;}
 .dn-empty{font-size:12.5px; color:var(--text-dim); padding:4px 2px;}
 .dn-day{display:flex; gap:16px; padding:9px 0; border-top:1px solid color-mix(in srgb, var(--text) 7%, transparent);}
 .dn-when{width:92px; flex:none;} .dn-when b{display:block; font-size:13px;} .dn-when span{font-size:11px; color:var(--text-dim);}
@@ -5656,7 +5657,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b206";
+window.BUILD = "b207";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -7144,6 +7145,115 @@ function lazySrc(img, src){
   if (!lazyImgs || !src || String(src).length < 20000){ img.src = src; return; }
   img.dataset.lazySrc = src; lazyImgs.observe(img);
 }
+/* b207: small copies of pictures for grids (Done, Photos). A grid never
+   decodes an original: a 4000 px photo drawn 54 px wide still costs the whole
+   12-megapixel decode, and 42 of them froze the Done page. Each picture gets
+   one copy about 400 px across, made once off the main thread
+   (createImageBitmap), kept in IndexedDB under "thumb:" and keyed by a cheap
+   fingerprint of the picture's data. Requests are served newest first, so
+   whatever is on screen right now wins. */
+const THUMB_EDGE = 400, THUMB_PREFIX = "thumb:", THUMB_MIN_CHARS = 60000;
+const thumbMem = new Map();          /* key -> object URL */
+const thumbWant = new Map();         /* key -> {src, dims, cbs, checked} */
+const thumbFailed = new Set();
+let thumbBusy = false, thumbBg = [], thumbBgLive = null;
+function thumbKey(src){
+  const n = src.length, step = Math.max(1, Math.floor(n / 700));
+  let a = 2166136261, b = 2246822507;
+  for (let i = 0; i < n; i += step){ const c = src.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b ^ c, 3266489917); }
+  for (let i = Math.max(0, n - 96); i < n; i++){ const c = src.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b ^ c, 3266489917); }
+  return THUMB_PREFIX + n.toString(36) + "-" + (a >>> 0).toString(36) + (b >>> 0).toString(36);
+}
+function thumbable(src){ return typeof src === "string" && src.length >= THUMB_MIN_CHARS && /^data:image\/(?!svg)/i.test(src); }
+async function makeThumbBlob(src, dims){
+  const blob = await (await fetch(src)).blob();
+  let w = dims?.w || 0, h = dims?.h || 0, bmp;
+  if (w > 0 && h > 0){
+    const k = Math.min(1, THUMB_EDGE / Math.max(w, h));
+    try { bmp = await createImageBitmap(blob, {resizeWidth:Math.max(1, Math.round(w * k)), resizeHeight:Math.max(1, Math.round(h * k)), resizeQuality:"medium"}); } catch (_) { bmp = null; }
+  }
+  if (!bmp) bmp = await createImageBitmap(blob);
+  const k = Math.min(1, THUMB_EDGE / Math.max(bmp.width, bmp.height));
+  const cw = Math.max(1, Math.round(bmp.width * k)), ch = Math.max(1, Math.round(bmp.height * k));
+  const cv = document.createElement("canvas"); cv.width = cw; cv.height = ch;
+  cv.getContext("2d").drawImage(bmp, 0, 0, cw, ch); bmp.close?.();
+  const alpha = /png|gif|webp|avif/i.test(blob.type);
+  const enc = t => new Promise(r => cv.toBlob(r, t, .8));
+  let out = alpha ? await enc("image/webp") : await enc("image/jpeg");
+  if (alpha && (!out || out.type !== "image/webp")) out = await enc("image/png");
+  return out;
+}
+function thumbDone(k, blob){
+  const w = thumbWant.get(k); thumbWant.delete(k);
+  let url = w?.src;
+  if (blob){ url = URL.createObjectURL(blob); thumbMem.set(k, url); }
+  else thumbFailed.add(k);
+  for (const cb of w?.cbs || []) try { cb(url); } catch (_) {}
+}
+async function thumbPump(){
+  if (thumbBusy) return; thumbBusy = true;
+  try {
+    while (thumbWant.size || thumbBg.length){
+      if (!thumbWant.size){
+        /* background: only when nothing on screen is waiting */
+        const it = thumbBg.pop(), k = thumbKey(it.src);
+        if (thumbMem.has(k) || thumbFailed.has(k)) continue;
+        thumbWant.set(k, {src:it.src, dims:it.dims, cbs:[], bg:true});
+        if (document.hidden) await new Promise(r => setTimeout(r, 2000));
+      }
+      const unchecked = [...thumbWant.keys()].filter(k => !thumbWant.get(k).checked).slice(-300);
+      if (unchecked.length){
+        let got = new Map(); try { got = await idbGetMany(unchecked); } catch (_) {}
+        for (const k of unchecked){ const w = thumbWant.get(k); if (!w) continue; w.checked = true; const v = got.get(k); if (v instanceof Blob) thumbDone(k, v); }
+        continue;
+      }
+      const k = [...thumbWant.keys()].pop(), w = thumbWant.get(k);
+      let blob = null;
+      try { blob = await makeThumbBlob(w.src, w.dims); } catch (_) {}
+      if (blob) try { await idbSet(k, blob); } catch (_) {}
+      thumbDone(k, blob);
+      await new Promise(r => setTimeout(r, w.bg ? 60 : 0));
+    }
+  } finally { thumbBusy = false; }
+}
+/* The small copy's URL now, or null while it's made (cb gets it later).
+   Small pictures and web addresses come back as they are. */
+function thumbFor(src, cb, dims){
+  if (typeof src !== "string" || !src || src.startsWith(ASSET_TOKEN_PREFIX)) return null;
+  if (!thumbable(src)) return src;
+  const k = thumbKey(src), m = thumbMem.get(k);
+  if (m) return m;
+  if (thumbFailed.has(k)) return src;
+  let w = thumbWant.get(k);
+  if (!w) thumbWant.set(k, w = {src, dims, cbs:[]});
+  else { thumbWant.delete(k); thumbWant.set(k, w); }   /* asked again: to the front */
+  w.bg = false;
+  if (cb) w.cbs.push(cb);
+  thumbPump(); return null;
+}
+/* put a picture's small copy into an <img>, filling in once it's ready */
+function thumbImg(img, src, dims){
+  img._thumbOf = src;
+  const now = thumbFor(src, url => { if (img._thumbOf === src){ img.src = url; img.classList.remove("pic-waiting"); } }, dims);
+  if (now){ img.src = now; img.classList.remove("pic-waiting"); }
+  else img.classList.add("pic-waiting");
+}
+/* Every picture gets its small copy in the background, a while after
+   start-up, so Photos opens ready. Copies of deleted pictures are cleared. */
+function thumbBackgroundFill(){
+  const live = new Set(), list = [];
+  let loading = false;
+  for (const c of Object.values(state.cards || {})){
+    if (c?.type === "image" && typeof c.dataUrl === "string" && c.dataUrl.startsWith(ASSET_TOKEN_PREFIX)) loading = true;
+    if (c?.type !== "image" || !thumbable(c.dataUrl)) continue;
+    const k = thumbKey(c.dataUrl); if (live.has(k)) continue;
+    live.add(k); list.push({src:c.dataUrl, dims:{w:c.naturalW, h:c.naturalH}, at:c.createdAt || 0});
+  }
+  list.sort((a, b) => a.at - b.at);   /* popped from the end: newest first */
+  thumbBg = list; thumbBgLive = live; thumbPump();
+  if (!loading) idbKeys().then(keys => { for (const k of keys) if (typeof k === "string" && k.startsWith(THUMB_PREFIX) && !live.has(k)) idbDel(k).catch(() => {}); }).catch(() => {});
+}
+setTimeout(() => { try { if (!window.__noThumbFill) thumbBackgroundFill(); } catch (_) {} }, 20000);
 function renderBoard(){
   /* Cards already on screen stay where they are: taking an element out of
      the page and putting it back reloads any embed inside it (a video
@@ -23611,7 +23721,7 @@ function renderDonePage(){
   else {
     const wall = mk("div", "dn-pics");
     for (const c of pics.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 42)){
-      const im = mk("img"); im.alt = c.caption || ""; im.loading = "lazy"; lazySrc(im, c.dataUrl);
+      const im = mk("img"); im.alt = c.caption || ""; im.decoding = "async"; thumbImg(im, c.dataUrl, {w:c.naturalW, h:c.naturalH});
       im.title = "Go to this picture"; im.addEventListener("click", () => { closeDone(); goToCard(c.id); });
       wall.appendChild(im);
     }
@@ -35667,6 +35777,9 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b207", [
+    "Done page loads small copies of pictures. No more lag.",
+  ]],
   ["b206", [
     "Columns squish into thumbnail strips when dragged short.",
   ]],
