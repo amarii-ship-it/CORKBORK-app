@@ -2200,6 +2200,12 @@ body.tag-filtering .card.tag-hit{box-shadow:0 0 0 2px var(--accent), 0 8px 22px 
 .tag-suggest button:hover{color:var(--accent); opacity:1;}
 .auto-prev{max-height:46vh; overflow:auto; display:flex; flex-direction:column; gap:4px; margin-top:8px;}
 .auto-prev label{display:flex; align-items:center; gap:8px; font-size:13.5px;}
+#dupBoardsBtn{margin-left:auto; padding:6px 14px; border-radius:8px; background:var(--surface-hi); font-weight:600;}
+#dupBoardsBtn:hover{background:color-mix(in srgb, var(--accent) 18%, var(--surface-hi));}
+.dup-list .dup-head{margin-top:10px; font-size:14px;}
+.dup-list .dup-head:first-child{margin-top:0;}
+.dup-list .dup-row{padding-left:22px;}
+.dup-list .dup-gone span{text-decoration:line-through; color:var(--text-dim);}
 .auto-prev small{margin-left:auto; color:var(--text-dim); font-size:11.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:45%;}
 .tm-opts input[type=text]{font:inherit; font-size:13px; padding:4px 7px; border:1px solid var(--border); border-radius:7px; background:var(--panel); color:var(--text); flex:1; min-width:0;}
 .type-grid.is-smart .chead::after{content:"Live"; margin-left:8px; font-size:10px; font-weight:800; color:#fff; background:var(--accent); border-radius:999px; padding:1px 7px; vertical-align:middle;}
@@ -5640,6 +5646,7 @@ body.note-full-open #textBar{visibility:hidden !important;}
         <div class="set-label">Deleting</div>
         <div class="set-card">
           <label class="set-row"><div class="set-t"><b>Delete sends to the Recycle Bin</b></div><input type="checkbox" id="deleteToRecycleToggle"></label>
+          <div class="set-row"><div class="set-t"><b>Duplicate boards</b></div><button type="button" id="dupBoardsBtn">Find&hellip;</button></div>
         </div>
         <div class="set-label">Pictures and links</div>
         <div class="set-card">
@@ -5803,7 +5810,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b208";
+window.BUILD = "b209";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -20727,6 +20734,111 @@ async function openMergeBoards(fromBid){
   if (!ok || !target) return;
   if (mergeBoards(fromBid, target)) toast("Merged into “" + (target === state.rootBoardId ? "Home" : board(target)?.title || "the board") + "”.", 7000, {label:"Undo", fn:() => undo()});
 }
+/* Where a board really sits: up through the boards holding its tile. A board
+   sent to the Recycle Bin keeps its old parentId, so walking parentId alone
+   misses that it's in the bin. Returns the chain, nearest first. */
+let boardUpMemo = {ix:null, tiles:null};
+function boardUpChain(bid){
+  const ix = cardIndex();
+  if (boardUpMemo.ix !== ix){
+    const tiles = new Map();
+    for (const c of Object.values(state.cards)) if (c?.type === "board" && !c.shortcut && c.boardId && !tiles.has(c.boardId)) tiles.set(c.boardId, c.id);
+    boardUpMemo = {ix, tiles};
+  }
+  const out = [], seen = new Set();
+  for (let cur = bid, n = 0; cur && n < 80 && !seen.has(cur); n++){
+    seen.add(cur); out.push(cur);
+    if (cur === state.rootBoardId || cur === TRASH_ID) break;
+    const t = boardUpMemo.tiles.get(cur);
+    cur = (t && findCardBoard(t)) || board(cur)?.parentId || null;
+  }
+  return out;
+}
+/* ---- b209: find exact duplicate boards ------------------------------------
+   Same title (a " copy" ending doesn't count) and the same cards with the same
+   contents in the same places, boards inside included. Ids and times don't
+   count. One of each group is kept; the rest go to the Recycle Bin. */
+const DUP_SKIP = new Set(["id", "createdAt", "updatedAt", "z", "boardId", "childIds", "attachedIds", "unsortedIds", "labelIds",
+  "previewTried", "previewGen", "previewDone", "trashPrivate", "linkTo", "title"]);
+function dupTitle(t){ return String(t || "").trim().replace(/(\s+copy(\s+\d+)?)+$/i, "").toLowerCase(); }
+function boardFingerprint(bid, memo = new Map()){
+  if (memo.has(bid)) return memo.get(bid);
+  const b = board(bid); if (!b) return "";
+  memo.set(bid, "loop:" + bid);
+  const rep = (k, v) => (k === "id" || k === "createdAt" || k === "updatedAt") ? undefined : typeof v === "string" && v.length > 2000 ? "#" + thumbKey(v) : v;
+  const sig = (cid, d = 0) => {
+    const c = card(cid); if (!c || d > 30) return "-";
+    const o = {};
+    for (const k of Object.keys(c).sort()) if (!DUP_SKIP.has(k) && !k.startsWith("_")) o[k] = c[k];
+    o.title = c.type === "board" ? dupTitle(c.title) : c.title;
+    if (c.labelIds) o.labelIds = [...c.labelIds].sort();
+    if (c.type === "board") o.board = c.shortcut ? "@" + c.boardId : boardFingerprint(c.boardId, memo);
+    for (const k of ["childIds", "attachedIds", "unsortedIds"]) if (c[k]) o[k] = c[k].map(x => sig(x, d + 1));
+    return JSON.stringify(o, rep);
+  };
+  const full = JSON.stringify([dupTitle(b.title), (b.cardIds || []).map(x => sig(x)), (b.unsortedIds || []).map(x => sig(x))]);
+  const out = full.length > 4000 ? "h" + full.length + ":" + thumbKey(full) : full;
+  memo.set(bid, out); return out;
+}
+function findDuplicateBoards(){
+  const tiles = new Map();
+  for (const c of Object.values(state.cards)) if (c?.type === "board" && !c.shortcut && c.boardId && !tiles.has(c.boardId)) tiles.set(c.boardId, c);
+  const memo = new Map(), groups = new Map();
+  const blocked = bid => boardUpChain(bid).some(x => x === TRASH_ID || board(x)?.joined);
+  for (const bid of Object.keys(state.boards)){
+    if (bid === state.rootBoardId || bid === TRASH_ID || !tiles.has(bid) || blocked(bid) || !findCardBoard(tiles.get(bid).id)) continue;
+    const f = boardFingerprint(bid, memo);
+    if (!groups.has(f)) groups.set(f, []);
+    groups.get(f).push(bid);
+  }
+  let list = [...groups.values()].filter(g => g.length > 1);
+  /* boards inside a duplicated board are handled with it */
+  const members = new Set(list.flat());
+  const inside = bid => boardUpChain(bid).slice(1).some(x => members.has(x));
+  list = list.map(g => g.filter(bid => !inside(bid))).filter(g => g.length > 1);
+  return list.map(g => {
+    const info = g.map(bid => ({bid, tile:tiles.get(bid), shared:!!(board(bid).share || shareSessionForBoard(bid)), fav:isFav(tiles.get(bid).id), at:tiles.get(bid).createdAt || 0}));
+    const keep = [...info].sort((a, b) => (b.shared - a.shared) || (b.fav - a.fav) || (a.at - b.at))[0].bid;
+    return {boards:info, keep, items:(board(g[0]).cardIds || []).length + (board(g[0]).unsortedIds || []).length};
+  }).filter(g => g.boards.filter(x => x.shared).length < 2);
+}
+async function openDuplicateBoards(){
+  const groups = findDuplicateBoards();
+  if (!groups.length){ toast("No exact duplicate boards."); return; }
+  const on = groups.map(() => true);
+  let countEl = null;
+  const removing = () => groups.reduce((n, g, i) => n + (on[i] ? g.boards.length - 1 : 0), 0);
+  const ok = await askOpen({title:"Duplicate boards", wide:true, build(body){
+    const list = document.createElement("div"); list.className = "auto-prev dup-list";
+    groups.forEach((g, gi) => {
+      const head = document.createElement("label"); head.className = "dup-head";
+      const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = true;
+      const nm = document.createElement("b"); nm.textContent = board(g.keep).title || "Untitled";
+      const sm = document.createElement("small"); sm.textContent = g.boards.length + " copies · " + (g.items ? g.items + (g.items === 1 ? " item" : " items") : "empty");
+      head.append(cb, nm, sm); list.appendChild(head);
+      const rows = [];
+      for (const x of g.boards){
+        const lab = document.createElement("label"); lab.className = "dup-row";
+        const rb = document.createElement("input"); rb.type = "radio"; rb.name = "dupKeep" + gi; rb.checked = x.bid === g.keep;
+        rb.disabled = g.boards.some(y => y.shared) && !x.shared;
+        rb.addEventListener("change", () => { g.keep = x.bid; paint(); });
+        const t = document.createElement("span"); t.textContent = boardPlaceText(x.bid) || board(x.bid).title || "Untitled";
+        const w = document.createElement("small"); w.textContent = (x.shared ? "shared · " : "") + (x.at ? new Date(x.at).toLocaleDateString([], {month:"short", day:"numeric", year:"numeric"}) : "");
+        lab.append(rb, t, w); list.appendChild(lab); rows.push({lab, x});
+      }
+      const paint = () => { for (const r of rows){ const gone = on[gi] && r.x.bid !== g.keep; r.lab.classList.toggle("dup-gone", gone); r.lab.title = gone ? "Goes to the Recycle Bin" : ""; } if (countEl) countEl.textContent = "Keeps one of each. " + removing() + " to the Recycle Bin."; };
+      cb.addEventListener("change", () => { on[gi] = cb.checked; paint(); });
+      paint();
+    });
+    countEl = document.createElement("div"); countEl.className = "merge-prev"; countEl.textContent = "Keeps one of each. " + removing() + " to the Recycle Bin.";
+    body.append(list, countEl);
+    return {};
+  }, buttons:[{label:"Cancel", value:false}, {label:"Move to Recycle Bin", value:() => removing() > 0, primary:true}]});
+  if (!ok) return;
+  const ids = [];
+  groups.forEach((g, i) => { if (on[i]) for (const x of g.boards) if (x.bid !== g.keep && card(x.tile.id)) ids.push(x.tile.id); });
+  if (ids.length) moveToTrash(ids);
+}
 /* ---- b202: rows dragged out of Search; middle-click opens a new tab ---------- */
 /* U-065: a list as plain text, for pasting anywhere */
 function listPlainText(L){
@@ -21003,11 +21115,8 @@ function phCollect(){
   const upMemo = new Map();
   const up = bid => {     /* {trash, joined} for a board, through its parents */
     if (upMemo.has(bid)) return upMemo.get(bid);
-    let r = {trash:false, joined:false};
-    for (let b = board(bid), n = 0; b && n < 80; b = b.parentId ? board(b.parentId) : null, n++){
-      if (b.id === TRASH_ID){ r.trash = true; break; }
-      if (b.joined) r.joined = true;
-    }
+    const chain = boardUpChain(bid);
+    const r = {trash:chain.includes(TRASH_ID), joined:chain.some(x => board(x)?.joined)};
     upMemo.set(bid, r); return r;
   };
   const hidePriv = !!state.settings?.photosHidePrivate;
@@ -21236,8 +21345,7 @@ function phRenderCovers(){
     for (const c of Object.values(state.cards)){
       if (c?.type !== "grid") continue;
       let bid = ix.onBoard.get(c.id) || findCardBoard(c.id); if (!bid) continue;
-      let gone = false; for (let b = board(bid), k = 0; b && k < 80; b = b.parentId ? board(b.parentId) : null, k++) if (b.id === TRASH_ID){ gone = true; break; }
-      if (gone) continue;
+      if (boardUpChain(bid).includes(TRASH_ID)) continue;
       const ids = albumItemIds(c), first = ids.map(card).find(k => k?.type === "image" && k.dataUrl) || ids.map(card).find(k => k?.type === "link" && linkThumbSrc(k));
       const it = first ? (first.type === "image" ? {src:first.dataUrl, kind:"pic", w:first.naturalW, h:first.naturalH} : {src:linkThumbSrc(first), kind:"link"}) : null;
       host.appendChild(phCoverEl(c.title || "Album", n(ids.length), it, null, () => openAlbumGallery(c.id)));
@@ -23888,6 +23996,7 @@ $("#deleteToRecycleToggle").addEventListener("change", e => {
   state.settings = Object.assign({}, state.settings, { deleteToRecycle: e.target.checked });
   markDirty();
 });
+$("#dupBoardsBtn").addEventListener("click", () => openDuplicateBoards());
 $("#bugBtnToggle").addEventListener("change", e => {
   state.settings = Object.assign({}, state.settings, { showBugButton: e.target.checked });
   markDirty(); applyUiPrefs();
@@ -36529,6 +36638,9 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b209", [
+    "Settings \u203a Board & canvas \u203a Duplicate boards: finds exact copies, keeps one, sends the rest to the Recycle Bin.",
+  ]],
   ["b208", [
     "Photos button: every picture in CORKBORK in one place. Boards, tags, albums, Library.",
     "Save to Library: right-click a picture, or from Photos.",
