@@ -2806,6 +2806,20 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
 }
 .chead.is-blank{min-height:6px; padding-bottom:0;}
 .gcell.drag-src{opacity:.35;}
+/* b206: a squished column: every card a strip, thumbnails first, text hidden */
+.card.type-column.col-squish{overflow:hidden; display:flex; flex-direction:column;}
+.card.type-column.col-squish > .csub{display:none;}
+.card.type-column.col-squish .colchildren, .card.type-column.col-squish .colchildren.pairs{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:3px; overflow-y:auto; overflow-x:hidden;}
+.card.type-column.col-squish > .chead{font-size:calc(15px * min(var(--cscale, 1), 1.2)); padding-top:4px; padding-bottom:4px;}
+.card.type-column.col-squish .colchild{flex:0 0 auto; min-height:22px; max-height:none; overflow:hidden; position:relative; margin:0; display:flex; align-items:center;}
+.card.type-column.col-squish .colchild:has(.cc-img img, .cc-vthumb){flex:1 1 0;}
+.card.type-column.col-squish .colchild > *{flex:1 1 auto; min-width:0;}
+.card.type-column.col-squish .colchild .cc-img, .card.type-column.col-squish .colchild .cc-vthumb{position:absolute; inset:0; margin:0; border-radius:inherit;}
+.card.type-column.col-squish .colchild .cc-img img, .card.type-column.col-squish .colchild .cc-vthumb img{width:100%; height:100%; max-height:none; object-fit:cover; display:block;}
+.card.type-column.col-squish .colchild .cc-cap, .card.type-column.col-squish .colchild .cc-host, .card.type-column.col-squish .colchild .play{display:none;}
+.card.type-column.col-squish .colchild:has(.cc-vthumb) .cc-link, .card.type-column.col-squish .colchild .lchips{display:none;}
+.card.type-column.col-squish .colchild .cc-note, .card.type-column.col-squish .colchild .cc-heading, .card.type-column.col-squish .colchild .cc-link{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-height:none; line-height:1.4; padding-top:2px; padding-bottom:2px;}
+.card.type-column.col-squish .colchild .cc-note *{display:inline; margin:0;}
 /* b205: links in an album; the full-screen album gallery */
 .gcell.g-link{background:var(--surface-hi, var(--canvas));}
 .card.type-grid .g-gridrsz{position:absolute; right:18px; bottom:1px; width:18px; height:14px; cursor:nwse-resize; opacity:0; z-index:3; border-radius:3px;
@@ -5642,7 +5656,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b205";
+window.BUILD = "b206";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -7306,7 +7320,11 @@ function buildCardEl(c){
   }
   el.style.left = c.x+"px"; el.style.top = c.y+"px";
   el.style.width = c.w+"px"; el.style.height = c.h+"px";
-  if ((c.type === "column" && !c.collapsed) || c.type === "grid") el.style.minHeight = c.h+"px";
+  if (c.type === "column" && !c.collapsed && c.squish && (c.childIds || []).length){ el.style.setProperty("height", c.h + "px", "important"); el.style.minHeight = "0px"; el.classList.add("col-squish"); }
+  else {
+    if (c.type === "column") el.classList.remove("col-squish");
+    if ((c.type === "column" && !c.collapsed) || c.type === "grid") el.style.minHeight = c.h+"px";
+  }
   if (c.type === "grid"){ el.style.setProperty("--gs", c.gscale || 1); el.classList.toggle("album-free", albumFree.has(c.id)); }
   if (c.type === "heading" && c.fontScale) el.style.setProperty("--fscale", c.fontScale);
   el.style.zIndex = c.z;
@@ -17566,10 +17584,21 @@ function startResize(e, cardEl){
   const isEditingThis = !!(activeEditor && activeEditor.cardId === id);
   const noScale = !isEditingThis;
   if (isEditingThis) e.preventDefault();   /* stops the handle from stealing focus and ending the edit */
-  const sx = e.clientX, sy = e.clientY, w0 = c.w, h0 = c.h;
+  const sx = e.clientX, sy = e.clientY, w0 = c.w;
+  let h0 = c.h;
   const natRatio = c.naturalW && c.naturalH ? c.naturalW / c.naturalH : (w0 / h0);
   const isCol = c.type === "column" || c.type === "grid";
   const minW = isCol ? 160 : 120;
+  /* b206: drag a column shorter than its cards and it squishes them into
+     strips (thumbnails first, text hidden); drag it tall again to undo.
+     Its natural height is measured once, as it was before the drag. */
+  const squishable = c.type === "column" && !c.collapsed && (c.childIds || []).length > 0;
+  let colNat = 0;
+  if (squishable){
+    if (c.squish) colNat = c.fullH || 0;
+    else { const mh = cardEl.style.minHeight; cardEl.style.minHeight = "0px"; colNat = cardEl.offsetHeight; cardEl.style.minHeight = mh; }
+    if (!c.squish) h0 = Math.max(h0, colNat);
+  }
   try { cardEl.setPointerCapture(e.pointerId); } catch (_) {}
   const gen = gestureGen;
   const move = ev => {
@@ -17627,7 +17656,13 @@ function startResize(e, cardEl){
       cardEl._fscale = f;
     }
     cardEl.style.width = w + "px";
-    if (isCol) cardEl.style.minHeight = h + "px";
+    if (squishable){
+      const sq = colNat > 0 && h < colNat - 12;
+      cardEl.classList.toggle("col-squish", sq); cardEl._squish = sq;
+      if (sq){ cardEl.style.setProperty("height", h + "px", "important"); cardEl.style.minHeight = "0px"; }
+      else { cardEl.style.removeProperty("height"); cardEl.style.minHeight = h + "px"; }
+    }
+    else if (isCol) cardEl.style.minHeight = h + "px";
     else cardEl.style.height = h + "px";
     cardEl._w = w; cardEl._h = h;
   };
@@ -17642,6 +17677,7 @@ function startResize(e, cardEl){
       const patch = { w: Math.round(cardEl._w), h: Math.round(cardEl._h) };
       if (cardEl._fscale) patch.fontScale = Number(cardEl._fscale.toFixed(3));
       if (cardEl._gscale) patch.gscale = Number(cardEl._gscale.toFixed(3));
+      if (squishable){ patch.squish = !!cardEl._squish; patch.fullH = cardEl._squish ? Math.round(colNat) : 0; cardEl._squish = undefined; }
       cardEl._gscale = undefined;
       /* dragging the corner is the user claiming the height: stop auto-growing
          it. "Fit to text" in the right-click menu gives it back. */
@@ -35631,6 +35667,9 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b206", [
+    "Columns squish into thumbnail strips when dragged short.",
+  ]],
   ["b205", [
     "Albums open full screen: double-click, or right-click \u203a View full screen.",
     "Full-screen albums: arrows, keys and swipes move through pictures, boards and links.",
