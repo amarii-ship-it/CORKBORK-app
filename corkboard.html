@@ -5593,7 +5593,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b203";
+window.BUILD = "b204";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -10313,8 +10313,24 @@ function normalizePreviewPayload(j, provider){
     thumbUrl:safeWebUrl(j.thumbnail_url), embedUrl:safeEmbedFromHtml(j.html),
     previewProvider:j.provider_name || provider, description:j.description || "" };
 }
+/* b204: a bot check (Cloudflare's "Just a moment…") isn't the page's title */
+const BLOCKED_LINK_TITLE = /^(just a moment|attention required|please wait|access denied|checking your browser|one moment|ddos-guard|security check)/i;
+function decodeHtmlText(t){ const ta = document.createElement("textarea"); ta.innerHTML = String(t || ""); return ta.value; }
+/* Modrinth pages sit behind a bot check; its public API gives the real name and the featured gallery picture */
+function modrinthSlug(url){
+  try { const u = new URL(url); if (!/(^|\.)modrinth\.com$/.test(u.hostname)) return null;
+    const m = u.pathname.match(/^\/(mod|plugin|datapack|resourcepack|shader|modpack|project)\/([A-Za-z0-9_.-]+)/); return m ? m[2] : null; } catch (_) { return null; }
+}
+async function modrinthMetadata(slug){
+  const r = await fetch("https://api.modrinth.com/v2/project/" + encodeURIComponent(slug)); if (!r.ok) return null;
+  const j = await r.json(); if (!j?.title) return null;
+  const g = (j.gallery || []).find(x => x.featured) || (j.gallery || [])[0];
+  return {title:j.title, author:"", authorUrl:"", thumbUrl:safeWebUrl(g?.url || g?.raw_url || j.icon_url), previewProvider:"Modrinth", description:j.description || ""};
+}
 async function lookupLinkMetadata(url){
   const yt = ytVideoId(url), vim = vimeoId(url);
+  const mr = modrinthSlug(url);
+  if (mr){ try { const m = await modrinthMetadata(mr); if (m) return m; } catch (_) {} }
   const endpoints = [];
   if (yt) endpoints.push(["YouTube", "https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent(url)]);
   else if (vim) endpoints.push(["Vimeo", "https://vimeo.com/api/oembed.json?url=" + encodeURIComponent(url)]);
@@ -10329,7 +10345,7 @@ async function lookupLinkMetadata(url){
       const r = await fetch(server + "/preview", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({url})});
       if (r.ok){
         const j = await r.json();
-        if (j && (j.image || j.title)) return {title:j.title || "", author:"", authorUrl:"", thumbUrl:safeWebUrl(j.image), previewProvider:j.site || "", description:j.description || ""};
+        if (j && !j.blocked && !BLOCKED_LINK_TITLE.test(j.title || "") && (j.image || j.title)) return {title:decodeHtmlText(j.title || ""), author:"", authorUrl:"", thumbUrl:safeWebUrl(j.image), previewProvider:j.site || "", description:decodeHtmlText(j.description || "")};
       }
     } catch (_) { /* fall back to the services below */ }
   }
@@ -10337,6 +10353,8 @@ async function lookupLinkMetadata(url){
     try {
       const r = await fetch(api); if (!r.ok) continue;
       const meta = normalizePreviewPayload(await r.json(), provider); if (!meta) continue;
+      if (BLOCKED_LINK_TITLE.test(meta.title || "")) continue;
+      meta.title = decodeHtmlText(meta.title);
       return meta;
     } catch (_) { /* try the next provider */ }
   }
@@ -10346,7 +10364,9 @@ async function lookupLinkMetadata(url){
 const LINK_RETRY_MS = 12 * 60 * 60 * 1000;
 const LINK_PREVIEW_GEN = 2;   /* b203: previews from CORKBORK's own server; links still blank try once more */
 function linkWantsPreview(c){
-  if (!c?.url || c.previewDone || state.settings?.linkPreviews === false) return false;
+  if (!c?.url || state.settings?.linkPreviews === false) return false;
+  if (BLOCKED_LINK_TITLE.test(c.title || "")) return true;   /* b204: a bot check's title was saved: look again */
+  if (c.previewDone) return false;
   if (!c.previewTried) return true;
   if (c.thumbUrl || c.thumbDataUrl || ytVideoId(c.url)) return false;
   if ((c.previewGen || 0) < LINK_PREVIEW_GEN) return true;
@@ -10366,7 +10386,10 @@ function queueLinkPreview(c){
 }
 async function fetchLinkMetadata(c, force=false){
   if (!c?.url || (!force && c.previewTried && !linkWantsPreview(c))) return null;
-  patchCard(c.id, { previewTried:Date.now(), previewGen:LINK_PREVIEW_GEN, embedTitleTried:true }); markDirty();
+  const first = {previewTried:Date.now(), previewGen:LINK_PREVIEW_GEN, embedTitleTried:true};
+  /* a bot check's title goes, so the real one can take its place */
+  if (BLOCKED_LINK_TITLE.test(c.title || "")){ try { first.title = new URL(c.url).hostname; } catch (_) { first.title = ""; } first.previewDone = false; }
+  patchCard(c.id, first); markDirty();
   const meta = await lookupLinkMetadata(c.url); if (!meta) return null;
   const existing = card(c.id); if (!existing) return null;
   const hostTitle = (() => { try { return new URL(existing.url).hostname; } catch (_) { return existing.url; } })();
@@ -35434,6 +35457,9 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b204", [
+    "Fixed: Modrinth links showed \u201cJust a moment\u201d. They now show the mod's name and gallery picture.",
+  ]],
   ["b203", [
     "Fixed: many link previews stayed blank (e.g. Modrinth). Previews now come from CORKBORK's own server.",
   ]],
@@ -35468,9 +35494,6 @@ const PATCH_NOTES = [
     "Removing a board shared with you keeps it in Search \u203a Shared with me. Leave removes it everywhere.",
     "Deleting a board you shared stops sharing for everyone.",
     "American spelling: color.",
-  ]],
-  ["b198", [
-    "Fixed: boards shared with you jumped out of the album you put them in.",
   ]],
 ];
 function renderPatchNotes(){
