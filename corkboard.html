@@ -5810,7 +5810,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b209";
+window.BUILD = "b210";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -33929,33 +33929,78 @@ function syncRepairWorkspace(ws, openedBefore=new Set()){
    one is dropped. Also run on opening, to mend a workspace already split. */
 function syncReconcileRoots(ws){
   const boards = ws.boards || {}, cards = ws.cards || {};
-  const pointed = new Set(Object.values(cards).filter(c => c?.type === "board" && c.boardId).map(c => c.boardId));
-  const roots = Object.values(boards).filter(b => b && b.id !== "b_trash" && !b.joined && b.parentId == null &&
-    (b.id === ws.rootBoardId || !pointed.has(b.id))).map(b => b.id);
-  if (roots.length < 2 && boards[ws.rootBoardId]) return 0;
-  if (!roots.length) return 0;
+  /* Private boards stay on their own device, so another PC can't count them.
+     Counting them let two PCs each pick their own Home and file the other's
+     inside it (U-062, reopened): only what every device sees counts. */
+  let priv = new Set(); try { priv = syncPrivacy(ws).boards; } catch (_) {}
   const kids = {};
   for (const b of Object.values(boards)) if (b?.parentId != null) (kids[b.parentId] = kids[b.parentId] || []).push(b.id);
-  const weight = id => {
-    let n = 0; const seen = new Set();
-    const walk = bid => { if (seen.has(bid) || !boards[bid]) return; seen.add(bid);
+  const weight = (id, skip) => {
+    let n = 0; const seen = new Set(skip || []);
+    const walk = bid => { if (seen.has(bid) || !boards[bid] || priv.has(bid)) return; seen.add(bid);
       n += (boards[bid].cardIds || []).length + (boards[bid].unsortedIds || []).length; for (const k of kids[bid] || []) walk(k); };
     walk(id); return n;
   };
-  const w = Object.fromEntries(roots.map(id => [id, weight(id)]));
-  const win = [...roots].sort((a, b) => (w[b] - w[a]) || (a < b ? -1 : a > b ? 1 : 0))[0];
-  let fixes = ws.rootBoardId === win ? 0 : 1;
+  const better = (a, b) => (weight(b) - weight(a)) || (a < b ? -1 : a > b ? 1 : 0);
+  let fixes = 0;
+  /* Homes filed inside each other: a loop of parents with no top. Lift the
+     fullest board of each loop to the top. */
+  {
+    const done = new Set();
+    for (const start of Object.keys(boards)){
+      if (done.has(start)) continue;
+      const path = [], at = new Map();
+      let cur = start;
+      while (cur != null && boards[cur] && !done.has(cur) && !at.has(cur)){ at.set(cur, path.length); path.push(cur); cur = boards[cur].parentId; }
+      if (cur != null && at.has(cur)){
+        /* each counted without the others of the loop, which it would otherwise contain */
+        const loop = path.slice(at.get(cur)), w = id => weight(id, loop.filter(x => x !== id));
+        const top = [...loop].sort((a, b) => (w(b) - w(a)) || (a < b ? -1 : a > b ? 1 : 0))[0];
+        boards[top].parentId = null; fixes++;
+      }
+      for (const id of path) done.add(id);
+    }
+  }
+  const pointed = new Set(Object.values(cards).filter(c => c?.type === "board" && c.boardId).map(c => c.boardId));
+  const roots = Object.values(boards).filter(b => b && b.id !== "b_trash" && !b.joined && b.parentId == null &&
+    (b.id === ws.rootBoardId || !pointed.has(b.id))).map(b => b.id);
+  const prev = ws.rootBoardId;
+  /* the Home on screen may have been filed inside another device's Home: then it isn't on top any more */
+  if (roots.length < 2 && boards[prev] && boards[prev].parentId == null) return fixes;
+  if (!roots.length) return fixes;
+  const win = [...roots].sort(better)[0];
+  if (prev !== win) fixes++;
   ws.rootBoardId = win;
   const home = boards[win]; home.unsortedIds = home.unsortedIds || [];
+  const tile = (id, into) => {
+    if (Object.values(cards).some(c => c?.type === "board" && c.boardId === id && !c.shortcut)) return;
+    const cid = "c_home_" + id, holder = boards[into] || home;
+    if (!cards[cid]) cards[cid] = {id:cid, type:"board", boardId:id, title:boards[id].title, x:0, y:0, w:150, h:150, z:0, createdAt:0, updatedAt:0};
+    holder.unsortedIds = holder.unsortedIds || [];
+    if (!holder.unsortedIds.includes(cid) && !holder.cardIds?.includes(cid)) holder.unsortedIds.push(cid);
+  };
   for (const id of roots){
     if (id === win) continue;
     const b = boards[id]; fixes++;
-    if (!w[id] && !(kids[id] || []).length){ delete boards[id]; continue; }
+    if (!weight(id) && !(kids[id] || []).length){ delete boards[id]; continue; }
     b.parentId = win;
     if (!b.title || b.title === "Home") b.title = "Home (from another device)";
-    const cid = "c_home_" + id;
-    if (!cards[cid]) cards[cid] = {id:cid, type:"board", boardId:id, title:b.title, x:0, y:0, w:150, h:150, z:0, createdAt:0, updatedAt:0};
-    if (!home.unsortedIds.includes(cid) && !home.cardIds?.includes(cid)) home.unsortedIds.push(cid);
+    tile(id, win);
+  }
+  /* this device's old Home, now inside the real one: named, and with a tile to open it */
+  if (prev && prev !== win && boards[prev] && !roots.includes(prev)){
+    if (!boards[prev].title || boards[prev].title === "Home") boards[prev].title = "Home (from another device)";
+    tile(prev, boards[prev].parentId);
+  }
+  /* no board tile may lead back up to Home from inside it */
+  for (const c of Object.values(cards)){
+    if (c?.type !== "board" || c.boardId !== win || c.shortcut) continue;
+    delete cards[c.id]; fixes++;
+    for (const b of Object.values(boards)){
+      if (b.cardIds?.includes(c.id)) b.cardIds = b.cardIds.filter(x => x !== c.id);
+      if (b.unsortedIds?.includes(c.id)) b.unsortedIds = b.unsortedIds.filter(x => x !== c.id);
+    }
+    for (const k of Object.values(cards)) if (k?.childIds?.includes(c.id)) k.childIds = k.childIds.filter(x => x !== c.id);
   }
   return fixes;
 }
@@ -36638,6 +36683,9 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b210", [
+    "Fixed: two PCs could still show different Homes after syncing.",
+  ]],
   ["b209", [
     "Settings \u203a Board & canvas \u203a Duplicate boards: finds exact copies, keeps one, sends the rest to the Recycle Bin.",
   ]],
