@@ -4526,7 +4526,7 @@ body.note-full-open #textBar{visibility:hidden !important;}
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12.3 2.8H20a1.2 1.2 0 0 1 1.2 1.2v7.7a2 2 0 0 1-.6 1.4l-8.2 8.2a2 2 0 0 1-2.8 0L4 15.7a2 2 0 0 1 0-2.8l8.3-8.3a2 2 0 0 1 0 0z"/><circle cx="16.4" cy="7.6" r="1.5"/></svg>
   </button>
   <button class="barbtn iconbtn" id="btnPhotos" title="Photos">
-    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h2l1.6-2h5.8l1.6 2h2A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="4"/><circle cx="12" cy="13" r="1.3" fill="currentColor" stroke="none"/><path d="M17.6 9.3h.01"/></svg>
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><circle cx="9" cy="9.6" r="1.7"/><path d="M4 17.2l4.6-4.4 3.3 3 3.1-3.2 5.4 5"/></svg>
   </button>
   <button class="barbtn iconbtn" id="btnTodos" title="To-dos">
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.2l2.8 2.8L16.5 9"/></svg>
@@ -5810,7 +5810,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b210";
+window.BUILD = "b211";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -17648,8 +17648,11 @@ function startCardDrag(e, cardEl){
   /* Pens and fast trackpads send 120-240 moves a second; the work below
      (hit tests, guides, highlights) runs once per screen frame on the latest
      one, and release flushes it so the drop sees where the cards were drawn. */
-  let moveRaf = 0, moveEv = null;
-  const move = ev => { moveEv = ev; if (!moveRaf) moveRaf = requestAnimationFrame(flushMove); };
+  let moveRaf = 0, moveEv = null, lastEv = e;
+  /* U-070: the button came up somewhere this card never heard (a redraw lost
+     its pointer capture): end the drag where it last was, instead of
+     following the mouse */
+  const move = ev => { if (ev.pointerType === "mouse" && !(ev.buttons & 1)){ if (drag?.moved) up(lastEv); else { if (drag) setDepositing(drag.members.map(m => m.id), false); cancel(); } return; } moveEv = lastEv = ev; if (!moveRaf) moveRaf = requestAnimationFrame(flushMove); };
   const flushMove = () => {
     cancelAnimationFrame(moveRaf); moveRaf = 0;
     const ev = moveEv; moveEv = null; if (ev) step(ev);
@@ -17869,7 +17872,7 @@ function startResize(e, cardEl){
   }
   try { cardEl.setPointerCapture(e.pointerId); } catch (_) {}
   const gen = gestureGen;
-  const move = ev => {
+  const move = ev => { if (ev.pointerType === "mouse" && !(ev.buttons & 1)){ up(ev); return; }
     /* a second finger turned this into a pinch: drop the resize */
     if (gen !== gestureGen){
       try { cardEl.releasePointerCapture(ev.pointerId); } catch (_) {}
@@ -17977,7 +17980,7 @@ function startGroupResize(e, primaryId){
   const cardEl0 = worldEl.querySelector(`.card[data-id="${primaryId}"]`);
   try { cardEl0.setPointerCapture(e.pointerId); } catch (_) {}
   let last = null;
-  const move = ev => {
+  const move = ev => { if (ev.pointerType === "mouse" && !(ev.buttons & 1)){ up(ev); return; }
     const z = uiz();
     const dw = (ev.clientX - sx)/(z*zoom), dh = (ev.clientY - sy)/(z*zoom);
     let fx = Math.max(0.15, (pw0 + dw) / pw0);
@@ -24730,13 +24733,15 @@ function buildWidget(c, el){
     const sub = document.createElement("div"); sub.className = "wd-sub";
     if (n == null){ big.textContent = "—"; sub.textContent = ""; }
     else if (n === 0){ big.textContent = "Today"; sub.textContent = c.label || ""; }
-    else { big.textContent = String(Math.abs(n)); sub.textContent = (Math.abs(n) === 1 ? "day " : "days ") + (n > 0 ? "until" : "ago"); }
-    const what = document.createElement("div"); what.className = "wd-tiny wd-tapdate"; what.title = "Click to change the date";
+    /* "12 days until Final critique" (the user's ask): the name, not the date */
+    else { big.textContent = String(Math.abs(n)); sub.textContent = (Math.abs(n) === 1 ? "day " : "days ") + (n > 0 ? "until" : "since") + (c.label ? " " + c.label : ""); }
+    const dateText = c.target ? (([y, mo, d]) => new Date(y, mo - 1, d).toLocaleDateString([], {month:"short", day:"numeric", year:"numeric"}))(c.target.split("-").map(Number)) : "";
+    const what = c.target ? sub : document.createElement("div");
+    what.classList.add("wd-tapdate"); what.title = c.target ? dateText + " \u00b7 click to change the date" : "Click to pick a date";
     what.addEventListener("pointerdown", e => e.stopPropagation());
     what.addEventListener("click", e => { e.stopPropagation(); widgetDatePop(card(c.id), what); });
-    if (!c.target) what.textContent = "Pick a date";
-    if (c.target){ const [y, mo, d] = c.target.split("-").map(Number); what.textContent = new Date(y, mo - 1, d).toLocaleDateString([], {month:"short", day:"numeric", year:"numeric"}); }
-    body.append(big, sub, what);
+    if (!c.target){ what.className = "wd-tiny wd-tapdate"; what.textContent = "Pick a date"; body.append(big, sub, what); }
+    else body.append(big, sub);
   }
   el.append(strip, body);
 }
@@ -27192,6 +27197,11 @@ function closeOverlay(ov){
      while typing" guard then swallows every board shortcut until the user
      clicks something. */
   if (ov.contains(document.activeElement)) document.activeElement.blur();
+  /* U-069: closing "Make CORKBORK fit you" any way (Escape, a click outside)
+     counts as seen; before, only Skip and Save did, so it came back every load */
+  if (ov.id === "personalizeOverlay" && ov.classList.contains("open") && state && personalizationIsDue()){
+    state.settings = Object.assign({}, state.settings, {personalizationVersion:PERSONALIZATION_VERSION}); markDirty();
+  }
   ov.classList.remove("open");
 }
 function openSettings(){
@@ -36683,6 +36693,12 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b211", [
+    "Fixed: lists could drag or resize on hover after a click.",
+    "Fixed: \u201cMake CORKBORK fit you\u201d kept coming back.",
+    "Countdowns read \u201c12 days until Midterm\u201d.",
+    "Photos button: picture icon.",
+  ]],
   ["b210", [
     "Fixed: two PCs could still show different Homes after syncing.",
   ]],
@@ -36720,12 +36736,7 @@ const PATCH_NOTES = [
     "Right-click a list \u203a Copy list text.",
     "Fixed: links in a column stopped showing previews after a few.",
     "Shorter settings and tool descriptions. Tools and Toolbar are one settings section.",
-  ]],
-  ["b201", [
-    "Smart albums: an album that fills itself with what carries chosen tags. Nothing moves.",
-    "Make one from a tag's right-click, the tag filter bar, or an album's right-click.",
-    "Merge boards: right-click a board \u203a Merge into another board. Preview first; Undo takes it back.",
-  ]],
+  ]]
 ];
 function renderPatchNotes(){
   const host = $("#patchNotes"); if (!host) return;
