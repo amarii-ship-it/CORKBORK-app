@@ -567,6 +567,111 @@ body.focus-mode #binFloat{display:none !important;}
 #calBig .cb-x{width:30px; height:30px; border-radius:50%; color:var(--text-dim);} #calBig .cb-x:hover{background:color-mix(in srgb, var(--text) 7%, transparent); color:var(--text);}
 #calBig .cb-body{flex:1; min-height:0; padding:4px 16px 16px;}
 #calBig .cal-title{font-size:16px;} #calBig .cal-dnum{font-size:12px;} #calBig .cal-ev{font-size:12px; line-height:15px;}
+/* ---- the main calendar window (b212) ---- */
+#calWin{--whue:var(--accent); position:fixed; top:56px; right:460px; width:760px; height:min(84vh, 820px); z-index:119; display:none; flex-direction:column; overflow:hidden;
+  background:var(--surface-hi); border:1px solid var(--border); border-radius:14px; box-shadow:0 14px 40px rgba(0,0,0,.32); font-size:14px; color:var(--text);}
+#calWin.open{display:flex;}
+#cwHead{display:flex; align-items:center; gap:8px; padding:10px 10px 10px 14px; cursor:grab; user-select:none; border-bottom:1px solid var(--border); touch-action:none; flex:none;}
+#cwHead.moving{cursor:grabbing;}
+#cwHead .tw-grip{color:var(--text-dim); letter-spacing:-2px; font-size:13px; opacity:.7;}
+#cwHead .tw-title{font-weight:700; font-size:15px; flex:1;}
+#cwTodos, #twCal{display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; padding:5px 10px; border-radius:8px; color:var(--text-dim); border:1px solid var(--border); white-space:nowrap; flex:none;}
+#cwTodos:hover, #twCal:hover{color:var(--text);}
+#cwTodos.on, #twCal.on{color:var(--text); background:color-mix(in srgb, var(--accent) 16%, transparent); border-color:color-mix(in srgb, var(--accent) 45%, var(--border));}
+#cwClose{width:30px; height:30px; border-radius:8px; color:var(--text-dim); flex:none;} #cwClose:hover{background:var(--surface); color:var(--text);}
+#cwMain{flex:1; min-height:0; display:grid; grid-template-columns:212px minmax(0, 1fr);}
+#cwSide{border-right:1px solid var(--border); padding:14px 12px; overflow-y:auto; display:flex; flex-direction:column; gap:4px; background:color-mix(in srgb, var(--surface) 55%, transparent);}
+#cwCal{min-width:0; min-height:0; display:flex; flex-direction:column; gap:10px; padding:14px 16px 14px; overflow:hidden;}
+#cwResize{position:absolute; right:0; bottom:0; width:20px; height:20px; cursor:nwse-resize; z-index:3; touch-action:none; opacity:0; transition:opacity .15s ease;}
+#calWin:hover #cwResize, #calWin.resizing #cwResize{opacity:1;}
+#cwResize::after{content:""; position:absolute; right:5px; bottom:5px; width:7px; height:7px; border-right:2px solid var(--text-dim); border-bottom:2px solid var(--text-dim); border-radius:0 0 2px 0; opacity:.6;}
+#calWin.resizing{user-select:none;}
+.cs-mhead{display:flex; align-items:center; gap:2px; margin-bottom:4px;}
+.cs-mhead b{flex:1; font-size:13.5px;}
+.cs-mnav{width:28px; height:28px; border-radius:8px; font-size:17px; color:var(--text-dim);} .cs-mnav:hover{background:var(--surface); color:var(--text);}
+.cs-month{display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:1px; margin-bottom:10px;}
+.cs-month small{text-align:center; font-size:10.5px; font-weight:700; color:var(--text-dim); padding-bottom:2px;}
+.cs-day{position:relative; height:27px; border-radius:8px; font-size:12px; font-weight:600; color:var(--text);}
+.cs-day:hover{background:var(--surface);}
+.cs-day.other{color:var(--text-dim); opacity:.6;}
+.cs-day.inview{background:color-mix(in srgb, var(--accent) 12%, transparent);}
+.cs-day.today{background:var(--accent); color:#fff;}
+.cs-day.busy::after{content:""; position:absolute; left:50%; bottom:3px; width:4px; height:4px; margin-left:-2px; border-radius:50%; background:currentColor; opacity:.55;}
+.cs-sec{font-size:11.5px; font-weight:700; color:var(--text-dim); margin:10px 2px 4px;}
+.cs-cal{display:flex; align-items:center; gap:9px; padding:6px 8px; border-radius:8px; font-size:13px; text-align:left; color:var(--text); min-width:0;}
+.cs-cal:hover{background:var(--surface);}
+.cs-cal i{width:14px; height:14px; border-radius:4px; background:var(--ec); flex:none;}
+.cs-cal span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.cs-cal.off{color:var(--text-dim);} .cs-cal.off i{background:transparent; box-shadow:inset 0 0 0 2px var(--ec);}
+.cs-link{align-self:flex-start; padding:5px 8px; font-size:12.5px; color:var(--text-dim); border-radius:8px;} .cs-link:hover{color:var(--text); background:var(--surface);}
+.cs-hint{font-size:12.5px; color:var(--text-dim); padding:2px 8px 4px;}
+.cs-due{display:flex; align-items:center; gap:8px; padding:4px 6px; border-radius:8px; min-width:0;}
+.cs-due:hover{background:var(--surface);}
+.cs-due input{accent-color:var(--ec); width:15px; height:15px; flex:none; margin:0;}
+.cs-dtitle{flex:1; min-width:0; text-align:left; font-size:13px; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.cs-when{flex:none; font-size:11.5px; font-weight:600; color:var(--text-dim);}
+.cs-due.late .cs-when{color:var(--danger, #c0463a);}
+@media (max-width:640px){
+  #calWin{left:0 !important; top:48px !important; width:100% !important; height:calc(100% - 48px) !important; border-radius:0; border-width:1px 0 0;}
+  #cwMain{grid-template-columns:minmax(0, 1fr);} #cwSide{display:none;} #cwResize{display:none;}
+}
+/* the big calendar (main window and double-clicked tool): roomier controls */
+.wd-cal.cal-big{gap:10px;}
+.cal-big .cal-bar{gap:6px; flex-wrap:wrap; row-gap:8px;}
+.cal-big .cal-title{flex:none; order:-1; margin-right:6px; text-align:left; font-size:19px; font-weight:800;}
+.cal-big .cal-gap{flex:1 0 8px;}
+.cal-big .cal-nav{width:32px; height:32px; font-size:19px; flex:none;}
+.cal-big .cal-views, .cal-big .cal-today, .cal-newev{flex:none; white-space:nowrap;}
+.cal-big .cal-views button{white-space:nowrap;}
+.cal-big .cal-today{padding:7px 12px; font-size:12.5px;}
+.cal-big .cal-views button{min-width:0; padding:6px 10px; font-size:12px;}
+.cal-newev{padding:7px 13px; border-radius:9px; font-size:12.5px; font-weight:800; background:var(--accent); color:#fff;}
+.cal-big .cal-chip{padding:4px 11px 4px 8px; font-size:12px;}
+.cal-big .cal-grid.cal-month{gap:3px;}
+.cal-big .cal-wd{font-size:11px; padding-bottom:2px;}
+.cal-big .cal-cell{padding:4px; gap:2px; border-radius:9px;}
+.cal-big .cal-dnum{font-size:12px; height:20px; line-height:20px; min-width:22px;}
+.cal-big .cal-ev{font-size:12px; line-height:15px; padding:2px 6px 2px 8px;}
+.cal-big .cal-more{font-size:11px;}
+.cal-cell.cal-drop, .cal-wcol.cal-drop, .cal-hallcell.cal-drop, .cal-mday.cal-drop, .cal-aday.cal-drop{box-shadow:inset 0 0 0 2px var(--accent); background:color-mix(in srgb, var(--accent) 12%, transparent);}
+.cal-ev.cal-dragging{opacity:.4;}
+.cal-dghost{position:fixed; z-index:500; pointer-events:none; opacity:.92; box-shadow:0 8px 22px rgba(0,0,0,.25); max-width:220px;}
+/* week and day with hours */
+.wd-cal .cal-grid.cal-hours{display:flex; flex-direction:column; overflow:hidden; --gut:52px;}
+.cal-hhead, .cal-hall{display:grid; grid-template-columns:var(--gut) repeat(var(--days), minmax(0, 1fr)); flex:none;}
+.cal-hday{display:flex; align-items:center; justify-content:center; gap:6px; padding:2px 0 6px;}
+.cal-hday small{font-size:11.5px; font-weight:700; color:var(--text-dim);}
+.cal-hday.today small{color:var(--accent);}
+.cal-hall{border-bottom:1px solid var(--border); padding-bottom:4px; margin-bottom:0;}
+.cal-hgut{font-size:10.5px; font-weight:600; color:var(--text-dim); text-align:right; padding-right:8px; align-self:center;}
+.cal-hallcell{display:flex; flex-direction:column; gap:2px; min-width:0; min-height:24px; padding:2px; border-radius:6px;}
+.cal-hscroll{flex:1; min-height:0; overflow-y:auto; overflow-x:hidden;}
+.cal-hbody{position:relative; display:grid; grid-template-columns:var(--gut) repeat(var(--days), minmax(0, 1fr));
+  background-image:linear-gradient(to bottom, color-mix(in srgb, var(--text) 9%, transparent) 1px, transparent 1px); background-size:100% 44px;}
+.cal-htimes{position:relative; align-self:stretch; padding:0;}
+.cal-htimes span{position:absolute; right:8px; transform:translateY(-50%); font-size:10.5px; color:var(--text-dim); white-space:nowrap;}
+.cal-hcol{position:relative; border-left:1px solid color-mix(in srgb, var(--text) 9%, transparent); cursor:cell;}
+.cal-hcol.cal-drop{background:color-mix(in srgb, var(--accent) 6%, transparent);}
+.cal-ev.cal-tev{position:absolute; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:0; overflow:hidden; padding:3px 6px 3px 8px; border-radius:7px;
+  background:color-mix(in srgb, var(--ec) 22%, var(--surface-hi)); box-shadow:inset 3px 0 0 var(--ec); cursor:grab; font-size:12px; line-height:15px; z-index:1;}
+.cal-ev.cal-tev i{order:2; font-weight:600;}
+.cal-ev.cal-tev span{white-space:normal; font-weight:700;}
+.cal-tsize{position:absolute; left:0; right:0; bottom:0; height:7px; cursor:ns-resize;}
+.cal-now{position:absolute; left:0; right:0; height:2px; background:var(--danger, #d0483b); z-index:2; pointer-events:none;}
+.cal-now::before{content:""; position:absolute; left:-4px; top:-3px; width:8px; height:8px; border-radius:50%; background:inherit;}
+.cal-ghost{position:absolute; left:2px; right:2px; border-radius:7px; background:color-mix(in srgb, var(--accent) 30%, transparent); border:1.5px solid var(--accent);
+  font-size:11.5px; font-weight:700; padding:3px 6px; color:var(--text); pointer-events:none; z-index:3;}
+/* agenda */
+.cal-grid.cal-agenda{display:flex; flex-direction:column; gap:4px; overflow-y:auto;}
+.cal-aday{display:flex; align-items:baseline; gap:8px; margin:10px 2px 2px; font-size:12.5px; font-weight:700; color:var(--text-dim);}
+.cal-aday:first-child{margin-top:0;}
+.cal-aday b{font-size:20px; font-weight:800; color:var(--text); min-width:26px;}
+.cal-aday.today b, .cal-aday.today span{color:var(--accent);}
+.cal-rdot{width:10px; height:10px; border-radius:50%; background:var(--ec); flex:none; margin:0 3px;}
+.cal-big .cal-row{padding:8px 11px; gap:10px;}
+.cal-big .cal-when{min-width:96px; font-size:12px;}
+.cal-big .cal-rtitle{font-size:13.5px;}
+.cal-big .cal-rcat{font-size:11.5px;}
 /* the see-through calendar: no card, the days sit on the board */
 .card.type-widget.wd-clear:not(.selected){background:transparent; border-color:transparent; box-shadow:none;}
 .card.type-widget.wd-clear .wd-strip{background:transparent;}
@@ -673,6 +778,11 @@ body.focus-mode #binFloat{display:none !important;}
 .list-head .list-color, .list-head .list-color.set, .list-head .list-cal, .list-head .list-cal.on, .list-head .list-mode{opacity:0; pointer-events:none; transition:opacity .12s;}
 .card.type-todo:hover .list-head > *, .card.type-todo.selected .list-head > *, .card.type-todo:focus-within .list-head > *,
 .tw-list:hover .list-head > *, .tw-list:focus-within .list-head > *{opacity:1; pointer-events:auto;}
+/* "+ Add an item" only while you're on the list (b212); always there on touch screens */
+@media (hover:hover){
+  .card.type-todo .todo-add, .tw-list .todo-add{transition:opacity .12s ease;}
+  .card.type-todo:not(:hover):not(.selected):not(:focus-within) .todo-add, .tw-list:not(:hover):not(:focus-within) .todo-add{opacity:0;}
+}
 .card.type-todo:hover .list-cal:not(.on), .tw-list:hover .list-cal:not(.on){opacity:.45;}
 /* in the To-dos window they're smaller */
 .tw-card .list-color{width:10px; height:10px;}
@@ -4528,7 +4638,7 @@ body.note-full-open #textBar{visibility:hidden !important;}
   <button class="barbtn iconbtn" id="btnPhotos" title="Photos">
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><circle cx="9" cy="9.6" r="1.7"/><path d="M4 17.2l4.6-4.4 3.3 3 3.1-3.2 5.4 5"/></svg>
   </button>
-  <button class="barbtn iconbtn" id="btnTodos" title="To-dos">
+  <button class="barbtn iconbtn" id="btnTodos" title="To-dos and calendar">
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.2l2.8 2.8L16.5 9"/></svg>
   </button>
   <button class="barbtn iconbtn" id="btnFavs" style="display:none" title="Favourites — starred boards and cards">
@@ -4702,6 +4812,7 @@ body.note-full-open #textBar{visibility:hidden !important;}
 <div id="todoWin" role="dialog" aria-label="To-dos">
   <div id="twHead"><span class="tw-grip" aria-hidden="true">⋮⋮</span><span class="tw-title">To-dos</span><span id="twCount"></span>
     <button id="twHideDone" type="button" aria-pressed="false" title="Hide ticked items">Hide done</button>
+    <button id="twCal" type="button" title="Show or hide the calendar"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span class="tw-newword"> Calendar</span></button>
     <button id="twNew" type="button" title="New list">＋<span class="tw-newword"> New list</span></button><button id="twClose" type="button" title="Close">✕</button></div>
   <div id="twSelBar"><span id="twSelN"></span><button type="button" id="twSelHide">Hide</button><button type="button" id="twSelClear">Clear</button></div>
   <div id="twBody"></div>
@@ -5810,7 +5921,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b211";
+window.BUILD = "b212";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -7123,7 +7234,7 @@ function renderAll(){ try { railApplyShared(); } catch (e){ console.warn("Shared
 /* the To-dos window comes back open if it was open */
 let todoWinBooted = false, doneBooted = false;
 function doneBoot(){ if (doneBooted || !state) return; doneBooted = true; donePullDot(); }
-function todoWinBoot(){ if (todoWinBooted || !state) return; todoWinBooted = true; if (todoWinPrefs().open) openTodoWin(true); }
+function todoWinBoot(){ if (todoWinBooted || !state) return; todoWinBooted = true; if (todoWinPrefs().open) openTodoWin(true); if (calMainPrefs().open) openCalWin(true); }
 
 function boardCardFor(bid){
   const t = cardIndex().tile.get(bid);
@@ -22359,12 +22470,13 @@ function syncTodoHideDone(){
 $("#twHideDone").addEventListener("click", () => { const p = todoWinPrefs(); p.hideDone = !p.hideDone; saveTodoWinPrefs(p); syncTodoHideDone(); });
 function openTodoWin(on){
   const w = $("#todoWin"), p = todoWinPrefs(); syncTodoHideDone();
-  w.classList.toggle("open", on); $("#btnTodos").classList.toggle("on", on);
+  w.classList.toggle("open", on); plannerButtonState();
   if (!on) $("#twHiddenPop").classList.remove("open");
   if (p.open !== on){ p.open = on; saveTodoWinPrefs(p); }
   if (on){ placeTodoWin(); renderTodoWin(true); }
 }
-$("#btnTodos").addEventListener("click", () => openTodoWin(!$("#todoWin").classList.contains("open")));
+$("#btnTodos").addEventListener("click", togglePlanner);
+$("#twCal").addEventListener("click", () => openCalWin(!$("#calWin")?.classList.contains("open")));
 $("#twClose").addEventListener("click", () => openTodoWin(false));
 $("#todoWin").addEventListener("pointerdown", e => e.stopPropagation());
 $("#todoWin").addEventListener("keydown", e => e.stopPropagation());
@@ -25604,6 +25716,7 @@ function refreshCalendarWidgets(){
   for (const c of Object.values(state.cards)) if (c.type === "widget" && c.widget === "calendar") invalidateCardEls(c.id);
   renderBoard();
   if ($("#calPanel")?.classList.contains("open")) renderCalPanel();
+  renderCalWin(true);
 }
 /* everything on the calendar between two days, hidden calendars left out */
 function calOccurrences(from, to, hidden){
@@ -25629,9 +25742,10 @@ function calOccurrences(from, to, hidden){
 }
 const calTime = d => d.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"}).replace(/:00(?=\s|$)/, "").replace(/\s?([AP])M/i, (m, x) => x.toLowerCase());
 function calOnDay(occ, day){ const a = +day, b = +calAddDays(day, 1); return occ.filter(o => o.start < b && (o.end > a || o.start >= a)); }
-const CAL_VIEWS = [["day", "Day"], ["week", "Week"], ["month", "Month"], ["3month", "3 months"]];
+const CAL_VIEWS = [["day", "Day"], ["week", "Week"], ["month", "Month"], ["3month", "3 months"], ["agenda", "Agenda"]];
 function calRange(view, at){
   if (view === "day") return [calDay0(at), calAddDays(calDay0(at), 1)];
+  if (view === "agenda") return [calDay0(at), calAddDays(calDay0(at), 56)];
   if (view === "week"){ const m = calMonday(at); return [m, calAddDays(m, 7)]; }
   const first = new Date(at.getFullYear(), at.getMonth(), 1);
   if (view === "3month") return [first, new Date(at.getFullYear(), at.getMonth() + 3, 1)];
@@ -25640,6 +25754,7 @@ function calRange(view, at){
 }
 function calStep(view, at, dir){
   if (view === "day") return calAddDays(at, dir);
+  if (view === "agenda") return calAddDays(at, 28 * dir);
   if (view === "week") return calAddDays(at, 7 * dir);
   return new Date(at.getFullYear(), at.getMonth() + dir * (view === "3month" ? 3 : 1), 1);
 }
@@ -25667,10 +25782,10 @@ function renderCalBig(){
   const c = card(calBigId); if (!c){ closeCalBig(); return; }
   ov.querySelector(".cb-name").textContent = c.label || WIDGET_KINDS.calendar.name;
   const old = ov.querySelector(".cb-body"), body = document.createElement("div"); body.className = "cb-body wd-body";
-  buildCalendarWidget(c, body); old.replaceWith(body);
+  buildCalendarWidget(c, body, {big:true, h:old.clientHeight || 600}); old.replaceWith(body);
 }
-{ const drawBoard = renderBoard; renderBoard = function(){ const r = drawBoard.apply(this, arguments); if (calBigId) try { renderCalBig(); } catch (e){ console.warn("Calendar:", e); } return r; }; }
-function calGo(id, at){ calNav.set(id, calDay0(at)); invalidateCardEls(id); renderBoard(); }
+{ const drawBoard = renderBoard; renderBoard = function(){ const r = drawBoard.apply(this, arguments); if (calBigId) try { renderCalBig(); } catch (e){ console.warn("Calendar:", e); } try { renderCalWin(false); } catch (e){ console.warn("Calendar:", e); } return r; }; }
+function calGo(id, at){ calNav.set(id, calDay0(at)); if (id === CAL_MAIN_ID){ renderCalWin(true); return; } invalidateCardEls(id); renderBoard(); }
 function calChip(o, compact){
   const b = document.createElement("button");
   b.className = "cal-ev" + (o.allDay ? " allday" : "") + (o.done ? " done" : "") + (compact ? " compact" : "");
@@ -25682,109 +25797,126 @@ function calChip(o, compact){
   b.addEventListener("click", e => { e.stopPropagation(); openCalEvent(o, b); });
   return b;
 }
-function buildCalendarWidget(c, body){
+function buildCalendarWidget(c, body, opts = {}){
   body.classList.add("wd-cal");
+  const big = !!opts.big || c.id === CAL_MAIN_ID;
+  body.classList.toggle("cal-big", big);
   const view = CAL_VIEWS.some(v => v[0] === c.view) ? c.view : "month";
   const at = calNav.get(c.id) || calDay0(new Date());
   const hidden = new Set(c.hide || []);
+  const H = opts.h || c.h || 360;
   const cats = calAllCats();
   const stop = x => x.addEventListener("pointerdown", e => e.stopPropagation());
   const mk = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
-  /* top: back, title, forward · Today · views */
+  const newEvent = (day, anchor, extra) => calEditEvent(null, day, anchor, Object.assign({hide:hidden}, extra || {}));
+  /* top: title, back, forward · Today · views */
   const bar = mk("div", "cal-bar");
   const prev = mk("button", "cal-nav", "\u2039"), next = mk("button", "cal-nav", "\u203A"), today = mk("button", "cal-today", "Today");
   prev.title = "Back"; next.title = "Forward";
   const [from, to] = calRange(view, at);
+  const last = calAddDays(to, -1);
   const title = mk("span", "cal-title",
-    view === "day" ? at.toLocaleDateString([], {weekday:"short", month:"short", day:"numeric"}) :
-    view === "week" ? from.toLocaleDateString([], {month:"short", day:"numeric"}) + " \u2013 " + calAddDays(to, -1).toLocaleDateString([], {month:from.getMonth() === calAddDays(to, -1).getMonth() ? undefined : "short", day:"numeric"}) :
-    view === "3month" ? from.toLocaleDateString([], {month:"short"}) + " \u2013 " + calAddDays(to, -1).toLocaleDateString([], {month:"short", year:"numeric"}) :
+    view === "day" ? at.toLocaleDateString([], {weekday:big ? "long" : "short", month:big ? "long" : "short", day:"numeric"}) :
+    view === "week" || view === "agenda" ? from.toLocaleDateString([], {month:"short", day:"numeric"}) + " \u2013 " + last.toLocaleDateString([], {month:from.getMonth() === last.getMonth() ? undefined : "short", day:"numeric"}) :
+    view === "3month" ? from.toLocaleDateString([], {month:"short"}) + " \u2013 " + last.toLocaleDateString([], {month:"short", year:"numeric"}) :
     at.toLocaleDateString([], {month:"long", year:"numeric"}));
   for (const [b, fn] of [[prev, () => calGo(c.id, calStep(view, at, -1))], [next, () => calGo(c.id, calStep(view, at, 1))], [today, () => calGo(c.id, new Date())]]){
     stop(b); b.addEventListener("click", e => { e.stopPropagation(); fn(); });
   }
   const seg = mk("span", "cal-views");
   for (const [v, name] of CAL_VIEWS){
-    const b = mk("button", v === view ? "on" : "", name === "3 months" ? "3M" : name[0]); b.title = name; b.dataset.view = v; stop(b);
-    b.addEventListener("click", e => { e.stopPropagation(); if (v !== view){ patchCard(c.id, {view:v}); markDirty(); renderBoard(); } });
+    const b = mk("button", v === view ? "on" : "", big ? name : (name === "3 months" ? "3M" : name[0])); b.title = name; b.dataset.view = v; stop(b);
+    b.addEventListener("click", e => { e.stopPropagation(); if (v !== view) calSetView(c, {view:v}); });
     seg.appendChild(b);
   }
-  /* the month is the calendar's title (no icon or "Calendar" strip): big, with the arrows right after it */
   const gap = mk("span", "cal-gap");
-  bar.append(title, prev, next, gap, today, seg);
-  /* which calendars this widget shows */
-  const chips = mk("div", "cal-chips");
-  for (const k of Object.values(cats)){
-    const b = mk("button", "cal-chip" + (hidden.has(k.id) ? " off" : "")); b.dataset.cat = k.id; stop(b);
-    b.style.setProperty("--ec", k.color);
-    b.append(mk("b"), mk("span", "", k.name));
-    b.title = (hidden.has(k.id) ? "Show " : "Hide ") + k.name + " on this calendar";
-    b.addEventListener("click", e => {
-      e.stopPropagation();
-      const h = new Set(card(c.id).hide || []); h.has(k.id) ? h.delete(k.id) : h.add(k.id);
-      patchCard(c.id, {hide:[...h]}); markDirty(); renderBoard();
-    });
-    chips.appendChild(b);
+  if (big) bar.append(title, prev, next, today, gap, seg); else bar.append(title, prev, next, gap, today, seg);
+  if (big){
+    const add = mk("button", "cal-newev", "\uFF0B Event"); stop(add);
+    add.addEventListener("click", e => { e.stopPropagation(); newEvent(view === "day" ? at : new Date(), add); });
+    bar.appendChild(add);
   }
-  const plus = mk("button", "cal-chip cal-manage", Object.keys(cats).length ? "\u2699" : "\uFF0B Calendars"); stop(plus);
-  plus.title = "Calendars: colors, import from Google, export";
-  plus.addEventListener("click", e => { e.stopPropagation(); openCalPanel(); });
-  chips.appendChild(plus);
+  /* which calendars this one shows (the main calendar lists them at the side) */
+  const chips = mk("div", "cal-chips");
+  if (c.id !== CAL_MAIN_ID){
+    for (const k of Object.values(cats)){
+      const b = mk("button", "cal-chip" + (hidden.has(k.id) ? " off" : "")); b.dataset.cat = k.id; stop(b);
+      b.style.setProperty("--ec", k.color);
+      b.append(mk("b"), mk("span", "", k.name));
+      b.title = (hidden.has(k.id) ? "Show " : "Hide ") + k.name + " on this calendar";
+      b.addEventListener("click", e => {
+        e.stopPropagation();
+        const h = new Set(c.hide || []); h.has(k.id) ? h.delete(k.id) : h.add(k.id);
+        calSetView(c, {hide:[...h]});
+      });
+      chips.appendChild(b);
+    }
+    const plus = mk("button", "cal-chip cal-manage", Object.keys(cats).length ? "\u2699" : "\uFF0B Calendars"); stop(plus);
+    plus.title = "Calendars: new, colors, import from Google, export";
+    plus.addEventListener("click", e => { e.stopPropagation(); openCalPanel(); });
+    chips.appendChild(plus);
+  }
   const occ = calOccurrences(from, to, hidden);
-  const grid = mk("div", "cal-grid cal-" + view);
+  const grid = mk("div", "cal-grid cal-" + view + (big && (view === "week" || view === "day") ? " cal-hours" : ""));
   const todayKey = calKeyOf(new Date());
   const dayHead = (d, cls) => {
     const h = mk("button", cls + (calKeyOf(d) === todayKey ? " today" : ""), String(d.getDate())); stop(h);
     h.dataset.day = calKeyOf(d);
-    h.addEventListener("click", e => { e.stopPropagation(); openCalDay(c, d, h); });
+    h.addEventListener("click", e => { e.stopPropagation(); if (calDragJust()) return; openCalDay(c, d, h); });
     return h;
   };
-  if (view === "day"){
+  const chip = (o, compact) => calDraggable(calChip(o, compact), o);
+  if (big && (view === "week" || view === "day")) calHourGrid(grid, view === "day" ? [calDay0(at)] : [...Array(7)].map((_, i) => calAddDays(from, i)), occ, {c, dayHead, chip, newEvent, mk, stop});
+  else if (view === "day"){
     const list = calOnDay(occ, at);
-    for (const o of list){
-      const row = mk("div", "cal-row" + (o.done ? " done" : ""));
-      row.style.setProperty("--ec", o.cat.color);
-      const when = mk("span", "cal-when", o.allDay ? (o.item ? "Due" : "All day") : calTime(o.start));
-      if (o.item){
-        const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = o.done; stop(cb);
-        cb.addEventListener("change", () => calTickItem(o.list.id, o.item.id, cb.checked));
-        row.appendChild(cb);
-      }
-      const t = mk("button", "cal-rtitle", o.title); stop(t);
-      t.addEventListener("click", e => { e.stopPropagation(); openCalEvent(o, t); });
-      row.append(when, t, mk("span", "cal-rcat", o.cat.name));
-      grid.appendChild(row);
-    }
+    for (const o of list) grid.appendChild(calAgendaRow(o, mk, stop));
     if (!list.length) grid.appendChild(mk("div", "cal-empty", "Nothing on this day."));
     const add = mk("button", "cal-add", "\uFF0B Add event"); stop(add);
-    add.addEventListener("click", e => { e.stopPropagation(); calEditEvent(null, at, add); });
+    add.addEventListener("click", e => { e.stopPropagation(); newEvent(at, add); });
     grid.appendChild(add);
+  } else if (view === "agenda"){
+    let any = false;
+    for (let d = new Date(from); d < to; d = calAddDays(d, 1)){
+      const list = calOnDay(occ, d); if (!list.length) continue;
+      any = true;
+      const k = calKeyOf(d), head = mk("div", "cal-aday" + (k === todayKey ? " today" : ""));
+      head.dataset.day = k;
+      head.append(mk("b", "", String(d.getDate())), mk("span", "", (k === todayKey ? "Today \u00b7 " : "") + d.toLocaleDateString([], {weekday:"long"}) + ", " + d.toLocaleDateString([], {month:"long"})));
+      grid.appendChild(head);
+      for (const o of list) grid.appendChild(calAgendaRow(o, mk, stop));
+    }
+    if (!any) grid.appendChild(mk("div", "cal-empty", "Nothing in the next 8 weeks."));
   } else if (view === "week"){
     for (let i = 0; i < 7; i++){
       const d = calAddDays(from, i), col = mk("div", "cal-wcol");
+      col.dataset.day = calKeyOf(d);
       const h = mk("div", "cal-whead"); h.append(mk("small", "", d.toLocaleDateString([], {weekday:"short"})), dayHead(d, "cal-dnum"));
       col.appendChild(h);
-      const list = calOnDay(occ, d), room = Math.max(1, Math.floor(((c.h || 360) - 150) / 34));
-      for (const o of list.slice(0, list.length > room ? room - 1 : room)) col.appendChild(calChip(o, true));
+      const list = calOnDay(occ, d), room = Math.max(1, Math.floor((H - 150) / 34));
+      for (const o of list.slice(0, list.length > room ? room - 1 : room)) col.appendChild(chip(o, true));
       if (list.length > room){ const m = mk("button", "cal-more", "+" + (list.length - room + 1)); stop(m); m.addEventListener("click", e => { e.stopPropagation(); openCalDay(c, d, m); }); col.appendChild(m); }
       grid.appendChild(col);
     }
   } else if (view === "month"){
     for (const w of "MTWTFSS") grid.appendChild(mk("small", "cal-wd", w));
     const weeks = Math.round((to - from) / 604800000);
-    const room = Math.max(0, Math.floor((((c.h || 360) - 120) / weeks - 18) / 15));
+    const row = big ? 19 : 15, headH = big ? 24 : 18;
+    const room = Math.max(0, Math.floor(((H - (big ? 110 : 120)) / weeks - headH) / row));
     grid.style.gridTemplateRows = "auto repeat(" + weeks + ", 1fr)";
     for (let d = new Date(from); d < to; d = calAddDays(d, 1)){
       const cell = mk("div", "cal-cell" + (d.getMonth() !== at.getMonth() ? " other" : ""));
+      cell.dataset.day = calKeyOf(d);
       cell.appendChild(dayHead(d, "cal-dnum"));
       const list = calOnDay(occ, d);
       const shown = list.length > room ? Math.max(0, room - 1) : list.length;
-      for (const o of list.slice(0, shown)) cell.appendChild(calChip(o, true));
+      for (const o of list.slice(0, shown)) cell.appendChild(chip(o, true));
       if (list.length > shown){
-        const m = mk("button", "cal-more", room ? "+" + (list.length - shown) : ""); stop(m);
+        const m = mk("button", "cal-more", room ? "+" + (list.length - shown) + " more" : ""); stop(m);
         if (!room) for (const o of list.slice(0, 4)){ const dot = mk("b"); dot.style.background = o.cat.color; m.appendChild(dot); }
         m.addEventListener("click", e => { e.stopPropagation(); openCalDay(c, d, m); }); cell.appendChild(m);
       }
+      /* a double-click on the empty part of a day adds an event there */
+      if (big) cell.addEventListener("dblclick", e => { if (e.target === cell){ e.stopPropagation(); newEvent(new Date(d), cell); } });
       grid.appendChild(cell);
     }
   } else {
@@ -25807,7 +25939,365 @@ function buildCalendarWidget(c, body){
       box.appendChild(g); grid.appendChild(box);
     }
   }
-  body.append(bar, chips, grid);
+  body.append(bar);
+  if (chips.children.length) body.append(chips);
+  body.append(grid);
+}
+/* a row in the agenda and the small day view: tick, time, title, calendar */
+function calAgendaRow(o, mk, stop){
+  const row = mk("div", "cal-row" + (o.done ? " done" : ""));
+  row.style.setProperty("--ec", o.cat.color);
+  if (o.item){
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = o.done; stop(cb);
+    cb.addEventListener("change", () => calTickItem(o.list.id, o.item.id, cb.checked));
+    row.appendChild(cb);
+  } else row.appendChild(mk("i", "cal-rdot"));
+  const when = mk("span", "cal-when", o.allDay ? (o.item ? "Due" : "All day") : calTime(o.start) + (o.end > o.start ? " \u2013 " + calTime(o.end) : ""));
+  const t = mk("button", "cal-rtitle", o.title); stop(t);
+  t.addEventListener("click", e => { e.stopPropagation(); openCalEvent(o, t); });
+  row.append(when, t, mk("span", "cal-rcat", o.cat.name));
+  return row;
+}
+/* ---- week and day with hours (the main calendar and the big view) ----
+   One hour is CAL_HOUR px. Drag on an empty stretch to make an event; drag an
+   event to move it (to another day too); drag its lower edge to change its
+   length. Everything snaps to 15 minutes. */
+const CAL_HOUR = 44;
+function calHourGrid(grid, days, occ, ctx){
+  const {dayHead, chip, newEvent, mk, stop} = ctx;
+  grid.style.setProperty("--days", days.length);
+  const todayKey = calKeyOf(new Date());
+  const head = mk("div", "cal-hhead"); head.appendChild(mk("span", "cal-hgut"));
+  const allRow = mk("div", "cal-hall"); allRow.appendChild(mk("span", "cal-hgut", "All day"));
+  for (const d of days){
+    const h = mk("div", "cal-hday" + (calKeyOf(d) === todayKey ? " today" : ""));
+    h.append(mk("small", "", d.toLocaleDateString([], {weekday:"short"})), dayHead(d, "cal-dnum"));
+    head.appendChild(h);
+    const cell = mk("div", "cal-hallcell"); cell.dataset.day = calKeyOf(d);
+    for (const o of calOnDay(occ, d).filter(o => o.allDay)) cell.appendChild(chip(o, true));
+    allRow.appendChild(cell);
+  }
+  const scroll = mk("div", "cal-hscroll"), inner = mk("div", "cal-hbody");
+  inner.style.height = 24 * CAL_HOUR + "px";
+  const gut = mk("div", "cal-hgut cal-htimes");
+  for (let h = 1; h < 24; h++){ const t = mk("span", "", new Date(2000, 0, 1, h).toLocaleTimeString([], {hour:"numeric"})); t.style.top = h * CAL_HOUR + "px"; gut.appendChild(t); }
+  inner.appendChild(gut);
+  let firstMin = 24 * 60;
+  for (const d of days){
+    const col = mk("div", "cal-hcol"); col.dataset.day = calKeyOf(d);
+    const d0 = +calDay0(d), timed = calOnDay(occ, d).filter(o => !o.allDay)
+      .map(o => ({o, a:Math.max(0, (o.start - d0) / 60000), b:Math.min(1440, (o.end - d0) / 60000)}))
+      .map(x => ({...x, b:Math.max(x.b, x.a + 15)})).sort((x, y) => x.a - y.a || y.b - x.b);
+    /* side by side when they overlap: lanes within each group that touches */
+    let group = [], groupEnd = -1;
+    const flush = () => { const n = Math.max(1, ...group.map(x => x.lane + 1)); for (const x of group) x.n = n; group = []; };
+    for (const x of timed){
+      if (x.a >= groupEnd) flush();
+      const used = new Set(group.filter(y => y.b > x.a).map(y => y.lane));
+      let lane = 0; while (used.has(lane)) lane++;
+      x.lane = lane; group.push(x); groupEnd = Math.max(groupEnd, x.b);
+    }
+    flush();
+    for (const x of timed){
+      const el = calDraggable(calChip(x.o, true), x.o, {timed:true, col, day:d});
+      el.classList.add("cal-tev");
+      el.style.top = x.a / 60 * CAL_HOUR + "px"; el.style.height = Math.max(18, (x.b - x.a) / 60 * CAL_HOUR - 2) + "px";
+      el.style.left = "calc(" + (x.lane / x.n * 100) + "% + 2px)"; el.style.width = "calc(" + (100 / x.n) + "% - 4px)";
+      if (calEventEditable(x.o)){ const r = mk("span", "cal-tsize"); r.dataset.resize = "1"; el.appendChild(r); }
+      col.appendChild(el); firstMin = Math.min(firstMin, x.a);
+    }
+    if (calKeyOf(d) === todayKey){
+      const n = new Date(), line = mk("div", "cal-now"); line.style.top = (n.getHours() * 60 + n.getMinutes()) / 60 * CAL_HOUR + "px"; col.appendChild(line);
+    }
+    calMakeByDrag(col, d, newEvent);
+    inner.appendChild(col);
+  }
+  scroll.appendChild(inner);
+  grid.append(head, allRow, scroll);
+  /* open on the working day, or the first event if it starts earlier */
+  const startAt = Math.max(0, Math.min(8 * 60, firstMin) - 30) / 60 * CAL_HOUR;
+  requestAnimationFrame(() => { if (!scroll.dataset.scrolled){ scroll.scrollTop = startAt; scroll.dataset.scrolled = "1"; } });
+}
+const calSnap = m => Math.round(m / 15) * 15;
+function calMinuteAt(col, clientY){
+  const z = uiz(), r = col.getBoundingClientRect();
+  return Math.max(0, Math.min(1440, (clientY - r.top) / z / CAL_HOUR * 60));
+}
+/* drag down an empty stretch of a day: a new event for that time */
+function calMakeByDrag(col, day, newEvent){
+  col.addEventListener("pointerdown", e => {
+    if (e.button !== 0 || e.target !== col) return;
+    e.stopPropagation(); e.preventDefault();
+    const a = calSnap(calMinuteAt(col, e.clientY) - 7);
+    const ghost = document.createElement("div"); ghost.className = "cal-ghost";
+    let b = a + 60;
+    const draw = () => { const lo = Math.min(a, b), hi = Math.max(a, b); ghost.style.top = lo / 60 * CAL_HOUR + "px"; ghost.style.height = Math.max(15, hi - lo) / 60 * CAL_HOUR + "px";
+      ghost.textContent = calTime(new Date(2000, 0, 1, 0, lo)) + " \u2013 " + calTime(new Date(2000, 0, 1, 0, Math.max(lo + 15, hi))); };
+    let moved = false;
+    draw(); col.appendChild(ghost);
+    const move = ev => { const m = calSnap(calMinuteAt(col, ev.clientY)); if (Math.abs(m - a) >= 15) moved = true; if (moved){ b = m === a ? a + 15 : m; draw(); } };
+    const up = () => {
+      removeEventListener("pointermove", move, true); removeEventListener("pointerup", up, true); removeEventListener("pointercancel", up, true);
+      const lo = Math.min(a, b), hi = Math.max(lo + 15, Math.max(a, b));
+      const hm = m => calPad(Math.floor(m / 60) % 24) + ":" + calPad(m % 60);
+      Promise.resolve(newEvent(new Date(day), ghost, {from:hm(lo), to:hm(Math.min(hi, 1439))})).finally(() => ghost.remove());
+    };
+    addEventListener("pointermove", move, true); addEventListener("pointerup", up, true); addEventListener("pointercancel", up, true);
+  });
+}
+/* events from Google and other imports are copies: they don't move */
+function calEventEditable(o){ return o.item ? true : !(o.ev?.ro || o.cat?.source === "ics"); }
+let calDragEndAt = 0;
+const calDragJust = () => Date.now() - calDragEndAt < 350;
+/* Drag a chip to another day (any view), or a timed event in the hour grid
+   to another time. A press that doesn't move stays a click. */
+function calDraggable(el, o, timed){
+  el.addEventListener("click", e => { if (calDragJust()){ e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  if (!calEventEditable(o)) return el;
+  el.addEventListener("pointerdown", e => {
+    if (e.button !== 0) return;
+    const resize = !!e.target.dataset?.resize, sx = e.clientX, sy = e.clientY;
+    let on = false, target = null, ghost = null, minute = null;
+    const z = () => uiz();
+    const startMin = timed ? (o.start - calDay0(timed.day)) / 60000 : 0, len = (o.end - o.start) / 60000;
+    const grabOff = timed ? calMinuteAt(timed.col, sy) - startMin : 0;
+    const move = ev => {
+      if (!on){ if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return; on = true; el.classList.add("cal-dragging");
+        if (!timed){ ghost = el.cloneNode(true); ghost.classList.add("cal-dghost"); ghost.style.width = el.getBoundingClientRect().width / z() + "px"; document.body.appendChild(ghost); } }
+      if (ghost){ ghost.style.left = ev.clientX / z() + 8 + "px"; ghost.style.top = ev.clientY / z() + 6 + "px"; }
+      const under = document.elementsFromPoint(ev.clientX, ev.clientY).find(x => x !== el && !el.contains(x) && x !== ghost && (timed ? x.classList?.contains("cal-hcol") : x.dataset?.day));
+      if (target !== under){ target?.classList.remove("cal-drop"); target = under || null; target?.classList.add("cal-drop"); }
+      if (timed && target){
+        if (resize){ const m = Math.max(startMin + 15, calSnap(calMinuteAt(timed.col, ev.clientY))); minute = m; el.style.height = (m - startMin) / 60 * CAL_HOUR - 2 + "px"; }
+        else {
+          minute = Math.max(0, Math.min(1440 - 15, calSnap(calMinuteAt(target, ev.clientY) - grabOff)));
+          if (el.parentNode !== target) target.appendChild(el);
+          el.style.top = minute / 60 * CAL_HOUR + "px"; el.style.left = "2px"; el.style.width = "calc(100% - 4px)";
+        }
+      }
+    };
+    const up = () => {
+      removeEventListener("pointermove", move, true); removeEventListener("pointerup", up, true); removeEventListener("pointercancel", up, true);
+      ghost?.remove(); target?.classList.remove("cal-drop"); el.classList.remove("cal-dragging");
+      if (!on) return;
+      calDragEndAt = Date.now();
+      const key = target?.dataset?.day;
+      if (!key){ refreshCalendarWidgets(); return; }
+      if (resize) calMoveOcc(o, calKeyOf(o.start), startMin, Math.max(15, minute - startMin));
+      else calMoveOcc(o, key, timed ? minute : null, null);
+    };
+    e.stopPropagation();
+    addEventListener("pointermove", move, true); addEventListener("pointerup", up, true); addEventListener("pointercancel", up, true);
+  });
+  return el;
+}
+/* Move one occurrence to a day (and, for timed events, a start minute and
+   length). A list task gets that due date. A repeating event moves as a
+   whole series, by the same amount. Undo is in the toast. */
+function calMoveOcc(o, key, minute, length){
+  const p = calParts(key); if (!p) return;
+  if (o.item){
+    if (o.item.due === key) return;
+    pushUndo();
+    patchCard(o.list.id, {items:card(o.list.id).items.map(x => x.id === o.item.id ? {...x, due:key} : x)});
+    markDirty(); refreshCalendarWidgets(); return;
+  }
+  const ev = state.calEvents?.[o.ev.id]; if (!ev) return;
+  const before = Object.assign({}, ev);
+  const target = new Date(p[0], p[1] - 1, p[2]);
+  if (minute != null) target.setMinutes(minute); else if (!o.allDay) target.setHours(o.start.getHours(), o.start.getMinutes());
+  const delta = +target - +o.start;
+  const rec = Object.assign({}, ev, {updatedAt:Date.now()});
+  const sp = calParts(ev.start), s0 = sp && sp.length > 3 && !ev.allDay ? new Date(sp[0], sp[1] - 1, sp[2], sp[3], sp[4]) : sp ? new Date(sp[0], sp[1] - 1, sp[2]) : o.start;
+  /* a zoned event is placed in this device's time from now on */
+  const s1 = ev.tz ? new Date(+o.start + delta) : new Date(+s0 + delta);
+  rec.tz = "";
+  rec.start = ev.allDay ? calKeyOf(s1) : calKeyOf(s1) + "T" + calPad(s1.getHours()) + ":" + calPad(s1.getMinutes()) + ":00";
+  if (length != null && !ev.allDay) rec.dur = length * 60000;
+  if (rec.start === ev.start && rec.dur === ev.dur) return;
+  state.calEvents = Object.assign({}, state.calEvents, {[rec.id]:rec});
+  markDirty(); refreshCalendarWidgets();
+  toast(ev.rrule ? "Moved every repeat of \u201c" + (ev.title || "event") + "\u201d." : length != null ? "Changed \u201c" + (ev.title || "event") + "\u201d." : "Moved \u201c" + (ev.title || "event") + "\u201d.", 5000, {label:"Undo", fn:() => {
+    state.calEvents = Object.assign({}, state.calEvents, {[before.id]:before}); markDirty(); refreshCalendarWidgets();
+  }});
+}
+/* ---- the main calendar ------------------------------------------------------
+   One calendar for everything, in a window beside To-dos (the top-bar To-dos
+   button opens and hides both, and remembers which were open). Calendar tools
+   on boards are views of the same events, each showing the calendars it was
+   set to. Its view and switches are this device's. */
+const CAL_MAIN_ID = "__calmain", CAL_MAIN_KEY = "cb_calmain";
+function calMainPrefs(){ try { return JSON.parse(SAFE_STORE.get(CAL_MAIN_KEY) || "{}") || {}; } catch (_) { return {}; } }
+function saveCalMainPrefs(p){ try { SAFE_STORE.set(CAL_MAIN_KEY, JSON.stringify(p)); } catch (_) {} }
+function calMainCard(){
+  const p = calMainPrefs();
+  return {id:CAL_MAIN_ID, type:"widget", widget:"calendar", view:p.view || (innerWidth < 600 ? "agenda" : "month"), hide:p.hide || [], label:"Calendar"};
+}
+/* a view setting (view, which calendars) for a board calendar or the main one */
+function calSetView(c, patch){
+  if (c.id === CAL_MAIN_ID){ saveCalMainPrefs(Object.assign(calMainPrefs(), patch)); renderCalWin(true); return; }
+  patchCard(c.id, patch); markDirty(); renderBoard();
+}
+let calWinSig = "";
+function calWinEl(){
+  let w = $("#calWin"); if (w) return w;
+  w = document.createElement("div"); w.id = "calWin"; w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "Calendar");
+  w.innerHTML = '<div id="cwHead"><span class="tw-grip" aria-hidden="true">\u22ee\u22ee</span><span class="tw-title">Calendar</span>' +
+    '<button type="button" id="cwTodos" title="Show or hide To-dos">To-dos</button><button type="button" id="cwClose" title="Close">\u2715</button></div>' +
+    '<div id="cwMain"><aside id="cwSide"></aside><div id="cwCal" class="wd-body"></div></div><span id="cwResize" title="Resize"></span>';
+  document.body.appendChild(w);
+  w.addEventListener("pointerdown", e => e.stopPropagation());
+  w.addEventListener("keydown", e => e.stopPropagation());
+  w.querySelector("#cwClose").addEventListener("click", () => openCalWin(false));
+  w.querySelector("#cwTodos").addEventListener("click", () => openTodoWin(!$("#todoWin").classList.contains("open")));
+  floatWindow(w, w.querySelector("#cwHead"), w.querySelector("#cwResize"), calMainPrefs, saveCalMainPrefs, placeCalWin, {w:520, h:360});
+  addEventListener("resize", () => { if (w.classList.contains("open")){ placeCalWin(); renderCalWin(true); } });
+  return w;
+}
+/* drag a window by its head, size it from its corner; both remembered */
+function floatWindow(w, head, grip, get, set, place, min){
+  let mv = null, rs = null;
+  head.addEventListener("pointerdown", e => {
+    if (e.target.closest("button") || e.button !== 0) return;
+    const z = uiz(), r = w.getBoundingClientRect();
+    mv = {sx:e.clientX, sy:e.clientY, x:r.left / z, y:r.top / z};
+    head.classList.add("moving"); try { head.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault();
+  });
+  head.addEventListener("pointermove", e => {
+    if (!mv) return; if (e.pointerType === "mouse" && !(e.buttons & 1)){ mv = null; head.classList.remove("moving"); return; }
+    const z = uiz(), p = get(); p.x = mv.x + (e.clientX - mv.sx) / z; p.y = mv.y + (e.clientY - mv.sy) / z; set(p); place();
+  });
+  const endMv = () => { mv = null; head.classList.remove("moving"); };
+  head.addEventListener("pointerup", endMv); head.addEventListener("pointercancel", endMv);
+  grip.addEventListener("pointerdown", e => {
+    if (e.button !== 0) return;
+    e.preventDefault(); e.stopPropagation();
+    const z = uiz(), r = w.getBoundingClientRect(), p = get();
+    if (p.x == null){ p.x = r.left / z; p.y = r.top / z; set(p); }
+    rs = {sx:e.clientX, sy:e.clientY, w:r.width / z, h:r.height / z};
+    w.classList.add("resizing"); try { grip.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  grip.addEventListener("pointermove", e => {
+    if (!rs) return; if (e.pointerType === "mouse" && !(e.buttons & 1)){ rs = null; w.classList.remove("resizing"); return; }
+    const z = uiz(), p = get();
+    p.w = Math.round(Math.max(min.w, rs.w + (e.clientX - rs.sx) / z)); p.h = Math.round(Math.max(min.h, rs.h + (e.clientY - rs.sy) / z));
+    set(p); place();
+  });
+  const endRs = () => { if (!rs) return; rs = null; w.classList.remove("resizing"); place(); renderCalWin(true); };
+  grip.addEventListener("pointerup", endRs); grip.addEventListener("pointercancel", endRs);
+  grip.addEventListener("dblclick", e => { e.stopPropagation(); const p = get(); delete p.w; delete p.h; delete p.x; delete p.y; set(p); place(); renderCalWin(true); });
+}
+/* where it goes: where you left it; at first, just left of To-dos */
+function placeCalWin(){
+  const w = $("#calWin"); if (!w) return;
+  const p = calMainPrefs(), z = uiz(), vw = innerWidth / z, vh = innerHeight / z;
+  if (vw < 640){ for (const k of ["left", "top", "width", "height"]) w.style[k] = ""; return; }
+  let x = p.x, y = p.y, wd = p.w, ht = p.h;
+  if (x == null){
+    const t = $("#todoWin"), tr = t.classList.contains("open") ? t.getBoundingClientRect() : null;
+    const right = tr ? tr.left / z - 12 : vw - 24;
+    wd = wd || Math.max(520, Math.min(860, right - 80)); x = Math.max(70, right - wd); y = 56;
+  }
+  wd = Math.max(520, Math.min(wd || 760, vw - 16)); ht = Math.max(360, Math.min(ht || Math.min(vh * .84, 820), vh - 16));
+  x = Math.min(Math.max(0, x), vw - 120); y = Math.min(Math.max(0, y), vh - 40);
+  Object.assign(w.style, {left:x + "px", top:y + "px", width:wd + "px", height:Math.min(ht, vh - y - 8) + "px"});
+}
+function openCalWin(on){
+  const w = on ? calWinEl() : $("#calWin"); if (!w) return;
+  w.classList.toggle("open", on);
+  const p = calMainPrefs(); if (p.open !== on){ p.open = on; saveCalMainPrefs(p); }
+  plannerButtonState();
+  if (on){ placeCalWin(); renderCalWin(true); }
+}
+function plannerButtonState(){
+  const t = $("#todoWin").classList.contains("open"), k = !!$("#calWin")?.classList.contains("open");
+  $("#btnTodos").classList.toggle("on", t || k);
+  $("#twCal")?.classList.toggle("on", k);
+  $("#cwTodos")?.classList.toggle("on", t);
+}
+/* the top-bar button: hide both if either is open (remembering which), else bring back what was open */
+function togglePlanner(){
+  const t = $("#todoWin").classList.contains("open"), k = !!$("#calWin")?.classList.contains("open");
+  const p = todoWinPrefs();
+  if (t || k){ p.last = {todos:t, cal:k}; saveTodoWinPrefs(p); openTodoWin(false); openCalWin(false); return; }
+  const last = p.last || {todos:true, cal:true};
+  if (last.todos || !last.cal) openTodoWin(true);
+  if (last.cal) openCalWin(true);
+}
+function renderCalWin(force){
+  const w = $("#calWin"); if (!w || !w.classList.contains("open")) return;
+  const c = calMainCard(), host = w.querySelector("#cwCal");
+  const sig = calSignature(CAL_MAIN_ID) + "|" + JSON.stringify(calMainPrefs()) + "|" + host.clientWidth + "x" + host.clientHeight;
+  if (!force && sig === calWinSig) return;
+  calWinSig = sig;
+  const keep = host.querySelector(".cal-hscroll")?.scrollTop;
+  const body = document.createElement("div"); body.id = "cwCal"; body.className = "wd-body";
+  buildCalendarWidget(c, body, {big:true, h:host.clientHeight || 600});
+  host.replaceWith(body);
+  if (keep != null){ const s = body.querySelector(".cal-hscroll"); if (s){ s.scrollTop = keep; s.dataset.scrolled = "1"; } }
+  renderCalSide(c);
+}
+/* the side: a small month to jump around, the calendars, and what's due */
+function renderCalSide(c){
+  const side = $("#cwSide"); if (!side) return;
+  side.innerHTML = "";
+  const mk = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
+  const at = calNav.get(CAL_MAIN_ID) || calDay0(new Date()), p = calMainPrefs();
+  const shown = p.side ? new Date(p.side) : new Date(at.getFullYear(), at.getMonth(), 1);
+  const first = new Date(shown.getFullYear(), shown.getMonth(), 1);
+  /* small month */
+  const mh = mk("div", "cs-mhead");
+  const mPrev = mk("button", "cs-mnav", "\u2039"), mNext = mk("button", "cs-mnav", "\u203A");
+  mPrev.title = "Previous month"; mNext.title = "Next month";
+  const flip = n => { saveCalMainPrefs(Object.assign(calMainPrefs(), {side:+new Date(first.getFullYear(), first.getMonth() + n, 1)})); renderCalSide(c); };
+  mPrev.addEventListener("click", () => flip(-1)); mNext.addEventListener("click", () => flip(1));
+  mh.append(mk("b", "", first.toLocaleDateString([], {month:"long", year:"numeric"})), mPrev, mNext);
+  const g = mk("div", "cs-month");
+  for (const w of "MTWTFSS") g.appendChild(mk("small", "", w));
+  const start = calMonday(first), hidden = new Set(c.hide || []);
+  const occ = calOccurrences(start, calAddDays(start, 42), hidden);
+  const busy = new Set(occ.flatMap(o => { const out = []; for (let d = calDay0(o.start); d < o.end && out.length < 40; d = calAddDays(d, 1)) out.push(calKeyOf(d)); return out; }));
+  const [vf, vt] = calRange(c.view, at), todayKey = calKeyOf(new Date());
+  for (let i = 0; i < 42; i++){
+    const d = calAddDays(start, i), k = calKeyOf(d);
+    const b = mk("button", "cs-day" + (d.getMonth() !== first.getMonth() ? " other" : "") + (k === todayKey ? " today" : "") + (d >= vf && d < vt && c.view !== "month" && c.view !== "3month" ? " inview" : "") + (busy.has(k) ? " busy" : ""), String(d.getDate()));
+    b.addEventListener("click", () => { saveCalMainPrefs(Object.assign(calMainPrefs(), {side:null})); calGo(CAL_MAIN_ID, d); });
+    g.appendChild(b);
+  }
+  side.append(mh, g);
+  /* the calendars */
+  side.appendChild(mk("div", "cs-sec", "Calendars"));
+  const cats = Object.values(calAllCats());
+  for (const k of cats){
+    const row = mk("button", "cs-cal" + (hidden.has(k.id) ? " off" : "")); row.style.setProperty("--ec", k.color);
+    row.title = (hidden.has(k.id) ? "Show " : "Hide ") + k.name;
+    row.append(mk("i"), mk("span", "", k.name));
+    row.addEventListener("click", () => { const h = new Set(c.hide || []); h.has(k.id) ? h.delete(k.id) : h.add(k.id); calSetView(c, {hide:[...h]}); });
+    side.appendChild(row);
+  }
+  if (!cats.length) side.appendChild(mk("div", "cs-hint", "Lists with due dates show here, and the calendars you make."));
+  const man = mk("button", "cs-link", cats.length ? "Manage calendars\u2026" : "\uFF0B New calendar"); man.addEventListener("click", openCalPanel);
+  side.appendChild(man);
+  /* what's due: late, today, the next 7 days */
+  const t0 = calDay0(new Date()), soon = calAddDays(t0, 8), due = [];
+  for (const l of calListCards()) for (const it of l.items || []){
+    if (it.done || !it.due || hidden.has("list:" + l.id)) continue;
+    const q = calParts(it.due); if (!q) continue;
+    const d = new Date(q[0], q[1] - 1, q[2]); if (d < soon) due.push({l, it, d});
+  }
+  due.sort((a, b) => a.d - b.d);
+  side.appendChild(mk("div", "cs-sec", "Due soon"));
+  if (!due.length) side.appendChild(mk("div", "cs-hint", "Nothing due this week."));
+  for (const {l, it, d} of due.slice(0, 30)){
+    const row = mk("div", "cs-due" + (d < t0 ? " late" : "")); row.style.setProperty("--ec", l.color || CAL_LIST_COLOR);
+    const cb = mk("input"); cb.type = "checkbox"; cb.title = "Done";
+    cb.addEventListener("change", () => calTickItem(l.id, it.id, true));
+    const t = mk("button", "cs-dtitle", it.text || "(item)"); t.title = (l.title || "List") + " \u00b7 go to the list";
+    t.addEventListener("click", () => calRevealCard(l.id));
+    const when = d < t0 ? "Late" : +d === +t0 ? "Today" : d.toLocaleDateString([], {weekday:"short"});
+    row.append(cb, t, mk("span", "cs-when", when));
+    side.appendChild(row);
+  }
 }
 function calTickItem(listId, itemId, done){
   const c = card(listId); if (!c) return;
@@ -25839,9 +26329,9 @@ function openCalDay(c, d, anchor){
   if (!list.length){ const e = document.createElement("div"); e.className = "cal-empty"; e.textContent = "Nothing on this day."; pop.appendChild(e); }
   const row = document.createElement("div"); row.className = "cal-prow";
   const add = document.createElement("button"); add.className = "cal-pbtn main"; add.textContent = "\uFF0B Add event";
-  add.addEventListener("click", () => { close(); calEditEvent(null, d, anchor); });
+  add.addEventListener("click", () => { close(); calEditEvent(null, d, anchor, {hide:new Set(c.hide || [])}); });
   const dayv = document.createElement("button"); dayv.className = "cal-pbtn"; dayv.textContent = "Open day";
-  dayv.addEventListener("click", () => { close(); calNav.set(c.id, calDay0(d)); patchCard(c.id, {view:"day"}); markDirty(); renderBoard(); });
+  dayv.addEventListener("click", () => { close(); calNav.set(c.id, calDay0(d)); calSetView(c, {view:"day"}); });
   row.append(add, dayv); pop.appendChild(row);
   place();
 }
@@ -25913,15 +26403,17 @@ function calDeleteEvent(id){
    Enter saves. Date, time and calendar are chips that open short lists;
    repeat, place and notes stay folded away until asked for. Esc cancels;
    clicking away keeps it if it has a title. */
-function calEditEvent(ev, day, anchor){
+function calEditEvent(ev, day, anchor, opts = {}){
   return new Promise(resolve => {
     const own = calOwnCats();
     const p = ev ? calParts(ev.start) : null;
     const d0 = p ? new Date(p[0], p[1] - 1, p[2], p[3] || 9, p[4] || 0) : new Date(calDay0(day || new Date()).setHours(9));
     const end0 = ev && !ev.allDay ? new Date(+d0 + (ev.dur || 3600000)) : new Date(+d0 + 3600000);
     const hm = d => calPad(d.getHours()) + ":" + calPad(d.getMinutes());
-    const v = {title:ev?.title || "", date:calKeyOf(d0), allDay:!!ev?.allDay, from:hm(d0), to:hm(end0), rrule:ev?.rrule || "",
-      cat:ev?.cat || own[0]?.id || "", catName:"", loc:ev?.loc || "", notes:ev?.notes || ""};
+    /* a new event goes in a calendar the place you added it from is showing */
+    const hide = opts.hide || new Set();
+    const v = {title:ev?.title || "", date:calKeyOf(d0), allDay:!!ev?.allDay, from:opts.from || hm(d0), to:opts.to || hm(end0), rrule:ev?.rrule || "",
+      cat:ev?.cat || (own.find(k => !hide.has(k.id)) || own[0])?.id || "", catName:"", loc:ev?.loc || "", notes:ev?.notes || ""};
     let decided = null;
     /* Esc means cancel, not keep */
     const onEsc = e => { if (e.key === "Escape") decided = "cancel"; };
@@ -36693,6 +37185,13 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b212", [
+    "Calendar opens beside To-dos. The To-dos button hides both and brings back what was open.",
+    "Calendar: week and day with hours, an agenda, and a side panel with a small month, your calendars and what's due.",
+    "Drag events and list tasks to other days. In week and day, drag to move, lengthen or make an event.",
+    "Calendars on boards keep their own switches. New events go in a calendar the board shows.",
+    "Lists: \u201c+ Add an item\u201d shows while you're on the list.",
+  ]],
   ["b211", [
     "Fixed: lists could drag or resize on hover after a click.",
     "Fixed: \u201cMake CORKBORK fit you\u201d kept coming back.",
@@ -36727,15 +37226,6 @@ const PATCH_NOTES = [
   ]],
   ["b203", [
     "Fixed: many link previews stayed blank (e.g. Modrinth). Previews now come from CORKBORK's own server.",
-  ]],
-  ["b202", [
-    "Refreshing keeps the board you're on.",
-    "Middle-click a board (on the board, in Search, an album or a column) to open it in a new tab.",
-    "Drag a note or board out of Search onto a board.",
-    "Anything dropped into a board goes to its Unsorted.",
-    "Right-click a list \u203a Copy list text.",
-    "Fixed: links in a column stopped showing previews after a few.",
-    "Shorter settings and tool descriptions. Tools and Toolbar are one settings section.",
   ]]
 ];
 function renderPatchNotes(){
