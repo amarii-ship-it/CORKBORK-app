@@ -4575,6 +4575,30 @@ body.note-full-open #textBar{visibility:hidden !important;}
 #twHideDone, #twNew, #twCal{font-size:12.5px; padding:6px 11px; border-radius:9px;}
 #twNew{font-weight:600;}
 .tw-list{border-radius:12px;}
+
+/* ---- b214: no box behind the tools or the top-bar icons, at rest or on
+   hover (the user's rule). Hover lifts the icon; the tool in use gets a
+   small accent bar beside it; an open window's button turns accent. ---- */
+#rail .tool, #morePop .tool, .railfly .tool, .railgrp.open > .tool:first-child,
+#rail .tool:hover, #morePop .tool:hover, .railfly .tool:hover,
+:root[data-theme="dark"] #rail .tool, :root[data-theme="dark"] #morePop .tool, :root[data-theme="dark"] .railfly .tool,
+.tool.txt.on, #rail .tool.armed, .tool.armed{background:none !important; box-shadow:none !important;}
+#rail .tool svg, #morePop .tool svg, .railfly .tool svg{transition:transform .12s ease;}
+#rail .tool:hover svg, #morePop .tool:hover svg, .railfly .tool:hover svg{transform:translateY(-1px) scale(1.07);}
+#rail .tool.armed, .tool.txt.on{color:var(--accent);}
+#rail .tool.armed::before, .tool.txt.on::before{content:""; position:absolute; left:1px; top:50%; width:3px; height:24px; margin-top:-12px; border-radius:2px; background:var(--accent);}
+#rail .tool.armed svg{stroke:var(--ic) !important;}
+#topbar .iconbtn, #topbar .iconbtn:hover, #topbar .barSet .iconbtn:hover, #topbar .barGroup .iconbtn:hover, #btnTodos.on, #topbar .iconbtn.on{background:none !important; box-shadow:none !important;}
+#topbar .iconbtn svg{transition:transform .12s ease;}
+#topbar .iconbtn:hover{color:var(--bar-text, var(--text)) !important;}
+#topbar .iconbtn:hover svg{transform:translateY(-1px) scale(1.06);}
+#btnTodos.on, #topbar .iconbtn.on{color:var(--accent) !important;}
+@media (prefers-reduced-motion:reduce){ #rail .tool svg, #topbar .iconbtn svg{transition:none;} #rail .tool:hover svg, #topbar .iconbtn:hover svg{transform:none;} }
+
+/* pixel icons: sized by pxIconsApply, never smoothed; hover moves them two real pixels */
+.tool .pxicon{flex:none; image-rendering:pixelated; margin-bottom:2px; transition:transform .12s ease;}
+#rail .tool:hover .pxicon, #morePop .tool:hover .pxicon, .railfly .tool:hover .pxicon{transform:translateY(var(--lift, -1px));}
+@media (prefers-reduced-motion:reduce){ .tool .pxicon{transition:none;} }
 </style>
 </head>
 <body>
@@ -5953,7 +5977,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b213";
+window.BUILD = "b214";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -23597,6 +23621,64 @@ $("#imgQuality").addEventListener("change", e => {
   markDirty();
 });
 /* ---- appearance and interface prefs ---- */
+/* ---- pixel-art tool icons (b214) ------------------------------------------
+   The user's own 32x32 pixel icons. Black pixels take the theme's text color,
+   red ones its accent; each keeps the opacity it was drawn with. Each is drawn
+   on a canvas at a whole number of real screen pixels per art pixel, so the
+   pixels stay square and sharp at any screen scaling. Originals: icons/px/. */
+const PX_ICONS = {
+  note:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAm0lEQVR42u1WQQ7AIAizhr/yJl/LLju5bFEEMToSD3qhFFpJKThQ3YtzPq4fcjQD1Iq0M5qZzC+Jywz6l2jBD4AmyK30MqBRgNzHnQH5MDHfGZBnhWLhDdnCTI6WoXQqwgwABmZhnxZghRnANAAwqnjUCWHNAjlJrxkgRQ2f5XcsI4C3WEgQ6QPn7ISa3YC1/fNcRFjDADsxtEZc4f8TuDGR8ckAAAAASUVORK5CYII=",
+  doc:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAtUlEQVR42u2XwQ6DMAxD6yr//8vmwAVVLUqTNNm09QgoPBzbEq0VH0yu8fB8HQDvmzC+mFqInqAsKwDUED3RY1MI2dynxXB4zOD4XKQCfIFdGlEiorShEEcVuvPL3EeM2bYqhnFO5gpKYmhaARZyc6EMPaqJsVQ0fkE0wBGPlHugb8aNQ62m9sCRbhDHvhEB/JEe+C0AcZgNmQBvtcuqFGjgUqrYtZJ/CsL+DTediHAPoH3puQAVZiJXkt8fLAAAAABJRU5ErkJggg==",
+  heading:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAf0lEQVR42mNgGAWjYIABIw7x//Syiwld4CptLMcJmAY6CgbcASzYBK/iUKxNhBoc+hgpdik0bSDj0TQwjBMhCYDUtMBItRA4xsDAOeAhcBVPVr1K7axITDa8SkY2Hc0Fow4YdQBVHUBOXmehgacYaaYYrYAh1KBlZBgFo2AoAACz9Bh1d6CCaAAAAABJRU5ErkJggg=="};
+const pxIconData = {};
+let pxIconSig = "", pxIconQueued = false;
+let pxProbe = null;
+function pxIconColor(v){
+  if (!pxProbe){ pxProbe = document.createElement("span"); pxProbe.style.display = "none"; document.body.appendChild(pxProbe); }
+  pxProbe.style.color = ""; pxProbe.style.color = v; return getComputedStyle(pxProbe).color;
+}
+function pxIconsApply(force){
+  if (!Object.keys(pxIconData).length) return;
+  const text = pxIconColor("var(--text)"), acc = pxIconColor("var(--accent)");
+  const scale = (devicePixelRatio || 1) * uiz();
+  const fresh = document.querySelectorAll(".tool[data-type] > svg:not([data-px])");
+  const sig = text + "|" + acc + "|" + scale;
+  if (!force && sig === pxIconSig && ![...fresh].some(svg => pxIconData[svg.parentNode.dataset.type])) return;
+  pxIconSig = sig;
+  for (const t of document.querySelectorAll(".tool[data-type]")){
+    const data = pxIconData[t.dataset.type]; if (!data) continue;
+    const svg = t.querySelector(":scope > svg"); if (svg){ svg.dataset.px = "1"; svg.style.display = "none"; }
+    let cv = t.querySelector(":scope > canvas.pxicon");
+    if (!cv){ cv = document.createElement("canvas"); cv.className = "pxicon"; cv.setAttribute("aria-hidden", "true"); t.insertBefore(cv, t.firstChild); }
+    /* about 30px on screen, at a whole number of real pixels per art pixel */
+    const k = Math.max(1, Math.round(30 * scale / data.w));
+    cv.width = data.w * k; cv.height = data.h * k;
+    cv.style.width = cv.width / scale + "px"; cv.style.height = cv.height / scale + "px";
+    cv.style.setProperty("--lift", -2 / scale + "px");
+    const x = cv.getContext("2d"); x.clearRect(0, 0, cv.width, cv.height);
+    for (let i = 0; i < data.w * data.h; i++){
+      const r = data.d[i * 4], g = data.d[i * 4 + 1], b = data.d[i * 4 + 2], a = data.d[i * 4 + 3];
+      if (a < 24) continue;
+      x.globalAlpha = a / 255; x.fillStyle = r > 110 && g < 90 && b < 90 ? acc : text;
+      x.fillRect((i % data.w) * k, Math.floor(i / data.w) * k, k, k);
+    }
+  }
+}
+function pxIconsSoon(){ if (pxIconQueued) return; pxIconQueued = true; requestAnimationFrame(() => { pxIconQueued = false; try { pxIconsApply(false); } catch (_) {} }); }
+Promise.all(Object.entries(PX_ICONS).map(([k, src]) => new Promise(res => {
+  const img = new Image();
+  img.onload = () => { const cv = document.createElement("canvas"); cv.width = img.width; cv.height = img.height; const x = cv.getContext("2d"); x.drawImage(img, 0, 0);
+    pxIconData[k] = {w:img.width, h:img.height, d:x.getImageData(0, 0, img.width, img.height).data}; res(); };
+  img.onerror = res; img.src = src;
+}))).then(() => {
+  pxIconsApply(true);
+  /* new tool buttons (fly-outs, More), a theme change, a new screen or interface size */
+  const mo = new MutationObserver(pxIconsSoon);
+  mo.observe(document.documentElement, {attributes:true, attributeFilter:["data-theme", "style", "class"]});
+  mo.observe(document.body, {attributes:true, attributeFilter:["class", "style"]});
+  for (const host of [$("#rail"), $("#morePop")]) if (host) mo.observe(host, {childList:true, subtree:true});
+  addEventListener("resize", pxIconsSoon);
+});
 function applyUiPrefs(){
   const s = state.settings || {};
   /* b208: the bug button is off unless Settings › Toolbar turns it on */
@@ -37224,6 +37306,10 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b214", [
+    "Tools and top-bar icons: no box behind them, at rest or on hover.",
+    "Note, Document and Heading tools: new pixel icons that follow the theme's colors.",
+  ]],
   ["b213", [
     "Lists: drag from the space beside an item's text.",
     "Lists: drag the right edge to change the width. The corner shows on hover.",
@@ -37265,12 +37351,6 @@ const PATCH_NOTES = [
     "Full-screen albums: arrows, keys and swipes move through pictures, boards and links.",
     "Albums hold links, shown with their thumbnails. YouTube links play in place.",
     "Drag an album's bottom-right anchor to resize its grid.",
-  ]],
-  ["b204", [
-    "Fixed: Modrinth links showed \u201cJust a moment\u201d. They now show the mod's name and gallery picture.",
-  ]],
-  ["b203", [
-    "Fixed: many link previews stayed blank (e.g. Modrinth). Previews now come from CORKBORK's own server.",
   ]]
 ];
 function renderPatchNotes(){
