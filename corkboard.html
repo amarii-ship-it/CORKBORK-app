@@ -4599,6 +4599,15 @@ body.note-full-open #textBar{visibility:hidden !important;}
 .tool .pxicon{flex:none; image-rendering:pixelated; margin-bottom:2px; transition:transform .12s ease;}
 #rail .tool:hover .pxicon, #morePop .tool:hover .pxicon, .railfly .tool:hover .pxicon{transform:translateY(var(--lift, -1px));}
 @media (prefers-reduced-motion:reduce){ .tool .pxicon{transition:none;} }
+
+/* the user's logo (b214): cat and word as masks in the bar's text color */
+.brandimg{display:none; flex:none; background:currentColor; -webkit-mask:var(--m) center / contain no-repeat; mask:var(--m) center / contain no-repeat;}
+#topbar #brand.logo{opacity:.9; color:var(--bar-text, var(--text)); gap:9px;}
+#brand.logo .brandimg{display:block;}
+#brand.logo #brandmark, #brand.logo #wordmark{display:none;}
+#brandCat{--m:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAE4AAABKCAYAAAAVO2ILAAABKElEQVR42u3czW4CIRQGUCAT0/d/1yZd2Nyu20VVBhx+zrc0kQzHC3cYjTntkTj5/vz3hZKkKuAqc5wo56zirtk3LFVw8vTqKg0GDBUn4MAtDhfg6vO5U2fNjasmzzDpFnO0xw3SHALcOnjRC67H3X+sjJbS78dKafXJtry+MhjANHtkTps/V3PkAgcOnIADBw4cOAEHDhw4cALujWn99eDoc/wvL83/6HQhMSlw9Fqqz35699VXqj2uQXPIncbVVV/IF7i6fICryx1cXW7gVFyzG+BH+R6sq0bq8IPHMlEVn8VretrJCxyVnBw0B3ACDtz1jQGcigMHboezqtOCigMHDpyAAwcO3F4n/YsSg8wpasY91E5d8Viq9jhwU+zZBdp8cFP/q+sPm1onf4Lr+MYAAAAASUVORK5CYII="); width:22px; height:21px;}
+#brandWord{--m:url("data:image/png;base64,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"); width:148px; height:18px;}
+#topbar.squeezed #brandWord{display:none !important;}
 </style>
 </head>
 <body>
@@ -4615,6 +4624,8 @@ body.note-full-open #textBar{visibility:hidden !important;}
       <path class="snout" d="M11 16h2"/>
     </svg>
     <div id="wordmark">CORKBORK</div>
+    <!-- b214: the user's own logo, as two shapes filled with the theme's text color (icons/logo/) -->
+    <span id="brandCat" class="brandimg" aria-hidden="true"></span><span id="brandWord" class="brandimg" role="img" aria-label="CORKBORK"></span>
   </div>
   <div id="buildStamp" title="Build number — tell this to the AI when reporting bugs"></div>
   <button id="saveWarn" title="Autosave failed. Download a copy.">
@@ -5977,7 +5988,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b214";
+window.BUILD = "b215";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -23707,6 +23718,7 @@ function applyUiPrefs(){
   applyTheme();
   const wm = s.wordmark || DEFAULT_WORDMARK;
   $("#wordmark").textContent = wm; document.title = wm;
+  $("#brand").classList.toggle("logo", wm === "CORKBORK");
   let appV = ""; try { appV = window.CorkborkAndroid?.version?.() || ""; } catch (_) {}
   $("#buildStamp").textContent = (window.BUILD || "") + (appV ? " \u00b7 app " + appV : "");
 }
@@ -37306,6 +37318,9 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b215", [
+    "New CORKBORK logo in the top bar. It follows the theme's text color.",
+  ]],
   ["b214", [
     "Tools and top-bar icons: no box behind them, at rest or on hover.",
     "Note, Document and Heading tools: new pixel icons that follow the theme's colors.",
@@ -37345,12 +37360,6 @@ const PATCH_NOTES = [
   ]],
   ["b206", [
     "Columns squish into thumbnail strips when dragged short.",
-  ]],
-  ["b205", [
-    "Albums open full screen: double-click, or right-click \u203a View full screen.",
-    "Full-screen albums: arrows, keys and swipes move through pictures, boards and links.",
-    "Albums hold links, shown with their thumbnails. YouTube links play in place.",
-    "Drag an album's bottom-right anchor to resize its grid.",
   ]]
 ];
 function renderPatchNotes(){
