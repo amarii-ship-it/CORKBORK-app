@@ -776,8 +776,14 @@ body.focus-mode #binFloat{display:none !important;}
 /* a list's own controls (colour, calendar, type) only show while you're on
    that list: hovering, selected or editing it. Otherwise just the list (U-032) */
 .list-head .list-color, .list-head .list-color.set, .list-head .list-cal, .list-head .list-cal.on, .list-head .list-mode{opacity:0; pointer-events:none; transition:opacity .12s;}
-.card.type-todo:hover .list-head > *, .card.type-todo.selected .list-head > *, .card.type-todo:focus-within .list-head > *,
-.tw-list:hover .list-head > *, .tw-list:focus-within .list-head > *{opacity:1; pointer-events:auto;}
+.card.type-todo:hover .list-tools > *, .card.type-todo.selected .list-tools > *, .card.type-todo:focus-within .list-tools > *,
+.tw-list:hover .list-tools > *, .tw-list:focus-within .list-tools > *{opacity:1; pointer-events:auto;}
+.list-head{position:relative;}
+.list-tools{position:absolute; right:4px; top:50%; transform:translateY(-50%); display:flex; align-items:center; gap:4px; padding-left:18px; pointer-events:none;
+  background:linear-gradient(to right, transparent, var(--surface) 16px);}
+.tw-card .list-tools{background:linear-gradient(to right, transparent, color-mix(in srgb, var(--text) 4%, var(--surface-hi)) 16px);}
+.card.type-todo:not(:hover):not(.selected):not(:focus-within) .list-tools, .tw-list:not(:hover):not(:focus-within) .list-tools{background:none;}
+@media (hover:none){ .list-tools > *{opacity:1 !important; pointer-events:auto !important;} }
 /* "+ Add an item" only while you're on the list (b212); always there on touch screens */
 @media (hover:hover){
   .card.type-todo .todo-add, .tw-list .todo-add{transition:opacity .12s ease;}
@@ -803,7 +809,7 @@ body.focus-mode #binFloat{display:none !important;}
 .todo-tools .rm, .todo-tools .due-btn{visibility:visible;}
 .todo-tools .todo-drag{opacity:.75;}
 @media (hover:none){ .todo-item{padding-right:58px;} .todo-tools{opacity:1; pointer-events:auto; background:none;} }
-.todo-item label{flex:1; min-width:0;}
+.todo-item label{flex:0 1 auto; min-width:0; margin-right:auto;}   /* b213: the space after the words drags the list */
 .todo-due{flex:none; margin-top:1px; padding:0 7px; border-radius:99px; font-size:11px; font-weight:800; line-height:18px; color:var(--text);
   background:color-mix(in srgb, var(--lcol, var(--edit)) 20%, transparent);}
 .todo-due.late{background:color-mix(in srgb, #E06363 22%, transparent); color:#C94848;}
@@ -2030,6 +2036,11 @@ body.focus-mode #focusExit{display:flex;}
   opacity:0; pointer-events:none;
 }
 .card.selected .rsz, .card.editing-note .rsz{opacity:1; pointer-events:auto;}
+/* b213: a list shows its corner on hover, bigger, and its right edge sizes the width */
+.card.type-todo .rsz{width:22px; height:22px;}
+.card.type-todo:hover .rsz{opacity:1; pointer-events:auto;}
+.card.type-todo .rsz-e{position:absolute; top:10px; bottom:22px; right:-5px; width:10px; cursor:ew-resize; z-index:2;}
+.card.is-pinned .rsz-e{display:none;}
 .card .rsz::after{
   content:""; position:absolute; right:3px; bottom:3px; width:7px; height:7px;
   border-right:2px solid var(--text-dim); border-bottom:2px solid var(--text-dim);
@@ -4543,6 +4554,27 @@ body.note-full-open #textBar{visibility:hidden !important;}
 .colchild{touch-action:none;}
 .colchild .cc-real{position:relative !important; left:auto !important; top:auto !important; width:100% !important; height:auto; transform:none !important; box-shadow:none; margin:0;}
 .colchild .cc-preview{background:transparent; box-shadow:none; border:none; margin:0; cursor:inherit; max-height:none;}
+
+/* ---- b213 chunkier: a little more size and room in the app's frame ----
+   One block, so it can be tuned in one place. */
+:root{--topbar-h:50px; --rail-w:62px;}
+.barbtn{font-size:13.5px;}
+#topbar .barSet .iconbtn, #topbar .barGroup .iconbtn{padding:6px 8px; border-radius:9px;}
+#topbar .barSet .iconbtn svg, .barGroup .iconbtn svg{width:23px; height:23px;}
+.tool{width:56px; height:44px; border-radius:10px; font-size:9px;}
+.tool svg, .tool:hover svg{width:27px; height:27px;}
+#rail{gap:3px;}
+#ctx button{padding:9px 12px; font-size:14px; gap:11px; border-radius:9px;}
+#ctx .ctx-ic, #ctx .ctx-ic svg{width:16px; height:16px;}
+.card.type-todo .card-title, .tw-card .card-title{font-size:16px; font-weight:700;}
+.todo-item{font-size:14.5px; padding:4px 0; gap:8px;}
+.todo-item input[type=checkbox]{width:16px; height:16px; margin-top:2px;}
+#todoWin{width:min(460px, calc(100vw - 16px)); font-size:14.5px; border-radius:14px;}
+#twHead{padding:12px 12px 12px 14px; gap:8px;}
+#twHead .tw-title{font-size:16px;}
+#twHideDone, #twNew, #twCal{font-size:12.5px; padding:6px 11px; border-radius:9px;}
+#twNew{font-weight:600;}
+.tw-list{border-radius:12px;}
 </style>
 </head>
 <body>
@@ -5921,7 +5953,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b212";
+window.BUILD = "b213";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -7899,6 +7931,7 @@ function buildCardEl(c){
      resizes. On a board card the handle rides the TILE instead. */
   const tileHost = c.type === "board" ? el.querySelector(".btile") : null;
   if (tileHost) tileHost.appendChild(rsz); else el.appendChild(rsz);
+  if (c.type === "todo"){ const re = document.createElement("div"); re.className = "rsz-e"; re.title = "Drag to change the width"; el.appendChild(re); }
   addCommentPin(c, el);
   return el;
 }
@@ -8890,7 +8923,8 @@ function buildTodo(c, el, where = "board"){
   const t = document.createElement("div"); t.className = "card-title"; t.textContent = c.title || "List";
   t.title = "Double-click to rename";
   /* the list's colour: its title here, its items on the calendar */
-  if (c.color){ t.style.color = c.color; el.style.setProperty("--lcol", c.color); }
+  /* b213: the list's color, mixed toward the text color so a pale pick stays readable */
+  if (c.color){ t.style.color = "color-mix(in oklab, " + c.color + " 72%, var(--text))"; el.style.setProperty("--lcol", c.color); }
   const cyc = document.createElement("button"); cyc.className = "list-mode";
   const def = LIST_MODES.find(m => m.id === mode) || LIST_MODES[0];
   cyc.textContent = def.glyph;
@@ -8906,16 +8940,18 @@ function buildTodo(c, el, where = "board"){
   const dot = document.createElement("button"); dot.className = "list-color" + (c.color ? " set" : "");
   dot.title = "List color (also its color on the calendar)"; stop(dot);
   dot.addEventListener("click", e => { e.stopPropagation(); openColorPicker({current:c.color || "", allowNone:true, onPick:v => { if (!isGradient(v)) setListColor(c.id, v); }}); });
-  head.append(t, dot);
+  /* b213: the buttons float over the title's end on hover, so the title gets the whole width */
+  const tools = document.createElement("span"); tools.className = "list-tools";
+  head.append(t, tools); tools.appendChild(dot);
   if (host !== c){ const lk = document.createElement("span"); lk.className = "todo-linkmark"; lk.textContent = "\u2197"; lk.title = "Shortcut to a list: changes here change the list everywhere"; head.insertBefore(lk, t); }
   if ((c.items || []).some(it => it.due)){
     const on = c.calOn !== false;
     const cal = document.createElement("button"); cal.className = "list-cal" + (on ? " on" : "");
     cal.textContent = "\u{1F4C5}"; cal.title = on ? "On the calendar \u2014 click to hide it there" : "Hidden from the calendar \u2014 click to show it"; stop(cal);
     cal.addEventListener("click", e => { e.stopPropagation(); setListOnCalendar(c.id, !on); });
-    head.appendChild(cal);
+    tools.appendChild(cal);
   }
-  head.appendChild(cyc);
+  tools.appendChild(cyc);
   el.appendChild(head);
   const list = document.createElement("div"); list.className = "todo-items mode-" + mode;
 
@@ -10898,7 +10934,7 @@ function ytVideoId(url){
 const BOARD_SIZES = [90, 120, 150, 190, 240, 300, 380];
 function defaultSize(type){
   return { note:{w:260,h:180}, image:{w:280,h:220}, link:{w:280,h:120},
-           todo:{w:260,h:220}, board:{w:150,h:150}, column:{w:340,h:140},
+           todo:{w:300,h:220}, board:{w:150,h:150}, column:{w:340,h:140},
            grid:{w:320,h:180}, heading:{w:360,h:56}, card:{w:290,h:132}, sheet:{w:420,h:520},
            block:{w:340,h:220}, file:{w:280,h:150}, folder:{w:150,h:150}, table:{w:420,h:260},
            widget:{w:200,h:178}, sketch:{w:420,h:300}, line:{w:208,h:28}, comment:{w:280,h:110},
@@ -16611,7 +16647,7 @@ function onCanvasPointerDown(e){
   if (pinch) return;
 
   if (cardEl){
-    if (e.target.classList.contains("rsz")) startResize(e, cardEl);
+    if (e.target.classList.contains("rsz") || e.target.classList.contains("rsz-e")) startResize(e, cardEl);
     else startCardDrag(e, cardEl);
     return;
   }
@@ -17967,6 +18003,8 @@ function startResize(e, cardEl){
   const noScale = !isEditingThis;
   if (isEditingThis) e.preventDefault();   /* stops the handle from stealing focus and ending the edit */
   const sx = e.clientX, sy = e.clientY, w0 = c.w;
+  /* b213: a list's right edge changes only its width */
+  const xOnly = !!e.target.classList?.contains("rsz-e");
   let h0 = c.h;
   const natRatio = c.naturalW && c.naturalH ? c.naturalW / c.naturalH : (w0 / h0);
   const isCol = c.type === "column" || c.type === "grid";
@@ -18031,6 +18069,7 @@ function startResize(e, cardEl){
       h = w; cardEl.style.setProperty("--bscale", w / 150);
     }
     else if (ev.shiftKey && c.type !== "image") h = w / natRatio;   /* Shift = constrain proportions */
+    if (xOnly) h = h0;
     if (c.type === "note" && !noScale){
       /* text grows with the card, the way Canva scales a text box */
       const f = clamp((c.fontScale || 1) * Math.sqrt((w * h) / (w0 * h0)), 0.6, 3.5);
@@ -26727,7 +26766,7 @@ async function renderBoardPicture(){
     if (el.type === "checkbox" || el.type === "radio"){ if (el.checked) c.setAttribute("checked", ""); else c.removeAttribute("checked"); }
     else if (el.tagName === "TEXTAREA") c.textContent = el.value; else c.setAttribute("value", el.value); });
   /* controls that only show while you point at something stay out of the picture */
-  for (const e of clone.querySelectorAll("iframe, video, audio, object, embed, .rsz, .note-expand, .link-info, .todo-tools, .todo-drag, .due-btn, .wd-edit, .list-head > button, .bk-edit, .bk-grip")) e.remove();
+  for (const e of clone.querySelectorAll("iframe, video, audio, object, embed, .rsz, .note-expand, .link-info, .todo-tools, .todo-drag, .due-btn, .wd-edit, .list-head .list-tools, .bk-edit, .bk-grip")) e.remove();
   for (const im of clone.querySelectorAll("img")){ if (!/^data:/i.test(im.getAttribute("src") || "")) im.remove(); }
   for (const e of clone.querySelectorAll(".selected")) e.classList.remove("selected");
   clone.removeAttribute("id");
@@ -37185,6 +37224,12 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b213", [
+    "Lists: drag from the space beside an item's text.",
+    "Lists: drag the right edge to change the width. The corner shows on hover.",
+    "Lists: titles get the full width; pale list colors stay readable. New lists start wider.",
+    "Slightly bigger top bar, tools, menus and To-dos.",
+  ]],
   ["b212", [
     "Calendar opens beside To-dos. The To-dos button hides both and brings back what was open.",
     "Calendar: week and day with hours, an agenda, and a side panel with a small month, your calendars and what's due.",
