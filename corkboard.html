@@ -2002,13 +2002,15 @@ body.focus-mode #focusExit{display:flex;}
 #welcomeBar button{padding:6px 12px; border-radius:6px; font-weight:600; font-size:12.5px; background:var(--surface); border:1px solid var(--border); color:var(--text);}
 #welcomeBar .wb-blue{background:#2F6FE4; border-color:#2F6FE4; color:#fff;}
 #welcomeBar #wbClose{padding:4px 8px; background:none; border:0; color:var(--text-dim); font-size:14px;}
-#tourLayer{position:fixed; inset:0; z-index:180; display:none;}
-#tourLayer.open{display:block;}
-#tourSpot{position:fixed; border-radius:9px; box-shadow:0 0 0 9999px rgba(0,0,0,.5), 0 0 0 3px #2F6FE4;
-  transition:all .25s ease; pointer-events:none;}
-#tourSpot.none{box-shadow:0 0 0 9999px rgba(0,0,0,.5);}
+#tourLayer{position:fixed; inset:0; z-index:180; display:none; pointer-events:none;}
+#tourLayer.open{display:block;} #tourLayer.aside{display:none;}
+#tourTip{pointer-events:auto;} #tourTip [hidden]{display:none;}
+#tourTip.done h3::before{content:"\2713"; color:var(--accent); margin-right:7px;}
+#tourSpot{position:fixed; border-radius:11px; box-shadow:0 0 0 3px var(--accent); animation:tourPulse 1.4s ease-in-out infinite;}
+@keyframes tourPulse{50%{box-shadow:0 0 0 7px color-mix(in srgb, var(--accent) 45%, transparent);}}
+@media (prefers-reduced-motion:reduce){ #tourSpot{animation:none;} }
 #tourTip{position:fixed; width:300px; max-width:calc(100vw - 32px); background:var(--surface-hi); color:var(--text);
-  border-radius:10px; padding:14px 16px 12px; box-shadow:0 12px 34px rgba(0,0,0,.45); font-size:13.5px; line-height:1.45;
+  border-radius:10px; padding:14px 16px 12px; box-shadow:0 10px 28px rgba(0,0,0,.35); font-size:13.5px; line-height:1.45;
   transition:left .25s ease, top .25s ease;}
 #tourTip h3{margin:2px 0 6px; font-size:15px;}
 #tourTip .tt-count{font-size:11px; color:var(--text-dim);}
@@ -4513,7 +4515,6 @@ input[type=radio]{accent-color:var(--accent);}
 #welcomeBar{border:none; border-radius:12px; box-shadow:0 2px 6px rgba(0,0,0,.08), 0 12px 32px rgba(0,0,0,.18);}
 #welcomeBar button{border:none; border-radius:9px; background:color-mix(in srgb, var(--text) 7%, transparent);}
 #welcomeBar .wb-blue{background:var(--accent); color:#fff;}
-#tourSpot{box-shadow:0 0 0 9999px rgba(0,0,0,.5), 0 0 0 3px var(--accent);}
 #tourTip{border-radius:14px;}
 #tourTip button{border:none; border-radius:9px; background:color-mix(in srgb, var(--text) 7%, transparent);}
 #tourTip button.primary{background:var(--accent); color:#fff;}
@@ -6136,18 +6137,18 @@ img.pic-waiting:not([src]){visibility:hidden;}
   <button id="wbClose" title="No thanks" aria-label="Dismiss">✕</button>
 </div>
 
-<!-- guided tour: dims the screen, rings one thing at a time -->
+<!-- hands-on tutorial: rings the thing to use and waits for it; nothing is blocked -->
 <div id="tourLayer" aria-live="polite">
   <div id="tourSpot"></div>
-  <div id="tourTip" role="dialog" aria-label="Tour">
+  <div id="tourTip" role="dialog" aria-label="Tutorial">
     <div class="tt-count" id="tourCount"></div>
     <h3 id="tourTitle"></h3>
     <div id="tourText"></div>
     <div class="tt-row">
-      <button id="tourSkip">Skip tour</button>
+      <button id="tourSkip">End tutorial</button>
       <span style="flex:1"></span>
-      <button id="tourBack">Back</button>
-      <button id="tourNext" class="primary">Next</button>
+      <button id="tourBack">Keep practice board</button>
+      <button id="tourNext">Skip step</button>
     </div>
   </div>
 </div>
@@ -6501,7 +6502,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b236";
+window.BUILD = "b237";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -19511,7 +19512,7 @@ const ESC_LAYERS = [
   {sel:"#bugOverlay", close:() => closeOverlay($("#bugOverlay")), when:a => $("#bugOverlay").contains(a) || !(a && (a.isContentEditable || a.tagName === "INPUT" || a.tagName === "TEXTAREA")) && !selection.size},
 ];
 function escapeTopLayer(e){
-  if ($("#askOverlay")?.classList.contains("open") || tourAt >= 0) return false;
+  if ($("#askOverlay")?.classList.contains("open")) return false;
   const a = document.activeElement;
   const typing = a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.isContentEditable);
   for (const layer of ESC_LAYERS){
@@ -30737,101 +30738,161 @@ $("#setupInstall").addEventListener("click", async () => {
 $("#setupPersonalize").addEventListener("click", () => { closeOverlay("#firstRunOverlay"); openPersonalization(); });
 $("#setupTour").addEventListener("click", () => { finishFirstRun(); startTour(); });
 
-/* ---- Guided tour ----
-   Dims the screen, rings one thing at a time and points a small card at it.
-   Steps whose target isn't on screen (a card page is open, the rail is
-   collapsed) are skipped rather than pointing at nothing. */
+/* ---- Hands-on tutorial (b237) ----
+   A few small things to do on a practice board. Each step moves on by itself
+   once it has been done; the app stays usable the whole time. The practice
+   board is private and goes to the Recycle Bin at the end unless kept.
+   What single tools do is left to the tips (b236). Started from First time
+   setup, the first-run bar or Settings > Help. */
+const TOUR = {bid:null, from:null, note:null, sub:null, base:null, timer:0, passing:0};
+const tourCards = () => (board(TOUR.bid)?.cardIds || []).map(card).filter(Boolean);
+const tourTile = () => board(TOUR.sub) && [...worldEl.querySelectorAll(".card.type-board")].find(el => card(el.dataset.id)?.boardId === TOUR.sub)?.querySelector(".btile");
+const tourOpenDrawer = () => !$("#drawer").classList.contains("collapsed");
 const TOUR_STEPS = [
-  {title:"Welcome to CORKBORK!", text:"Let's get started."},
-  {target:"#railTools", place:"right", title:"Tools",
-    text:"Click or drag a tool to add it to the canvas. Press <b>?</b> to see each tool's key."},
-  {target:'#railTools .tool[data-type="board"]', place:"right", title:"Boards inside boards",
-    text:"Creates an entirely new board/working canvas. Shortcut: <b>B</b>."},
-  {target:'#railTools .tool[data-type="block"]', place:"right", title:"Blocks",
-    text:"A titled panel with multiple functions. Right click to edit block type. Shortcut: <b>K</b>."},
-  {target:"#crumbs", place:"down", title:"Navigation",
-    text:"Used to navigate your boards. Click any part of the trail to go back up."},
-  {target:"#canvas", place:"center", title:"Move around",
-    text:"Scroll to move, <b>Ctrl</b>+scroll or pinch to zoom, <b>Z</b> to fit everything. Right-click any card for more options.",
-    touchText:"Drag with one finger to move, pinch to zoom. Press and hold a card for more options."},
-  {target:"#toolUpload", place:"right", title:"Upload",
-    text:"Upload files (any type: .jpg, .png, .gif, .webp, .pdf, .docx, .txt, .csv, .zip, .exe, or any other file)"},
-  {target:"#toolLibrary", place:"right", title:"Library",
-    text:"Upload files to access them from the cloud."},
-  {target:"#btnSearch", place:"down", title:"Search everything",
-    text:"Pretty self-explanatory. Finds any board, card or note. Shortcut: <b>Ctrl+K</b>."},
-  {target:"#cloudWrap", place:"down", title:"Google Drive cloud save",
-    text:"Shows your Google Drive backup status."},
-  {target:"#btnSettings", place:"down", title:"Bug reports",
-    text:"PLEASE PLEASE PLEASE if you encounter a bug (or have a suggestion), send them in Settings \u203a Help \u203a Bug list! Your suggestions help shape the future of CORKBORK."},
-  {title:"That's the basics", text:"An explanation of ALL tools can be found under <b>Settings → Toolbar</b>. Happy BORKing!"}
+  {target:() => $('#railTools .tool[data-type="note"]') || $("#railTools"), title:"Make a note",
+    text:"Drag <b>Note</b> onto the board and type something. Then click the board.",
+    touchText:"Drag <b>Note</b> onto the board and type something. Then tap the board.",
+    done(){ const n = !activeEditor && tourCards().find(c => c.type === "note" && String(c.text || "").trim()); if (n) TOUR.note = n.id; return !!n; }},
+  {target:() => $('#railTools .tool[data-type="board"]') || $("#railTools"), title:"Make a board",
+    text:"Boards go inside boards. Drag <b>Board</b> next to your note.",
+    done(){ const b = !activeEditor && tourCards().find(c => c.type === "board" && !c.shortcut); if (b) TOUR.sub = b.boardId; return !!b; }},
+  {target:tourTile, title:"Sort it", text:"Drag your note onto the new board.",
+    start(){ tourNeed("note"); tourNeed("board"); },
+    done(){ return !!board(TOUR.sub) && [...board(TOUR.sub).cardIds, ...board(TOUR.sub).unsortedIds].includes(TOUR.note); }},
+  {target:tourTile, title:"Open the board", text:"Double-click it.", touchText:"Double-tap it.",
+    start(){ tourNeed("board"); },
+    done(){ return currentBoardId === TOUR.sub; }},
+  {target:() => tourOpenDrawer() ? $("#drawer") : $("#drawerFab"), title:"Place the note", at:() => TOUR.sub,
+    text:"It landed in <b>Unsorted</b>. Open it and drag the note onto the board.",
+    start(){ tourNeed("inside"); },
+    done(){ return !!board(TOUR.sub)?.cardIds.includes(TOUR.note); }},
+  {target:() => $("#crumbs"), title:"Go back up", text:"Click <b>Practice board</b> at the top.", at:() => TOUR.sub, touchText:"Tap <b>Practice board</b> at the top.",
+    done(){ return currentBoardId === TOUR.bid; }},
+  {title:"Move around", text:"Scroll to move. <b>Ctrl</b>+scroll to zoom.", touchText:"Drag with one finger to move. Pinch to zoom.",
+    start(){ TOUR.base = {panX, panY, zoom}; },
+    done(){ const b = TOUR.base; return !!b && (Math.hypot(panX - b.panX, panY - b.panY) > 120 || Math.abs(zoom / b.zoom - 1) > .15); }},
+  {end:true, title:"That's the basics", text:"Hover over a tool to see what it does. An explanation of ALL tools can be found under <b>Settings \u2192 Toolbar</b>. Happy BORKing!",
+    touchText:"An explanation of ALL tools can be found under <b>Settings \u2192 Toolbar</b>. Happy BORKing!"}
 ];
 let tourAt = -1;
-function tourVisible(sel){
-  const el = sel && document.querySelector(sel); if (!el) return null;
+const tourTouch = () => matchMedia("(hover:none) and (pointer:coarse)").matches;
+/* a step that was skipped leaves something out; the next ones still need it */
+function tourNeed(what){
+  const p = board(TOUR.bid); if (!p) return;
+  const at = viewCenterWorld();
+  if (what === "note" && !card(TOUR.note)){
+    const n = card(addCard("note", at.x - 110, at.y - 210, {text:"Drag me"}, false)?.id); if (n) TOUR.note = n.id;
+  }
+  if ((what === "board" || what === "inside") && !board(TOUR.sub)){
+    const made = importedBoardRecord("New board", TOUR.bid, at.x - 75, at.y - 20, false); TOUR.sub = made.boardId;
+  }
+  if (what === "inside" && !card(TOUR.note)){
+    const id = uid("c"); state.cards[id] = {id, type:"note", text:"Drag me", x:0, y:0, w:240, h:120, z:1, createdAt:now(), updatedAt:now()}; TOUR.note = id; board(TOUR.sub).unsortedIds.push(id);
+  } else if (what === "inside" && !(board(TOUR.sub).cardIds.includes(TOUR.note) || board(TOUR.sub).unsortedIds.includes(TOUR.note))){
+    detachEverywhere([TOUR.note]); board(TOUR.sub).unsortedIds.push(TOUR.note);
+  }
+  markDirty(); renderAll();
+}
+function startTour(){
+  if (tourAt >= 0) endTour();
+  closeCloudMenu?.(); openLibrary?.(false); hideWelcomeBar?.(); if (typeof tipHide === "function") tipHide();
+  for (const ov of document.querySelectorAll(".overlay.open")) closeOverlay(ov);
+  if (noteFullId) closeNoteFull();
+  setSelection([]);
+  const root = board(state.rootBoardId);
+  const low = root.cardIds.map(card).filter(Boolean).reduce((m, c) => Math.max(m, c.y + c.h), 0);
+  const made = importedBoardRecord("Practice board", state.rootBoardId, 60, low ? low + 60 : 60, false);
+  state.boards[made.boardId].private = true;
+  Object.assign(TOUR, {bid:made.boardId, from:board(currentBoardId) ? currentBoardId : state.rootBoardId, note:null, sub:null, base:null, passing:0});
+  markDirty(); openBoard(TOUR.bid);
+  $("#tourLayer").classList.add("open"); clearInterval(TOUR.timer); TOUR.timer = setInterval(tourTick, 200);
+  tourAt = 0; tourStep();
+}
+function endTour(keep = false){
+  if (tourAt < 0) return;
+  tourAt = -1; clearInterval(TOUR.timer); $("#tourLayer").classList.remove("open");
+  const tile = Object.values(state.cards).find(c => c?.type === "board" && !c.shortcut && c.boardId === TOUR.bid), bid = TOUR.bid; TOUR.bid = null;
+  if (!tile || !board(bid) || keep) return;
+  let inside = false; for (let b = cur(), n = 0; b && n < 200; b = board(b.parentId), n++) if (b.id === bid) inside = true;
+  if (inside) openBoard(board(TOUR.from) && TOUR.from !== bid ? TOUR.from : state.rootBoardId);
+  moveToTrash([tile.id]); renderAll();
+}
+function tourGo(d){
+  if (tourAt < 0) return;
+  const i = tourAt + d; if (i >= TOUR_STEPS.length){ endTour(); return; }
+  tourAt = Math.max(0, i); TOUR.passing = 0; tourStep();
+}
+/* the board this step happens on; the open-the-board step can be on either */
+function tourLost(){
+  const step = TOUR_STEPS[tourAt]; if (step.end) return null;
+  const want = step.at && board(step.at()) ? step.at() : TOUR.bid;
+  return currentBoardId === want ? null : want;
+}
+function tourStep(){
+  const step = TOUR_STEPS[tourAt];
+  if (step.at && !board(TOUR.sub)) tourNeed("inside");
+  const lost = tourLost(); if (lost) openBoard(lost);   /* the step before was skipped */
+  step.start?.();
+  renderTour();
+}
+function tourTick(){
+  if (tourAt < 0) return;
+  if (!board(TOUR.bid)){ endTour(true); return; }   /* deleted or undone */
+  const step = TOUR_STEPS[tourAt];
+  if (!step.end && !TOUR.passing && step.done()){
+    TOUR.passing = 1; const at = tourAt;
+    setTimeout(() => { if (tourAt === at && TOUR.passing) tourGo(1); }, 650);
+  }
+  renderTour();
+}
+function tourRect(el){
+  if (!el) return null;
   const r = el.getBoundingClientRect();
   return r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth ? r : null;
 }
-function startTour(){
-  closeCloudMenu?.(); openLibrary?.(false);
-  for (const ov of document.querySelectorAll(".overlay.open")) closeOverlay(ov);
-  tourAt = 0; $("#tourLayer").classList.add("open"); renderTour();
-}
-function endTour(){ tourAt = -1; $("#tourLayer").classList.remove("open"); }
-function tourGo(d){
-  let i = tourAt + d;
-  while (i > 0 && i < TOUR_STEPS.length && TOUR_STEPS[i].target && !tourVisible(TOUR_STEPS[i].target)) i += d;
-  if (i >= TOUR_STEPS.length){ endTour(); return; }
-  tourAt = Math.max(0, i); renderTour();
-}
 function renderTour(){
   if (tourAt < 0) return;
-  const step = TOUR_STEPS[tourAt], tip = $("#tourTip"), spot = $("#tourSpot");
-  /* b225: count only the steps this screen can show, so it never skips a number */
-  const shown = TOUR_STEPS.map((st, i) => i === 0 || !st.target || i === tourAt || !!tourVisible(st.target));
-  $("#tourCount").textContent = shown.slice(0, tourAt + 1).filter(Boolean).length + " of " + shown.filter(Boolean).length;
-  $("#tourTitle").textContent = step.title;
-  $("#tourText").innerHTML = (step.touchText && matchMedia("(hover:none) and (pointer:coarse)").matches) ? step.touchText : step.text;   /* b225: touch screens get touch words */
-  $("#tourBack").style.visibility = tourAt ? "" : "hidden";
-  $("#tourNext").textContent = !shown.slice(tourAt + 1).some(Boolean) ? "Thanks!" : "Next";
-  /* the interface is scaled with body zoom: measure in screen pixels,
-     position in the zoomed page's own units */
-  const z = uiz() || 1, raw = tourVisible(step.target);
+  const step = TOUR_STEPS[tourAt], tip = $("#tourTip"), spot = $("#tourSpot"), layer = $("#tourLayer");
+  layer.classList.toggle("aside", !!document.querySelector(".overlay.open, #askOverlay.open") || FULL_SCREEN_VIEWS.some(s => $(s)?.classList.contains("open")));
+  const lost = TOUR.passing ? null : tourLost(), passing = !!TOUR.passing;
+  const set = (el, key, v) => { if (el.dataset.now !== v){ el.dataset.now = v; el[key] = v; } };
+  set($("#tourCount"), "textContent", tourAt + 1 + " of " + TOUR_STEPS.length);
+  set($("#tourTitle"), "textContent", lost ? "Practice board" : step.title);
+  set($("#tourText"), "innerHTML", lost ? "The tutorial goes on over there." : tourTouch() && step.touchText || step.text);
+  tip.classList.toggle("done", passing);
+  $("#tourSkip").hidden = !!step.end; $("#tourSkip").textContent = "End tutorial";
+  $("#tourBack").hidden = !step.end; $("#tourBack").textContent = "Keep practice board";
+  $("#tourNext").textContent = step.end ? "Finish" : lost ? "Go there" : "Skip step"; $("#tourNext").classList.toggle("primary", !!step.end || !!lost);
+  /* the interface is scaled with body zoom: measure in screen pixels, position in the zoomed page's own units */
+  const z = uiz() || 1, raw = lost || passing ? null : tourRect(step.target?.()), W = innerWidth / z, H = innerHeight / z;
   const r = raw && {left:raw.left / z, top:raw.top / z, right:raw.right / z, bottom:raw.bottom / z, width:raw.width / z, height:raw.height / z};
-  const innerWidth = window.innerWidth / z, innerHeight = window.innerHeight / z;
-  const tw = Math.min(300, innerWidth - 32), th = tip.offsetHeight || 150, pad = 6, gap = 14;
-  let x, y, arrow = "";
-  if (!r || step.place === "center"){
-    spot.classList.toggle("none", !r);
-    if (r) Object.assign(spot.style, {left:r.left + pad * 3 + "px", top:r.top + pad * 3 + "px", width:r.width - pad * 6 + "px", height:r.height - pad * 6 + "px"});
-    else Object.assign(spot.style, {left:innerWidth / 2 + "px", top:innerHeight / 2 + "px", width:"0px", height:"0px"});
-    x = (innerWidth - tw) / 2; y = (innerHeight - th) / 2;
-  } else {
-    spot.classList.remove("none");
-    Object.assign(spot.style, {left:r.left - pad + "px", top:r.top - pad + "px", width:r.width + pad * 2 + "px", height:r.height + pad * 2 + "px"});
-    if (step.place === "right"){ x = r.right + pad + gap; y = r.top + Math.min(r.height, 120) / 2 - 30; arrow = "left"; }
-    else if (step.place === "down"){ x = r.left + r.width / 2 - tw / 2; y = r.bottom + pad + gap; arrow = "up"; }
-    else if (step.place === "left"){ x = r.left - pad - gap - tw; y = r.top; arrow = "right"; }
-    else { x = r.left + r.width / 2 - tw / 2; y = r.top - pad - gap - th; arrow = "down"; }
-    x = Math.max(16, Math.min(x, innerWidth - tw - 16)); y = Math.max(16, Math.min(y, innerHeight - th - 16));
-    tip.style.setProperty("--ax", Math.max(14, Math.min(tw - 28, r.left + r.width / 2 - x - 7)) + "px");
-    tip.style.setProperty("--ay", Math.max(14, Math.min(th - 28, r.top + Math.min(r.height, 120) / 2 - y - 7)) + "px");
+  const tw = Math.min(290, W - 24), th = tip.offsetHeight || 130, gap = 16;
+  spot.style.display = r ? "" : "none";
+  if (r) Object.assign(spot.style, {left:r.left - 5 + "px", top:r.top - 5 + "px", width:r.width + 10 + "px", height:r.height + 10 + "px"});
+  let x = (W - tw) / 2, y = 64, arrow = "";
+  if (r){
+    const mid = r.top + Math.min(r.height, 120) / 2;
+    if (r.right + gap + tw < W - 8){ x = r.right + gap; y = mid - 40; arrow = "left"; }
+    else if (r.left - gap - tw > 8){ x = r.left - gap - tw; y = mid - 40; arrow = "right"; }
+    else if (r.bottom + gap + th < H - 8){ x = r.left + r.width / 2 - tw / 2; y = r.bottom + gap; arrow = "up"; }
+    else { x = r.left + r.width / 2 - tw / 2; y = r.top - gap - th; arrow = "down"; }
+    /* the trail is a wide strip: point up at it from below */
+    if (r.width > r.height * 2.5 && r.bottom < H / 3){ x = r.left; y = r.bottom + gap; arrow = "up"; }
+    x = clamp(x, 12, Math.max(12, W - tw - 12)); y = clamp(y, 12, Math.max(12, H - th - 12));
+    tip.style.setProperty("--ax", clamp(r.left + Math.min(r.width, 160) / 2 - x - 7, 14, tw - 28) + "px");
+    tip.style.setProperty("--ay", clamp(mid - y - 7, 14, th - 28) + "px");
   }
+  if (step.end) y = Math.max(64, (H - th) / 2);
   tip.dataset.arrow = arrow;
   Object.assign(tip.style, {left:x + "px", top:y + "px", width:tw + "px"});
 }
-$("#tourNext").addEventListener("click", () => tourGo(1));
-$("#tourBack").addEventListener("click", () => tourGo(-1));
-$("#tourSkip").addEventListener("click", endTour);
+$("#tourNext").addEventListener("click", () => {
+  const lost = TOUR.passing ? null : tourLost();
+  if (TOUR_STEPS[tourAt]?.end) endTour(); else if (lost) openBoard(lost); else tourGo(1);
+});
+$("#tourBack").addEventListener("click", () => endTour(true));
+$("#tourSkip").addEventListener("click", () => endTour());
 addEventListener("resize", renderTour);
-document.addEventListener("keydown", e => {
-  if (tourAt < 0) return;
-  if (e.key === "Escape") endTour();
-  else if (e.key === "ArrowRight" || e.key === "Enter") tourGo(1);
-  else if (e.key === "ArrowLeft") tourGo(-1);
-  else return;
-  e.preventDefault(); e.stopImmediatePropagation();
-}, true);
 
 function fillSettings(){
   $("#imgQuality").value = String(state.settings?.imageMax ?? 0);
@@ -30867,6 +30928,8 @@ $("#settingsX").addEventListener("click", () => closeOverlay($("#settingsOverlay
 const TIP_KEY = "cb_tips";
 const TIP_BAR = {crumbs:["Navigation", "Shows where you are. Click any part of the trail to go back up."],
   btnPan:["Move tool", "Drag anywhere to move around the board."],
+  cloudWrap:["Google Drive cloud save", "Shows your Google Drive backup status."],
+  btnSettings:["Settings", "If you encounter a bug or have a suggestion, send it in Settings \u203a Help \u203a Bug list."],
   btnSearch:["Search", "Finds any board, card or note.", "Ctrl+K"],
   btnLabels:["Tags", "Sort cards from every board with tags."],
   btnPcf:["Computer files", "Folders on this computer, as files or as boards."],
@@ -40086,6 +40149,10 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b237", [
+    "New tutorial: a few things to do on a practice board. Each step moves on once you've done it.",
+    "Tips for the Google Drive status and Settings.",
+  ]],
   ["b236", [
     "Tips: hover over a tool you haven't used to see what it does. Off switch in Settings \u203a Help.",
     "Boards with many cards open, move and zoom faster.",
@@ -40121,14 +40188,6 @@ const PATCH_NOTES = [
   ["b230", [
     "Photos: show or hide pictures by tag. Reference tags start hidden.",
     "Done page: the pictures section is gone (they're all in Photos).",
-  ]],
-  ["b229", [
-    "Sync: a new device shows your boards first; pictures fill in after, this board first.",
-    "Sync: a missing or stuck picture no longer stops syncing.",
-    "Sync: a progress panel on first sync, and problems in plain words with Sign in or Try again.",
-  ]],
-  ["b228", [
-    "iPad: double-tapping a board opens it again.",
   ]],
 ];
 function renderPatchNotes(){
