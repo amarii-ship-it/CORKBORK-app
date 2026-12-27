@@ -4968,6 +4968,10 @@ img.pic-waiting:not([src]){visibility:hidden;}
 .ph-tg i{border-radius:6px; width:32px; box-shadow:inset 0 -2px 0 color-mix(in srgb, var(--text) 10%, transparent);}
 .ph-tg i::after{border-radius:4px; box-shadow:0 2px 0 rgba(0,0,0,.18);}
 .ph-tg input:checked + i::after{transform:translateX(14px);}
+/* b231: Photos › Tags: each switch in its tag's color; a smaller type marks the group */
+#phTagWrap .ph-tg input:checked + i{background:var(--tagc, var(--accent));}
+#phTagWrap .ph-tg{font-size:11.5px; padding-top:4px; padding-bottom:4px;}
+#phTagHead{font-size:11.5px;}
 </style>
 </head>
 <body>
@@ -6358,7 +6362,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b230";
+window.BUILD = "b231";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -10582,6 +10586,8 @@ const PALETTES = [
    Take the first eight Jewel colours so this row cannot drift back to muted
    tones or grow past one compact line when the full Jewel library expands. */
 const ACCENTS = PALETTES.find(p => p.name === "Jewel").colors.slice(0, 8);
+/* b231: new tags: the Vivid palette and the bright half of Jewel */
+const TAG_VIVID = [...PALETTES.find(p => p.name === "Vivid").colors, ...PALETTES.find(p => p.name === "Jewel").colors.slice(8)].map(c => c.toUpperCase());
 /* ---------------- D&D sheet: rules helpers -------------------------------
    Everything derived is worked out here, never stored, so it can't drift:
    proficiency from level, scores with race/other bonuses, skill and save
@@ -15007,11 +15013,10 @@ function tagCount(lid){ return labelUseCount(lid); }
 function addLabel(name){
   const hit = findTagByName(name); if (hit) return hit.id;
   const id = uid("l");
-  let h = 0; for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
-  /* b199: a new tag takes a color already on this board that no tag uses yet */
-  const used = new Set(Object.values(state.labels || {}).map(l => String(l.color || "").toLowerCase()));
-  const pick = (typeof boardColors === "function" ? boardColors() : []).find(c => !used.has(c.toLowerCase()));
-  state.labels[id] = { id, name, color: pick || ACCENTS[h % ACCENTS.length] };
+  /* b231: a new tag gets a random vivid color, one no tag uses yet while any are left */
+  const used = new Set(Object.values(state.labels || {}).map(l => String(l.color || "").toUpperCase()));
+  const free = TAG_VIVID.filter(c => !used.has(c)), from = free.length ? free : TAG_VIVID;
+  state.labels[id] = { id, name, color: from[Math.floor(Math.random() * from.length)] };
   markDirty();
   return id;
 }
@@ -22350,13 +22355,15 @@ function phRenderTagSwitches(items){
   const ids = [...new Set(items.flatMap(it => it.tags))].filter(t => state.labels?.[t])
     .sort((a, b) => tagPath(state.labels[a]).localeCompare(tagPath(state.labels[b])));
   $("#phTagHead").hidden = wrap.hidden = !ids.length;
-  const key = ids.map(t => t + ":" + phTagOn(t) + ":" + state.labels[t].name).join("|");
+  const key = ids.map(t => t + ":" + phTagOn(t) + ":" + state.labels[t].name + ":" + (state.labels[t].color || "")).join("|");
   if (wrap.dataset.key === key) return;
   wrap.dataset.key = key; wrap.innerHTML = "";
   for (const t of ids){
     const lab = document.createElement("label"); lab.className = "ph-tg";
     const name = document.createElement("span"); name.textContent = tagPath(state.labels[t]);
     const inp = document.createElement("input"); inp.type = "checkbox"; inp.checked = phTagOn(t); inp.dataset.tag = t;
+    /* b231: the switch wears the tag's own color (no color: the accent) */
+    lab.style.setProperty("--tagc", safeCssColor(state.labels[t].color) || "var(--accent)");
     inp.addEventListener("change", () => phSetTag(t, inp.checked));
     lab.append(name, inp, document.createElement("i")); wrap.appendChild(lab);
   }
@@ -38935,6 +38942,10 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b231", [
+    "Photos: each tag's switch is in that tag's color; the Tags list is smaller.",
+    "New tags get a random vivid color.",
+  ]],
   ["b230", [
     "Photos: show or hide pictures by tag. Reference tags start hidden.",
     "Done page: the pictures section is gone (they're all in Photos).",
