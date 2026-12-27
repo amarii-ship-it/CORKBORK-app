@@ -3058,6 +3058,20 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
 #phTagPop .ctx-check{margin-left:auto; color:var(--text-dim); font-size:12px;}
 #phTagPop.open{display:flex;}
 #albumGallery.from-photos #agGrid, #albumGallery.from-photos #agBack{display:none !important;}
+.card.culled{display:none !important;}
+/* b236: tips on first hover */
+#tipBubble{position:fixed; z-index:178; display:none; width:250px; padding:11px 13px 10px; border-radius:10px; background:var(--surface-hi); color:var(--text); box-shadow:0 10px 28px rgba(0,0,0,.35); font-size:13px; line-height:1.45;}
+#tipBubble.open{display:block;}
+#tipBubble b{display:block; font-size:14.5px; margin:0 26px 3px 0;}
+#tipBubble kbd{font-size:11px; font-weight:600; margin-left:6px; padding:1px 6px; border-radius:5px; background:color-mix(in srgb, var(--text) 9%, transparent);}
+#tipX{position:absolute; top:6px; right:6px; width:26px; height:26px; border-radius:7px; font-size:16px; line-height:1; color:var(--text-dim);}
+#tipX:hover{background:color-mix(in srgb, var(--text) 8%, transparent); color:var(--text);}
+#tipOff{margin-top:8px; padding:0; font-size:12px; color:var(--text-dim); text-decoration:underline; text-underline-offset:2px;}
+#tipOff:hover{color:var(--text);}
+#tipBubble::before{content:""; position:absolute; width:12px; height:12px; background:inherit; transform:rotate(45deg);}
+#tipBubble[data-arrow="left"]::before{left:-6px; top:var(--at,18px);}
+#tipBubble[data-arrow="up"]::before{top:-6px; left:var(--at,18px);}
+#tipBubble[data-arrow="down"]::before{bottom:-6px; left:var(--at,18px);}
 /* b235: folders on this computer */
 .pcf-row{display:flex; align-items:center; border-radius:9px;}
 .pcf-row:hover{background:color-mix(in srgb, var(--text) 7%, transparent);}
@@ -5848,6 +5862,7 @@ img.pic-waiting:not([src]){visibility:hidden;}
   </div>
 </div>
 <div id="pcfWhere" role="tooltip"></div>
+<div id="tipBubble" role="note"><button id="tipX" type="button" title="Dismiss">&times;</button><b id="tipName"></b><div id="tipText"></div><button id="tipOff" type="button">Turn off tips</button></div>
 <div id="lightbox">
   <button id="lbClose" title="Close (Esc)">✕</button>
   <div id="lbStage">
@@ -6250,21 +6265,28 @@ img.pic-waiting:not([src]){visibility:hidden;}
         <div class="btnrow"><button id="setEditRail">Edit toolbar in place…</button></div>
         <details id="toolListFold" class="synchelp"><summary>What each tool does</summary>
         <div class="tool-list">
-          <div class="tool-row"><b>Note</b><kbd>N</kbd><span>A sticky note for writing.</span></div>
-          <div class="tool-row"><b>Arrow</b><kbd>—</kbd><span>Connects two cards.</span></div>
-          <div class="tool-row"><b>Board</b><kbd>B</kbd><span>Creates an entirely new board/working canvas.</span></div>
-          <div class="tool-row"><b>List</b><kbd>T</kbd><span>A checklist, bulleted or numbered list.</span></div>
-          <div class="tool-row"><b>Block</b><kbd>K</kbd><span>A titled panel with multiple functions. Right click to edit block type. There are a lot...</span></div>
-          <div class="tool-row"><b>Column</b><kbd>C</kbd><span>Organize cards into a collapsible stack</span></div>
-          <div class="tool-row"><b>Album</b><kbd>G</kbd><span>Create album for boards, images or links. Double click for full screen. Drag the bottom-right anchor to resize the grid.</span></div>
-          <div class="tool-row"><b>Link</b><kbd>L</kbd><span>You know what a link is, yeah?</span></div>
-          <div class="tool-row"><b>Heading</b><kbd>H</kbd><span>BIG TEXT</span></div>
-          <div class="tool-row"><b>Image</b><kbd>I</kbd><span></span></div>
-          <div class="tool-row"><b>Upload</b><kbd>U</kbd><span>Upload files (any type: .jpg, .png, .gif, .webp, .pdf, .docx, .txt, .csv, .zip, .exe, or any other file)</span></div>
-          <div class="tool-row"><b>Library</b><kbd>—</kbd><span>Upload files to access them from the cloud.</span></div>
-          <div class="tool-row"><b>Table</b><kbd>E</kbd><span>Excel/Sheets-style spreadsheet</span></div>
-          <div class="tool-row"><b>Card</b><kbd>D</kbd><span>A character, item or place. Used for worldbuilding mostly</span></div>
-          <div class="tool-row"><b>D&amp;D sheet</b><kbd>R</kbd><span>A fillable D&amp;D 5e character sheet.</span></div>
+          <div class="tool-row" data-t="note"><b>Note</b><kbd>N</kbd><span>A sticky note for writing.</span></div>
+          <div class="tool-row" data-t="arrow"><b>Arrow</b><kbd>—</kbd><span>Connects two cards.</span></div>
+          <div class="tool-row" data-t="board"><b>Board</b><kbd>B</kbd><span>Creates an entirely new board/working canvas.</span></div>
+          <div class="tool-row" data-t="todo"><b>List</b><kbd>T</kbd><span>A checklist, bulleted or numbered list.</span></div>
+          <div class="tool-row" data-t="block"><b>Block</b><kbd>K</kbd><span>A titled panel with multiple functions. Right click to edit block type. There are a lot...</span></div>
+          <div class="tool-row" data-t="column"><b>Column</b><kbd>C</kbd><span>Organize cards into a collapsible stack</span></div>
+          <div class="tool-row" data-t="grid"><b>Album</b><kbd>G</kbd><span>Create album for boards, images or links. Double click for full screen. Drag the bottom-right anchor to resize the grid.</span></div>
+          <div class="tool-row" data-t="link"><b>Link</b><kbd>L</kbd><span>You know what a link is, yeah?</span></div>
+          <div class="tool-row" data-t="heading"><b>Heading</b><kbd>H</kbd><span>BIG TEXT</span></div>
+          <div class="tool-row" data-t="image"><b>Image</b><kbd>I</kbd><span></span></div>
+          <div class="tool-row" data-t="upload"><b>Upload</b><kbd>U</kbd><span>Upload files (any type: .jpg, .png, .gif, .webp, .pdf, .docx, .txt, .csv, .zip, .exe, or any other file)</span></div>
+          <div class="tool-row" data-t="library"><b>Library</b><kbd>—</kbd><span>Upload files to access them from the cloud.</span></div>
+          <div class="tool-row" data-t="table"><b>Table</b><kbd>E</kbd><span>Excel/Sheets-style spreadsheet</span></div>
+          <div class="tool-row" data-t="card"><b>Card</b><kbd>D</kbd><span>A character, item or place. Used for worldbuilding mostly</span></div>
+          <div class="tool-row" data-t="sheet"><b>D&amp;D sheet</b><kbd>R</kbd><span>A fillable D&amp;D 5e character sheet.</span></div>
+          <div class="tool-row" data-t="draw"><b>Draw</b><kbd>P</kbd><span>Draw on the board or on a picture.</span></div>
+          <div class="tool-row" data-t="line"><b>Line</b><kbd>—</kbd><span>A line or arrow you can put anywhere.</span></div>
+          <div class="tool-row" data-t="widget"><b>Widgets</b><kbd>—</kbd><span>Clock, calendar, countdown, mood and more.</span></div>
+          <div class="tool-row" data-t="doc"><b>Document</b><kbd>—</kbd><span>A full page for longer writing.</span></div>
+          <div class="tool-row" data-t="sketch"><b>Sketch</b><kbd>—</kbd><span>A blank page to draw on.</span></div>
+          <div class="tool-row" data-t="palette"><b>Palette</b><kbd>—</kbd><span>A row of color swatches.</span></div>
+          <div class="tool-row" data-t="comment"><b>Comment</b><kbd>—</kbd><span>A comment on the board.</span></div>
         </div>
         <div class="meta"><b>Everywhere:</b> <kbd>Ctrl+K</kbd> search · <kbd>Ctrl+Z</kbd> undo · <kbd>Delete</kbd> remove ·
           <kbd>Z</kbd> fit everything · <kbd>S</kbd> snap to grid · <kbd>F</kbd> focus mode · <kbd>?</kbd> all shortcuts.
@@ -6295,6 +6317,7 @@ img.pic-waiting:not([src]){visibility:hidden;}
           <button class="tutorial-card" id="tutorialKeys"><b>Keyboard shortcuts</b><span>Press ?</span></button>
           <button class="tutorial-card" id="bugOpen"><b>Bug list</b><span>Note anything broken. It stays open after you close Settings.</span></button>
         </div>
+        <div class="set-card" id="tipsCard"><label class="set-row"><div class="set-t"><b>Tips when you hover over a tool</b><span>Each one goes away once you use the tool.</span></div><input type="checkbox" id="tipsToggle"></label></div>
       </div>
 
       <div class="setsec" data-sec="canvas" style="display:none;">
@@ -6478,7 +6501,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b235";
+window.BUILD = "b236";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -7735,8 +7758,40 @@ function applyViewport(persist=true){
   $("#zoomPct").textContent = pct + "%";
   $("#zSlider").value = pct;
   updateScrollbars();
+  cullCards();
   if (persist && cur()){ cur().viewport = { panX, panY, zoom }; markViewDirty(); }
 }
+/* b236: on a crowded board, cards well outside the screen aren't laid out or
+   painted (.culled). Their place and size come from the card records, so
+   connectors and zoom to fit still see them. Selected cards, cards you hold or
+   type in, lines, and cards that play something always stay drawn.
+   (content-visibility:hidden was slower to open: 633 ms for 3,000 notes
+   against 416 ms, and 567 ms with nothing hidden.) */
+const CULL_FROM = 150;
+var cullOff = false, cullOn = false, cullFitT = 0;   /* var: the first render may come before this line */
+function cullCards(){
+  if (cullOff || cardElCache.size < CULL_FROM){ if (cullOn) uncullAll(); cullOn = false; return; }
+  cullOn = true;
+  const z = zoom * Math.min(1, uiz()), m = 500 / z;
+  const x0 = -panX / zoom - m, y0 = -panY / zoom - m, x1 = x0 + innerWidth / z + 2 * m, y1 = y0 + innerHeight / z + 2 * m;
+  const hide = []; let back = false;
+  for (const [id, h] of cardElCache){
+    const c = state.cards[id] || h.ref;
+    const near = selection.has(id) || c.type === "line" || c.x + c.w > x0 && c.x < x1 && c.y + Math.max(c.h, h.tall || 0) > y0 && c.y < y1;
+    if (near){ if (h.culled){ h.culled = false; h.el.classList.remove("culled"); back = true; } }
+    else if (!h.culled) hide.push([id, h]);
+  }
+  /* a card can draw taller than its stored size: read before hiding anything */
+  for (const [, h] of hide) if (h.drawn) h.tall = h.el.offsetHeight;
+  for (const [id, h] of hide){
+    const el = h.el, c = state.cards[id] || h.ref;
+    if (h.tall && c.y + h.tall > y0 && c.x + c.w > x0 && c.x < x1 && c.y < y1) continue;
+    if (el.classList.contains("dragging") || cmtOpenId === id || activeEditor?.cardId === id || el.contains(document.activeElement) || el.querySelector("iframe, video, audio")) continue;
+    h.culled = true; el.classList.add("culled");
+  }
+  if (back){ clearTimeout(cullFitT); cullFitT = setTimeout(fitAutoHeights, 120); }   /* heights first measured now that they're drawn */
+}
+function uncullAll(){ for (const h of cardElCache.values()) h.culled = false; for (const el of document.querySelectorAll(".card.culled")) el.classList.remove("culled"); }
 function contentBounds(){
   const b = cur();
   if (!b || !b.cardIds.length) return null;
@@ -8382,7 +8437,8 @@ function fitAutoHeights(){
   const cols = [], notes = [];
   for (const id of cur().cardIds){
     const c = card(id); if (!c) continue;
-    const el = elForCard(id); if (!el) continue;
+    const el = elForCard(id); if (!el || el.classList.contains("culled")) continue;
+    { const h = cardElCache.get(id); if (h) h.drawn = true; }
     if (c.type === "column" || c.type === "grid"){
       if (!(c.type === "column" && c.collapsed)) cols.push({id, c, el});
       continue;
@@ -12005,6 +12061,7 @@ function setSelection(ids){
   for (const id of [...albumFree]) if (!selection.has(id)){ albumFree.delete(id); worldEl.querySelector('.card[data-id="' + id + '"]')?.classList.remove("album-free"); }
   worldEl.querySelectorAll(".card").forEach(el =>
     el.classList.toggle("selected", selection.has(el.dataset.id)));
+  cullCards();
   raiseSelection();
   updateRail();
   renderStickLinks();
@@ -29130,6 +29187,10 @@ function boardImageCards(boardId){
    left out. Very large boards are scaled down to fit a canvas. */
 async function renderBoardPicture(){
   if (!contentBounds()) throw new Error("this board is empty");
+  cullOff = true; uncullAll();   /* the whole board is drawn while it is copied */
+  try { return await drawBoardPicture(); } finally { cullOff = false; cullCards(); }
+}
+async function drawBoardPicture(){
   /* the edges of what's actually drawn (a card can draw past its stored size) */
   const bnd = {x1:1e9, y1:1e9, x2:-1e9, y2:-1e9};
   for (const el of worldEl.querySelectorAll(":scope > .card")){
@@ -30786,6 +30847,7 @@ function fillSettings(){
   $("#deleteToRecycleToggle").checked = !!state.settings?.deleteToRecycle;
   $("#blockSnapToggle").checked = state.settings?.blockSnap !== false;
   $("#fingerDrawToggle").checked = fingerDraws();
+  $("#tipsToggle").checked = !tipsOff();
   $("#boundedPanToggle").checked = state.settings?.boundedPan !== false;
   refreshSyncUI();
   const bytes = jsonSize(state, 4);
@@ -30797,6 +30859,103 @@ function fillSettings(){
 }
 $("#settingsClose").addEventListener("click", () => closeOverlay($("#settingsOverlay")));
 $("#settingsX").addEventListener("click", () => closeOverlay($("#settingsOverlay")));
+/* ---- tips on first hover (b236) --------------------------------------------
+   Resting on a tool nobody has used here yet shows a bubble that says what it
+   does. Using the tool or pressing x retires its tip for good on this device.
+   A tool whose card type is already in the workspace counts as used. The
+   tools' words come from Settings > Toolbar > What each tool does. */
+const TIP_KEY = "cb_tips";
+const TIP_BAR = {crumbs:["Navigation", "Shows where you are. Click any part of the trail to go back up."],
+  btnPan:["Move tool", "Drag anywhere to move around the board."],
+  btnSearch:["Search", "Finds any board, card or note.", "Ctrl+K"],
+  btnLabels:["Tags", "Sort cards from every board with tags."],
+  btnPcf:["Computer files", "Folders on this computer, as files or as boards."],
+  btnPhotos:["Photos", "Every picture, GIF and video on your boards."],
+  btnTodos:["To-dos", "Every list from every board, and the calendar."],
+  drawerFab:["Unsorted", "Cards that aren\u2019t placed on the board yet."],
+  toolTrash:["Recycle Bin", "Click to open. Drag things here to delete them."],
+  toolDelete:["Trash", "Drag things here to delete them permanently."]};
+const TIP_IDS = {toolArrow:"arrow", toolDraw:"draw", toolLine:"line", toolWidget:"widget", toolUpload:"upload", toolLibrary:"library"};
+function tipStore(){ try { const v = JSON.parse(SAFE_STORE.get(TIP_KEY) || "{}"); return {off:!!v.off, done:Array.isArray(v.done) ? v.done : []}; } catch (_) { return {off:false, done:[]}; } }
+const tipsOff = () => tipStore().off;
+function tipDone(key){ const t = tipStore(); if (t.done.includes(key)) return; t.done.push(key); SAFE_STORE.set(TIP_KEY, JSON.stringify(t)); }
+function tipHost(target){
+  const el = target?.closest?.(".tool, #" + Object.keys(TIP_BAR).join(", #")); if (!el) return null;
+  const key = TIP_BAR[el.id] ? el.id : el.dataset.type || TIP_IDS[el.id]; if (!key) return null;
+  return {el, key};
+}
+function tipWords(key){
+  if (TIP_BAR[key]) return {name:TIP_BAR[key][0], text:TIP_BAR[key][1], kbd:TIP_BAR[key][2] || ""};
+  const row = document.querySelector('.tool-row[data-t="' + key + '"]'), text = row?.querySelector("span").textContent.trim();
+  if (!text) return null;
+  const kbd = row.querySelector("kbd").textContent;
+  return {name:row.querySelector("b").textContent, text, kbd:kbd === "\u2014" ? "" : kbd};
+}
+function tipUsed(key){
+  if (tipStore().done.includes(key)) return true;
+  const any = f => Object.values(state?.cards || {}).some(f);
+  const used = TIP_BAR[key] ? false
+    : key === "arrow" ? Object.values(state?.boards || {}).some(b => b?.connectors?.length)
+    : key === "upload" ? any(c => c?.type === "file")
+    : key === "library" ? Object.keys(state?.library || {}).length > 0
+    : key === "draw" ? any(c => c?.ink || c?.type === "sketch")
+    : any(c => c?.type === key);
+  if (used) tipDone(key);
+  return used;
+}
+const TIP = {key:null, el:null, title:null, show:0, hide:0};
+function tipHide(){
+  clearTimeout(TIP.show); clearTimeout(TIP.hide); $("#tipBubble").classList.remove("open");
+  if (TIP.el && TIP.title != null && !TIP.el.title) TIP.el.title = TIP.title;
+  TIP.key = TIP.el = TIP.title = null;
+}
+function tipBlocked(){
+  return tipsOff() || tourAt >= 0 || !!activeEditor || document.body.classList.contains("rail-edit") || document.body.classList.contains("in-card")
+    || !!document.querySelector(".overlay.open, #askOverlay.open") || $("#welcomeBar").classList.contains("show") || !!document.querySelector(".card.dragging");
+}
+function tipShow(el, key){
+  if (!el.isConnected || tipBlocked() || tipUsed(key)) return;
+  const w = tipWords(key), r0 = el.getBoundingClientRect(); if (!w || !r0.width) return;
+  tipHide();
+  /* the browser's own tooltip would say the name a second time */
+  TIP.key = key; TIP.el = el; TIP.title = el.title || null; if (TIP.title) el.title = "";
+  $("#tipName").textContent = w.name; if (w.kbd){ const k = document.createElement("kbd"); k.textContent = w.kbd; $("#tipName").appendChild(k); }
+  $("#tipText").textContent = w.text;
+  const box = $("#tipBubble"); box.classList.add("open");
+  const z = uiz(), b = box.getBoundingClientRect(), side = !!el.closest("#rail, #morePop, .railfly");
+  let r = r0, x, y;
+  if (side){
+    const pop = [el.closest(".railgrp.open")?.querySelector(".railfly"), el.closest("#morePop")].find(Boolean), right = Math.max(r.right, pop?.getBoundingClientRect().right || 0);
+    x = right + 12; y = r.top + r.height / 2 - 24;
+  } else {
+    x = r.left + r.width / 2 - b.width / 2; y = r.bottom + 12;
+    if (y + b.height > innerHeight - 8) y = r.top - b.height - 12;
+  }
+  x = clamp(x, 8, innerWidth - b.width - 8); y = clamp(y, 8, innerHeight - b.height - 8);
+  box.dataset.arrow = side ? "left" : y > r.top ? "up" : "down";
+  box.style.setProperty("--at", (side ? clamp(r.top + r.height / 2 - y, 14, b.height - 14) : clamp(r.left + r.width / 2 - x, 14, b.width - 14)) / z - 6 + "px");
+  box.style.left = x / z + "px"; box.style.top = y / z + "px";
+}
+document.addEventListener("pointerover", e => {
+  if (e.pointerType === "touch" || e.buttons) return;
+  if (e.target.closest?.("#tipBubble")){ clearTimeout(TIP.hide); clearTimeout(TIP.show); return; }
+  const h = tipHost(e.target);
+  if (h && h.el === TIP.el){ clearTimeout(TIP.hide); clearTimeout(TIP.show); return; }
+  clearTimeout(TIP.show);
+  if (TIP.el){ clearTimeout(TIP.hide); TIP.hide = setTimeout(tipHide, 350); }
+  if (h) TIP.show = setTimeout(() => tipShow(h.el, h.key), 500);
+});
+document.addEventListener("pointerdown", e => {
+  if (e.target.closest?.("#tipBubble")) return;
+  const h = tipHost(e.target); if (h) tipDone(h.key);
+  tipHide();
+}, true);
+document.addEventListener("keydown", () => { if (TIP.el || TIP.show) tipHide(); }, true);
+addEventListener("blur", tipHide);
+$("#tipX").addEventListener("click", () => { if (TIP.key) tipDone(TIP.key); tipHide(); });
+$("#tipOff").addEventListener("click", () => { SAFE_STORE.set(TIP_KEY, JSON.stringify({...tipStore(), off:true})); tipHide(); toast("Tips are off. Settings \u203a Help turns them back on."); });
+/* turning them on starts over */
+$("#tipsToggle").addEventListener("change", e => { SAFE_STORE.set(TIP_KEY, JSON.stringify({off:!e.target.checked, done:[]})); tipHide(); });
 /* Settings' choices are pills, not dropdowns. Each pill row drives the hidden
    <select> it stands for, so everything that reads or sets the select still works. */
 function paintSetSegs(){
@@ -39927,6 +40086,11 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b236", [
+    "Tips: hover over a tool you haven't used to see what it does. Off switch in Settings \u203a Help.",
+    "Boards with many cards open, move and zoom faster.",
+    "Settings \u203a Toolbar: What each tool does lists every tool.",
+  ]],
   ["b235", [
     "Computer files (top bar, Chrome and Edge on a computer): see folders on this computer as icons or a list.",
     "Computer files: Open as board. The files stay in the folder, and the board stays on this computer.",
@@ -39965,10 +40129,6 @@ const PATCH_NOTES = [
   ]],
   ["b228", [
     "iPad: double-tapping a board opens it again.",
-  ]],
-  ["b227", [
-    "D&D sheet: no outlines, chunky filled boxes, pixel headings and numbers.",
-    "Tick boxes, switches, text fields and settings rows match the pixel look.",
   ]],
 ];
 function renderPatchNotes(){
