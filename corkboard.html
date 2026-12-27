@@ -4851,6 +4851,98 @@ body.pan-mode #canvas.panning, body.pan-mode #canvas.panning *{cursor:grabbing !
 /* b226: pixel art fills most of the tile (drawn icons stay at 60%) */
 .card.type-board .btile .ic.pxic, .bt-new > .ic.pxic{width:86%; height:86%;}
 .bd-prevtile .pxic canvas{width:60% !important; height:auto !important; image-rendering:pixelated;}
+
+/* ---- b227: the D&D sheet joins the app's look (ART-DIRECTION.md) ----------
+   Still its own parchment object, but lineless and chunky: filled boxes with a
+   lip instead of outlines, pills instead of outlined chips, dashed row rules.
+   Big text (name, headings, numbers, tabs) is the app's heading font; small
+   text stays smooth. */
+.bz, .se-ed{--lip:color-mix(in srgb, var(--ppb, #C9B08A) 70%, transparent);}
+.bz .bz-box, .se-ed .se-page{border:none; border-radius:12px; box-shadow:0 3px 0 var(--lip);}
+.bz .bz-port{border:none; border-radius:12px; font-family:var(--font-serif); font-weight:400; font-size:30px; box-shadow:0 3px 0 var(--lip);}
+.bz .bz-name{font-family:var(--font-serif); font-weight:400; font-size:28px; letter-spacing:.01em;}
+.bz .bz-sec h4, .se-ed h3, .se-ed h4{font-family:var(--font-serif); font-weight:400; font-size:19px; color:var(--acc); border-bottom:none; padding-bottom:0; margin-bottom:6px;}
+.bz .bz-lab, .se-ed .bz-lab{font:700 9.5px Verdana,sans-serif; letter-spacing:.06em;}
+.bz .bz-ab .bz-lab{font-size:8.5px;}
+.bz .bz-roll.bz-abm, .bz .bz-v, .bz .bz-hpn, .bz .bz-ac, .bz .bz-tv{font-family:var(--font-serif); font-weight:400;}
+.bz .bz-roll.bz-abm{font-size:32px; line-height:1;}
+.bz .bz-v{font-size:28px;} .bz .bz-hpn{font-size:34px;} .bz .bz-ac{font-size:26px;} .bz .bz-tv{font-size:22px;}
+/* pills and buttons: filled, no outline */
+.bz .bz-btn{border:none; border-radius:10px; padding:7px 12px; box-shadow:0 2px 0 var(--lip);}
+.bz .bz-btn.o{background:var(--pp2, #EAD9BC);}
+.bz .bz-btn.x{box-shadow:none;}
+.bz .bz-btn.heal, .bz .bz-btn.dmg{border:none; border-radius:8px; box-shadow:none;}
+.bz .bz-roll{border:none; border-radius:8px; background:var(--pp2, #EAD9BC); padding:2px 7px;}
+.bz .bz-roll.bz-abm{background:none;}
+.bz .bz-abs{border:none; border-radius:9px; background:var(--pp2, #EAD9BC); box-shadow:0 2px 0 var(--lip); font:700 11px Verdana;}
+.bz .bz-pas b{border:none; border-radius:8px; background:var(--pp2, #EAD9BC);}
+.bz .bz-temp{border:none; border-radius:10px; background:var(--pp2, #EAD9BC);}
+.bz .bz-insp{border:none; border-radius:9px; background:var(--pp2, #EAD9BC); width:28px; height:28px;}
+.bz .bz-insp.on{background:var(--acc); box-shadow:inset 0 0 0 4px var(--pp2, #EAD9BC);}
+.bz .bz-hpb input, .bz .bz-coin input{border:none; border-radius:8px; background:var(--pp2, #EAD9BC);}
+.bz .bz-sep{width:3px; border-radius:2px; background:var(--pp2, #EAD9BC);}
+/* proficiency marks: chunky squares instead of thin circles */
+.bz .bz-dot{width:11px; height:11px; border:none; border-radius:3px; background:var(--pp3, #DCC69E);}
+.bz .bz-dot.on{background:var(--acc);}
+.bz .bz-dot.half{background:linear-gradient(90deg, var(--acc) 50%, var(--pp3, #DCC69E) 50%);}
+.bz .bz-dot.exp{background:var(--acc); box-shadow:0 0 0 2px var(--pp0, #FBF6EC), 0 0 0 4px var(--acc);}
+.bz .bz-slot{border:none; border-radius:4px; background:var(--pp3, #DCC69E);}
+.bz .bz-slot.u{background:var(--acc);}
+/* rows: dashed rules, like a field notebook */
+.bz .bz-sk{border-bottom:1.5px dashed var(--pp3, #E2D3B5); padding:3px 0;}
+.bz .bz-sk:last-of-type{border-bottom:none;}
+.bz .bz-t th{border-bottom:none; font-size:8.5px;}
+.bz .bz-t td{border-bottom:1.5px dashed var(--pp3, #E2D3B5);}
+/* tabs and filters: pills */
+.bz .bz-tabs{border-bottom:none; gap:4px; padding:8px 8px 2px;}
+.bz .bz-tab{font-family:var(--font-serif); font-weight:400; font-size:16px; border-radius:10px; padding:5px 12px;}
+.bz .bz-tab:not(.on):hover{background:var(--pp2, #EAD9BC);}
+.bz .bz-fl, .bz .bz-chip{border:none; border-radius:10px; padding:3px 10px; background:var(--pp2, #EAD9BC);}
+.bz .bz-chip{font-size:11.5px;}
+#bzPop{border:none; border-radius:12px;}
+.bz .bz-fl.on, .bz .bz-btn.on, .bz .bz-btn.p{background:var(--acc); color:var(--acc-ink, #F4ECDD);}
+.bz .bz-roll:hover, .bz .bz-chip:hover{background:var(--acc); color:var(--acc-ink, #F4ECDD);}
+.bz .bz-btn:not(.p):not(.on):not(.heal):not(.dmg):not(.x):hover{background:var(--pp3, #DCC69E);}
+/* the editor's fields */
+.se-ed .se-field input, .se-ed .se-field textarea, .se-ed .se-field select{border:none; border-radius:9px; background:var(--pp2, #EAD9BC);}
+.se-ed .se-field input:focus, .se-ed .se-field textarea:focus, .se-ed .se-field select:focus{outline:2px solid var(--acc); outline-offset:0;}
+
+/* b227: the sheet editor, same rules */
+#sheetEditor .se-card, #sheetEditor .se-builtin, #sheetEditor .se-stat, #sheetEditor .se-spl-lvl, #sheetEditor .se-block, #sheetEditor .se-hpbox{border:none; border-radius:12px; box-shadow:0 3px 0 var(--lip, rgba(150,120,80,.35));}
+#sheetEditor .se-cardh{border-bottom:none;}
+#sheetEditor input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), #sheetEditor textarea, #sheetEditor select{border:none !important; border-radius:9px; background:var(--pp2, #EAD9BC);}
+#sheetEditor input:focus-visible, #sheetEditor textarea:focus-visible, #sheetEditor select:focus-visible{outline:2px solid var(--acc); outline-offset:0;}
+#sheetEditor .bz-btn, #sheetEditor .se-chip, #sheetEditor .se-pick, #sheetEditor .se-prevsize, #sheetEditor .se-namepic{border:none; border-radius:10px;}
+#sheetEditor .bz-btn{box-shadow:0 2px 0 var(--lip, rgba(150,120,80,.35));}
+#sheetEditor .se-chip{background:var(--pp2, #EAD9BC);}
+#sheetEditor .se-chip.on{background:var(--acc); color:var(--acc-ink, #F4ECDD);}
+#sheetEditor .se-pageadd, #sheetEditor .se-imgempty{border:none; border-radius:12px; background:var(--pp2, #EAD9BC);}
+#sheetEditor .se-foot, #sheetEditor .se-prefs, #sheetEditor .se-hr, #sheetEditor .se-spl-empty{border-top:1.5px dashed var(--pp3, #E2D3B5);}
+#sheetEditor .bz-dot{width:11px; height:11px; border:none; border-radius:3px; background:var(--pp3, #DCC69E);}
+#sheetEditor .bz-dot.on{background:var(--acc);}
+#sheetEditor .se-step{font-family:var(--font-serif); font-weight:400; font-size:16px; letter-spacing:.02em; text-transform:none;}
+#sheetEditor .se-field.big input, #sheetEditor .se-namebar input{font-family:var(--font-serif); font-weight:400; font-size:24px;}
+#sheetEditor .se-cardh{font-family:var(--font-serif);}
+#sheetEditor .se-cardt b{font:400 19px var(--font-serif);}
+#sheetEditor .se-namepic{font-family:var(--font-serif); font-weight:400; font-size:30px;}
+#sheetEditor .se-namebar{border-bottom:1.5px dashed var(--pp3, #E2D3B5);}
+
+/* ---- b227: small controls, chunky and lineless (ART-DIRECTION.md) -------- */
+/* tick boxes: a filled paper square; ticked = the accent with a pixel check */
+input[type=checkbox]{border:none !important; border-radius:4px; background:color-mix(in srgb, var(--text) 13%, transparent); box-shadow:inset 0 -2px 0 color-mix(in srgb, var(--text) 10%, transparent);}
+input[type=checkbox]:hover{background:color-mix(in srgb, var(--text) 20%, transparent);}
+input[type=checkbox]:checked{background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges' fill='white'%3E%3Cpath d='M7 1h1v1H7zM6 2h2v1H6zM5 3h2v1H5zM1 4h1v1H1zM4 4h2v1H4zM1 5h2v1H1zM3 5h2v1H3zM2 6h2v1H2z'/%3E%3C/svg%3E") center / 74% no-repeat; box-shadow:inset 0 -2px 0 rgba(0,0,0,.18); image-rendering:pixelated;}
+/* switches: a chunky rounded bar with a square knob */
+.settings-body input[type=checkbox]{border-radius:7px; width:38px !important; box-shadow:inset 0 -2px 0 color-mix(in srgb, var(--text) 10%, transparent);}
+.settings-body input[type=checkbox]::after{border-radius:4px; box-shadow:0 2px 0 rgba(0,0,0,.18);}
+.settings-body input[type=checkbox]:checked{background-image:none !important;}
+.settings-body input[type=checkbox]:checked::after{transform:translateX(17px);}
+/* text fields: filled, no border; focus is a solid accent ring, no glow */
+input:not([type]):focus, input[type=text]:focus, input[type=search]:focus, input[type=url]:focus, input[type=email]:focus, input[type=number]:focus,
+input[type=date]:focus, input[type=time]:focus, input[type=password]:focus, textarea:focus, select:not(.cp-pill):focus{border-color:transparent; box-shadow:0 0 0 2px var(--accent);}
+/* rows inside a settings card: dashed rules, like a notebook */
+.set-row{border-bottom:1.5px dashed color-mix(in srgb, var(--text) 12%, transparent);}
+.emoji-grid{border:none; border-radius:10px; background:color-mix(in srgb, var(--text) 5%, var(--surface));}
 </style>
 </head>
 <body>
@@ -6239,7 +6331,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b226";
+window.BUILD = "b227";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -12989,7 +13081,8 @@ function openBoardDialog(c){
     const query = (q || "").trim();
     const out = [];
     /* b225: the user's own pixel art first */
-    if (bdCat === "All" || bdCat === "Pixel")
+    /* b227: only under their own tab; "All" mixed in a wall of pixel art (too much) */
+    if (bdCat === "Pixel")
       for (const k of pxBoardKeys()) if (!query || k.toLowerCase().includes(query.toLowerCase())) out.push({px:k, kw:k});
     if (bdCat === "All" || (bdCat !== "Emoji" && bdCat !== "Pixel"))
       for (const e of iconSearch(query, bdCat === "All" ? null : bdCat)) out.push(e);
@@ -38550,6 +38643,10 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b227", [
+    "D&D sheet: no outlines, chunky filled boxes, pixel headings and numbers.",
+    "Tick boxes, switches, text fields and settings rows match the pixel look.",
+  ]],
   ["b226", [
     "New icons: Upload, Widgets, Palette, Countdown; redrawn Clock, Arrow, Home and Table.",
     "Boards can use any pixel icon (Edit board › Icon › Pixel), tinted to the board's color.",
