@@ -2437,6 +2437,16 @@ select{font:inherit; color:var(--text); background:var(--canvas); border:1px sol
   display:flex; align-items:center; justify-content:center;
 }
 #drawerFab:hover{color:var(--text); background:var(--surface);}
+/* level with the Unsorted button and just left of it, over no tool */
+#sharedNotice{
+  position:absolute; right:74px; top:12px; z-index:35; min-height:52px; max-width:calc(100% - 88px);
+  display:flex; align-items:center; gap:10px; padding:4px 14px; border-radius:12px; text-align:left;
+  background:color-mix(in srgb, var(--canvas) 88%, var(--text)); color:var(--text); font-size:19px; font-weight:700; line-height:1.15;
+}
+#sharedNotice span{opacity:.5;}
+#sharedNotice .sn-x{width:22px; text-align:center;}
+#sharedNotice:hover span, #sharedNotice:focus-visible span{opacity:1;}
+body.focus-mode #sharedNotice, #drawerFab.hidden ~ #sharedNotice{display:none;}
 #drawerFab.droptarget{outline:2px solid var(--accent); outline-offset:-1px; color:var(--accent);}
 #drawerFab.hidden{display:none;}
 #fabBadge{
@@ -5982,10 +5992,10 @@ img.pic-waiting:not([src]){visibility:hidden;}
 <div class="overlay" id="firstRunOverlay">
   <div class="panel" id="firstRunPanel">
     <h2>First time setup</h2>
-    <ol class="first-run-steps setup-steps">
+    <ol class="first-run-steps setup-steps" id="setupSteps">
       <li><b>What’s your name?</b> People you share boards with see it, in your color, on whatever you’re editing.
         <div class="setup-act me-picker" id="setupMe"></div></li>
-      <li><b>Sync your devices.</b> Saves to your Google Drive so your PC, iPad and phone share one workspace.
+      <li id="setupDriveStep"><b>Sync your devices.</b> Saves to your Google Drive so your PC, iPad and phone share one workspace.
         <div class="setup-act"><button id="setupDrive">Connect Google Drive</button><span id="setupDriveState" class="meta"></span></div></li>
       <li id="setupFolderStep"><b>Keep a folder copy on this computer.</b> Make a folder called <b>CORKBORK</b> in Documents, then choose it.
         <div class="setup-act"><button id="firstRunArchive">Choose folder…</button></div></li>
@@ -6280,7 +6290,9 @@ img.pic-waiting:not([src]){visibility:hidden;}
         <div class="meta" id="archiveUnsupported" style="display:none;"><b>Not available in this browser.</b>
           Archive folders work in Chrome or Edge on a computer. iPad and iPhone browsers cannot use folders, so here
           your files are kept in this browser's storage. Use “Save a copy” below for a backup.</div>
+        <div class="meta" id="folderState" aria-live="polite" hidden></div>
         <div class="archive-actions">
+          <button id="archiveReconnect" hidden>Reconnect folder</button>
           <button id="archiveChoose">Set up Archive</button>
           <button id="archiveNow">Update archive folder</button>
           <button id="archiveVerify">Verify archive</button>
@@ -6362,7 +6374,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b231";
+window.BUILD = "b232";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -6618,6 +6630,7 @@ function restore(s){
   if (!state.boards[currentBoardId]) currentBoardId = s.boardId in state.boards ? s.boardId : state.rootBoardId;
   selection = new Set([...selection].filter(id => state.cards[id]));
   markDirty(); renderAll();
+  if (bootPending) hydrateBoardPictures(currentBoardId);
   /* b225: undo took away the card whose page is open: close the page instead of leaving a dead one */
   try { if (typeof cpId !== "undefined" && cpId && $("#cardPage")?.classList.contains("open") && !state.cards[cpId]) closeCardPage(); } catch (_) {}
 }
@@ -6700,6 +6713,7 @@ async function idbSet(k, v, also){
     store.put(v, k);
     for (const [k2, v2] of Object.entries(also || {})) store.put(v2, k2);
     tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+    tx.onabort = () => rej(tx.error || new Error("this browser's storage is full"));   /* a full disk aborts without an error event */
   });
 }
 /* one read: the value under `k`, and which of `keys` are missing */
@@ -6753,6 +6767,54 @@ function assetDataPattern(){
 }
 function assetTokenPattern(){ return /corkbork-asset:\/\/[a-z0-9:_-]+/gi; }
 const ASSET_TOKEN_ONLY = /^corkbork-asset:\/\/[a-z0-9:_-]+$/i;
+/* b232: a picture on a board nobody has opened yet is only named in memory, by
+   its storage token. Anything that needs the picture itself asks here; it is
+   read for that one use and not kept. */
+const isAssetToken = v => typeof v === "string" && v.length < 200 && ASSET_TOKEN_ONLY.test(v);
+async function storedPicture(v){
+  if (!isAssetToken(v)) return v;
+  const text = await idbGetRaw(ASSET_KEY_PREFIX + v.slice(ASSET_TOKEN_PREFIX.length));
+  if (typeof text !== "string") throw new Error("This picture isn't on this device yet.");
+  notePicInfo(v, text); return text;
+}
+/* What has to be known about a stored picture without reading it again:
+   its length, its size, its small copy's key (null when it has none), GIF or not. */
+const PIC_INFO_KEY = "picinfo";
+let picInfo = new Map(), picInfoLoad = null, picInfoTimer = null;
+function picInfoReady(){
+  return picInfoLoad = picInfoLoad || idbGetRaw(PIC_INFO_KEY).then(v => { for (const [t, i] of Object.entries(v || {})) if (!picInfo.has(t)) picInfo.set(t, i); }).catch(() => {});
+}
+function notePicInfo(token, text){
+  if (picInfo.has(token)) return picInfo.get(token);
+  const info = {n:text.length, b:approxDataBytes(text), k:thumbable(text) ? thumbKey(text) : null, g:/^data:image\/gif/i.test(text) ? 1 : 0};
+  picInfo.set(token, info);
+  clearTimeout(picInfoTimer); picInfoTimer = setTimeout(() => idbSet(PIC_INFO_KEY, Object.fromEntries(picInfo)).catch(() => {}), 1500);
+  return info;
+}
+async function picInfoFor(token){
+  await picInfoReady();
+  if (!picInfo.has(token)) await storedPicture(token);
+  return picInfo.get(token);
+}
+/* set an <img> to a picture that may still be in storage */
+function picSrc(img, src){
+  if (!isAssetToken(src)){ img.src = src; return; }
+  img.classList.add("pic-waiting"); img._storedSrc = src;
+  storedPicture(src).then(text => { if (img._storedSrc === src){ img.src = text; img.classList.remove("pic-waiting"); } }).catch(() => {});
+}
+/* Pictures inside note text. The browser can't load a token, so on screen it
+   becomes an empty picture that carries the token after the #, swapped for the
+   real one as it loads. sanitizeHtml turns it back into the token, so an edit
+   made before the swap keeps the picture. */
+const PIC_STANDIN = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E#";
+const standinToken = src => typeof src === "string" && src.startsWith(PIC_STANDIN) ? src.slice(PIC_STANDIN.length) : "";
+const htmlOnScreen = html => html.replace(/(<img\b[^>]*?\ssrc=")(corkbork-asset:\/\/[^"]+)"/gi, (_, a, token) => a + PIC_STANDIN + token + '"');
+for (const type of ["load", "error"]) document.addEventListener(type, e => {
+  const el = e.target; if (el?.tagName !== "IMG") return;
+  const src = el.getAttribute("src"), token = isAssetToken(src) ? src : standinToken(src);
+  if (!isAssetToken(token)) return;
+  e.stopPropagation(); picSrc(el, token);
+}, true);
 function approxDataBytes(s){
   const comma = String(s || "").indexOf(",");
   return comma < 0 ? 0 : Math.max(0, Math.floor((s.length - comma - 1) * .75));
@@ -6989,12 +7051,14 @@ async function sharedAssetStats(){
      one back from storage took seconds once there were gigabytes of them */
   const held = tabAssetMemo();
   for (const key of keys){
-    const value = held.get(ASSET_TOKEN_PREFIX + key.slice(ASSET_KEY_PREFIX.length)) ?? await idbGetRaw(key); const size = approxDataBytes(value);
+    const token = ASSET_TOKEN_PREFIX + key.slice(ASSET_KEY_PREFIX.length), value = held.get(token);
+    let size = 0; try { size = value ? approxDataBytes(value) : (await picInfoFor(token)).b; } catch (_) {}
     bytes += size; avoided += Math.max(0, (refs.get(key.slice(ASSET_KEY_PREFIX.length)) || 0) - 1) * size;
   }
   return { count:keys.length, bytes, avoided, references:[...refs.values()].reduce((a,b)=>a+b,0) };
 }
 let assetGcInFlight = null;
+const assetsArriving = new Set();
 /* Another tab may be halfway through a save (attachment stored, workspace
    not yet), so cleanup takes the same turn as saving. */
 function garbageCollectStoredAssets(){ return withSaveLock(garbageCollectStoredAssetsLocked); }
@@ -7002,6 +7066,12 @@ async function garbageCollectStoredAssetsLocked(){
   if (assetGcInFlight) return assetGcInFlight;
   assetGcInFlight = (async () => {
     const refs = await storedAssetReferences();
+    /* Undo can bring back a card whose picture was never read in (b232), and a folder
+       being opened puts its pictures in storage before the workspace names them */
+    const held = new Set();
+    for (const s of [state, ...undoStack, ...redoStack, ...[...undoStack, ...redoStack].map(e => e.after)])
+      for (const c of Object.values(s?.cards || {})) if (c && !held.has(c)){ held.add(c); if (hasAssetToken(c)) collectAssetTokens(c, refs); }
+    for (const id of assetsArriving) refs.set(id, 1);
     const keys = (await idbKeys()).filter(k => typeof k === "string" && k.startsWith(ASSET_KEY_PREFIX));
     let removed = 0;
     for (const key of keys){
@@ -7117,8 +7187,26 @@ async function askReplaceSyncScope(){
   if (choice === "local"){ try { await idbDel(SYNC_BASE_KEY); await idbDel(SYNC_STATE_KEY); for (const L of LIBRARY_FILES) await idbDel(L.key); } catch (_) {} }
   return true;
 }
+/* b232: a stored workspace, ready to open: every picture is checked to be in
+   storage, but only the opening board's are read in. */
+async function unpackForOpening(raw){
+  if (!raw?.cards || !raw.boards || !raw._assetStorageVersion) return unpackStoredWorkspace(raw);
+  const {missing} = await idbCheck(WORKSPACE_STAMP_KEY, [...collectAssetTokens(raw).keys()].map(id => ASSET_KEY_PREFIX + id));
+  if (missing.length){
+    const owed = await assetsComingSet();
+    if (missing.some(k => !owed.has(k.slice(ASSET_KEY_PREFIX.length)))) throw new Error("a shared attachment is missing from local storage");
+  }
+  const {cards, ...rest} = raw, first = new Set([...storedBoardCardIds(raw, raw.rootBoardId), ...storedBoardCardIds(raw, currentBoardId)]);
+  return unpackStoredWorkspace(raw, tabAssetMemo(), [rest, [...first].map(id => cards[id])]);
+}
+/* call after `state` was replaced by something that may still name pictures by token */
+function trackWaitingPictures(){
+  const ids = Object.keys(state.cards).filter(id => hasAssetToken(state.cards[id]));
+  bootPending = ids.length ? {memo:bootPending?.memo || tabAssetMemo(), ids} : null;
+  if (bootPending) setTimeout(bootHydrateRest, 50);
+}
 async function restoreSnapshot(ts){
-  const snap = await idbGet(snapKey(ts));
+  const snap = await unpackForOpening(await idbGetRaw(snapKey(ts)));
   if (!snap || !snap.boards || !snap.rootBoardId){ toast("That snapshot is unreadable."); return; }
   const integrity = validateWorkspace(snap); lastIntegrityReport = integrity;
   if (!integrity.ok){
@@ -7134,13 +7222,13 @@ async function restoreSnapshot(ts){
   migrateLegacyThemeEdits();
   currentBoardId = state.boards[currentBoardId] ? currentBoardId : state.rootBoardId;
   undoStack = []; redoStack = []; selection.clear();
-  invalidateCardEls();
+  invalidateCardEls(); trackWaitingPictures();
   renderAll(); await saveNow();
   toast("Restored the version from " + new Date(ts).toLocaleString() + ".");
   return true;
 }
 async function deleteSnapshot(ts, confirmed=false){
-  const snap = await idbGet(snapKey(ts));
+  const snap = await idbGetRaw(snapKey(ts));
   if (!snap) return false;
   if (!confirmed && !await askConfirm({
     title:"Delete this restore point?",
@@ -7331,12 +7419,15 @@ async function tabAbsorbLocked(raw){
   }
   if (!raw || raw.saveRevision === tabBase.saveRevision) return false;
   if (!raw.boards || !raw.cards || !raw.boards[raw.rootBoardId]) throw new Error("another tab saved a copy this tab can't read");
-  const theirs = await mapStoredAssets(raw, "unpack", tabAssetMemo());
+  /* b232: pictures this tab holds, and those of the board on screen; the rest stay in storage */
+  const {cards:rawCards, ...rawRest} = raw;
+  const theirs = await unpackStoredWorkspace(raw, tabAssetMemo(), [rawRest, [...storedBoardCardIds(raw, currentBoardId)].map(id => rawCards[id])]);
   const merged = scrubWorkspace(tabMergeWorkspace(tabBase, state, theirs));
   const integrity = validateWorkspace(merged);
   if (!integrity.ok) throw new Error("combining another tab's changes failed: " + integrity.errors[0]);
   tabBase = theirs;
   tabApply(merged);
+  trackWaitingPictures();
   return true;
 }
 let tabAbsorbTimer = null;
@@ -7434,6 +7525,7 @@ async function saveNowLocked(retried){
     tabBase = stable; savedModified = stable.lastModified || 0;
     tabChannel?.postMessage({type:"saved", id:TAB_ID, rev:revision});
     dirty = false; saveFailWarned = false;
+    folderCopySoon();
     if (cloudDirty){ cloudDirty = false; queueCloudPush(); }
     lastSaveVerifiedAt = Date.now();
     if (saveBroken){ saveBroken = false; refreshSaveHealth(); toast("Saving is working again."); }
@@ -7885,10 +7977,11 @@ function invalidateCardEls(id){ id ? cardElCache.delete(id) : cardElCache.clear(
    even off screen (loading="lazy" doesn't apply to data: pictures), so a
    board of a few thousand pictures took seconds to open. */
 const lazyImgs = typeof IntersectionObserver === "function" ? new IntersectionObserver(entries => {
-  for (const e of entries) if (e.isIntersecting){ const im = e.target; lazyImgs.unobserve(im); if (im.dataset.lazySrc){ im.src = im.dataset.lazySrc; delete im.dataset.lazySrc; } }
+  for (const e of entries) if (e.isIntersecting){ const im = e.target; lazyImgs.unobserve(im); const src = im.dataset.lazySrc; if (src){ delete im.dataset.lazySrc; if (isAssetToken(src)) setTimeout(() => { if (im.isConnected) picSrc(im, src); }, 350); else im.src = src; } }
 }, {rootMargin:"100% 100%"}) : null;
 function lazySrc(img, src){
-  if (typeof src === "string" && src.startsWith(ASSET_TOKEN_PREFIX)){ img.classList.add("pic-waiting"); return; }   /* still loading in (U-034) */
+  /* still in storage (U-034). An opening board brings its pictures in itself and redraws; the short wait above avoids reading them twice */
+  if (isAssetToken(src)){ img.classList.add("pic-waiting"); if (lazyImgs){ img.dataset.lazySrc = src; lazyImgs.observe(img); } else picSrc(img, src); return; }
   if (!lazyImgs || !src || String(src).length < 20000){ img.src = src; return; }
   img.dataset.lazySrc = src; lazyImgs.observe(img);
 }
@@ -7903,7 +7996,7 @@ const THUMB_EDGE = 400, THUMB_PREFIX = "thumb:", THUMB_MIN_CHARS = 60000;
 const thumbMem = new Map();          /* key -> object URL */
 const thumbWant = new Map();         /* key -> {src, dims, cbs, checked} */
 const thumbFailed = new Set();
-let thumbBusy = false, thumbBg = [], thumbBgLive = null;
+let thumbBusy = false, thumbBg = [], thumbBgLive = null, thumbSweepDue = false;
 function thumbKey(src){
   const n = src.length, step = Math.max(1, Math.floor(n / 700));
   let a = 2166136261, b = 2246822507;
@@ -7943,9 +8036,17 @@ async function thumbPump(){
     while (thumbWant.size || thumbBg.length){
       if (!thumbWant.size){
         /* background: only when nothing on screen is waiting */
-        const it = thumbBg.pop(), k = thumbKey(it.src);
+        const it = thumbBg.pop(); let src = it.src;
+        if (isAssetToken(src)){
+          await picInfoReady();
+          const has = picInfo.get(src);
+          if (has && (!has.k || thumbMem.has(has.k) || await idbHas(has.k).catch(() => true))) continue;
+          try { src = await storedPicture(src); } catch (_) { continue; }
+          if (!thumbable(src)) continue;
+        }
+        const k = thumbKey(src);
         if (thumbMem.has(k) || thumbFailed.has(k)) continue;
-        thumbWant.set(k, {src:it.src, dims:it.dims, cbs:[], bg:true});
+        thumbWant.set(k, {src, dims:it.dims, cbs:[], bg:true});
         if (document.hidden) await new Promise(r => setTimeout(r, 2000));
       }
       const unchecked = [...thumbWant.keys()].filter(k => !thumbWant.get(k).checked).slice(-300);
@@ -7962,6 +8063,7 @@ async function thumbPump(){
       await new Promise(r => setTimeout(r, w.bg ? 60 : 0));
     }
   } finally { thumbBusy = false; }
+  if (thumbSweepDue && !thumbBg.length){ thumbSweepDue = false; thumbSweep(thumbBgLive); }
 }
 /* The small copy's URL now, or null while it's made (cb gets it later).
    Small pictures and web addresses come back as they are. */
@@ -7981,24 +8083,62 @@ function thumbFor(src, cb, dims){
 /* put a picture's small copy into an <img>, filling in once it's ready */
 function thumbImg(img, src, dims){
   img._thumbOf = src;
+  if (isAssetToken(src)){
+    const url = thumbMem.get(picInfo.get(src)?.k);
+    if (url){ img.src = url; img.classList.remove("pic-waiting"); return; }
+    img.classList.add("pic-waiting");
+    thumbOfStored(src, u => { if (img._thumbOf === src){ img.src = u; img.classList.remove("pic-waiting"); } }, dims);
+    return;
+  }
   const now = thumbFor(src, url => { if (img._thumbOf === src){ img.src = url; img.classList.remove("pic-waiting"); } }, dims);
   if (now){ img.src = now; img.classList.remove("pic-waiting"); }
   else img.classList.add("pic-waiting");
+}
+/* the small copy of a picture that is still in storage: the kept copy if there
+   is one, so the original isn't read. Newest request first, three at a time. */
+const storedWant = new Map(); let storedBusy = 0;
+function thumbOfStored(token, cb, dims){
+  const w = storedWant.get(token) || {cbs:[], dims}; w.cbs.push(cb);
+  storedWant.delete(token); storedWant.set(token, w);
+  while (storedBusy < 3 && storedBusy < storedWant.size){ storedBusy++; thumbStoredRun().finally(() => { storedBusy--; }); }
+}
+async function thumbStoredRun(){
+  while (storedWant.size){
+    const token = [...storedWant.keys()].pop(), w = storedWant.get(token); storedWant.delete(token);
+    const give = url => { for (const cb of w.cbs) try { cb(url); } catch (_) {} };
+    try {
+      await picInfoReady();
+      const k = picInfo.get(token)?.k;
+      if (k && !thumbMem.has(k)){ const kept = await idbGetRaw(k); if (kept instanceof Blob) thumbMem.set(k, URL.createObjectURL(kept)); }
+      if (k && thumbMem.has(k)){ give(thumbMem.get(k)); continue; }
+      const text = await storedPicture(token), now = thumbFor(text, give, w.dims);
+      if (now) give(now);
+    } catch (_) { /* not on this device yet: its tile stays blank until it arrives */ }
+  }
 }
 /* Every picture gets its small copy in the background, a while after
    start-up, so Photos opens ready. Copies of deleted pictures are cleared. */
 function thumbBackgroundFill(){
   const live = new Set(), list = [];
-  let loading = false;
   for (const c of Object.values(state.cards || {})){
-    if (c?.type === "image" && typeof c.dataUrl === "string" && c.dataUrl.startsWith(ASSET_TOKEN_PREFIX)) loading = true;
+    if (c?.type === "image" && isAssetToken(c.dataUrl)){
+      if (!live.has(c.dataUrl)){ live.add(c.dataUrl); list.push({src:c.dataUrl, dims:{w:c.naturalW, h:c.naturalH}, at:c.createdAt || 0}); }
+      continue;
+    }
     if (c?.type !== "image" || !thumbable(c.dataUrl)) continue;
     const k = thumbKey(c.dataUrl); if (live.has(k)) continue;
     live.add(k); list.push({src:c.dataUrl, dims:{w:c.naturalW, h:c.naturalH}, at:c.createdAt || 0});
   }
   list.sort((a, b) => a.at - b.at);   /* popped from the end: newest first */
-  thumbBg = list; thumbBgLive = live; thumbPump();
-  if (!loading) idbKeys().then(keys => { for (const k of keys) if (typeof k === "string" && k.startsWith(THUMB_PREFIX) && !live.has(k)) idbDel(k).catch(() => {}); }).catch(() => {});
+  thumbBg = list; thumbBgLive = live; thumbSweepDue = true; thumbPump();
+}
+/* only when every picture still in storage has said which small copy is its own */
+async function thumbSweep(live){
+  await picInfoReady();
+  const keep = new Set();
+  for (const k of live){ if (!isAssetToken(k)) keep.add(k); else if (!picInfo.has(k)) return; else if (picInfo.get(k).k) keep.add(picInfo.get(k).k); }
+  for (const c of Object.values(state.cards || {})) if (c?.type === "image" && thumbable(c.dataUrl)) keep.add(thumbKey(c.dataUrl));
+  try { for (const k of await idbKeys()) if (typeof k === "string" && k.startsWith(THUMB_PREFIX) && !keep.has(k)) await idbDel(k); } catch (_) {}
 }
 setTimeout(() => { try { if (!window.__noThumbFill) thumbBackgroundFill(); } catch (_) {} }, 20000);
 function renderBoard(){
@@ -8264,7 +8404,7 @@ function buildCardEl(c){
     queueLinkPreview(c);
     if (c.note){ const n = document.createElement("div"); n.className="lnote"; n.textContent = c.note; el.appendChild(n); }
     if (c.thumbDataUrl){
-      const th = document.createElement("img"); th.className="thumb"; th.src = c.thumbDataUrl; th.alt="";
+      const th = document.createElement("img"); th.className="thumb"; picSrc(th, c.thumbDataUrl); th.alt="";
       th.loading = "lazy"; th.decoding = "async"; el.appendChild(th);
     } else if (previews && c.embedUrl && !yt && !vim){
       const fr = document.createElement("iframe"); fr.className = "siteembed"; fr.src = safeEmbedUrl(c.embedUrl) || "about:blank";
@@ -9107,7 +9247,7 @@ async function ocrImageCard(c){
   if (!cardCanOpen(c)) return;
   toast("Starting OCR…", 2500);
   try {
-    const source = (c.archiveRef || c.driveRef || !c.dataUrl) ? await cardSourceBlob(c) : c.dataUrl;
+    const source = (c.archiveRef || c.driveRef || !c.dataUrl || isAssetToken(c.dataUrl)) ? await cardSourceBlob(c) : c.dataUrl;
     const text = await recognizeCanvasOrImage(source, s => toast("OCR: " + s, 1800));
     addOcrNote(c, text); markDirty(); renderAll(); toast("OCR text added as a note.");
   } catch (err){ toast("OCR could not finish: " + (err?.message || "unknown error"), 7000); }
@@ -9224,7 +9364,7 @@ function buildBlock(c, el){
     body.className = "cp-rich bk-body";
     body.setAttribute("contenteditable", c.pinned ? "false" : "true");   /* attribute, so it survives serialisation */
     body.dataset.ph = "Write anything here…";
-    body.innerHTML = sanitizeHtml(c.html || "");
+    body.innerHTML = htmlOnScreen(sanitizeHtml(c.html || ""));
     body.classList.toggle("is-empty", !body.textContent.trim());
     body.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Escape"){ e.preventDefault(); body.blur(); getSelection()?.removeAllRanges(); } });   /* b225: Escape leaves */
     body.addEventListener("pointerdown", e => e.stopPropagation());   /* type without dragging the card */
@@ -9283,7 +9423,7 @@ function buildEntity(c, el){
   const port = document.createElement("div"); port.className = "eportrait";
   if (c.emoji){ port.classList.add("is-emoji"); port.textContent = c.emoji; }
   else if (c.portraitDataUrl){
-    const img = document.createElement("img"); img.src = c.portraitDataUrl; img.alt = c.name || "";
+    const img = document.createElement("img"); picSrc(img, c.portraitDataUrl); img.alt = c.name || "";
     port.appendChild(img);
   } else port.textContent = (c.name || "?").trim().charAt(0).toUpperCase();
   if (c.status === "deceased"){
@@ -9709,7 +9849,7 @@ function buildColumnChild(col, k){
     }
     const row = document.createElement("div"); row.className = "cc-link";
     const fav = document.createElement("img"); fav.className = "fav2"; fav.alt = "";
-    if (k.thumbDataUrl) fav.src = k.thumbDataUrl;
+    if (k.thumbDataUrl) picSrc(fav, k.thumbDataUrl);
     else if (previews) fav.src = "https://www.google.com/s2/favicons?sz=64&domain=" + encodeURIComponent(h);
     else fav.remove?.();
     fav.addEventListener?.("error", () => fav.remove());
@@ -9720,7 +9860,7 @@ function buildColumnChild(col, k){
     a.addEventListener("pointerdown", e => e.stopPropagation());
     const hh = document.createElement("div"); hh.className = "cc-host"; hh.textContent = h;
     lt.append(a, hh);
-    if (fav.src) row.appendChild(fav);
+    if (fav.src || k.thumbDataUrl) row.appendChild(fav);
     row.appendChild(lt); d.appendChild(row);
   }
   else if (k.type === "board"){
@@ -9736,7 +9876,7 @@ function buildColumnChild(col, k){
   else if (k.type === "card"){
     const row = document.createElement("div"); row.className = "cc-ent";
     const p = document.createElement("div"); p.className = "cc-ep";
-    if (k.portraitDataUrl){ const i = document.createElement("img"); i.src = k.portraitDataUrl; p.appendChild(i); }
+    if (k.portraitDataUrl){ const i = document.createElement("img"); picSrc(i, k.portraitDataUrl); p.appendChild(i); }
     else p.textContent = (k.name || "?").charAt(0).toUpperCase();
     const bt = document.createElement("div"); bt.className = "cc-bt";
     const t = document.createElement("div"); t.className = "cc-btitle"; t.textContent = k.name || "Unnamed";
@@ -10211,7 +10351,7 @@ function buildSheet(c, el){
   /* ---- header band ---- */
   const head = document.createElement("div"); head.className = "sf-head";
   if (sh.portrait){
-    const im = document.createElement("img"); im.className = "sf-portrait"; im.src = sh.portrait; im.alt = "";
+    const im = document.createElement("img"); im.className = "sf-portrait"; picSrc(im, sh.portrait); im.alt = "";
     head.appendChild(im);
   }
   const hl = document.createElement("div"); hl.className = "sf-hl";
@@ -10307,7 +10447,7 @@ function buildSheet(c, el){
        many characters that never get one. */
     if (sh.fullBody){
       const fb = document.createElement("div"); fb.className = "sf-fullbody-img";
-      const im = document.createElement("img"); im.src = sh.fullBody; im.alt = "";
+      const im = document.createElement("img"); picSrc(im, sh.fullBody); im.alt = "";
       fb.appendChild(im);
       fb.addEventListener("dblclick", e => e.stopPropagation());
       side.appendChild(fb);
@@ -10337,7 +10477,7 @@ function buildSheet(c, el){
     const colC = document.createElement("div"); colC.className = "sf-col";
     if (sh.fullBody){
       const fb = document.createElement("div"); fb.className = "sf-fullbody-img";
-      const im = document.createElement("img"); im.src = sh.fullBody; im.alt = "";
+      const im = document.createElement("img"); picSrc(im, sh.fullBody); im.alt = "";
       fb.appendChild(im); colC.appendChild(fb);
     }
     colC.append(
@@ -10390,7 +10530,7 @@ function buildGrid(c, el){
       cell.classList.add("g-link");
       queueLinkPreview(k);
       const src = linkThumbSrc(k);
-      if (src){ const img = document.createElement("img"); img.src = src; img.alt = ""; img.addEventListener("error", () => img.remove()); cell.appendChild(img); }
+      if (src){ const img = document.createElement("img"); picSrc(img, src); img.alt = ""; img.addEventListener("error", () => img.remove()); cell.appendChild(img); }
       if (ytVideoId(k.url)){ const pl = document.createElement("span"); pl.className = "g-play"; cell.appendChild(pl); }
       const t = document.createElement("span"); t.className = "g-ltitle"; t.textContent = k.title || linkHost(k); cell.appendChild(t);
     } else {
@@ -11264,8 +11404,8 @@ function sanitizeHtmlInner(html){
       const href = el.tagName === "A" ? el.getAttribute("href") : null;
       /* only inline images survive: a remote src would make the file phone
          home, and that is the one thing this format must never do */
-      const imgSrc = el.tagName === "IMG" ? el.getAttribute("src") : null;
-      const imgOk = imgSrc && /^data:image\//i.test(imgSrc);
+      const imgAttr = el.tagName === "IMG" ? el.getAttribute("src") : null, imgSrc = standinToken(imgAttr) || imgAttr;
+      const imgOk = imgSrc && (/^data:image\//i.test(imgSrc) || isAssetToken(imgSrc));   /* a picture not loaded yet is its token; dropping it here would lose it on the next edit */
       const st = el.getAttribute("style");
       let col = "", bg = "", fs = "", fw = "", fst = "", td = "", ta = "", ml = "", ff = "";
       const check = el.tagName === "UL" && el.hasAttribute("data-check"), done = el.tagName === "LI" && el.hasAttribute("data-done");
@@ -11309,7 +11449,7 @@ function escapeHtml(s){
   return (s || "").replace(/[&<>"]/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[m]));
 }
 function noteHtml(c){
-  if (c.html != null) return sanitizeHtml(c.html);
+  if (c.html != null) return htmlOnScreen(sanitizeHtml(c.html));
   return escapeHtml((c.text || "").replace(/^[-*] /gm, "•  ")).replace(/\n/g, "<br>");
 }
 function applyNoteColors(c, el){
@@ -13840,7 +13980,7 @@ function syncCustomBlocks(){
       if (b.kind && b.kind !== "text") renderBlockKind(body, b);
       else {
         body.contentEditable = "true";
-        body.innerHTML = sanitizeHtml(b.html || "");
+        body.innerHTML = htmlOnScreen(sanitizeHtml(b.html || ""));
         body.classList.toggle("is-empty", !body.textContent.trim());
       }
     }
@@ -13968,7 +14108,7 @@ function renderBlockKind(body, b, ctx){
   if (b.kind === "photo"){
     const wrap = document.createElement("div"); wrap.className = "blk-photo";
     if (b.dataUrl){
-      const img = document.createElement("img"); img.src = b.dataUrl;
+      const img = document.createElement("img"); picSrc(img, b.dataUrl);
       img.alt = b.label || "Image";
       wrap.appendChild(img);
     } else {
@@ -14319,7 +14459,7 @@ function cpSetMirrorNote(otherId, selfId, note, rel){
 function cpPortraitEl(c, size){
   const p = document.createElement("div"); p.className = "cp-relport";
   if (c.emoji) p.textContent = c.emoji;
-  else if (c.portraitDataUrl){ const i = document.createElement("img"); i.src = c.portraitDataUrl; p.appendChild(i); }
+  else if (c.portraitDataUrl){ const i = document.createElement("img"); picSrc(i, c.portraitDataUrl); p.appendChild(i); }
   else p.textContent = (c.name || "?").charAt(0).toUpperCase();
   return p;
 }
@@ -14564,7 +14704,7 @@ function renderCardPage(){
      you eat someone's typing. */
   const descEl = cpHost("desc");
   if (document.activeElement !== descEl){
-    const dh = c.descHtml != null ? sanitizeHtml(c.descHtml) : escapeHtml(c.desc || "");
+    const dh = c.descHtml != null ? htmlOnScreen(sanitizeHtml(c.descHtml)) : escapeHtml(c.desc || "");
     if (descEl.innerHTML !== dh) descEl.innerHTML = dh;
   }
   descEl.classList.toggle("is-empty", !(c.descHtml || c.desc || "").trim());
@@ -14574,7 +14714,7 @@ function renderCardPage(){
   port.classList.toggle("has-img", !c.emoji && !!c.portraitDataUrl);
   if (c.emoji) port.textContent = c.emoji;
   else if (c.portraitDataUrl){
-    const i = document.createElement("img"); i.src = c.portraitDataUrl;
+    const i = document.createElement("img"); picSrc(i, c.portraitDataUrl);
     i.onload = () => positionPortraitImg(i, c);
     positionPortraitImg(i, c);
     port.appendChild(i);
@@ -14618,7 +14758,7 @@ function renderCardPage(){
   if (fa){
     fa.innerHTML = "";
     if (c.fullArt){
-      const im = document.createElement("img"); im.src = c.fullArt; im.alt = c.name || "";
+      const im = document.createElement("img"); picSrc(im, c.fullArt); im.alt = c.name || "";
       im.addEventListener("dblclick", ev => ev.stopPropagation());
       fa.appendChild(im);
     } else {
@@ -14667,7 +14807,7 @@ function cpRefreshPortraitPreview(){
   port.classList.toggle("has-img", !c.emoji && !!c.portraitDataUrl);
   if (c.emoji) port.textContent = c.emoji;
   else if (c.portraitDataUrl){
-    const i = document.createElement("img"); i.src = c.portraitDataUrl;
+    const i = document.createElement("img"); picSrc(i, c.portraitDataUrl);
     i.onload = () => positionPortraitImg(i, c);
     positionPortraitImg(i, c);
     port.appendChild(i);
@@ -15765,8 +15905,9 @@ const ctx = $("#ctx");
 async function downloadStoredImage(c){
   if (!c || c.type !== "image" || !cardCanOpen(c)) return false;
   if (!c.fileName){
+    let own = c.dataUrl || ""; if (isAssetToken(own)) try { own = await storedPicture(own); } catch (_) {}
     const ext = String(c.fileType || "").split("/")[1] ||
-      (c.dataUrl?.startsWith("data:image/png") ? "png" : c.dataUrl?.startsWith("data:image/gif") ? "gif" : "jpg");
+      (own.startsWith("data:image/png") ? "png" : own.startsWith("data:image/gif") ? "gif" : "jpg");
     c = {...c, fileName:"corkboard-image." + ext};
   }
   return downloadCardSource(c, "corkboard-image");
@@ -19477,6 +19618,7 @@ function fileToDataUrl(file){
   });
 }
 async function dataUrlToBlob(dataUrl){
+  if (isAssetToken(dataUrl)) dataUrl = await storedPicture(dataUrl);
   const r = await fetch(dataUrl);
   if (!r.ok) throw new Error("Stored file could not be decoded.");
   return r.blob();
@@ -20835,7 +20977,7 @@ function renderTagPanel(){
     const row = document.createElement("button"); row.className = "srow";
     const tile = document.createElement("div"); tile.className = "stile";
     if (c.portraitDataUrl){
-      const i = document.createElement("img"); i.src = c.portraitDataUrl;
+      const i = document.createElement("img"); picSrc(i, c.portraitDataUrl);
       i.style.cssText = "width:100%;height:100%;object-fit:cover;border-radius:5px;";
       tile.appendChild(i);
     } else tile.textContent = (c.name || "?").charAt(0).toUpperCase();
@@ -22233,7 +22375,7 @@ function agRenderGrid(){
     if (k.type === "board") b.appendChild(agTileEl(k, "ag-tile"));
     else {
       const src = k.type === "link" ? linkThumbSrc(k) : k.dataUrl;
-      if (src){ const img = document.createElement("img"); img.alt = ""; if (k.type === "image") lazySrc(img, src); else img.src = src; img.addEventListener("error", () => img.remove()); b.appendChild(img); }
+      if (src){ const img = document.createElement("img"); img.alt = ""; if (k.type === "image") lazySrc(img, src); else picSrc(img, src); img.addEventListener("error", () => img.remove()); b.appendChild(img); }
       if (k.type === "link"){ queueLinkPreview(k); if (ytVideoId(k.url)){ const pl = document.createElement("span"); pl.className = "g-play"; b.appendChild(pl); } }
     }
     const nm = agName(k);
@@ -22275,17 +22417,19 @@ function agShow(i){
   } else if (k.type === "image"){
     const img = document.createElement("img"); img.alt = k.caption || ""; stage.appendChild(img);
     /* the small copy first, if there is one; the original replaces it once decoded */
-    const small = thumbable(k.dataUrl) ? thumbMem.get(thumbKey(k.dataUrl)) : null;
+    const small = thumbable(k.dataUrl) ? thumbMem.get(thumbKey(k.dataUrl)) : isAssetToken(k.dataUrl) ? thumbMem.get(picInfo.get(k.dataUrl)?.k) : null;
     if (small && !(k.archiveRef || k.driveRef)){
       img.src = small;
-      const full = new Image(); full.src = k.dataUrl;
-      full.decode().then(() => { if (AG.ids[AG.idx] === id) img.src = k.dataUrl; }).catch(() => { if (AG.ids[AG.idx] === id) img.src = k.dataUrl; });
+      storedPicture(k.dataUrl).then(text => {
+        const full = new Image(), show = () => { if (AG.ids[AG.idx] === id) img.src = text; };
+        full.src = text; return full.decode().then(show, show);
+      }).catch(() => {});
     } else lazySrc(img, k.dataUrl);
     if (k.archiveRef || k.driveRef){ cardSourceUrl(k, true).then(url => { if (AG.ids[AG.idx] === id) img.src = url; }).catch(() => {}); }
     if (!AG.fromPhotos) btn("Open picture", () => { closeAlbumGallery(); openLightbox(k.id); });
   } else if (k.type === "link"){
     const yt = ytVideoId(k.url), src = linkThumbSrc(k);
-    if (src){ const img = document.createElement("img"); img.alt = ""; img.src = src; stage.appendChild(img); }
+    if (src){ const img = document.createElement("img"); img.alt = ""; picSrc(img, src); stage.appendChild(img); }
     const host = document.createElement("small"); host.textContent = linkHost(k); info.appendChild(host);
     if (yt) btn("Play", () => { stage.innerHTML = ""; const f = document.createElement("iframe"); f.src = "https://www.youtube-nocookie.com/embed/" + yt + "?autoplay=1"; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true; stage.appendChild(f); });
     const a = document.createElement("a"); a.className = "ag-btn"; a.href = safeWebUrl(k.url) || "#"; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open link";
@@ -22296,7 +22440,7 @@ function agShow(i){
     btn("Open board", () => { leave(); openBoard(k.boardId); });
   } else if (k.type === "file"){
     const v = document.createElement("video"); v.controls = true; v.playsInline = true; v.preload = "metadata"; stage.appendChild(v);
-    cardSourceUrl(k, true).then(url => { if (AG.ids[AG.idx] === id) v.src = url; }).catch(() => { if (k.dataUrl) v.src = safeDataUrl(k.dataUrl); });
+    cardSourceUrl(k, true).then(url => { if (AG.ids[AG.idx] === id) v.src = url; }).catch(async () => { if (k.dataUrl) try { v.src = safeDataUrl(await storedPicture(k.dataUrl)); } catch (_) {} });
   }
   if (k){
     if (AG.fromPhotos){ const bid = findCardBoard(k.id); if (bid){ const s = document.createElement("small"); s.textContent = board(bid)?.title || ""; info.appendChild(s); } }
@@ -22380,6 +22524,7 @@ function phLibKeys(){
 function libHolds(c, lk = phLibKeys()){
   if (!c) return false;
   if (c.driveRef?.id && lk.drive.has(c.driveRef.id)) return true;
+  if (isAssetToken(c.dataUrl)) return lk.keys.has(picInfo.get(c.dataUrl)?.k);
   return typeof c.dataUrl === "string" && c.dataUrl.startsWith("data:") && lk.keys.has(thumbKey(c.dataUrl));
 }
 /* everything Photos can show, before the Show switches and filters */
@@ -22405,7 +22550,7 @@ function phCollect(){
     let kind = null, src = null, w = 0, h = 0, name = "";
     if (c.type === "image"){
       if (!c.dataUrl && !c.driveRef && !c.archiveRef) continue;
-      src = c.dataUrl || null; kind = /^data:image\/gif/i.test(src || "") || /\.gif$/i.test(c.fileName || "") ? "gif" : "pic";
+      src = c.dataUrl || null; kind = /^data:image\/gif/i.test(src || "") || picInfo.get(src)?.g || /\.gif$/i.test(c.fileName || "") ? "gif" : "pic";
       w = c.naturalW || c.w; h = c.naturalH || c.h; name = c.caption || c.fileName || "";
     } else if (c.type === "link"){
       src = state.settings?.linkPreviews === false ? null : linkThumbSrc(c); if (!src) continue;
@@ -22505,7 +22650,7 @@ function phTileEl(it, x, w, h){
     t.classList.add("ph-vid"); const s = document.createElement("span"); s.textContent = it.name; t.appendChild(s);
   } else {
     const img = document.createElement("img"); img.alt = ""; img.decoding = "async"; img.draggable = false;
-    if (it.kind === "link" || it.lib){ img.loading = "lazy"; if (it.src) img.src = it.src; img.addEventListener("error", () => img.remove()); }
+    if (it.kind === "link" || it.lib){ img.loading = "lazy"; if (it.src) picSrc(img, it.src); img.addEventListener("error", () => img.remove()); }
     else if (it.src) thumbImg(img, it.src, {w:it.w, h:it.h});
     else img.classList.add("pic-waiting");
     t.appendChild(img);
@@ -22599,7 +22744,7 @@ function phCoverEl(title, sub, it, color, onClick){
   const box = document.createElement("div"); box.className = "pc-img";
   if (it?.src){
     const img = document.createElement("img"); img.alt = ""; img.decoding = "async";
-    if (it.kind === "link" || it.lib){ img.loading = "lazy"; img.src = it.src; } else thumbImg(img, it.src, {w:it.w, h:it.h});
+    if (it.kind === "link" || it.lib){ img.loading = "lazy"; picSrc(img, it.src); } else thumbImg(img, it.src, {w:it.w, h:it.h});
     box.appendChild(img);
   } else box.textContent = "□";
   const t = document.createElement("b");
@@ -22875,7 +23020,8 @@ async function saveCardsToLibrary(ids){
   for (const id of ids){
     const c = card(id); if (!c || !(c.type === "image" || c.type === "file")) continue;
     if (libHolds(c, lk)){ had++; continue; }
-    const srcKey = typeof c.dataUrl === "string" && c.dataUrl.startsWith("data:") ? thumbKey(c.dataUrl) : undefined;
+    let own = c.dataUrl; if (isAssetToken(own)) try { own = await storedPicture(own); } catch (_) { failed++; continue; }
+    const srcKey = typeof own === "string" && own.startsWith("data:") ? thumbKey(own) : undefined;
     try {
       if (c.driveRef?.id){
         /* already in Drive: the Library points at that file, nothing uploads */
@@ -23161,7 +23307,7 @@ function cardRow(c, query=""){
   if (c.type === "sheet"){
     const face = c.sheet?.portrait || c.sheet?.fullBody;
     tile.textContent = ""; tile.classList.add("stile-face");
-    if (face && /^data:image\//.test(face)){ const im = document.createElement("img"); im.src = face; im.alt = ""; tile.appendChild(im); }
+    if (face && (/^data:image\//.test(face) || isAssetToken(face))){ const im = document.createElement("img"); picSrc(im, face); im.alt = ""; tile.appendChild(im); }
     else tile.textContent = (c.sheet?.name || "?").trim().charAt(0).toUpperCase() || "?";
   }
   const main = document.createElement("div"); main.className = "smain";
@@ -24186,7 +24332,7 @@ async function archiveStoreCardSource(c, value, handle=null, askPermission=true)
   if (!await archivePermission(handle, askPermission)) throw new Error("Archive folder permission was not granted.");
   const store = await archiveStoredFilesDir(handle, true);
   const dirName = archiveStorageId(c.id), dir = await store.getDirectoryHandle(dirName, {create:true});
-  const fallback = c.type === "image" ? "Image." + archiveDataExt(c.dataUrl || "data:" + (value.type || "image/png")) : "Attachment";
+  const fallback = c.type === "image" ? "Image." + archiveDataExt(c.dataUrl && !isAssetToken(c.dataUrl) ? c.dataUrl : "data:" + (value.type || "image/png")) : "Attachment";
   const name = archiveSafeFileName(c.fileName || value.name || fallback, fallback);
   await archiveWrite(dir, name, value);
   const written = await (await dir.getFileHandle(name)).getFile();
@@ -24223,7 +24369,7 @@ async function migrateEmbeddedSourcesToArchive(handle, stats){
     try {
       const blob = await dataUrlToBlob(c.dataUrl);
       await archiveStoreCardSource(c, blob, handle, false);
-      if (c.type === "image" && c.dataUrl.length > 6 * 1024 * 1024){
+      if (c.type === "image" && (isAssetToken(c.dataUrl) ? (await picInfoFor(c.dataUrl)).n : c.dataUrl.length) > 6 * 1024 * 1024){
         const preview = await processArchiveImagePreview(blob);
         c.dataUrl = preview.dataUrl; c.naturalW = preview.naturalW; c.naturalH = preview.naturalH;
       }
@@ -24253,12 +24399,11 @@ async function archiveWrite(dir, name, value){
   try {
     const h = await dir.getFileHandle(safe, { create:true });
     const w = await h.createWritable();
-    let streamed=false;
+    /* the browser swaps the new file in on close, so a failed write must not close */
     try {
-      if(value instanceof Blob&&value.stream&&typeof w.getWriter==="function"){
-        streamed=true; await value.stream().pipeTo(w);
-      } else await w.write(value);
-    } finally { if(!streamed)await w.close(); }
+      if(value instanceof Blob&&value.stream&&typeof w.getWriter==="function") await value.stream().pipeTo(w);
+      else { await w.write(value); await w.close(); }
+    } catch (err){ try { await w.abort?.(); } catch (_) {} throw err; }
   } catch (err){
     const e = new Error('Could not write "' + safe + '": ' + (err?.message || "unknown file error"));
     e.name = err?.name || "ArchiveWriteError"; throw e;
@@ -24312,7 +24457,7 @@ async function copyMasterArchiveToFolder(){
    catalogue made it one string bigger than the browser allows once a
    workspace held a few hundred MB of pictures (U-021). */
 const archiveAssetName = id => String(id).replace(/[^a-z0-9_-]/gi, "_") + ".txt";
-async function archiveWriteAssets(root, packed){
+async function archiveWriteAssets(root, packed, quiet=false){
   const dir = await root.getDirectoryHandle("Assets", {create:true});
   let written = 0, kept = 0;
   for (const id of collectAssetTokens(packed).keys()){
@@ -24322,21 +24467,27 @@ async function archiveWriteAssets(root, packed){
     /* named by content, so a file of the right size is already this picture */
     try { if ((await (await dir.getFileHandle(name)).getFile()).size === dataUrl.length){ kept++; continue; } } catch (_) {}
     await archiveWrite(dir, name, new Blob([dataUrl], {type:"text/plain"})); written++;
-    if (written % 50 === 0) toast("Archive: " + written + " pictures written\u2026", 2500);
+    if (written % 50 === 0 && !quiet) toast("Archive: " + written + " pictures written\u2026", 2500);
   }
   return {written, kept};
 }
-/* a catalogue written with tokens gets its pictures back from Assets */
+/* a catalogue written with tokens gets its pictures back from Assets. They go
+   straight into this browser's storage, one at a time, so a folder with
+   thousands of pictures opens without holding them all in memory (b232). */
 async function archiveHydrate(root, data){
   if (!data?._assetStorageVersion) return data;
-  const dir = await root.getDirectoryHandle("Assets"), memo = tabAssetMemo();
-  for (const id of collectAssetTokens(data).keys()){
-    const token = ASSET_TOKEN_PREFIX + id; if (memo.has(token)) continue;
+  const ids = [...collectAssetTokens(data).keys()], dir = ids.length ? await root.getDirectoryHandle("Assets") : null;
+  let n = 0;
+  for (const id of ids){
+    assetsArriving.add(id);
+    if (++n % 100 === 0) toast("Reading pictures: " + n + " of " + ids.length, 2500);
+    if (await idbHas(ASSET_KEY_PREFIX + id)) continue;
     let text; try { text = await (await (await dir.getFileHandle(archiveAssetName(id))).getFile()).text(); }
     catch (_) { throw new Error("The archive is missing a picture (Assets/" + archiveAssetName(id) + ")."); }
-    memo.set(token, text);
+    if (/^[0-9a-f]{64}(:|$)/.test(id) && crypto?.subtle && await assetDigest(text) !== id.slice(0, 64)) throw new Error("A picture in the archive is damaged (Assets/" + archiveAssetName(id) + ").");
+    await idbSet(ASSET_KEY_PREFIX + id, text);
   }
-  return mapStoredAssets(data, "unpack", memo);
+  return unpackForOpening(data);
 }
 async function sha256Text(text){
   if (!crypto?.subtle) throw new Error("This browser cannot calculate archive checksums.");
@@ -24383,7 +24534,8 @@ async function archiveCardTo(c, dirs, stats, handle){
       stats.files++; return;
     }
     if (c.type === "image" && c.dataUrl){
-      await archiveWrite(dirs.images, archiveReadableName(archiveCardTitle(c), c.id, "." + archiveDataExt(c.dataUrl)), await dataUrlToBlob(c.dataUrl));
+      const own = await storedPicture(c.dataUrl);
+      await archiveWrite(dirs.images, archiveReadableName(archiveCardTitle(c), c.id, "." + archiveDataExt(own)), await dataUrlToBlob(own));
       stats.files++; return;
     }
     if (c.type === "file" && c.dataUrl){
@@ -24447,16 +24599,16 @@ function archiveReportText(stats){
   } else lines.push("Complete: no items were skipped.");
   return lines.join("\r\n") + "\r\n";
 }
-async function archiveManifest(workspaceText, stats){
+async function archiveManifest(workspaceText, stats, parsed=null){
   /* Derive metadata from the exact frozen JSON being checksummed. A user can
      keep editing while ordinary archive files are written, so live state is
      not authoritative for this manifest. */
-  const archived = JSON.parse(workspaceText);
+  const archived = parsed || JSON.parse(workspaceText);
   const archivedCards = Object.values(archived.cards || {});
   const attachments = archivedCards.filter(c => c.type === "file" || c.type === "image");
   return {
     format:"CORKBORK archive manifest", manifestVersion:1,
-    exportedAt:new Date().toISOString(), build:window.BUILD || "",
+    exportedAt:new Date().toISOString(), build:window.BUILD || "", copiedBy:await folderWriterId(),
     schemaVersion:archived.schemaVersion, saveRevision:archived.saveRevision || "",
     rootBoardId:archived.rootBoardId,
     counts:{boards:Object.keys(archived.boards || {}).length, cards:archivedCards.length,
@@ -24470,6 +24622,7 @@ async function archiveManifest(workspaceText, stats){
   };
 }
 async function readExistingArchiveWorkspace(handle){
+  const best=await archiveBestWorkspace(handle).catch(()=>null); if(best)return best.data;
   try {
     const root=await archiveRootDir(handle,false),text=await archiveReadText(root,"CORKBORK-workspace.json");
     const data=JSON.parse(text),integrity=validateWorkspace(data);
@@ -24546,10 +24699,139 @@ async function resumeMasterArchiveMigration(){
   const needs=Object.values(state.cards).some(c=>c&&["file","image"].includes(c.type)&&c.dataUrl&&!c.archiveRef);
   if(!needs)return;
   const handle=await archiveHandle(); if(!handle)return;
-  if(await archivePermission(handle,false))await updateArchiveFolder(handle,false);
-  else toast("Open Settings > Backup & data and update the archive once to finish moving originals into the master folder.",9000);
+  if(!await archivePermission(handle,false)) return folderState("permission");
+  const held=await folderHeldBack(handle, state); if(held) return folderState(held);
+  await updateArchiveFolder(handle,false);
 }
-async function updateArchiveFolder(handle, askPermission=true){
+/* ---- the folder keeps itself up to date (b232) ----------------------------
+   After a save and a quiet moment, what changed is copied into the chosen
+   folder: new pictures, then the catalog, then its manifest. The full update
+   above also rewrites every readable text file, which is too much per edit.
+   The copy is made from what is stored, never from a half-made edit.
+   It stops and asks, rather than overwrite, when the folder was last written
+   by another browser or computer, or holds far more than this workspace does
+   (Start fresh would otherwise replace a full backup with an empty one). */
+const FOLDER_COPY_KEY = "archive:auto", FOLDER_WRITER_KEY = "archive:writer";
+const WORKSPACE_FILE = "CORKBORK-workspace.json", WORKSPACE_PREVIOUS = "CORKBORK-workspace.previous.json";
+const FOLDER = {state:"", detail:"", time:0, timer:null, want:0, last:0, busy:false, told:false, written:new Set()};
+async function folderWriterId(){
+  let id = null; try { id = await idbGetRaw(FOLDER_WRITER_KEY); } catch (_) {}
+  if (!id){ id = uid("folder"); await idbSet(FOLDER_WRITER_KEY, id); }
+  return id;
+}
+/* the last good catalog is kept beside the new one until the new one reads back */
+async function archiveWriteCatalogue(root, text){
+  let old = null, manifest = null;
+  try { old = await archiveReadText(root, WORKSPACE_FILE); manifest = JSON.parse(await archiveReadText(root, "ARCHIVE-MANIFEST.json")); } catch (_) {}
+  if (old && manifest && await sha256Text(old) === manifest.workspaceSha256) await archiveWrite(root, WORKSPACE_PREVIOUS, old);
+  await archiveWrite(root, WORKSPACE_FILE, text);
+  if (await archiveReadText(root, WORKSPACE_FILE) !== text) throw new Error("the folder's copy did not read back correctly");
+}
+/* the newest catalog in a folder that is whole: readable, sound, with every picture and original there */
+async function archiveBestWorkspace(handle){
+  const root = await archiveRootDir(handle, false);
+  for (const name of [WORKSPACE_FILE, WORKSPACE_PREVIOUS]) try {
+    const data = JSON.parse(await archiveReadText(root, name));
+    if (!validateWorkspace(data).ok) continue;
+    const ids = data._assetStorageVersion ? [...collectAssetTokens(data).keys()] : [], dir = ids.length ? await root.getDirectoryHandle("Assets") : null;
+    for (const id of ids) await dir.getFileHandle(archiveAssetName(id));
+    for (const c of Object.values(data.cards)) if (c?.archiveRef) await archiveReferenceFile(c.archiveRef, handle, false);
+    return {data, previous:name === WORKSPACE_PREVIOUS};
+  } catch (_) { /* try the one before it */ }
+  return null;
+}
+/* "" when this workspace may be written over the folder's copy, else why not */
+async function folderHeldBack(handle, ws){
+  let m; try { m = JSON.parse(await archiveReadText(await archiveRootDir(handle, false), "ARCHIVE-MANIFEST.json")); } catch (_) { return ""; }
+  if (m.copiedBy ? m.copiedBy !== await folderWriterId() : m.rootBoardId !== ws.rootBoardId) return "other";
+  const there = Number(m.counts?.cards) || 0, here = Object.keys(ws.cards || {}).length;
+  if ((there >= 10 && here < there / 2) || (m.rootBoardId !== ws.rootBoardId && here < there)) return "fewer";
+  return "";
+}
+async function folderCopied(ws, time){
+  await idbSet(FOLDER_COPY_KEY, {rev:ws.saveRevision, mod:ws.lastModified, root:ws.rootBoardId, time});
+  FOLDER.last = Date.now(); FOLDER.time = time; folderState("ok");
+}
+function folderCopySoon(wait = window.__folderWait ?? 5000){
+  if (!FOLDER.want) FOLDER.want = Date.now();
+  const gap = window.__folderWait ?? 15000;
+  wait = Math.max(Math.min(wait, FOLDER.want + 60000 - Date.now()), FOLDER.last + gap - Date.now(), 0);
+  clearTimeout(FOLDER.timer); FOLDER.timer = setTimeout(folderCopyNow, wait);
+}
+async function folderCopyNow(){
+  clearTimeout(FOLDER.timer); FOLDER.timer = null;
+  if (FOLDER.busy || tabPaused || workspaceLoadFailure || !state) return false;
+  const waited = FOLDER.want ? Date.now() - FOLDER.want : 0;
+  if (!document.hidden && syncUserBusy() && waited < 60000){ FOLDER.timer = setTimeout(folderCopyNow, 2000); return false; }
+  const handle = await archiveHandle(); if (!handle){ FOLDER.want = 0; folderState(""); return false; }
+  FOLDER.busy = true; FOLDER.want = 0;
+  try { return await withLock("corkbork-folder", () => folderCopyLocked(handle)); }
+  catch (err){
+    folderState(err?.name === "NotFoundError" ? "missing" : "error", err?.message || "unknown error");
+    return false;
+  } finally { FOLDER.busy = false; if (FOLDER.want && !FOLDER.timer) folderCopySoon(); }
+}
+async function folderCopyLocked(handle){
+  const ws = await idbGetRaw("workspace"), last = await idbGetRaw(FOLDER_COPY_KEY);
+  if (!ws?._assetStorageVersion || !ws.cards) return false;
+  if (!await archivePermission(handle, false)){ folderState("permission"); return false; }
+  const root = await archiveRootDir(handle, false);
+  if (last && last.mod === ws.lastModified && last.root === ws.rootBoardId){ FOLDER.time = last.time; folderState("ok"); return true; }
+  const held = await folderHeldBack(handle, ws); if (held){ folderState(held); return false; }
+  const ids = [...collectAssetTokens(ws).keys()], fresh = ids.filter(id => !FOLDER.written.has(id));
+  if (fresh.length){
+    /* pictures still coming down from Drive: wait, a copy without them couldn't be opened */
+    const {missing} = await idbCheck(WORKSPACE_STAMP_KEY, fresh.map(id => ASSET_KEY_PREFIX + id)), owed = await assetsComingSet();
+    if (missing.some(k => owed.has(k.slice(ASSET_KEY_PREFIX.length)))){ FOLDER.want = FOLDER.want || Date.now(); FOLDER.timer = setTimeout(folderCopyNow, 30000); return false; }
+    await archiveWriteAssets(root, fresh.map(id => ASSET_TOKEN_PREFIX + id), true);
+    for (const id of fresh) FOLDER.written.add(id);
+  }
+  let before = {}; try { before = JSON.parse(await archiveReadText(root, "ARCHIVE-MANIFEST.json")).counts || {}; } catch (_) {}
+  const text = JSON.stringify(ws), time = Date.now();
+  await archiveWriteCatalogue(root, text);
+  await archiveWrite(root, "ARCHIVE-MANIFEST.json", JSON.stringify(await archiveManifest(text, {notes:before.readableNotesAndLinks || 0, files:before.exportedFiles || 0}, ws), null, 2));
+  await archiveWrite(root, "ARCHIVE-INDEX.txt", archiveIndexText());
+  await idbSet(ARCHIVE_LAST_KEY, time);
+  await folderCopied(ws, time);
+  return true;
+}
+const FOLDER_SAYS = {
+  permission:"Paused. The browser needs your permission to use this folder again.",
+  other:"Paused. Another browser or computer saved to this folder last.",
+  fewer:"Paused. This folder's copy has many more cards than your boards do now.",
+  missing:"Paused. The folder was moved, renamed or disconnected.",
+  error:"The last copy didn't finish."
+};
+function folderState(st, detail = ""){
+  const changed = FOLDER.state !== st; FOLDER.state = st; FOLDER.detail = detail;
+  if (changed || st === "ok") renderFolderState();
+  if (st === "ok" || !st){ FOLDER.told = false; return; }
+  if (FOLDER.told) return; FOLDER.told = true;
+  if (st === "permission") toast("Your CORKBORK folder isn't updating.", 15000, {label:"Reconnect folder", fn:reconnectFolder});
+  else toast("Your CORKBORK folder isn't updating. " + FOLDER_SAYS[st].replace("Paused. ", ""), 15000,
+    {label:"Open Settings", fn:() => { openSettings(); document.querySelector('.setnav[data-sec="data"]')?.click(); }});
+}
+function renderFolderState(){
+  const line = $("#folderState"), btn = $("#archiveReconnect"); if (!line || !btn) return;
+  btn.hidden = FOLDER.state !== "permission";
+  line.hidden = !FOLDER.state;
+  line.textContent = FOLDER.state === "ok" ? "Updates by itself. Last copy: " + new Date(FOLDER.time).toLocaleString() + "."
+    : (FOLDER_SAYS[FOLDER.state] || "") + (FOLDER.state === "error" && FOLDER.detail ? " (" + FOLDER.detail + ")" : "");
+}
+async function reconnectFolder(){
+  const handle = await archiveHandle(); if (!handle) return false;
+  if (!await archivePermission(handle, true)){ toast("The browser didn't allow it."); return false; }
+  FOLDER.told = false;
+  if (await folderCopyNow()) toast("Folder connected and up to date.");
+  mirrorCloudFilesToArchive().then(resumeMasterArchiveMigration).catch(() => {});
+  return true;
+}
+$("#archiveReconnect").addEventListener("click", reconnectFolder);
+/* leaving the window: copy now instead of after the quiet moment */
+document.addEventListener("visibilitychange", () => { if (document.hidden && FOLDER.timer) folderCopyNow(); });
+/* one writer at a time, across tabs too */
+function updateArchiveFolder(handle, askPermission=true){ return withLock("corkbork-folder", () => updateArchiveFolderLocked(handle, askPermission)); }
+async function updateArchiveFolderLocked(handle, askPermission){
   const button = $("#archiveNow"), oldLabel = button?.textContent;
   try {
     handle = handle || await archiveHandle();
@@ -24565,22 +24847,25 @@ async function updateArchiveFolder(handle, askPermission=true){
     const packed = await packWorkspaceForStorage(cloneWorkspaceForSave(state));
     stats.assets = await archiveWriteAssets(root, packed);
     const workspaceText = JSON.stringify(packed);
-    await archiveWrite(root, "CORKBORK-workspace.json", workspaceText);
     await archiveWrite(root, "README.txt",
       "CORKBORK ordinary-file archive\r\n\r\n" +
       "CORKBORK-workspace.json is the catalog: board layout, notes and links. Pictures as CORKBORK shows them live once each in Assets, and original attachments once in Stored Files. Keep the whole CORKBORK Archive folder together.\r\n" +
       "ARCHIVE-INDEX.txt lists the board structure. Each board keeps child boards in its own Boards folder, separate from Notes, Links, Images and Files.\r\n" +
       "ARCHIVE-MANIFEST.json records the exact saved revision, counts and workspace checksum.\r\n" +
-      "ARCHIVE-REPORT.txt confirms whether every item was written. CORKBORK never deletes files from this folder.\r\n");
+      "ARCHIVE-REPORT.txt confirms whether every item was written. CORKBORK never deletes files from this folder.\r\n" +
+      "While CORKBORK is open, the catalog, pictures and originals here update by themselves. The text files in Boards are rewritten by Update archive folder in Settings.\r\n" +
+      "CORKBORK-workspace.previous.json is the copy before the latest one.\r\n");
     await archiveWrite(root, "ARCHIVE-INDEX.txt", archiveIndexText());
     try { await archiveBoardTo(state.rootBoardId, boardsDir, stats, new Set(), handle); }
     catch (err){ stats.errors.push("root board: " + (err?.message || "unknown error")); }
     await archiveWrite(root, "ARCHIVE-REPORT.txt", archiveReportText(stats));
+    await archiveWriteCatalogue(root, workspaceText);
     const manifest = await archiveManifest(workspaceText, stats);
     await archiveWrite(root, "ARCHIVE-MANIFEST.json", JSON.stringify(manifest, null, 2));
     const t = Date.now();
     await idbSet(ARCHIVE_LAST_KEY, t);
     await idbSet(ARCHIVE_RESULT_KEY, { time:t, errors:stats.errors });
+    FOLDER.written.clear(); await folderCopied(packed, t);
     await refreshStorageStatus();
     if (stats.errors.length){
       toast(`Archive updated with ${stats.errors.length} skipped item${stats.errors.length === 1 ? "" : "s"}. See ARCHIVE-REPORT.txt.`, 8000);
@@ -24623,15 +24908,18 @@ $("#archiveChoose").addEventListener("click", async () => {
     const h = await showDirectoryPicker({ mode:"readwrite", id:"corkbork-archive" });
     const existing=await readExistingArchiveWorkspace(h);
     if(existing){
-      const checked=await verifyArchiveFolder(h,true,false);
-      if(!checked.verified)throw new Error("That archive did not pass verification: "+checked.verifyError);
+      const best=await archiveBestWorkspace(h);
+      if(!best)throw new Error("Its copy is incomplete: a file is missing or damaged.");
       const open=await askConfirm({title:"Open this master archive?",
         message:"This folder already contains a CORKBORK archive.",
-        detail:"Open its boards and files as the one active master workspace. Nothing is duplicated.",okLabel:"Open archive"});
-      if(!open||!await confirmWorkspaceReplacement(existing,h.name||"selected archive"))return;
+        detail:(best.previous?"Its latest copy is damaged, so this opens the one before it. ":"")+"Open its boards and files as the one active master workspace. Nothing is duplicated.",okLabel:"Open archive"});
+      if(!open||!await confirmWorkspaceReplacement(best.data,h.name||"selected archive"))return;
       toast("Reading the archive\u2019s pictures\u2026", 6000);
-      const full=await archiveHydrate(await archiveRootDir(h,false),existing);
-      await idbSet(ARCHIVE_DIR_KEY,h); await activateImportedWorkspace(full,h.name||"selected archive"); return;
+      try {
+        const full=await archiveHydrate(await archiveRootDir(h,false),best.data);
+        await idbSet(ARCHIVE_DIR_KEY,h); await activateImportedWorkspace(full,h.name||"selected archive");
+      } finally { assetsArriving.clear(); }
+      return;
     }
     const old = await archiveHandle();
     if (old) await copyArchiveReferences(old, h);
@@ -24639,7 +24927,15 @@ $("#archiveChoose").addEventListener("click", async () => {
     if (updated){ await idbSet(ARCHIVE_DIR_KEY, h); if ($("#archiveNow")) $("#archiveNow").disabled=false; await refreshStorageStatus(); }
   } catch (e){ if (e?.name !== "AbortError") toast("Could not use that archive folder: " + (e?.message || "unknown error")); }
 });
-$("#archiveNow").addEventListener("click", async () => { await updateArchiveFolder(null, true); });
+$("#archiveNow").addEventListener("click", async () => {
+  const handle = await archiveHandle();
+  if (handle && await archivePermission(handle, true)){
+    const held = await folderHeldBack(handle, state);
+    if (held && !await askConfirm({title:"Replace the copy in this folder?", message:FOLDER_SAYS[held].replace("Paused. ", ""),
+      detail:"To open the folder's boards instead, cancel and use Set up Archive.", okLabel:"Replace", danger:true})) return;
+  }
+  await updateArchiveFolder(handle, true);
+});
 $("#archiveVerify").addEventListener("click", async () => { await verifyArchiveFolder(null, true, true); });
 $("#archiveCopy").addEventListener("click", copyMasterArchiveToFolder);
 $("#archiveForget").addEventListener("click", async () => {
@@ -24649,7 +24945,7 @@ $("#archiveForget").addEventListener("click", async () => {
       ". Choose a replacement archive folder before disconnecting it.", 9000);
     return;
   }
-  await idbDel(ARCHIVE_DIR_KEY); await idbDel(ARCHIVE_LAST_KEY); await idbDel(ARCHIVE_RESULT_KEY); await refreshStorageStatus();
+  await idbDel(ARCHIVE_DIR_KEY); await idbDel(ARCHIVE_LAST_KEY); await idbDel(ARCHIVE_RESULT_KEY); await idbDel(FOLDER_COPY_KEY); folderState(""); await refreshStorageStatus();
   toast("Archive folder forgotten. Files already written there were not changed.");
 });
 
@@ -24665,7 +24961,7 @@ async function activateImportedWorkspace(data,name){
   await takeSnapshot(true); state=scrubWorkspace(data); workspaceLoadFailure=null;
   if(!state.settings) state.settings={imageMax:0,imagePolicyVersion:1};
   currentBoardId=state.rootBoardId; undoStack=[]; redoStack=[]; selection.clear(); applyBugAudit();
-  markDirty(); renderAll(); closeOverlay($("#settingsOverlay"));
+  trackWaitingPictures(); markDirty(); renderAll(); closeOverlay($("#settingsOverlay"));
   const handle=await archiveHandle();
   if(handle) await updateArchiveFolder(handle,true); else await saveNow();
   toast("Workspace restored from "+name+" into the master workspace.");
@@ -25087,7 +25383,7 @@ const DEFAULT_WORDMARK = "CORKBORK";
    so does an old workspace that never had a theme chosen — an EXPLICIT
    choice, including explicit "dark", is stored in settings.theme and always
    wins, and is never reset by opening the app or a new build. */
-const DEFAULT_THEME = "blush";
+const DEFAULT_THEME = "sea";
 
 const THEME_TOKENS = [
   { key:"canvas",    label:"Board background" },
@@ -25103,7 +25399,7 @@ const THEME_TOKENS = [
 
 const THEMES = {
   /* light-based, taken from the crossed-back-in pastel row */
-  blush: { name:"Blush (default)", base:"light", tokens:{
+  blush: { name:"Blush", base:"light", tokens:{
     canvas:"#FBF2F0", grid:"#EEDCD8", surface:"#FFFFFF", "surface-hi":"#FDF6F4",
     border:"#E6CFCA", text:"#3A2B2B", "text-dim":"#8A6E6C", accent:"#C97D74", edit:"#C69A4E" }},
 
@@ -25145,7 +25441,7 @@ const THEMES = {
     canvas:"#15121F", grid:"#221D31", surface:"#1B1729", "surface-hi":"#221D33",
     border:"#372E4E", text:"#E4DFF0", "text-dim":"#9990B2", accent:"#7A5BC4", edit:"#D9B45E" }},
 
-  sea: { name:"Sea glass", base:"light", tokens:{
+  sea: { name:"Sea glass (default)", base:"light", tokens:{
     canvas:"#EFF5F4", grid:"#D9E6E3", surface:"#FFFFFF", "surface-hi":"#F7FAF9",
     border:"#CBDCD8", text:"#22312F", "text-dim":"#5F7A76", accent:"#2F7D74", edit:"#B08A17" }},
 
@@ -25228,9 +25524,9 @@ const THEMES = {
     border:"#A99696", text:"#2A2222", "text-dim":"#665757", accent:"#8A5560", edit:"#95741A" }}
 };
 
-/* gallery order: light themes together (Sea glass beside them), then the
+/* gallery order: the default first with the other light themes, then the
    darks, then the saturated midtones. Eautiphen sits with the darks. */
-const THEME_ORDER = ["blush", "light", "sea", "sand", "fog", "sage", "ash",
+const THEME_ORDER = ["sea", "light", "blush", "sand", "fog", "sage", "ash",
   "blushdark", "dark", "society", "burgundy", "forest", "teal", "cobalt", "indigo", "eautiphen",
   "vermillion", "carmine", "mauve", "ink", "malachite"];
 /* ---- saved themes -------------------------------------------------------
@@ -29352,6 +29648,7 @@ async function refreshStorageStatus(){
     const span = document.createElement("span"); span.textContent = value;
     row.append(b, span); host.appendChild(row);
   }
+  renderFolderState();
   $("#archiveNow").disabled = !handle;
   $("#archiveVerify").disabled = !handle;
   $("#archiveCopy").disabled = !handle;
@@ -29711,7 +30008,22 @@ function refreshSetupSteps(){
     : ios ? "Tap Share, then Add to Home Screen."
     : "Use the install icon at the right of the address bar.";
 }
-function openFirstTimeSetup(){ refreshSetupSteps(); fillMePickers(); openOverlay("#firstRunOverlay"); }
+function openFirstTimeSetup(first=""){
+  /* the home page's choice of where boards are kept comes first in the list */
+  const steps = {drive:["#setupDriveStep"], local:["#firstRunNoFolder", "#setupFolderStep"]}[first];
+  if (steps) for (const id of steps) $("#setupSteps").prepend($(id));
+  refreshSetupSteps(); fillMePickers(); openOverlay("#firstRunOverlay");
+}
+/* What the home page (index.html) passed on. Read at startup: a share link
+   takes its key out of the address straight away. */
+const ARRIVED = {start:(/^#start=(local|drive|later)$/.exec(location.hash) || [])[1] || "", byLink:/^#join=/.test(location.hash)};
+if (ARRIVED.start) history.replaceState(null, "", location.pathname + location.search);
+function welcomeNewPerson(){
+  if (ARRIVED.byLink) return;   /* they came for one board; nothing to set up */
+  if (ARRIVED.start === "later") hideWelcomeBar();
+  else if (ARRIVED.start) openFirstTimeSetup(ARRIVED.start);
+  else showWelcomeBar();
+}
 $("#setupDrive").addEventListener("click", () => {
   closeOverlay("#firstRunOverlay"); openSettings();
   document.querySelector('.setnav[data-sec="data"]')?.click();
@@ -30127,7 +30439,7 @@ function buildBeyondSheet(c, host, {face = false} = {}){
   /* ---- header ---- */
   const head = bzEl("div", "bz-head");
   const pic = bzEl("div", "bz-port");
-  if (sh.portrait){ const im = bzEl("img"); im.src = sh.portrait; im.alt = ""; pic.appendChild(im); } else pic.textContent = (sh.name || "?").trim().charAt(0).toUpperCase() || "?";
+  if (sh.portrait){ const im = bzEl("img"); picSrc(im, sh.portrait); im.alt = ""; pic.appendChild(im); } else pic.textContent = (sh.name || "?").trim().charAt(0).toUpperCase() || "?";
   const who = bzEl("div", "bz-who");
   who.append(bzEl("div", "bz-name", sh.name || "New Character"));
   const lv = sheetLevel(sh);
@@ -33582,7 +33894,7 @@ function renderSheetEditor(){
   /* name and headshot on every page, as on D&D Beyond */
   const nb = bzEl("div", "se-namebar"), pic = bzEl("button", "se-namepic");
   pic.title = "Character image (Home)";
-  if (sh.portrait){ const im = bzEl("img"); im.src = sh.portrait; im.alt = ""; pic.appendChild(im); } else pic.textContent = (sh.name || "?").trim().charAt(0).toUpperCase() || "?";
+  if (sh.portrait){ const im = bzEl("img"); picSrc(im, sh.portrait); im.alt = ""; pic.appendChild(im); } else pic.textContent = (sh.name || "?").trim().charAt(0).toUpperCase() || "?";
   pic.addEventListener("click", () => { seOpenState.set(seCardId + "|image", true); seGo("home"); });
   nb.append(pic, seField("Character Name", sh.name, v => seSet({name:v}), {big:true}));
   page.appendChild(nb);
@@ -33680,7 +33992,7 @@ function seHome(page, sh){
 /* a square window over the picture: drag to move, slider to zoom; makes a 256px headshot */
 function seCropper(src, sh){
   const box = document.createElement("div"); box.className = "se-crop";
-  const im = document.createElement("img"); im.src = src; im.alt = ""; im.draggable = false;
+  const im = document.createElement("img"); picSrc(im, src); im.alt = ""; im.draggable = false;
   const frame = document.createElement("div"); frame.className = "se-cropframe";
   box.append(im, frame);
   const wrap = document.createElement("div"); wrap.append(box);
@@ -35128,8 +35440,8 @@ class PdfDoc {
 /* a picture (data URL) → grey JPEG cropped to fill w×h points, for the printout */
 async function pdfJpeg(dataUrl, w, h){
   if (!dataUrl) return null;
-  const img = new Image(); img.src = dataUrl;
-  try { await img.decode(); } catch (_) { return null; }
+  const img = new Image();
+  try { img.src = await storedPicture(dataUrl); await img.decode(); } catch (_) { return null; }
   const scale = 3, cw = Math.round(w * scale), ch = Math.round(h * scale);
   const cv = document.createElement("canvas"); cv.width = cw; cv.height = ch;
   const g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, cw, ch);
@@ -35444,7 +35756,11 @@ function lbCard(){ return card(LB.list[LB.idx]); }
 function lbRender(){
   const c = lbCard();
   if (!c){ closeLightbox(); return; }
-  $("#lbImg").src = c.dataUrl;
+  if (isAssetToken(c.dataUrl)){
+    $("#lbImg").removeAttribute("src");
+    hydrateCards([c.id]).then(ok => { if (ok && lbCard()?.id === c.id && $("#lightbox").classList.contains("open")) lbRender(); });
+  }
+  else $("#lbImg").src = c.dataUrl;
   if(c.archiveRef||c.driveRef){const id=c.id;cardSourceUrl(c,true).then(url=>{
     if(LB.mode==="view"&&lbCard()?.id===id)$("#lbImg").src=url;
   }).catch(()=>{});}
@@ -35498,7 +35814,7 @@ $("#lbCapInput").addEventListener("blur", () => {
   lbRender();
 });
 $("#lbEditBtn").addEventListener("click", () => {
-  const c = lbCard(); if (!c) return;
+  const c = lbCard(); if (!c || !safeDataUrl(c.dataUrl)) return;
   if (c.dataUrl.startsWith("data:image/gif")){
     toast("GIFs can't be cropped or rotated.");
     return;
@@ -36555,7 +36871,7 @@ async function readTextWithin(r){
 }
 /* Originals: anything this device holds that Drive does not have yet. */
 function cardUploadSource(c){
-  return c.archiveRef ? "a:" + (c.archiveRef.size || 0) + ":" + (c.archiveRef.lastModified || 0) : "d:" + (c.dataUrl || "").length;
+  return c.archiveRef ? "a:" + (c.archiveRef.size || 0) + ":" + (c.archiveRef.lastModified || 0) : "d:" + (isAssetToken(c.dataUrl) ? picInfo.get(c.dataUrl)?.n : (c.dataUrl || "").length);
 }
 function cardNeedsUpload(c){
   if (!c || !["file","image"].includes(c.type)) return false;
@@ -36567,8 +36883,11 @@ function cardNeedsUpload(c){
   return !c.driveRef || c.driveRef.src !== src;
 }
 async function uploadOriginals(){
-  const priv = workspacePrivacy();
-  const todo = Object.values(state.cards).filter(c => !priv.cards.has(c.id) && cardNeedsUpload(c));
+  const priv = workspacePrivacy(), notHere = new Set();
+  /* a file still in storage is compared by its real length, not its token's */
+  for (const c of Object.values(state.cards)) if (c?.type === "file" && !c.archiveRef && isAssetToken(c.dataUrl))
+    try { await picInfoFor(c.dataUrl); } catch (_) { notHere.add(c.id); }
+  const todo = Object.values(state.cards).filter(c => c && !priv.cards.has(c.id) && !notHere.has(c.id) && cardNeedsUpload(c));
   if (!todo.length) return 0;
   const {files:folder} = await driveLayout();
   let done = 0;
@@ -36638,7 +36957,7 @@ async function mirrorCloudFilesToArchive(){
    is downloaded into this browser in the background, so it opens with no
    connection. A computer with an archive folder keeps them there instead. */
 /* on a phone or tablet originals download when opened, unless turned on (b188) */
-function keepOfflineEnabled(){ const v = SAFE_STORE.get("cb_keepOffline"); return v == null || v === "" ? !lazyPictures() : v !== "0"; }
+function keepOfflineEnabled(){ const v = SAFE_STORE.get("cb_keepOffline"); return v == null || v === "" ? !touchDevice() : v !== "0"; }
 let prefetchRunning = false;
 async function keepOriginalsOffline(){
   if (prefetchRunning || !keepOfflineEnabled() || navigator.onLine === false || await archiveHandle()) return 0;
@@ -36729,7 +37048,7 @@ function pictureFiller(){
     const onBoard = new Set(boardCardIdsDeep(currentBoardId));
     let changedHere = false;
     for (const cid of cids){
-      if (lazyPictures() && !onBoard.has(cid)) continue;
+      if (!onBoard.has(cid)) continue;
       for (const ws of [state, tabBase]){
         const c = ws?.cards?.[cid]; if (!c || !hasAssetToken(c)) continue;
         ws.cards[cid] = unpackFromMemo(c, memo, true);
@@ -36791,18 +37110,17 @@ async function mergeRemoteCatalogue(base, remote, meta){
   delete workspace.driveAssets;
   const have = new Set(await idbKeys());
   const coming = [...collectAssetTokens(workspace).keys()].filter(id => !have.has(ASSET_KEY_PREFIX + id));
-  /* on a phone only the board on screen is unpacked (b188); elsewhere every picture already here */
+  /* only the board on screen and Home are unpacked (b188 on phones, b232 everywhere) */
   const memo = tabAssetMemo(), {cards:mergedCards, ...mergedRest} = workspace;
   const first = new Set([...storedBoardCardIds(workspace, workspace.rootBoardId), ...storedBoardCardIds(workspace, currentBoardId)]);
-  let merged = await unpackStoredWorkspace(workspace, memo, lazyPictures() ? [mergedRest, [...first].map(id => mergedCards[id])] : workspace);
+  let merged = await unpackStoredWorkspace(workspace, memo, [mergedRest, [...first].map(id => mergedCards[id])]);
   if (state !== startRef || editCount !== startEdits) merged = tabMergeWorkspace(startCopy, state, merged);
   scrubWorkspace(merged);
   const integrity = validateWorkspace(merged);
   if (!integrity.ok) throw new Error("the merged workspace failed its integrity check: " + integrity.errors[0]);
   state = merged;
   if (!state.boards[currentBoardId] || (currentBoardId === startCopy.rootBoardId && startCopy.rootBoardId !== state.rootBoardId)) currentBoardId = state.rootBoardId;
-  const waiting = Object.keys(state.cards).filter(id => hasAssetToken(state.cards[id]));
-  bootPending = waiting.length ? {memo:bootPending?.memo || memo, ids:waiting} : null;
+  trackWaitingPictures();
   await setAssetsComing([...new Set([...(await assetsComingSet()), ...coming])]);
   undoStack = []; redoStack = []; selection.clear();
   dirty = true; await saveNow(); renderAll();
@@ -37328,10 +37646,7 @@ async function applyUpdate(){
       for (const key of await caches.keys()){
         if (!key.startsWith("corkbork-shell")) continue;
         const cache = await caches.open(key);
-        for (const path of [APP_FILE, "./", "index.html"]){
-          const req = new Request(new URL(path, location.href).href);
-          if (path === APP_FILE || await cache.match(req)) await cache.put(req, new Response(text, {headers}));
-        }
+        await cache.put(new Request(new URL(APP_FILE, location.href).href), new Response(text, {headers}));
       }
     }
   } catch (_) {}
@@ -38159,7 +38474,7 @@ async function shareOnLive(s, m){
     if (Number.isFinite(p.x) && Number.isFinite(p.y)){ el.style.left = p.x + "px"; el.style.top = p.y + "px"; moved = true; }
     if (typeof p.html === "string"){
       const box = el.querySelector(".note-text, .h-text");
-      if (box) box.innerHTML = sanitizeHtml(p.html);
+      if (box) box.innerHTML = htmlOnScreen(sanitizeHtml(p.html));
     }
     el.classList.add("peer-live");
     if (peer) sharePeerTag(el, peer);
@@ -38569,12 +38884,23 @@ async function shareTakeLinkFromAddress(){
   if (workspaceLoadFailure){ toast("Fix local storage first (Settings › Your data), then open the link again.", 8000); return; }
   const known = Object.values(state.boards).find(b => b.share?.room === p.room || b.joined?.room === p.room);
   if (known){ openBoard(known.id); return; }
-  const ok = await askConfirm({title:"Open a shared board?", message:"Someone shared a board with you. It opens here as a new board card, and changes either of you make show up for both.",
+  $("#welcomeBar").classList.remove("show");
+  const asks = isPhone();
+  const ok = !asks || await askConfirm({title:"Open a shared board?", message:"Someone shared a board with you. It opens here as a new board card, and changes either of you make show up for both.",
     detail:"It isn’t saved to your Google Drive; it stays with its owner.", okLabel:"Open it"});
   if (!ok) return;
   toast("Opening the shared board…", 4000);
-  try { const id = await joinSharedBoard(p); if (id) openBoard(id); }
+  try { const id = await joinSharedBoard(p); if (id){ openBoard(id); if (!asks) showSharedNotice(); } }
   catch (e){ toast("Couldn’t open it: " + e.message, 9000); }
+}
+/* Computers and iPads open the board without asking; this says why it's here. */
+const isPhone = () => matchMedia("(max-width:600px), (max-height:500px) and (pointer:coarse)").matches;
+function showSharedNotice(){
+  $("#sharedNotice")?.remove();
+  const b = document.createElement("button"); b.id = "sharedNotice"; b.type = "button"; b.title = "Close";
+  b.innerHTML = '<span>Someone shared this board with you</span><span class="sn-x" aria-hidden="true">✕</span>';
+  b.addEventListener("click", () => b.remove());
+  $("#drawerFab").after(b);
 }
 addEventListener("hashchange", () => { if (state && shareParseLink(location.hash)) shareTakeLinkFromAddress(); });
 /* one tab per device talks to the rooms; the others follow through the usual tab merge */
@@ -38799,8 +39125,32 @@ async function bootReadWorkspace(){
 }
 /* b188: on a phone or tablet only the pictures of the board you open are
    read in; the rest stay in storage until you go there. Loading every
-   picture of a big workspace slowed phones down for boards never opened. */
-function lazyPictures(){ return !!window.__lazyPictures || (typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches); }
+   picture of a big workspace slowed phones down for boards never opened.
+   b232: computers do the same for picture and file cards, since a tab ran out
+   of memory at about 12,000 pictures. Everything else that holds a picture
+   (portraits, sheets, note text) still comes in behind on a computer. */
+function touchDevice(){ return !!window.__lazyPictures || (typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches); }
+const pictureCard = c => (c?.type === "image" || c?.type === "file") && isAssetToken(c.dataUrl);
+/* the card with everything filled in but its own picture */
+function unpackAroundPicture(c, memo){
+  if (!pictureCard(c)) return unpackFromMemo(c, memo, true);
+  const {dataUrl, ...rest} = c; return {...unpackFromMemo(rest, memo, true), dataUrl};
+}
+/* read these cards' pictures in; true if any changed */
+async function hydrateCards(ids){
+  ids = ids.filter(id => state.cards[id] && hasAssetToken(state.cards[id]));
+  if (!ids.length) return false;
+  const memo = bootPending?.memo || tabAssetMemo();
+  await fetchAssetsInto(memo, [...collectAssetTokens(ids.map(id => state.cards[id])).keys()]);
+  let changed = false;
+  for (const id of ids) for (const ws of [state, tabBase]){
+    const c = ws?.cards?.[id]; if (!c || !hasAssetToken(c)) continue;
+    const full = unpackFromMemo(c, memo, true);
+    if (ws === state && !changed) changed = collectAssetTokens(full).size < collectAssetTokens(c).size;
+    ws.cards[id] = full;
+  }
+  return changed;
+}
 function boardCardIdsDeep(bid){
   const out = new Set(), walk = id => { const c = state.cards[id]; if (!c || out.has(id)) return; out.add(id);
     for (const k of [...(c.childIds || []), ...(c.attachedIds || []), ...(c.unsortedIds || [])]) walk(k); };
@@ -38811,44 +39161,33 @@ let lazyHydrating = Promise.resolve();
 function hydrateBoardPictures(bid){
   if (!bootPending) return lazyHydrating;
   const job = async () => {
-    if (!bootPending) return;
-    const memo = bootPending.memo, ids = boardCardIdsDeep(bid).filter(id => hasAssetToken(state.cards[id]));
-    if (!ids.length) return;
-    await fetchAssetsInto(memo, [...collectAssetTokens(ids.map(id => state.cards[id])).keys()]);
-    let changed = false;
-    for (const id of ids) for (const ws of [state, tabBase]){
-      const c = ws?.cards?.[id]; if (!c || !hasAssetToken(c)) continue;
-      ws.cards[id] = unpackFromMemo(c, memo, true); if (ws === state) changed = true;
-    }
-    if (changed && bid === currentBoardId) renderBoard();
+    if (await hydrateCards(boardCardIdsDeep(bid)) && bid === currentBoardId) renderBoard();
   };
   return lazyHydrating = lazyHydrating.then(job, job);
 }
 async function bootHydrateRest(){
   if (!bootPending) return;
-  if (lazyPictures()){
-    await hydrateBoardPictures(currentBoardId);
-    if (!workspaceLoadFailure){ setTimeout(migrateSharedAssetStorage, 500); setTimeout(resumeMasterArchiveMigration, 1200); }
-    return;   /* bootPending stays: other boards load when opened */
-  }
-  const {memo, ids} = bootPending;
-  const tokens = [...collectAssetTokens(ids.map(id => state.cards[id])).keys()];
-  for (let i = 0; i < tokens.length; i += 300){
-    await fetchAssetsInto(memo, tokens.slice(i, i + 300));
-    await new Promise(r => setTimeout(r, window.__slowAssets ? 1500 : 0));   /* let clicks and typing through (tests slow it down to act meanwhile) */
-  }
-  let missing = 0;
-  for (const id of ids){
-    for (const ws of [state, tabBase]){
+  await hydrateBoardPictures(currentBoardId);
+  if (!touchDevice() && bootPending){
+    const memo = bootPending.memo, held = c => { if (!pictureCard(c)) return c; const {dataUrl, ...rest} = c; return rest; };
+    const ids = Object.keys(state.cards).filter(id => hasAssetToken(held(state.cards[id])));
+    const tokens = [...collectAssetTokens(ids.map(id => held(state.cards[id]))).keys()];
+    for (let i = 0; i < tokens.length; i += 300){
+      await fetchAssetsInto(memo, tokens.slice(i, i + 300));
+      await new Promise(r => setTimeout(r, window.__slowAssets ? 1500 : 0));   /* let clicks and typing through (tests slow it down to act meanwhile) */
+    }
+    let missing = 0;
+    for (const id of ids) for (const ws of [state, tabBase]){
       const c = ws?.cards?.[id]; if (!c) continue;
-      const full = unpackFromMemo(c, memo, true);
-      if (ws === state && hasAssetToken(full)) missing++;
+      const full = unpackAroundPicture(c, memo);
+      if (ws === state && hasAssetToken(held(full))) missing++;
       ws.cards[id] = full;
     }
+    if (missing) console.warn("CORKBORK: " + missing + " card(s) refer to pictures missing from this browser's storage.");
+    if (ids.length) renderAll();
   }
-  bootPending = null;
-  if (missing) console.warn("CORKBORK: " + missing + " card(s) refer to pictures missing from this browser's storage.");
-  renderAll();
+  /* bootPending stays while any picture is still in storage: its board reads it in when opened */
+  if (bootPending && !Object.values(state.cards).some(hasAssetToken)) bootPending = null;
   if (!workspaceLoadFailure){ setTimeout(migrateSharedAssetStorage, 500); setTimeout(resumeMasterArchiveMigration, 1200); }
 }
 (async function boot(){
@@ -38875,8 +39214,8 @@ async function bootHydrateRest(){
     try {
       for (const ts of await allSnapshots()){
         try {
-          const candidate = await idbGet(snapKey(ts));
-          if (candidate && validateWorkspace(candidate).ok){ state = candidate; recoveredSnapshot = ts; break; }
+          const candidate = await unpackForOpening(await idbGetRaw(snapKey(ts)));
+          if (candidate && validateWorkspace(candidate).ok){ state = candidate; trackWaitingPictures(); recoveredSnapshot = ts; break; }
         } catch (_) { /* try the next restore point */ }
       }
     } catch (_) { /* even the snapshot index may be unavailable */ }
@@ -38909,13 +39248,14 @@ async function bootHydrateRest(){
   if (!lastIntegrityReport.ok) saveBroken = true;
   if (!workspaceLoadFailure) tabBase = cloneWorkspaceForSave(state);
   renderAll();
-  if (firstRun && !state.settings.firstRunDone) setTimeout(showWelcomeBar, 400);
+  if (firstRun && !state.settings.firstRunDone) setTimeout(welcomeNewPerson, 400);
   else if (!workspaceLoadFailure && personalizationIsDue()) openPersonalization();
   /* Snapshot what we LOADED, before any edit can touch it. If this session
      goes wrong, the state you opened with is always recoverable. */
   if (!workspaceLoadFailure && lastIntegrityReport.ok) await takeSnapshot("recent");
   if (!workspaceLoadFailure) applyBugAudit();
   refreshSaveHealth();
+  if (!workspaceLoadFailure) folderCopySoon();
   if (bootPending) setTimeout(bootHydrateRest, 50);
   if (homesMended){
     markDirty();
@@ -38942,6 +39282,13 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b232", [
+    "New home page for people without boards yet. Browsers with boards skip it.",
+    "The archive folder updates itself after edits. Settings shows its status.",
+    "Computers load only the open board's pictures at startup.",
+    "Shared board links open without asking on computers and iPads.",
+    "Sea glass is the default theme.",
+  ]],
   ["b231", [
     "Photos: each tag's switch is in that tag's color; the Tags list is smaller.",
     "New tags get a random vivid color.",
@@ -38976,14 +39323,6 @@ const PATCH_NOTES = [
     "Phones: PDF reader, Settings, zoom panel, draw bar and calendar list fit.",
     "Interface size works with Fit to this screen. Recycle Bin: Put back.",
   ]],
-  ["b224", [
-    "Smaller List and Library icons. Unsorted uses the folder.",
-    "Every remaining tool, menu and Settings icon uses your art or a placeholder face.",
-  ]],
-  ["b223", [
-    "Boards inside columns, albums, Search and Unsorted use the new tiles.",
-    "No outlines on cards inside a column.",
-  ]]
 ];
 function renderPatchNotes(){
   const host = $("#patchNotes"); if (!host) return;
