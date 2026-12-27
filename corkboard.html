@@ -2975,11 +2975,12 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
 .gcell.drag-src{opacity:.35;}
 /* b208: Photos, every picture in CORKBORK in one window */
 #btnPhotos svg{width:20px; height:20px;}
-#btnPhotos.on{color:var(--accent); background:color-mix(in srgb, var(--accent) 16%, transparent);}
-#photos{position:fixed; inset:0; z-index:8900; display:none; background:var(--canvas); color:var(--text); font-family:var(--font-ui);}
-#photos.open{display:flex;}
-#phSide{width:210px; flex:0 0 auto; background:var(--surface); border-right:1px solid var(--border); padding:14px 10px; display:flex; flex-direction:column; gap:2px; overflow-y:auto;}
-#phSide h2{font-family:var(--font-serif); font-size:20px; margin:2px 10px 12px;}
+#btnPcf svg{width:18px; height:18px;} #btnPcf[hidden]{display:none;}
+#btnPhotos.on, #btnPcf.on{color:var(--accent); background:color-mix(in srgb, var(--accent) 16%, transparent);}
+#photos, #pcf{position:fixed; inset:0; z-index:8900; display:none; background:var(--canvas); color:var(--text); font-family:var(--font-ui);}
+#photos.open, #pcf.open{display:flex;}
+#phSide, #pcfSide{width:210px; flex:0 0 auto; background:var(--surface); border-right:1px solid var(--border); padding:14px 10px; display:flex; flex-direction:column; gap:2px; overflow-y:auto;}
+#phSide h2, #pcfSide h2{font-family:var(--font-serif); font-size:20px; margin:2px 10px 12px;}
 .ph-nav{display:flex; align-items:center; gap:10px; width:100%; padding:8px 10px; border-radius:9px; font-size:14.5px; text-align:left;}
 .ph-nav svg{width:17px; height:17px; fill:currentColor; flex:0 0 auto;}
 .ph-nav span{margin-left:auto; font-size:12.5px; color:var(--text-dim);}
@@ -2996,8 +2997,8 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
 .ph-tg input:checked + i{background:var(--accent);}
 .ph-tg input:checked + i::after{transform:translateX(12px);}
 .ph-tg input:focus-visible + i{outline:2px solid var(--accent); outline-offset:2px;}
-#phMain{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; position:relative;}
-#phBar{display:flex; align-items:center; gap:8px; padding:10px 14px; border-bottom:1px solid var(--border); flex-wrap:wrap;}
+#phMain, #pcfMain{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; position:relative;}
+#phBar, #pcfBar{display:flex; align-items:center; gap:8px; padding:10px 14px; border-bottom:1px solid var(--border); flex-wrap:wrap;}
 .ph-search{flex:1 1 180px; display:flex; align-items:center; gap:8px; background:var(--surface); border-radius:10px; padding:0 10px; min-height:36px;}
 .ph-search svg{width:17px; height:17px; flex:0 0 auto; fill:none; stroke:var(--text-dim); stroke-width:2; stroke-linecap:round;}
 .ph-search input{flex:1; min-width:0; border:none; background:none; outline:none; padding:7px 0; font-size:14.5px;}
@@ -3006,9 +3007,9 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
 .ph-chip.on{border-color:var(--accent); color:var(--accent); font-weight:700;}
 .ph-chip b{font-weight:inherit;}
 #phChips{display:contents;}
-#phSort{border:1px solid var(--border); background:var(--surface); border-radius:8px; padding:5px 6px; font-size:13px;}
-#phClose{width:34px; height:34px; border-radius:9px; font-size:20px; line-height:1;}
-#phClose:hover{background:color-mix(in srgb, var(--text) 8%, transparent);}
+#phSort, #pcfSort{border:1px solid var(--border); background:var(--surface); border-radius:8px; padding:5px 6px; font-size:13px;}
+#phClose, #pcfClose{width:34px; height:34px; border-radius:9px; font-size:20px; line-height:1;}
+#phClose:hover, #pcfClose:hover{background:color-mix(in srgb, var(--text) 8%, transparent);}
 #phScroll{flex:1 1 auto; overflow-y:auto; overflow-x:hidden; position:relative; padding:0 46px 0 14px; overscroll-behavior:contain;}
 #phSpacer{position:relative;}
 .ph-h{position:absolute; left:0; right:0; display:flex; align-items:flex-end; justify-content:space-between; padding-bottom:4px; gap:10px;}
@@ -3028,8 +3029,8 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
 .ph-vid{display:grid; place-items:center; background:#26292c; color:#ddd; font-size:12px; text-align:center; padding:8px;}
 .ph-vid::before{content:""; display:block; width:0; height:0; border-style:solid; border-width:11px 0 11px 18px; border-color:transparent transparent transparent #fff; margin:0 auto 6px;}
 .ph-vid span{display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-#photos [hidden], #phTagPop [hidden]{display:none !important;}
-#phQ, #phQ:focus{background:transparent !important; border:none !important; box-shadow:none !important; outline:none;}
+#photos [hidden], #phTagPop [hidden], #pcf [hidden]{display:none !important;}
+#phQ, #phQ:focus, #pcfQ, #pcfQ:focus{background:transparent !important; border:none !important; box-shadow:none !important; outline:none;}
 #phCovers{display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:14px; padding:14px 0 30px;}
 .ph-cover{display:flex; flex-direction:column; gap:6px; text-align:left; border-radius:10px; padding:0;}
 .ph-cover .pc-img{aspect-ratio:1; border-radius:10px; overflow:hidden; background:color-mix(in srgb, var(--text) 8%, transparent); display:grid; place-items:center; font-size:30px;}
@@ -3057,10 +3058,66 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
 #phTagPop .ctx-check{margin-left:auto; color:var(--text-dim); font-size:12px;}
 #phTagPop.open{display:flex;}
 #albumGallery.from-photos #agGrid, #albumGallery.from-photos #agBack{display:none !important;}
+/* b235: folders on this computer */
+.pcf-row{display:flex; align-items:center; border-radius:9px;}
+.pcf-row:hover{background:color-mix(in srgb, var(--text) 7%, transparent);}
+.pcf-row.on{background:color-mix(in srgb, var(--accent) 18%, transparent); color:var(--accent); font-weight:700;}
+.pcf-nav{flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:10px; padding:8px 0 8px 10px; font-size:14.5px; text-align:left;}
+.pcf-nav svg, .pcf-ic svg{image-rendering:pixelated;}
+.pcf-nav svg{width:16px; height:16px; flex:0 0 auto;}
+.pcf-nav span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.pcf-dots{flex:0 0 auto; width:30px; height:30px; border-radius:8px; color:var(--text-dim); line-height:1;}
+.pcf-dots:hover{color:var(--text); background:color-mix(in srgb, var(--text) 8%, transparent);}
+#pcfAdd{margin-top:8px;}
+#pcfAdd, .pcf-btn{padding:7px 12px; border-radius:9px; font-size:13.5px; font-weight:600; white-space:nowrap; background:color-mix(in srgb, var(--text) 8%, transparent);}
+#pcfAdd:hover, .pcf-btn:hover{background:color-mix(in srgb, var(--text) 14%, transparent);}
+.pcf-btn.primary{background:var(--accent); color:var(--canvas);}
+.pcf-btn.primary:hover{filter:brightness(1.06);}
+.pcf-btn:disabled{opacity:.45; pointer-events:none;}
+#pcfPath{flex:2 1 200px; min-width:0; display:flex; align-items:center; gap:2px; overflow:hidden; font-size:14.5px;}
+#pcfPath button{padding:5px 7px; border-radius:7px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+#pcfPath button:hover{background:color-mix(in srgb, var(--text) 8%, transparent);}
+#pcfPath button:last-child{font-weight:700;}
+#pcfPath i{color:var(--text-dim); font-style:normal; flex:0 0 auto;}
+.pcf-seg{display:flex; flex:0 0 auto; border:1px solid var(--border); border-radius:9px; overflow:hidden;}
+.pcf-seg button{padding:6px 11px; font-size:13px;}
+.pcf-seg button.on{background:color-mix(in srgb, var(--accent) 18%, transparent); color:var(--accent); font-weight:700;}
+#pcfScroll{flex:1 1 auto; overflow:auto; padding:14px; overscroll-behavior:contain;}
+#pcfItems.icons{display:grid; grid-template-columns:repeat(auto-fill, minmax(116px, 1fr)); gap:6px;}
+.pcf-it{display:flex; flex-direction:column; align-items:center; gap:7px; padding:10px 6px 8px; border-radius:10px; min-width:0; text-align:center; user-select:none; -webkit-user-select:none; content-visibility:auto; contain-intrinsic-size:auto 122px;}
+.pcf-it:hover{background:color-mix(in srgb, var(--text) 6%, transparent);}
+.pcf-it.sel{background:color-mix(in srgb, var(--accent) 18%, transparent);}
+.pcf-ic{width:72px; height:64px; flex:0 0 auto; display:grid; place-items:center; position:relative;}
+.pcf-ic > svg{width:48px; height:48px;}
+.pcf-ic img{max-width:72px; max-height:64px; border-radius:4px; display:block;}
+.pcf-ic em{position:absolute; left:0; right:0; bottom:16px; font-style:normal; font-size:10px; font-weight:700; line-height:1; color:#1B479E; text-align:center;}
+.pcf-nm{font-size:13px; line-height:1.3; max-width:100%; overflow:hidden; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;}
+.pcf-dt, .pcf-sz{display:none; font-size:12.5px; color:var(--text-dim); white-space:nowrap;}
+#pcfItems.list{display:flex; flex-direction:column;}
+#pcfItems.list .pcf-it{flex-direction:row; text-align:left; gap:10px; padding:4px 10px; border-radius:7px; contain-intrinsic-size:auto 34px;}
+#pcfItems.list .pcf-ic{width:26px; height:26px;}
+#pcfItems.list .pcf-ic img{max-width:26px; max-height:26px;}
+#pcfItems.list .pcf-ic > svg{width:20px; height:20px;}
+#pcfItems.list .pcf-ic em{display:none;}
+#pcfItems.list .pcf-nm{flex:1 1 auto; display:block; white-space:nowrap; text-overflow:ellipsis;}
+#pcfItems.list .pcf-dt{display:block; flex:0 0 150px;}
+#pcfItems.list .pcf-sz{display:block; flex:0 0 80px; text-align:right;}
+/* already a board: greyed out, still clickable */
+.pcf-it.opened .pcf-ic, .pcf-it.opened .pcf-nm{opacity:.42; filter:grayscale(1);}
+#pcfNone{padding:60px 20px; text-align:center; color:var(--text-dim); font-size:14.5px;}
+#pcfNone button{display:block; margin:14px auto 0; color:var(--text);}
+#pcfSel{position:absolute; left:50%; bottom:18px; transform:translateX(-50%); display:flex; align-items:center; gap:10px; padding:8px 10px 8px 16px; border-radius:12px; background:var(--surface-hi); box-shadow:0 8px 26px rgba(0,0,0,.28); font-size:13.5px; white-space:nowrap;}
+#pcfWhere{position:fixed; z-index:9300; display:none; max-width:min(420px, calc(100vw - 20px)); padding:8px 11px; border-radius:8px; background:var(--surface-hi); color:var(--text); box-shadow:0 6px 20px rgba(0,0,0,.3); font-size:12.5px; line-height:1.5; pointer-events:none; overflow-wrap:anywhere;}
+#pcfWhere b{font-weight:700;}
+.btile .pcf-mark{position:absolute; inset:-3px -3px auto auto; width:11px; height:11px; z-index:3; display:block; image-rendering:pixelated;}
+.pcf-mark svg{display:block; width:100%; height:100%;}
+.card.pcf-away .btile, .card.pcf-away .pic-box, .card.pcf-away.type-file > *{opacity:.42; filter:grayscale(1);}
+#pcfAsk label{display:block; font-size:13px; color:var(--text-dim); margin-top:10px;}
+#pcfAsk input{display:block; width:100%; margin-top:4px;}
 @media (max-width:700px){
-  #photos{flex-direction:column;}
-  #phSide{width:auto; flex-direction:row; flex-wrap:wrap; border-right:none; border-bottom:1px solid var(--border); padding:8px 10px; gap:4px; max-height:none;}
-  #phSide h2{display:none;}
+  #photos, #pcf{flex-direction:column;}
+  #phSide, #pcfSide{width:auto; flex-direction:row; flex-wrap:wrap; border-right:none; border-bottom:1px solid var(--border); padding:8px 10px; gap:4px; max-height:none;}
+  #phSide h2, #pcfSide h2{display:none;}
   .ph-nav{width:auto; padding:6px 10px;}
   .ph-nav span{display:none;}
   #phShowHead, #phTagHead{display:none;}
@@ -3389,7 +3446,7 @@ body.focus-mode #textBarWrap{display:none;}
 .panel h2{font-size:15px;}
 .panel label{font-size:12px; color:var(--text-dim); display:flex; flex-direction:column; gap:3px;}
 .panel .row{display:flex; gap:8px; justify-content:flex-end;}
-#askOverlay{z-index:400;}   /* b225: above the full-screen readers (320) too */                 /* above every other panel */
+#askOverlay{z-index:9200;}   /* above the full-screen windows (Photos 8900, album 9000), below the toast */                 /* above every other panel */
 #askPanel{width:min(460px,100%);}
 #askPanel.wide{width:min(640px,100%);}
 .spl-import{display:flex; flex-direction:column; gap:6px; white-space:normal;}
@@ -4994,7 +5051,7 @@ img.pic-waiting:not([src]){visibility:hidden;}
 .pic-box:has(> img.pic-waiting){background:color-mix(in srgb, var(--text) 7%, transparent); border-radius:6px;}
 /* b230: Photos switches match Settings (chunky bar, square knob); labels use the room they have */
 .ph-tg > span{flex:1 1 auto;}
-@media (min-width:701px){ #phSide{width:236px; border-right:none;} }   /* room for "Link thumbnails" in the pixel font; no outline (b227) */
+@media (min-width:701px){ #phSide, #pcfSide{width:236px; border-right:none;} }   /* room for "Link thumbnails" in the pixel font; no outline (b227) */
 .ph-tg i{border-radius:6px; width:32px; box-shadow:inset 0 -2px 0 color-mix(in srgb, var(--text) 10%, transparent);}
 .ph-tg i::after{border-radius:4px; box-shadow:0 2px 0 rgba(0,0,0,.18);}
 .ph-tg input:checked + i::after{transform:translateX(14px);}
@@ -5098,6 +5155,9 @@ img.pic-waiting:not([src]){visibility:hidden;}
   </button>
   <button class="barbtn iconbtn" id="btnLabels" title="Tags">
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12.3 2.8H20a1.2 1.2 0 0 1 1.2 1.2v7.7a2 2 0 0 1-.6 1.4l-8.2 8.2a2 2 0 0 1-2.8 0L4 15.7a2 2 0 0 1 0-2.8l8.3-8.3a2 2 0 0 1 0 0z"/><circle cx="16.4" cy="7.6" r="1.5"/></svg>
+  </button>
+  <button class="barbtn iconbtn" id="btnPcf" title="Computer files" hidden>
+    <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2F6FE4" d="M0 1h16v9H0zM6 11h4v2H6zM3 13h10v1H3z"/><path fill="#BFD4FF" d="M1 2h14v7H1z"/><path fill="#1B479E" d="M0 10h16v1H0zM3 14h10v1H3z"/></svg>
   </button>
   <button class="barbtn iconbtn" id="btnPhotos" title="Photos">
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><circle cx="9" cy="9.6" r="1.7"/><path d="M4 17.2l4.6-4.4 3.3 3 3.1-3.2 5.4 5"/></svg>
@@ -5768,6 +5828,26 @@ img.pic-waiting:not([src]){visibility:hidden;}
   </div>
 </div>
 <div id="phTagPop"></div>
+<div id="pcf" role="dialog" aria-modal="true" aria-label="Computer files">
+  <div id="pcfSide">
+    <h2>Computer files</h2>
+    <div id="pcfFolders"></div>
+    <button id="pcfAdd" type="button">Add folder</button>
+  </div>
+  <div id="pcfMain">
+    <div id="pcfBar">
+      <div id="pcfPath"></div>
+      <label class="ph-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input id="pcfQ" type="search" aria-label="Search this folder" autocomplete="off"></label>
+      <select id="pcfSort" aria-label="Sort"><option value="name">Name</option><option value="new">Newest</option><option value="size">Largest</option><option value="kind">Type</option></select>
+      <div class="pcf-seg" role="group" aria-label="View"><button type="button" data-v="icons">Icons</button><button type="button" data-v="list">List</button></div>
+      <button class="pcf-btn primary" id="pcfBoard" type="button">Open as board</button>
+      <button id="pcfClose" type="button" title="Close (Esc)">&times;</button>
+    </div>
+    <div id="pcfScroll"><div id="pcfItems" class="icons"></div><div id="pcfNone" hidden></div></div>
+    <div id="pcfSel" hidden><b id="pcfSelN"></b><button class="pcf-btn" type="button" id="pcfOpen">Open</button><button class="pcf-btn" type="button" id="pcfCopy">Add to board</button></div>
+  </div>
+</div>
+<div id="pcfWhere" role="tooltip"></div>
 <div id="lightbox">
   <button id="lbClose" title="Close (Esc)">✕</button>
   <div id="lbStage">
@@ -6398,7 +6478,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b234";
+window.BUILD = "b235";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -6679,7 +6759,7 @@ function undoEntryNow(entry){
 }
 function undoToastAction(){ const entry = undoStack[undoStack.length - 1]; return {label:"Undo", fn:() => undoEntryNow(entry)}; }
 /* b225: a full-screen view covers the board; board keys must not reach the cards behind it */
-const FULL_SCREEN_VIEWS = ["#docReader", "#pdfReader", "#noteFull", "#albumGallery", "#photos", "#calBig", "#packStage"];
+const FULL_SCREEN_VIEWS = ["#docReader", "#pdfReader", "#noteFull", "#albumGallery", "#photos", "#pcf", "#calBig", "#packStage"];
 function fullScreenViewOpen(){ return FULL_SCREEN_VIEWS.some(sel => { const el = $(sel); return el && getComputedStyle(el).display !== "none"; }); }
 function snapshotOf(t){ return {boards:JSON.parse(JSON.stringify(t.boards)), cards:Object.assign({}, t.cards), calEvents:t.calEvents, calCats:t.calCats, labels:Object.assign({}, t.labels || {}), boardId:t.boardId}; }
 
@@ -8214,7 +8294,7 @@ function renderBoard(){
        points at. The cache only watched the card, so moving something into a
        board left the tile reading its old count until a full reload. Board
        cards therefore carry the count they were drawn with. */
-    const dependency = c.type === "board" ? subBoardCounts(c.boardId) + (boardIsPrivate(c.boardId) ? ":private" : "") + (board(c.boardId)?.share ? ":shared" : board(c.boardId)?.joined ? ":joined" : "") :
+    const dependency = c.type === "board" ? subBoardCounts(c.boardId) + (boardIsPrivate(c.boardId) ? ":private" : "") + (board(c.boardId)?.share ? ":shared" : board(c.boardId)?.joined ? ":joined" : "") + (board(c.boardId)?.pcFolder ? pcfAway(board(c.boardId).pcFolder) ? ":away" : ":pc" : "") :
       c.type === "grid" && c.smart ? "S" + editCount :
       (c.type === "column" || c.type === "grid")
         ? (c.childIds || []).map(k => k + ":" + (card(k)?.updatedAt || 0) + (card(k)?.linkTo ? ":" + (card(card(k).linkTo)?.updatedAt || 0) : "")).join("|") :
@@ -8335,6 +8415,7 @@ function fitAutoHeights(){
 function subBoardCounts(bid){
   const b = board(bid); if (!b) return "";
   const n = b.cardIds.length + b.unsortedIds.length;
+  if (!n && b.pcFolder && !b.pcFolder.seen?.length) return "not opened yet";
   return n === 1 ? "1 item" : n + " items";
 }
 
@@ -8342,6 +8423,7 @@ function buildCardEl(c){
   const el = document.createElement("div");
   el.className = "card type-" + c.type + (selection.has(c.id) ? " selected" : "");
   if (c.type === "board" && c.importedFolder) el.classList.add("imported-folder");
+  if (c.pcRef && pcfAway(c.pcRef)){ el.classList.add("pcf-away"); el.dataset.pcwhere = "card"; }
   if (c.type === "column" && c.collapsed) el.classList.add("collapsed-column");
   el.dataset.id = c.id;
   if (c.pinned){
@@ -8518,6 +8600,10 @@ function buildCardEl(c){
       const sb = document.createElement("div"); sb.className = "bshort"; sb.textContent = "↗";
       sb.title = "Shortcut — the board itself lives elsewhere";
       tile.appendChild(sb);
+    }
+    if (b?.pcFolder){
+      const m = document.createElement("span"); m.className = "pcf-mark"; m.innerHTML = PCF_ART.pc; tile.appendChild(m);
+      el.dataset.pcwhere = "board"; el.classList.toggle("pcf-away", pcfAway(b.pcFolder));
     }
     const t = document.createElement("div"); t.className = "btitle"; t.textContent = title;
     t.title = "Double-click to rename — double-click the icon to open the board";
@@ -8790,14 +8876,14 @@ function buildFile(c, el){
   if (cardHasSource(c) && AUDIO_EXT.has(ext)){
     const a = document.createElement("audio");
     a.className = "fl-audio"; a.controls = true; a.preload = "metadata";
-    if (c.archiveRef) hydrateCardMedia(a, c); else a.src = safeDataUrl(c.dataUrl);
+    if (c.archiveRef || c.pcRef) hydrateCardMedia(a, c); else a.src = safeDataUrl(c.dataUrl);
     a.addEventListener("pointerdown", e => e.stopPropagation());
     el.appendChild(a);
   }
   else if (cardHasSource(c) && VIDEO_EXT.has(ext) && c.h > 150){
     const v = document.createElement("video");
     v.className = "fl-video"; v.controls = true; v.preload = "metadata";
-    if (c.archiveRef) hydrateCardMedia(v, c); else v.src = safeDataUrl(c.dataUrl);
+    if (c.archiveRef || c.pcRef) hydrateCardMedia(v, c); else v.src = safeDataUrl(c.dataUrl);
     v.addEventListener("pointerdown", e => e.stopPropagation());
     el.appendChild(v);
   }
@@ -8823,7 +8909,7 @@ function buildFile(c, el){
 /* page previews: the open file per card, and each drawn page, for this session */
 const filePreviewDocs = new Map(), filePreviewPages = new Map(), filePreviewTotals = new Map();
 async function filePreviewDoc(c){
-  const key = c.id + ":" + (c.driveRef?.sha256 || c.fileSize || "") + ":" + (c.archiveRef ? "a" : "") ;
+  const key = c.id + ":" + (c.driveRef?.sha256 || c.fileSize || "") + ":" + (c.archiveRef ? "a" : "") + (c.pcRef ? "p" + c.pcRef.mtime : "");
   const hit = filePreviewDocs.get(c.id); if (hit && hit.key === key) return hit.doc;
   const ext = fileExt(c.fileName), blob = await cardSourceBlob(c, false);
   let doc;
@@ -9250,10 +9336,11 @@ async function saveDocumentText(){
     catch (err){ toast("Could not save to the archive: " + (err?.message || "unknown error"), 8000); return; }
   } else {
     const dataUrl = await fileToDataUrl(blob);
-    patchCard(c.id, {dataUrl, fileSize:blob.size, fileType:"text/plain"});
+    patchCard(c.id, {dataUrl, fileSize:blob.size, fileType:"text/plain", ...(c.pcRef ? {pcRef:undefined} : {})});
   }
   markDirty(); renderBoard();
   docOriginalText = text;
+  if (c.pcRef){ toast("Saved in CORKBORK. The file on this computer wasn\u2019t changed.", 6000); return; }
   toast("Saved changes to " + (c.fileName || "text file") + ".");
 }
 async function loadOcrEngine(){
@@ -9282,7 +9369,7 @@ async function ocrImageCard(c){
   if (!cardCanOpen(c)) return;
   toast("Starting OCR…", 2500);
   try {
-    const source = (c.archiveRef || c.driveRef || !c.dataUrl || isAssetToken(c.dataUrl)) ? await cardSourceBlob(c) : c.dataUrl;
+    const source = (c.archiveRef || c.pcRef || c.driveRef || !c.dataUrl || isAssetToken(c.dataUrl)) ? await cardSourceBlob(c) : c.dataUrl;
     const text = await recognizeCanvasOrImage(source, s => toast("OCR: " + s, 1800));
     addOcrNote(c, text); markDirty(); renderAll(); toast("OCR text added as a note.");
   } catch (err){ toast("OCR could not finish: " + (err?.message || "unknown error"), 7000); }
@@ -11395,6 +11482,7 @@ function openBoard(id){
   selection.clear();
   markDirty();
   renderAll();
+  if (board(id).pcFolder) pcfRefresh(id);
 }
 
 /* ---- rich text: sanitizer + rendering ---- */
@@ -15419,7 +15507,7 @@ function fitBarTitle(){
 }
 /* Least-needed first. Settings, the bug list, zoom and the cloud status
    always stay in the bar. */
-const BAR_FOLD_ORDER = ["#btnTags", "#btnBoardFolder", "#btnLabels", "#btnShortcuts", "#btnRecenter", "#btnTextBar", "#btnSnap", "#btnFavs", "#btnPhotos", "#btnSearch"];
+const BAR_FOLD_ORDER = ["#btnTags", "#btnBoardFolder", "#btnLabels", "#btnShortcuts", "#btnRecenter", "#btnTextBar", "#btnSnap", "#btnFavs", "#btnPcf", "#btnPhotos", "#btnSearch"];
 const BAR_LABELS = {btnBoardFolder:"Board folder", btnRecenter:"Center view", btnSnap:"Snap to grid", btnTextBar:"Text formatting", btnFavs:"Favorites", btnSearch:"Search"};
 function barItemLabel(el){
   if (BAR_LABELS[el.id]) return BAR_LABELS[el.id];
@@ -19742,12 +19830,16 @@ async function dataUrlToBlob(dataUrl){
   if (!r.ok) throw new Error("Stored file could not be decoded.");
   return r.blob();
 }
-function cardHasSource(c){ return !!(c && (c.archiveRef || c.dataUrl)); }
+function cardHasSource(c){ return !!(c && (c.archiveRef || c.pcRef || c.dataUrl)); }
 /* openable at all, if need be by downloading the original from Drive */
 function cardCanOpen(c){ return cardHasSource(c) || !!c?.driveRef; }
 const archiveObjectUrls=new Map();
 async function cardSourceBlob(c, askPermission=true){
   if (!c) throw new Error("This card no longer exists.");
+  if (c.pcRef){   /* b235: the file stays in its folder on the computer; dataUrl is only a small preview */
+    try { return await pcfFile(c.pcRef, askPermission); }
+    catch (err){ if (!c.driveRef) throw err; return driveOriginalBlob(c.driveRef); }
+  }
   if (c.archiveRef){
     try { return await archiveReferenceFile(c.archiveRef, null, askPermission); }
     catch (err){ if (!c.driveRef) throw err; }
@@ -19759,7 +19851,7 @@ async function cardSourceBlob(c, askPermission=true){
   throw new Error("This file has no stored source.");
 }
 async function cardSourceUrl(c, cache=false){
-  const key=c?.archiveRef ? c.id+":"+(c.archiveRef.lastModified||0)+":"+(c.archiveRef.size||0) : c?.driveRef ? c.id+":d:"+c.driveRef.id : "";
+  const key=c?.pcRef ? c.id+":p:"+c.pcRef.mtime+":"+c.pcRef.size : c?.archiveRef ? c.id+":"+(c.archiveRef.lastModified||0)+":"+(c.archiveRef.size||0) : c?.driveRef ? c.id+":d:"+c.driveRef.id : "";
   if(cache&&key&&archiveObjectUrls.has(key))return archiveObjectUrls.get(key);
   const blob = await cardSourceBlob(c);
   const url=URL.createObjectURL(blob);
@@ -19777,7 +19869,7 @@ async function hydrateCardMedia(el, c, suffix=""){
     el.src = url + suffix;
     el.dataset.corkObjectUrl = url;
   } catch (err){
-    if (el.isConnected) el.title = "Archive file unavailable: " + (err?.message || "unknown error");
+    if (el.isConnected) el.title = (c.pcRef ? "File unavailable: " : "Archive file unavailable: ") + (err?.message || "unknown error");
   }
 }
 async function downloadCardSource(c, fallback="file"){
@@ -19787,7 +19879,7 @@ async function downloadCardSource(c, fallback="file"){
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
     return true;
-  } catch (err){ toast("Could not read that file from the archive: " + (err?.message || "unknown error"), 8000); return false; }
+  } catch (err){ toast((c.pcRef ? "Could not read that file: " : "Could not read that file from the archive: ") + (err?.message || "unknown error"), 8000); return false; }
 }
 const ZIP_CRC_TABLE = (() => {
   const table = new Uint32Array(256);
@@ -20582,10 +20674,10 @@ async function processImageBlob(blob){
   bmp.close();
   return { dataUrl, naturalW: w, naturalH: h };
 }
-async function processArchiveImagePreview(blob){
+async function processArchiveImagePreview(blob, maxEdge = 1600){
   /* The original lives in Stored Files. Browser state only needs a compact
      viewing cache, so a 100 MB source never becomes a 133 MB data URL. */
-  const bmp = await createImageBitmap(blob), maxEdge = 1600;
+  const bmp = await createImageBitmap(blob);
   const scale = Math.min(1, maxEdge / Math.max(bmp.width, bmp.height));
   const w = Math.max(1, Math.round(bmp.width * scale)), h = Math.max(1, Math.round(bmp.height * scale));
   if (blob.type === "image/gif" && blob.size <= 4 * 1024 * 1024){
@@ -22537,14 +22629,14 @@ function agShow(i){
     const img = document.createElement("img"); img.alt = k.caption || ""; stage.appendChild(img);
     /* the small copy first, if there is one; the original replaces it once decoded */
     const small = thumbable(k.dataUrl) ? thumbMem.get(thumbKey(k.dataUrl)) : isAssetToken(k.dataUrl) ? thumbMem.get(picInfo.get(k.dataUrl)?.k) : null;
-    if (small && !(k.archiveRef || k.driveRef)){
+    if (small && !(k.archiveRef || k.pcRef || k.driveRef)){
       img.src = small;
       storedPicture(k.dataUrl).then(text => {
         const full = new Image(), show = () => { if (AG.ids[AG.idx] === id) img.src = text; };
         full.src = text; return full.decode().then(show, show);
       }).catch(() => {});
     } else lazySrc(img, k.dataUrl);
-    if (k.archiveRef || k.driveRef){ cardSourceUrl(k, true).then(url => { if (AG.ids[AG.idx] === id) img.src = url; }).catch(() => {}); }
+    if (k.archiveRef || k.pcRef || k.driveRef){ cardSourceUrl(k, true).then(url => { if (AG.ids[AG.idx] === id) img.src = url; }).catch(() => {}); }
     if (!AG.fromPhotos) btn("Open picture", () => { closeAlbumGallery(); openLightbox(k.id); });
   } else if (k.type === "link"){
     const yt = ytVideoId(k.url), src = linkThumbSrc(k);
@@ -23126,6 +23218,409 @@ document.addEventListener("keydown", e => {
     e.preventDefault(); e.stopPropagation(); for (const it of PH.list) PH.sel.add(it.id); phSelUpdate();
   }
 }, true);
+/* ---- folders on this computer (b235) --------------------------------------
+   A folder the person picks can be looked at as files, or opened as a board.
+   Its handle stays in this browser's IndexedDB. The board's cards point at the
+   files (card.pcRef) and keep only a small preview, so nothing is copied in
+   and CORKBORK never writes to or deletes from the folder. A folder board is
+   private: the computer's name and the folder stay off Drive and off shares.
+   A web page can't read a computer's name or a folder's full path, so both
+   are typed once. */
+const PCF_KEY = "pcfolders", PCF_BATCH = 500;
+const PCF_ART = {
+  pc:'<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2F6FE4" d="M0 1h16v9H0zM6 11h4v2H6zM3 13h10v1H3z"/><path fill="#BFD4FF" d="M1 2h14v7H1z"/><path fill="#1B479E" d="M0 10h16v1H0zM3 14h10v1H3z"/></svg>',
+  folder:'<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2F6FE4" d="M1 2h6v1h1v1h7v10H1z"/><path fill="#BFD4FF" d="M2 3h4v1h1v1h7v1H2z"/><path fill="#8FB4FF" d="M2 7h12v6H2z"/></svg>',
+  file:'<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2F6FE4" d="M3 1h7v1h1v1h1v1h1v11H3z"/><path fill="#BFD4FF" d="M4 2h5v4h3v8H4z"/><path fill="#8FB4FF" d="M10 3h1v1h1v1h-2z"/></svg>'};
+const PCF = {list:null, fid:null, path:"", items:[], shown:[], sel:new Set(), anchor:null, q:"", seq:0, thumbs:new Map(), io:null, busy:new Set()};
+const pcfSupported = () => typeof window.showDirectoryPicker === "function";
+function pcfComputer(){ let id = SAFE_STORE.get("cb_pcId"); if (!id){ id = uid("pc"); SAFE_STORE.set("cb_pcId", id); } return id; }
+const pcfHere = ref => !!ref && ref.id === pcfComputer();
+/* greyed out: made on another computer, or no longer in its folder */
+const pcfAway = ref => !!ref && (!!ref.gone || !pcfHere(ref));
+async function pcfFolders(){ if (!PCF.list){ try { PCF.list = await idbGetRaw(PCF_KEY) || []; } catch (_) { PCF.list = []; } } return PCF.list; }
+async function pcfAllowed(handle, ask){
+  if (!handle?.queryPermission) return !!handle;
+  try { if (await handle.queryPermission({mode:"read"}) === "granted") return true; } catch (_) { return false; }
+  if (!ask || (navigator.userActivation && !navigator.userActivation.isActive)) return false;
+  try { return await handle.requestPermission({mode:"read"}) === "granted"; } catch (_) { return false; }
+}
+const pcfParts = path => String(path || "").split("/").filter(Boolean);
+async function pcfDir(ref, ask){
+  if (!pcfHere(ref)) throw new Error("it is on " + (ref.pc || "another computer") + ".");
+  const f = (await pcfFolders()).find(x => x.fid === ref.fid);
+  if (!f) throw new Error("its folder was removed from Computer files.");
+  if (!await pcfAllowed(f.handle, ask)) throw Object.assign(new Error("CORKBORK isn\u2019t allowed to read \u201c" + f.name + "\u201d yet."), {permission:true});
+  let dir = f.handle;
+  for (const p of pcfParts(ref.path)) dir = await dir.getDirectoryHandle(p);
+  return dir;
+}
+async function pcfFile(ref, ask){
+  const parts = pcfParts(ref.path), name = parts.pop();
+  const dir = await pcfDir({...ref, path:parts.join("/")}, ask);
+  try { return await (await dir.getFileHandle(name)).getFile(); }
+  catch (e){ throw e?.name === "NotFoundError" ? new Error("it is no longer in its folder.") : e; }
+}
+const pcfHidden = name => /^(\.|~\$)|^(desktop\.ini|thumbs\.db)$/i.test(name);
+async function pcfList(dir){
+  const out = [];
+  for await (const h of dir.values()) if (!pcfHidden(h.name)) out.push({name:h.name, dir:h.kind === "directory", handle:h});
+  return out.sort(pcfByName);
+}
+const pcfCollate = new Intl.Collator(undefined, {numeric:true, sensitivity:"base"});
+const pcfByName = (a, b) => (b.dir - a.dir) || pcfCollate.compare(a.name, b.name);
+const pcfJoin = (path, name) => path && name ? path + "/" + name : path || name || "";
+function pcfRef(f, path){ return {id:pcfComputer(), pc:SAFE_STORE.get("cb_pcName") || "", fid:f.fid, at:f.at || f.name, path}; }
+/* the board made from a folder, wherever it sits (the Recycle Bin doesn't count) */
+function pcfBoardFor(fid, path){
+  const inBin = b => { for (let n = 0; b && n < 500; b = board(b.parentId), n++) if (b.id === TRASH_ID) return true; return false; };
+  const reach = new Set(Object.values(state.cards).filter(c => c?.type === "board" && !c.shortcut).map(c => c.boardId));
+  const bin = new Set(state.boards[TRASH_ID]?.cardIds || []);
+  for (const b of Object.values(state.boards)){
+    const p = b?.pcFolder; if (!p || p.fid !== fid || (p.path || "") !== (path || "") || !pcfHere(p) || !reach.has(b.id) || inBin(b)) continue;
+    const tile = Object.values(state.cards).find(c => c?.type === "board" && !c.shortcut && c.boardId === b.id);
+    if (tile && !bin.has(tile.id)) return b;
+  }
+  return null;
+}
+/* ---- "Where?" ---- */
+function pcfWhereRows(ref){
+  const live = pcfHere(ref) ? (PCF.list || []).find(f => f.fid === ref.fid) : null;
+  const pc = (pcfHere(ref) && SAFE_STORE.get("cb_pcName")) || ref.pc || "This computer";
+  return [["Where?", pc], ["Local File", pcfJoin(live?.at || ref.at || "", ref.path)]];
+}
+let pcfWhereTimer = 0;
+function pcfWhereHide(){ clearTimeout(pcfWhereTimer); $("#pcfWhere").style.display = "none"; }
+function pcfWhereFor(el){
+  if (el.dataset.pcwhere === "item"){ const f = PCF.list?.find(x => x.fid === PCF.fid), it = PCF.shown[+el.dataset.i]; return f && it ? pcfRef(f, pcfJoin(PCF.path, it.name)) : null; }
+  const c = card(el.dataset.id); return c?.type === "board" ? board(c.boardId)?.pcFolder : c?.pcRef;
+}
+document.addEventListener("pointerover", e => {
+  const el = e.pointerType === "touch" ? null : e.target.closest?.("[data-pcwhere]");
+  if (!el || e.buttons){ pcfWhereHide(); return; }
+  clearTimeout(pcfWhereTimer);
+  pcfWhereTimer = setTimeout(() => {
+    const ref = el.isConnected && pcfWhereFor(el); if (!ref) return;
+    const box = $("#pcfWhere"); box.textContent = "";
+    for (const [k, v] of pcfWhereRows(ref)){ const d = document.createElement("div"), b = document.createElement("b"); b.textContent = k + ": "; d.append(b, v); box.appendChild(d); }
+    if (ref.gone){ const d = document.createElement("div"); d.textContent = "No longer in that folder."; box.appendChild(d); }
+    box.style.display = "block";
+    const z = uiz(), host = (el.querySelector(".btile") || el).getBoundingClientRect(), r = box.getBoundingClientRect();
+    const y = host.top - r.height - 8;
+    box.style.left = clamp(host.left + host.width / 2 - r.width / 2, 8, innerWidth - r.width - 8) / z + "px";
+    box.style.top = (y > 8 ? y : host.bottom + 8) / z + "px";
+  }, 350);
+});
+document.addEventListener("pointerdown", pcfWhereHide, true);
+addEventListener("blur", pcfWhereHide);
+/* ---- the window ---- */
+function pcfAsk(f, first){
+  return askOpen({ title:first ? "Add \u201c" + f.name + "\u201d" : f.name,
+    build(body){
+      const box = document.createElement("div"); box.id = "pcfAsk";
+      const field = (label, value, ph) => { const l = document.createElement("label"), i = document.createElement("input"); i.type = "text"; i.maxLength = 300; i.value = value; i.placeholder = ph; l.append(label, i); box.appendChild(l); return i; };
+      const pc = field("This computer\u2019s name", SAFE_STORE.get("cb_pcName") || "", "My-PC");
+      const at = field("Where the folder is", f.at || f.name, "Documents/" + f.name);
+      const d = document.createElement("div"); d.className = "sub"; d.style.marginTop = "10px";
+      d.textContent = "Shown when you hover over a board from this folder.";
+      box.appendChild(d); body.appendChild(box);
+      return {pc, at, focus:() => (pc.value ? at : pc).focus()};
+    },
+    buttons:[first ? {label:"Cancel", value:null} : {label:"Remove", value:"remove", danger:true},
+      {label:first ? "Add" : "Save", primary:true, value:api => ({pc:api.pc.value.trim(), at:api.at.value.trim().replace(/\\/g, "/").replace(/\/+$/, "")})}] });
+}
+async function pcfAddFolder(){
+  let handle;
+  try { handle = await window.showDirectoryPicker({id:"corkbork-files", mode:"read"}); }
+  catch (e){ if (e?.name !== "AbortError") toast("Couldn\u2019t open that folder: " + (e?.message || "unknown error"), 7000); return; }
+  const list = await pcfFolders();
+  for (const f of list) if (await f.handle.isSameEntry?.(handle).catch(() => false)){ pcfGo(f.fid, ""); return; }
+  const f = {fid:uid("pcf"), name:handle.name || "Folder", handle, at:"", addedAt:Date.now()};
+  const a = await pcfAsk(f, true); if (!a) return;
+  if (a.pc) SAFE_STORE.set("cb_pcName", a.pc);
+  f.at = a.at || f.name;
+  PCF.list = [...list, f]; await idbSet(PCF_KEY, PCF.list);
+  await pcfGo(f.fid, "");
+}
+async function pcfEditFolder(f){
+  const a = await pcfAsk(f, false); if (!a) return;
+  if (a === "remove"){
+    if (!await askConfirm({title:"Remove \u201c" + f.name + "\u201d?", message:"The folder and its files stay on this computer. Boards made from it can\u2019t open their files after this.", okLabel:"Remove"})) return;
+    PCF.list = PCF.list.filter(x => x.fid !== f.fid); await idbSet(PCF_KEY, PCF.list);
+    if (PCF.fid === f.fid){ PCF.fid = null; PCF.path = ""; }
+    if (PCF.fid || !PCF.list.length) pcfPaint(); else pcfGo(PCF.list[0].fid, "");
+    return;
+  }
+  if (a.pc) SAFE_STORE.set("cb_pcName", a.pc);
+  const next = {...f, at:a.at || f.name};
+  PCF.list = PCF.list.map(x => x.fid === f.fid ? next : x); await idbSet(PCF_KEY, PCF.list);
+  /* folder boards carry the same words, for a copy opened on another computer */
+  let touched = false; const words = {pc:SAFE_STORE.get("cb_pcName") || "", at:next.at};
+  for (const [id, b] of Object.entries(state.boards)) if (b?.pcFolder && pcfHere(b.pcFolder)){ state.boards[id] = {...b, pcFolder:{...b.pcFolder, pc:words.pc, ...(b.pcFolder.fid === f.fid ? {at:words.at} : {})}}; touched = true; }
+  if (touched) markDirty();
+  pcfPaint();
+}
+async function openPcf(){
+  closeCtx?.(); closeTopPanels();
+  $("#pcf").classList.add("open"); $("#btnPcf").classList.add("on");
+  const list = await pcfFolders();
+  if (!list.length){ pcfPaint(); return; }
+  if (list.some(f => f.fid === PCF.fid)) pcfGo(PCF.fid, PCF.path); else pcfGo(list[0].fid, "");
+}
+function closePcf(){ $("#pcf").classList.remove("open"); $("#btnPcf").classList.remove("on"); PCF.seq++; PCF.sel.clear(); PCF.io?.disconnect(); $("#pcfItems").textContent = ""; pcfWhereHide(); }
+async function pcfGo(fid, path, quiet){
+  const seq = ++PCF.seq, f = PCF.list.find(x => x.fid === fid); if (!f) return;
+  const moved = PCF.fid !== fid || PCF.path !== path;
+  PCF.fid = fid; PCF.path = path;
+  if (moved){ PCF.q = ""; $("#pcfQ").value = ""; PCF.sel.clear(); PCF.anchor = null; }
+  if (!quiet){ PCF.items = []; PCF.problem = null; PCF.loading = true; pcfPaint(); }
+  let items = [], problem = null;
+  try { items = await pcfList(await pcfDir(pcfRef(f, path), true)); }
+  catch (e){ problem = e?.permission ? "permission" : e?.name === "NotFoundError" ? "This folder isn\u2019t there anymore." : "Couldn\u2019t open this folder: " + (e?.message || "unknown error"); }
+  if (seq !== PCF.seq) return;
+  if (quiet){
+    const old = new Map(PCF.items.map(i => [i.name, i]));
+    if (!problem && !PCF.problem && items.length === old.size && items.every(i => old.has(i.name) && old.get(i.name).dir === i.dir)) return;
+  }
+  PCF.items = items; PCF.problem = problem; PCF.loading = false; if (moved) $("#pcfScroll").scrollTop = 0;
+  await pcfArrange(seq);
+}
+const pcfSortBy = () => SAFE_STORE.get("cb_pcfSort") || "name";
+const pcfView = () => SAFE_STORE.get("cb_pcfView") === "list" ? "list" : "icons";
+async function pcfInfo(it){ if (!it.dir && !it.file) try { it.file = await it.handle.getFile(); } catch (_) {} return it; }
+async function pcfArrange(seq = PCF.seq){
+  const by = pcfSortBy();
+  if (by === "new" || by === "size"){ for (let i = 0; i < PCF.items.length; i += 60){ await Promise.all(PCF.items.slice(i, i + 60).map(pcfInfo)); if (seq !== PCF.seq) return; } }
+  const q = PCF.q.toLowerCase(), v = {new:i => i.file?.lastModified || 0, size:i => i.file?.size || 0};
+  PCF.shown = PCF.items.filter(i => !q || i.name.toLowerCase().includes(q)).sort((a, b) =>
+    by === "name" ? pcfByName(a, b) : (b.dir - a.dir) || (by === "kind" ? pcfCollate.compare(fileExt(a.name), fileExt(b.name)) : v[by](b) - v[by](a)) || pcfByName(a, b));
+  pcfPaint();
+}
+const pcfIsPic = name => /\.(png|jpe?g|gif|webp|bmp|avif|svg)$/i.test(name);
+function pcfPaint(){
+  const f = PCF.list?.find(x => x.fid === PCF.fid) || null, parts = pcfParts(PCF.path);
+  const side = $("#pcfFolders"); side.textContent = "";
+  for (const x of PCF.list || []){
+    const row = document.createElement("div"), b = document.createElement("button"), t = document.createElement("span"), d = document.createElement("button");
+    row.className = "pcf-row" + (x.fid === PCF.fid ? " on" : ""); b.type = d.type = "button"; b.className = "pcf-nav"; b.innerHTML = PCF_ART.folder; t.textContent = x.name; b.title = x.at || x.name; b.appendChild(t);
+    b.addEventListener("click", () => pcfGo(x.fid, ""));
+    d.className = "pcf-dots"; d.textContent = "..."; d.title = "Name, location or remove"; d.addEventListener("click", () => pcfEditFolder(x));
+    row.append(b, d); side.appendChild(row);
+  }
+  const crumbs = $("#pcfPath"); crumbs.textContent = "";
+  if (f) [f.name, ...parts].forEach((name, i) => {
+    if (i){ const s = document.createElement("i"); s.textContent = "\u203A"; crumbs.appendChild(s); }
+    const b = document.createElement("button"); b.type = "button"; b.textContent = name; b.addEventListener("click", () => pcfGo(f.fid, parts.slice(0, i).join("/"))); crumbs.appendChild(b);
+  });
+  for (const el of [$("#pcfBoard"), $("#pcfSort"), $(".pcf-seg"), $("#pcfQ").closest("label")]) el.hidden = !f;
+  $("#pcfSort").value = pcfSortBy(); for (const b of document.querySelectorAll(".pcf-seg button")) b.classList.toggle("on", b.dataset.v === pcfView());
+  const here = f && !PCF.problem ? pcfBoardFor(f.fid, PCF.path) : null;
+  $("#pcfBoard").textContent = here ? "Go to board" : "Open as board"; $("#pcfBoard").disabled = !!PCF.problem || !!PCF.loading;
+  const none = $("#pcfNone"), say = !f ? "Add a folder to see its files here." : PCF.loading ? "Loading\u2026" : PCF.problem === "permission" ? "CORKBORK needs to be allowed to read this folder again." : PCF.problem || (!PCF.items.length ? "This folder is empty." : !PCF.shown.length ? "Nothing matches." : "");
+  none.hidden = !say; none.textContent = say;
+  if (f && PCF.problem === "permission"){ const b = document.createElement("button"); b.className = "pcf-btn"; b.type = "button"; b.textContent = "Allow"; b.addEventListener("click", () => pcfGo(PCF.fid, PCF.path)); none.appendChild(b); }
+  pcfPaintItems(); pcfSelUpdate();
+}
+function pcfPaintItems(){
+  const box = $("#pcfItems"); box.className = pcfView(); PCF.io?.disconnect(); box.textContent = "";
+  if (!PCF.fid || PCF.problem || PCF.loading) return;
+  PCF.io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting){ PCF.io.unobserve(e.target); pcfFill(e.target); } }, {root:$("#pcfScroll"), rootMargin:"300px"});
+  const opened = new Set(Object.values(state.boards).filter(b => b?.pcFolder?.fid === PCF.fid && pcfBoardFor(PCF.fid, b.pcFolder.path || "") === b).map(b => b.pcFolder.path || ""));
+  const frag = document.createDocumentFragment();
+  PCF.shown.forEach((it, i) => {
+    const el = document.createElement("button"), ic = document.createElement("span"), nm = document.createElement("span"), dt = document.createElement("span"), sz = document.createElement("span");
+    el.type = "button"; el.className = "pcf-it"; el.dataset.i = i; el.dataset.name = it.name; ic.className = "pcf-ic"; nm.className = "pcf-nm"; dt.className = "pcf-dt"; sz.className = "pcf-sz";
+    ic.innerHTML = it.dir ? PCF_ART.folder : PCF_ART.file; nm.textContent = it.name;
+    if (!it.dir){ const x = document.createElement("em"); x.textContent = it.name.includes(".") ? fileExt(it.name).slice(0, 4).toUpperCase() : ""; ic.appendChild(x); }
+    if (it.dir && opened.has(pcfJoin(PCF.path, it.name))){ el.classList.add("opened"); el.dataset.pcwhere = "item"; } else el.title = it.name;
+    if (PCF.sel.has(it.name)) el.classList.add("sel");
+    el.append(ic, nm, dt, sz); frag.appendChild(el); if (!it.dir) PCF.io.observe(el);
+  });
+  box.appendChild(frag);
+}
+async function pcfFill(el){
+  const it = PCF.shown[+el.dataset.i]; if (!it) return;
+  await pcfInfo(it); if (!it.file || !el.isConnected) return;
+  el.querySelector(".pcf-dt").textContent = new Date(it.file.lastModified).toLocaleDateString(undefined, {year:"numeric", month:"short", day:"numeric"});
+  el.querySelector(".pcf-sz").textContent = humanSize(it.file.size);
+  if (!pcfIsPic(it.name) || it.file.size > 60 * 1024 * 1024) return;
+  const key = PCF.fid + "/" + pcfJoin(PCF.path, it.name) + ":" + it.file.lastModified;
+  let src = PCF.thumbs.get(key);
+  if (!src){
+    src = (await pcfTurn(() => el.isConnected ? libThumbnail(it.file, "image") : null))?.thumb; if (!src) return;
+    PCF.thumbs.set(key, src); if (PCF.thumbs.size > 1500) PCF.thumbs.delete(PCF.thumbs.keys().next().value);
+  }
+  if (!el.isConnected) return;
+  const img = document.createElement("img"); img.alt = ""; img.src = src; img.draggable = false; el.querySelector(".pcf-ic").replaceChildren(img);
+}
+/* four pictures decode at a time */
+const pcfQueue = []; let pcfRunning = 0;
+function pcfTurn(fn){
+  return new Promise(res => { pcfQueue.push([fn, res]); pcfPump(); });
+}
+function pcfPump(){
+  while (pcfRunning < 4 && pcfQueue.length){ const [fn, res] = pcfQueue.shift(); pcfRunning++; Promise.resolve().then(fn).catch(() => null).then(v => { pcfRunning--; res(v); pcfPump(); }); }
+}
+function pcfSelUpdate(){
+  for (const el of $("#pcfItems").children) el.classList.toggle("sel", PCF.sel.has(el.dataset.name));
+  const picked = PCF.items.filter(i => PCF.sel.has(i.name)), files = picked.filter(i => !i.dir);
+  $("#pcfSel").hidden = !picked.length; $("#pcfSelN").textContent = picked.length + " selected";
+  $("#pcfOpen").hidden = picked.length !== 1; $("#pcfCopy").hidden = !files.length;
+}
+function pcfOpenItem(it){
+  if (!it) return;
+  if (it.dir){ pcfGo(PCF.fid, pcfJoin(PCF.path, it.name)); return; }
+  const f = PCF.list.find(x => x.fid === PCF.fid);
+  openFileCard({type:"file", fileName:it.name, pcRef:pcfRef(f, pcfJoin(PCF.path, it.name))});
+}
+$("#pcfItems").addEventListener("click", e => {
+  const el = e.target.closest(".pcf-it"); if (!el) return;
+  const i = +el.dataset.i, it = PCF.shown[i]; if (!it) return;
+  if (e.pointerType === "touch"){ pcfOpenItem(it); return; }
+  if (e.detail === 2){ pcfOpenItem(it); return; }
+  if (e.detail > 2) return;
+  if (e.shiftKey && PCF.anchor != null){ if (!e.ctrlKey && !e.metaKey) PCF.sel.clear(); for (let k = Math.min(i, PCF.anchor); k <= Math.max(i, PCF.anchor); k++) if (PCF.shown[k]) PCF.sel.add(PCF.shown[k].name); }
+  else if (e.ctrlKey || e.metaKey){ PCF.sel.has(it.name) ? PCF.sel.delete(it.name) : PCF.sel.add(it.name); PCF.anchor = i; }
+  else { PCF.sel.clear(); PCF.sel.add(it.name); PCF.anchor = i; }
+  pcfSelUpdate();
+});
+$("#pcfScroll").addEventListener("click", e => { if (e.target === $("#pcfScroll") || e.target === $("#pcfItems")){ PCF.sel.clear(); pcfSelUpdate(); } });
+$("#pcfOpen").addEventListener("click", () => pcfOpenItem(PCF.items.find(i => PCF.sel.has(i.name))));
+/* a copy on the board you were on, stored like any added file */
+$("#pcfCopy").addEventListener("click", async () => {
+  const files = PCF.items.filter(i => PCF.sel.has(i.name) && !i.dir), bid = currentBoardId; if (!files.length) return;
+  const btn = $("#pcfCopy"); btn.disabled = true; pushUndo();
+  const counters = new Map(); let n = 0; const bad = [];
+  for (const it of files) try { it.file = null; await importFileIntoBoard((await pcfInfo(it)).file, bid, counters); n++; } catch (_) { bad.push(it.name); }
+  btn.disabled = false; if (n){ markDirty(); renderAll(); }
+  PCF.sel.clear(); pcfSelUpdate();
+  toast(bad.length ? "Couldn\u2019t add " + bad.slice(0, 3).join(", ") + (bad.length > 3 ? "\u2026" : "") + "." : n + (n === 1 ? " file" : " files") + " added to \u201c" + (board(bid)?.title || "board") + "\u201d.", bad.length ? 7000 : 3200);
+});
+$("#pcfAdd").addEventListener("click", pcfAddFolder);
+$("#pcfClose").addEventListener("click", closePcf);
+$("#pcfSort").addEventListener("change", e => { SAFE_STORE.set("cb_pcfSort", e.target.value); pcfArrange(); });
+$("#pcfQ").addEventListener("input", e => { PCF.q = e.target.value.trim(); pcfArrange(); });
+for (const b of document.querySelectorAll(".pcf-seg button")) b.addEventListener("click", () => { SAFE_STORE.set("cb_pcfView", b.dataset.v); pcfPaint(); });
+$("#btnPcf").addEventListener("click", () => $("#pcf").classList.contains("open") ? closePcf() : openPcf());
+$("#pcfBoard").addEventListener("click", () => { const f = PCF.list?.find(x => x.fid === PCF.fid); if (f) pcfOpenAsBoard(f, PCF.path); });
+$("#btnPcf").hidden = !pcfSupported();
+document.addEventListener("keydown", e => {
+  if (e.defaultPrevented || !$("#pcf").classList.contains("open") || document.querySelector(".overlay.open, #askOverlay.open")) return;
+  const typing = isTextEntry();
+  if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); if (PCF.sel.size){ PCF.sel.clear(); pcfSelUpdate(); } else closePcf(); }
+  else if (typing) return;
+  else if (e.key === "Enter"){ const el = document.activeElement?.closest?.(".pcf-it"); if (el){ e.preventDefault(); e.stopPropagation(); pcfOpenItem(PCF.shown[+el.dataset.i]); } }
+  else if (e.key === "Backspace"){ e.preventDefault(); e.stopPropagation(); if (PCF.path) pcfGo(PCF.fid, pcfParts(PCF.path).slice(0, -1).join("/")); }
+  else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "a"){ e.preventDefault(); e.stopPropagation(); for (const it of PCF.shown) PCF.sel.add(it.name); pcfSelUpdate(); }
+}, true);
+/* ---- a folder as a board ---- */
+function pcfOpenAsBoard(f, path){
+  const had = pcfBoardFor(f.fid, path);
+  closePcf();
+  if (had){ openBoard(had.id); return had.id; }
+  pushUndo();
+  /* a private board can't sit in a shared one, so there it goes on Home */
+  let at = currentBoardId; const from = board(at);
+  if (!from || at === TRASH_ID || from.share || from.joined || shareSessionForBoard(at)) at = state.rootBoardId;
+  const p = at === currentBoardId ? viewCenterWorld() : {x:400, y:300};
+  const made = importedBoardRecord(pcfParts(path).pop() || f.name, at, p.x - 75, p.y - 75, true);
+  state.boards[made.boardId].private = true;
+  state.boards[made.boardId].pcFolder = {...pcfRef(f, path), seen:[]};
+  markDirty(); openBoard(made.boardId);
+  return made.boardId;
+}
+/* what's new in the folder becomes cards; what left it goes grey */
+async function pcfRefresh(bid, ask = false, more = false, quiet = false){
+  const pf = board(bid)?.pcFolder; if (!pf || !pcfHere(pf) || PCF.busy.has(bid)) return;
+  PCF.busy.add(bid);
+  try {
+    let list;
+    try { list = await pcfList(await pcfDir(pf, ask)); }
+    catch (e){
+      if (currentBoardId !== bid) return;
+      if (e?.permission) toast("CORKBORK needs to be allowed to read \u201c" + (board(bid)?.title || "this folder") + "\u201d again.", 9000, {label:"Allow", fn:() => pcfRefresh(bid, true)});
+      else if (e?.name === "NotFoundError") toast("This board\u2019s folder isn\u2019t there anymore.", 7000);
+      else toast("Couldn\u2019t read this board\u2019s folder: " + (e?.message || "unknown error"), 7000);
+      return;
+    }
+    const names = new Map(list.map(i => [i.name, i])), base = pf.path || "";
+    const direct = path => { const parts = pcfParts(path), name = parts.pop(); return parts.join("/") === base ? name : null; };
+    let changed = false;
+    /* cards already here: gone, back again, or edited in another app */
+    for (const cid of [...(board(bid)?.cardIds || [])]){
+      const c = card(cid); if (!c) continue;
+      if (c.type === "board" && !c.shortcut && board(c.boardId)?.pcFolder?.fid === pf.fid){
+        const sub = board(c.boardId), n = direct(sub.pcFolder.path); if (n == null) continue;
+        const gone = !names.get(n)?.dir; if (gone !== !!sub.pcFolder.gone){ state.boards[sub.id] = {...sub, pcFolder:{...sub.pcFolder, gone}}; changed = true; }
+      } else if (c.pcRef?.fid === pf.fid && pcfHere(c.pcRef)){
+        const n = direct(c.pcRef.path); if (n == null) continue;
+        const it = names.get(n), gone = !it || it.dir;
+        if (gone !== !!c.pcRef.gone){ patchCard(cid, {pcRef:{...c.pcRef, gone}}); changed = true; }
+        if (gone) continue;
+        await pcfInfo(it);
+        if (it.file && (it.file.lastModified !== c.pcRef.mtime || it.file.size !== c.pcRef.size)){
+          const pv = c.type === "image" ? await processArchiveImagePreview(it.file, 640).catch(() => null) : null;
+          const live = card(cid); if (!live?.pcRef) continue;
+          patchCard(cid, {fileSize:it.file.size, pcRef:{...live.pcRef, gone:false, mtime:it.file.lastModified, size:it.file.size}, ...(pv ? {dataUrl:pv.dataUrl, naturalW:pv.naturalW, naturalH:pv.naturalH} : {})});
+          filePreviewDocs.delete(cid); for (const k of [...filePreviewPages.keys()]) if (k.startsWith(cid + ":")) filePreviewPages.delete(k);
+          changed = true;
+        }
+      }
+    }
+    /* a card taken off the board stays off: "seen" remembers every name that has been here */
+    const seen = new Set(board(bid)?.pcFolder?.seen || []), fresh = list.filter(i => !seen.has(i.name)), first = !seen.size;
+    const add = first || more ? fresh.slice(0, PCF_BATCH) : fresh.length > PCF_BATCH ? [] : fresh;
+    if (add.length){
+      const f = (await pcfFolders()).find(x => x.fid === pf.fid); if (!f) return;
+      const cols = clamp(Math.round(Math.sqrt(add.length * 1.1)), 4, 16);
+      const top = (board(bid)?.cardIds || []).reduce((m, id) => Math.max(m, (card(id)?.y || 0) + (card(id)?.h || 0)), 0);
+      const y0 = top ? top + 60 : 50, z0 = maxZOn(bid);
+      let done = 0, ended = false;
+      const place = async (it, i) => {
+        const x = 50 + (i % cols) * 330, y = y0 + Math.floor(i / cols) * 270, path = pcfJoin(base, it.name);
+        if (it.dir){
+          const there = pcfBoardFor(pf.fid, path);
+          if (there){
+            const id = uid("c"); state.cards[id] = {id, type:"board", boardId:there.id, shortcut:true, title:there.title, x:x + 65, y, w:150, h:150, z:z0 + i, createdAt:now(), updatedAt:now(), icon:"ic:folder", importedFolder:true};
+            board(bid).cardIds.push(id);
+          } else {
+            const made = importedBoardRecord(it.name, bid, x + 65, y, true);
+            state.boards[made.boardId].pcFolder = {...pcfRef(f, path), seen:[]};
+          }
+        } else {
+          await pcfInfo(it); if (!it.file) return;
+          const pv = pcfIsPic(it.name) && it.file.size < 120 * 1024 * 1024 ? await processArchiveImagePreview(it.file, 640).catch(() => null) : null;
+          if (!board(bid)?.pcFolder){ ended = true; return; }   /* undone or deleted meanwhile */
+          const id = uid("c"), ref = {...pcfRef(f, path), mtime:it.file.lastModified, size:it.file.size};
+          const common = {id, z:z0 + i, createdAt:now(), updatedAt:now(), fileName:it.name, fileType:it.file.type || "", fileSize:it.file.size, pcRef:ref};
+          if (pv){
+            const k = Math.min(1, 280 / pv.naturalW, 215 / pv.naturalH), w = Math.max(60, Math.round(pv.naturalW * k)), h = Math.max(40, Math.round(pv.naturalH * k));
+            state.cards[id] = {...common, type:"image", x:x + Math.round((280 - w) / 2), y, w, h, dataUrl:pv.dataUrl, naturalW:pv.naturalW, naturalH:pv.naturalH, caption:""};
+          } else state.cards[id] = {...common, type:"file", x, y, w:280, h:150, dataUrl:null};
+          board(bid).cardIds.push(id);
+        }
+        const b = board(bid); state.boards[bid] = {...b, pcFolder:{...b.pcFolder, seen:[...(b.pcFolder.seen || []), it.name]}};
+      };
+      for (let i = 0; i < add.length && !ended; i += 4){
+        await Promise.all(add.slice(i, i + 4).map((it, k) => place(it, i + k).catch(() => {}))); done += 4;
+        if (done % 40 === 0){ markDirty(); if (currentBoardId === bid) renderAll(); }
+      }
+      if (ended) return;
+      changed = true;
+    }
+    if (changed){ markDirty(); renderAll(); }
+    const left = fresh.length - add.length;
+    if (left > 0 && !quiet && currentBoardId === bid) toast(left + (left === 1 ? " file isn\u2019t" : " files aren\u2019t") + " on this board yet.", 9000, {label:"Add " + Math.min(left, PCF_BATCH), fn:() => pcfRefresh(bid, true, true)});
+  } finally { PCF.busy.delete(bid); }
+}
+function maxZOn(bid){ return Math.max(0, ...(board(bid)?.cardIds || []).map(id => card(id)?.z || 0)) + 1; }
+/* back from another app: read the folder again */
+addEventListener("focus", () => {
+  if (!pcfSupported()) return;
+  if ($("#pcf").classList.contains("open") && PCF.fid && !PCF.problem && !PCF.loading) pcfGo(PCF.fid, PCF.path, true);
+  else if (cur()?.pcFolder) pcfAllowedHere(cur().pcFolder).then(yes => { if (yes && cur()?.pcFolder) pcfRefresh(cur().id, false, false, true); });
+});
+async function pcfAllowedHere(pf){ const f = pcfHere(pf) && (await pcfFolders()).find(x => x.fid === pf.fid); return !!f && await pcfAllowed(f.handle, false); }
+if (pcfSupported()) setTimeout(pcfFolders, 1500);   /* "Where?" reads the list without waiting */
 /* ---- Save to Library: a copy of a board's picture or video in the cloud Library ---- */
 function libNameFor(c, type){
   if (c.fileName) return c.fileName;
@@ -24484,7 +24979,7 @@ async function replaceArchiveReference(c, value){
 async function migrateEmbeddedSourcesToArchive(handle, stats){
   let moved = 0;
   for (const c of Object.values(state.cards)){
-    if (!c || !["file","image"].includes(c.type) || c.archiveRef || !c.dataUrl) continue;
+    if (!c || !["file","image"].includes(c.type) || c.archiveRef || c.pcRef || !c.dataUrl) continue;
     try {
       const blob = await dataUrlToBlob(c.dataUrl);
       await archiveStoreCardSource(c, blob, handle, false);
@@ -24815,7 +25310,7 @@ function archiveAccessHint(){
 }
 async function archiveHandle(){ try { return await idbGet(ARCHIVE_DIR_KEY); } catch (_) { return null; } }
 async function resumeMasterArchiveMigration(){
-  const needs=Object.values(state.cards).some(c=>c&&["file","image"].includes(c.type)&&c.dataUrl&&!c.archiveRef);
+  const needs=Object.values(state.cards).some(c=>c&&["file","image"].includes(c.type)&&c.dataUrl&&!c.archiveRef&&!c.pcRef);
   if(!needs)return;
   const handle=await archiveHandle(); if(!handle)return;
   if(!await archivePermission(handle,false)) return folderState("permission");
@@ -28781,10 +29276,11 @@ async function boardFileData(boardId){
   const missing = [];
   for (const c of Object.values(cards)) if (hasAssetToken(c)) missing.push(c.fileName || c.caption || c.title || "a picture");
   for (const c of Object.values(cards)){
-    if (!c.archiveRef && !c.driveRef) continue;
-    try { c.dataUrl = await blobToDataUrl(await cardSourceBlob(card(c.id))); delete c.archiveRef; delete c.driveRef; }
+    if (!c.archiveRef && !c.driveRef && !c.pcRef) continue;
+    try { c.dataUrl = await blobToDataUrl(await cardSourceBlob(card(c.id))); delete c.pcRef; delete c.archiveRef; delete c.driveRef; }
     catch (_){ missing.push(c.fileName || c.caption || c.title || "a file"); }
   }
+  for (const b of Object.values(boards)) delete b.pcFolder;   /* the computer's name and folders stay out of the file */
   const look = Object.values(state.cards).find(c => c.type === "board" && !c.shortcut && c.boardId === boardId);
   return {format:BOARD_FILE_FORMAT, version:1, build:window.BUILD || "", exportedAt:new Date().toISOString(), title:root.title || "Board",
     root:boardId, boards, cards, labels, look:look ? {icon:look.icon, iconTone:look.iconTone, accent:look.accent, w:look.w, h:look.h, tileShape:boardTileShape(look)} : null, dropped, missing};
@@ -28810,6 +29306,8 @@ function importBoardData(data, {fresh = false} = {}){
   const copy = v => fresh ? v : syncClone(v);
   const ws = scrubWorkspace({schemaVersion:1, rootBoardId:data.root, boards:copy(data.boards), cards:copy(data.cards), labels:plainObject(data.labels) ? copy(data.labels) : {}, settings:{}});
   ws.boards[data.root].parentId = null;
+  for (const b of Object.values(ws.boards)) delete b.pcFolder;
+  for (const c of Object.values(ws.cards)) delete c.pcRef;
   const v = validateWorkspace(ws);
   if (!v.ok) throw new Error("That board file is damaged (" + v.errors[0] + ").");
   pushUndo();
@@ -35902,7 +36400,7 @@ function lbRender(){
     hydrateCards([c.id]).then(ok => { if (ok && lbCard()?.id === c.id && $("#lightbox").classList.contains("open")) lbRender(); });
   }
   else $("#lbImg").src = c.dataUrl;
-  if(c.archiveRef||c.driveRef){const id=c.id;cardSourceUrl(c,true).then(url=>{
+  if(c.archiveRef||c.pcRef||c.driveRef){const id=c.id;cardSourceUrl(c,true).then(url=>{
     if(LB.mode==="view"&&lbCard()?.id===id)$("#lbImg").src=url;
   }).catch(()=>{});}
   $("#lbCaption").textContent = c.caption || "";
@@ -35973,12 +36471,13 @@ function lbBake(fn){
     pushUndo();
     const cc = card(c.id);
     patchCard(c.id, {
-      dataUrl, naturalW: res.width, naturalH: res.height,
+      dataUrl, naturalW: res.width, naturalH: res.height, ...(c.pcRef ? {pcRef:undefined} : {}),   /* the edit is a copy; the computer's file is never changed */
       h: Math.max(60, Math.round(cc.w * res.height / res.width))
     });
     markDirty(); renderBoard(); lbRender();
   };
-  img.src = c.dataUrl;
+  if (c.pcRef) cardSourceUrl(c, true).then(url => { img.src = url; }).catch(e => toast("Could not read that file: " + (e?.message || "unknown error"), 7000));
+  else img.src = c.dataUrl;
 }
 $("#lbRotate").addEventListener("click", () => {
   lbBake(img => {
@@ -36097,7 +36596,7 @@ const SYNC_DEVICE_SETTINGS = new Set(["uiScale","uiAutoFit","firstRunDone","pers
   "wheelZoom","boundedPan","backupHabit",
   /* appearance belongs to the screen it is on, not to the workspace */
   "theme","themeEdits","customTheme","wordmark"]);
-const SYNC_DEVICE_CARD_FIELDS = ["archiveRef"];
+const SYNC_DEVICE_CARD_FIELDS = ["archiveRef", "pcRef"];
 const SYNC_ID_LISTS = new Set(["cardIds","unsortedIds","childIds","attachedIds","labelIds"]);
 const SYNC_TEXT_FIELDS = new Set(["text","html","desc","title","caption","name"]);
 const LOCKED_NOTE_TEXT = "\u{1F512} Private";
@@ -36167,6 +36666,7 @@ function syncPublicProjection(ws, priv=syncPrivacy(ws)){
     if (priv.boards.has(bid)) continue;
     const copy = syncClone((b));
     delete copy.viewport;   /* where this device is looking is not shared */
+    delete copy.pcFolder;   /* nor the computer's name and folders (b235) */
     copy.cardIds = (b.cardIds || []).filter(keep);
     copy.unsortedIds = (b.unsortedIds || []).filter(keep);
     if (Array.isArray(b.connectors))
@@ -36294,6 +36794,7 @@ function syncMergeWorkspace(base, local, remote){
         if (sameFile && merged.type === "file" && merged.driveRef && prior.dataUrl && merged.dataUrl === undefined) merged.dataUrl = prior.dataUrl;
       }
       if (name === "boards") merged.viewport = prior?.viewport || merged.viewport || {panX:0, panY:0, zoom:1};
+      if (name === "boards" && prior?.pcFolder) merged.pcFolder = prior.pcFolder;
       if (name === "boards" && prior){
         /* the cloud copy of a public board omits its private cards; put them back */
         for (const k of ["cardIds","unsortedIds"])
@@ -37012,12 +37513,14 @@ async function readTextWithin(r){
 }
 /* Originals: anything this device holds that Drive does not have yet. */
 function cardUploadSource(c){
+  if (c.pcRef) return "p:" + (c.pcRef.size || 0) + ":" + (c.pcRef.mtime || 0);
   return c.archiveRef ? "a:" + (c.archiveRef.size || 0) + ":" + (c.archiveRef.lastModified || 0) : "d:" + (isAssetToken(c.dataUrl) ? picInfo.get(c.dataUrl)?.n : (c.dataUrl || "").length);
 }
 function cardNeedsUpload(c){
   if (!c || !["file","image"].includes(c.type)) return false;
-  if (c.type === "image" && !c.archiveRef) return false;  /* the picture itself syncs as an asset */
-  if (!c.archiveRef && !c.dataUrl) return false;
+  if (c.type === "image" && !c.archiveRef && !c.pcRef) return false;  /* the picture itself syncs as an asset */
+  if (!c.archiveRef && !c.pcRef && !c.dataUrl) return false;
+  if (c.pcRef && !pcfHere(c.pcRef)) return false;
   const src = cardUploadSource(c);
   /* copied down from Drive into the archive folder and not edited since */
   if (c.archiveRef?.cloudSrc === src) return false;
@@ -37034,7 +37537,7 @@ async function uploadOriginals(){
   let done = 0;
   for (const c of todo){
     let blob;
-    try { blob = c.archiveRef ? await archiveReferenceFile(c.archiveRef, null, false) : await dataUrlToBlob(c.dataUrl); }
+    try { blob = c.pcRef ? await pcfFile(c.pcRef, false) : c.archiveRef ? await archiveReferenceFile(c.archiveRef, null, false) : await dataUrlToBlob(c.dataUrl); }
     catch (_) { continue; }   /* the archive folder needs permission again; try on the next sync */
     const src = cardUploadSource(c);
     const sha256 = await sha256Hex(blob);
@@ -37064,7 +37567,7 @@ async function mirrorCloudFilesToArchive(){
   try {
     const priv = workspacePrivacy();
     for (const c of Object.values(state.cards)){
-      if (!c || c.archiveRef || priv.cards.has(c.id)) continue;
+      if (!c || c.archiveRef || c.pcRef || priv.cards.has(c.id)) continue;
       const fromDrive = c.driveRef && ["file","image"].includes(c.type);
       const pictureOnly = c.type === "image" && !c.driveRef && c.dataUrl;
       if (!fromDrive && !pictureOnly) continue;
@@ -37841,8 +38344,8 @@ if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
    Live: dragging a card or typing in a note sends throwaway "live" updates
    ten times a second, which others draw at once; the finished edit is then
    saved as usual. */
-const SHARE_LOCAL_BOARD_FIELDS = ["viewport", "share", "shareEnd", "joined", "joinedHidden", "private", "lastViewedAt"];
-const SHARE_LOCAL_CARD_FIELDS = ["archiveRef", "driveRef"];
+const SHARE_LOCAL_BOARD_FIELDS = ["viewport", "share", "shareEnd", "joined", "joinedHidden", "private", "lastViewedAt", "pcFolder"];
+const SHARE_LOCAL_CARD_FIELDS = ["archiveRef", "driveRef", "pcRef"];
 const SHARE_ASSET_MAX = 40 * 1024 * 1024;
 const SHARE_KEY_RE = /^(?:[cbl]:[A-Za-z0-9_.:-]{1,100}|m:root)$/;
 const SHARE_CLIENT = "t" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -37970,7 +38473,7 @@ async function shareProjectCard(s, c, m){
        different fonts would otherwise correct each other for ever */
     if (shareAutoHeight(raw) || syncIsLockedCard(raw)) delete raw.h;
     /* a file whose original is only in Drive or a folder travels with its bytes */
-    if (raw.type === "file" && (c.archiveRef || c.driveRef) && !raw.dataUrl){
+    if (raw.type === "file" && (c.archiveRef || c.pcRef || c.driveRef) && !raw.dataUrl){
       const emb = s.embeds.get(shareEmbedKey(c));
       if (emb === undefined) return null;
       if (emb) raw.dataUrl = emb;
@@ -37989,10 +38492,10 @@ async function shareProjectCard(s, c, m){
   return base;
 }
 const shareAutoHeight = c => !!((AUTO_H_TYPES[c.type] || (c.type === "sheet" && sheetView(c) === "beyond")) && c.autoH !== false && !c.locked);
-const shareEmbedKey = c => c.id + "|" + (c.driveRef?.sha256 || c.driveRef?.id || "") + "|" + (c.archiveRef?.path || c.archiveRef?.name || "");
+const shareEmbedKey = c => c.id + "|" + (c.driveRef?.sha256 || c.driveRef?.id || "") + "|" + (c.archiveRef?.path || c.archiveRef?.name || "") + (c.pcRef ? "|" + c.pcRef.path + c.pcRef.mtime : "");
 /* read the originals of shared file cards that aren't embedded (Drive or folder only) */
 async function shareLoadEmbeds(s, m){
-  const want = [...m.cards].map(id => state.cards[id]).filter(c => c && c.type === "file" && (c.archiveRef || c.driveRef) && !c.dataUrl && !s.embeds.has(shareEmbedKey(c)));
+  const want = [...m.cards].map(id => state.cards[id]).filter(c => c && c.type === "file" && (c.archiveRef || c.pcRef || c.driveRef) && !c.dataUrl && !s.embeds.has(shareEmbedKey(c)));
   for (const c of want){
     try {
       const blob = await cardSourceBlob(c);
@@ -38455,7 +38958,7 @@ async function shareInstall(s, k, obj){
     const full = scrubCard({...await mapStoredAssets(obj, "unpack"), id});
     for (const f of SHARE_LOCAL_CARD_FIELDS) if (prior?.[f] !== undefined) full[f] = prior[f];
     if (!Number.isFinite(full.h)) full.h = Number.isFinite(prior?.h) ? prior.h : shareAutoHeight(full) || full.locked ? AUTO_H_MIN : (defaultSize(full.type)?.h || 120);
-    if (full.type === "file" && prior && (prior.driveRef || prior.archiveRef) && prior.dataUrl === undefined) delete full.dataUrl;
+    if (full.type === "file" && prior && (prior.driveRef || prior.archiveRef || prior.pcRef) && prior.dataUrl === undefined) delete full.dataUrl;
     state.cards[id] = full;
   } else if (k[0] === "b"){
     const prior = state.boards[id];
@@ -39424,6 +39927,11 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b235", [
+    "Computer files (top bar, Chrome and Edge on a computer): see folders on this computer as icons or a list.",
+    "Computer files: Open as board. The files stay in the folder, and the board stays on this computer.",
+    "Boards from a folder have a small computer icon. Hover to see the computer and folder.",
+  ]],
   ["b234", [
     "Drawing: long strokes stay fast, and nothing saves mid-stroke.",
     "Drawing: Scroll button on the draw bar [H]. A pen's side button scrolls, its eraser end erases.",
@@ -39461,11 +39969,6 @@ const PATCH_NOTES = [
   ["b227", [
     "D&D sheet: no outlines, chunky filled boxes, pixel headings and numbers.",
     "Tick boxes, switches, text fields and settings rows match the pixel look.",
-  ]],
-  ["b226", [
-    "New icons: Upload, Widgets, Palette, Countdown; redrawn Clock, Arrow, Home and Table.",
-    "Boards can use any pixel icon (Edit board › Icon › Pixel), tinted to the board's color.",
-    "Move tool next to zoom: drag anywhere to move around the board. Esc turns it off.",
   ]],
 ];
 function renderPatchNotes(){
