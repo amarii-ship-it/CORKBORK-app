@@ -615,8 +615,11 @@ body.focus-mode #binFloat{display:none !important;}
 .cs-due.late .cs-when{color:var(--danger, #c0463a);}
 @media (max-width:640px){
   #calWin{left:0 !important; top:48px !important; width:100% !important; height:calc(100% - 48px) !important; border-radius:0; border-width:1px 0 0;}
-  #cwMain{grid-template-columns:minmax(0, 1fr);} #cwSide{display:none;} #cwResize{display:none;}
+  #cwMain{grid-template-columns:minmax(0, 1fr); position:relative;} #cwSide{display:none;} #cwResize{display:none;}
+  #calWin.side-open #cwSide{display:block; position:absolute; inset:0; z-index:5; overflow:auto; background:var(--surface); padding:12px;}
+  #calWin.side-open #cwCals{color:var(--accent);}
 }
+@media (min-width:641px){ #cwCals{display:none;} }
 /* the big calendar (main window and double-clicked tool): roomier controls */
 .wd-cal.cal-big{gap:10px;}
 .cal-big .cal-bar{gap:6px; flex-wrap:wrap; row-gap:8px;}
@@ -827,7 +830,7 @@ body.focus-mode #binFloat{display:none !important;}
 .md-q{font-weight:800; font-size:13px; color:var(--text);}
 .md-date{font-size:11px; color:var(--text-dim); font-weight:700;}
 .md-faces{display:flex; justify-content:space-between; gap:5px;}
-.md-face{flex:1; height:40px; border-radius:13px; font-size:21px; background:color-mix(in srgb, var(--mcol) 22%, var(--surface)); transition:transform .1s;}
+.md-face{flex:1; min-width:0; height:40px; border-radius:13px; font-size:21px; background:color-mix(in srgb, var(--mcol) 22%, var(--surface)); transition:transform .1s;}
 .md-face:hover{background:color-mix(in srgb, var(--mcol) 42%, var(--surface)); transform:scale(1.05);}
 .md-face.sel{background:color-mix(in srgb, var(--mcol) 70%, var(--surface)); box-shadow:0 0 0 3px var(--mcol); transform:scale(1.07);}
 .md-note{width:100%; font-size:12px; padding:6px 9px; border-radius:10px; border:none; background:color-mix(in srgb, var(--text) 6%, transparent);}
@@ -2310,7 +2313,7 @@ body.tag-filtering .card.tag-hit{box-shadow:0 0 0 2px var(--accent), 0 8px 22px 
 .tm-btn:hover{background:var(--surface); color:var(--text);}
 .tm-btn.on{color:var(--accent);}
 .tm-opts{display:flex; flex-direction:column; gap:6px; padding:6px 10px 10px 40px; font-size:13.5px;}
-.tm-opts label{display:flex; align-items:center; gap:8px;}
+.tm-opts label, .panel .tm-opts label{display:flex; align-items:center; gap:8px; flex-direction:row; font-size:13.5px; color:var(--text);}   /* b225: beat the generic .panel label */
 .tm-ghost{position:fixed; z-index:9999; pointer-events:none; background:var(--panel); border:1px solid var(--accent); border-radius:8px; padding:4px 10px; font-size:13px; box-shadow:0 6px 18px rgba(0,0,0,.18);}
 .bd-similar{font-size:12.5px; color:var(--text-dim); margin-top:4px;}
 .bd-similar button{border:0; background:none; padding:0 2px; font:inherit; color:var(--accent); text-decoration:underline; cursor:pointer;}
@@ -2718,6 +2721,7 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
   display:none; flex-direction:column; z-index:106; box-shadow:0 8px 24px rgba(0,0,0,.45);
 }
 #favPanel.open, #tagSide.open{display:flex;}
+@media (max-width:640px){ #favPanel, #tagSide{bottom:8px; max-height:none;} }   /* b225: on a phone the side panel covers Search fully */
 #favPanel input, #tagSide input{margin:10px; width:calc(100% - 20px);}
 #favScroll, #tagSideScroll{flex:1; overflow-y:auto; padding:0 8px 10px;}
 #searchTags{display:flex; align-items:center; gap:8px; margin:2px 8px 0; padding:7px 10px; border-radius:7px;
@@ -3301,7 +3305,7 @@ body.focus-mode #textBarWrap{display:none;}
 
 /* context menu */
 #ctx{
-  position:fixed; z-index:100; background:var(--surface-hi); border:none; padding:5px;
+  position:fixed; z-index:450;   /* b225: above Settings and other overlays, under the color picker */ background:var(--surface-hi); border:none; padding:5px;
   border-radius:12px; display:none; flex-direction:column; min-width:180px; overflow:hidden;
   box-shadow:0 2px 6px rgba(0,0,0,.1), 0 14px 34px rgba(0,0,0,.22);
 }
@@ -3354,7 +3358,7 @@ body.focus-mode #textBarWrap{display:none;}
 .panel h2{font-size:15px;}
 .panel label{font-size:12px; color:var(--text-dim); display:flex; flex-direction:column; gap:3px;}
 .panel .row{display:flex; gap:8px; justify-content:flex-end;}
-#askOverlay{z-index:200;}                 /* above every other panel */
+#askOverlay{z-index:400;}   /* b225: above the full-screen readers (320) too */                 /* above every other panel */
 #askPanel{width:min(460px,100%);}
 #askPanel.wide{width:min(640px,100%);}
 .spl-import{display:flex; flex-direction:column; gap:6px; white-space:normal;}
@@ -3989,7 +3993,8 @@ select.cp-pill{appearance:none; padding-right:22px;
 .todo-items.mode-bullet .list-mark{font-size:15px; line-height:1;}
 .todo-item input[type=checkbox]{accent-color:var(--edit);}
 /* file cards */
-.card.type-file .fl-row{display:flex; align-items:center; gap:10px; padding:10px 11px; flex:none;}
+.card.type-file .fl-row{display:flex; align-items:center; gap:10px; padding:10px 11px; flex:none; flex-wrap:wrap; row-gap:8px;}
+.card.type-file .fl-meta{min-width:110px;}   /* b225: the buttons move under the name rather than squeeze it to a sliver */
 .fl-tag{
   flex:none; min-width:44px; height:40px; border-radius:5px; display:flex;
   align-items:center; justify-content:center; font-size:11px; font-weight:700;
@@ -4094,7 +4099,7 @@ table.tb input.is-formula{color:var(--edit); font-weight:600;}
 #docText{width:min(900px,100%); min-height:70vh; padding:34px 26px; outline:none;
   white-space:pre-wrap; overflow-wrap:anywhere; font:15px/1.7 Georgia,"Times New Roman",serif;
   color:var(--text); background:transparent; border:0; box-shadow:none;}
-#docText[contenteditable="true"]:focus{box-shadow:inset 3px 0 0 var(--accent);}
+#docText[contenteditable="true"]:focus, #docText[contenteditable="plaintext-only"]:focus{box-shadow:inset 3px 0 0 var(--accent);}
 .synchelp{margin:8px 0; font-size:12px;}
 .synchelp summary{cursor:pointer; color:var(--accent); padding:4px 0;}
 .synchelp ol{margin:6px 0 0; padding-left:20px; line-height:1.7;}
@@ -4313,7 +4318,7 @@ ul[data-check] > li[data-done]::before{background:var(--accent); border-color:va
 }
 .card.type-board .btile .ic{width:60%; height:60%;}
 /* on a dark colour the letter or icon is white at 93%, so the colour shows through it */
-.card.type-board .btile.ink-soft, .card.type-board .btile.ink-soft .ic{color:rgba(255,255,255,.93);}
+.card.type-board .btile.ink-soft, .card.type-board .btile.ink-soft .ic, .bt-new.ink-soft, .bt-new.ink-soft .ic{color:rgba(255,255,255,.93);}   /* b225: in columns and albums too */
 .sym-search{
   flex:1; min-width:0; font-size:12px; padding:5px 8px; border-radius:5px;
   background:var(--surface); border:1px solid var(--border); color:var(--text);
@@ -4612,12 +4617,17 @@ body.note-full-open #textBar{visibility:hidden !important;}
 #topbar.squeezed #brandWord{display:none !important;}
 
 /* b216: the rail shows icons only, bigger; names stay in the tooltip and in fly-outs and More */
-#rail .tool{font-size:0; font-size-adjust:none; height:44px;}
+/* b225: the text-editing rail (#railText) keeps its letters; only the tool rail goes icon-only */
+#rail .tool:not(:where(#railText .tool)){font-size:0; font-size-adjust:none; height:44px;}
 #rail{gap:2px !important;}
-#rail .tool > span:not(.railtri){display:none;}
+#rail .tool:not(:where(#railText .tool)) > span:not(.railtri):not(:where(.txg, .rail-count)){display:none;}
+#rail .tool .rail-count{font-size:10px;}
 #rail .railfly .tool, #rail #morePop .tool, #morePop .tool{font-size:9px; font-size-adjust:ex-height .5; height:auto; min-height:46px;}
 #rail .railfly .tool > span:not(.railtri), #morePop .tool > span:not(.railtri){display:inline;}
-#rail .tool svg, #rail .tool:hover svg{width:36px !important; height:36px !important; margin-bottom:0;}
+#rail .tool:not(:where(#railText .tool)) svg, #rail .tool:not(:where(#railText .tool)):hover svg{width:36px !important; height:36px !important; margin-bottom:0;}
+/* b225: in a card page the fly-out tools join the rail: icon-only like the rest */
+body.in-card #rail .railfly .tool{font-size:0; height:44px; min-height:0;}
+body.in-card #rail .railfly .tool > span:not(.railtri){display:none;}
 #rail .railfly .tool svg, #morePop .tool svg{width:28px !important; height:28px !important; margin-bottom:2px;}
 #rail .tool .pxicon{margin-bottom:0;}
 #mbTimer .pxicon{display:block;}
@@ -4743,7 +4753,8 @@ body.note-full-open #textBar{visibility:hidden !important;}
 .card.type-board .btile:hover > .bring{filter:url(#tileBoil); opacity:.32;}
 /* b221: no outline on boards (the user's call); it shows only to mark a selected board or a drop target */
 .card.type-board:not(.selected):not(.droptgt) .btile > .bring{display:none;}
-.card.type-board .btile > .ic, .card.type-board .btile > .bglyph, .card.type-board .btile > .bshort{position:relative; z-index:1;}
+.card.type-board .btile > .ic, .card.type-board .btile > .bglyph{position:relative; z-index:1;}
+.card.type-board .btile > .bshort{z-index:2;}   /* b225: stays absolute, on the tile's corner */
 .card.type-board.selected .btile{outline:none !important;}
 .card.type-board.selected .btile > .bring{background:var(--accent); opacity:.9; mix-blend-mode:normal;}
 .card.type-board.dragging .btile > .bshape{filter:drop-shadow(0 6px 8px rgba(0,0,0,.25));}
@@ -4760,6 +4771,7 @@ body.note-full-open #textBar{visibility:hidden !important;}
 
 /* ---- b219: right-click menu: dashed group lines, quiet shortcuts ---- */
 #ctx .ctx-sep{border:0; border-top:1.5px dashed color-mix(in srgb, var(--text) 22%, transparent); margin:4px 8px; height:0;}
+@media (hover:none) and (pointer:coarse){ #ctx button[data-key]::after{display:none;} }   /* b225: no keyboard hints on touch screens */
 #ctx button[data-key]::after{content:attr(data-key); margin-left:auto; padding-left:14px; font-size:12px; color:var(--text-dim); opacity:.85; white-space:nowrap;}
 
 /* b220: pixel pictures that keep their own colours */
@@ -4771,6 +4783,7 @@ img.pxfix{image-rendering:pixelated; display:inline-block; vertical-align:middle
 /* ---- b221: no outline on anything unless it's selected ---- */
 .card{border-color:transparent !important;}
 .card.selected{outline:2px solid var(--accent) !important; outline-offset:1px;}
+.card.type-line.selected, .card.type-sketch.selected.no-box{outline:none !important;}   /* b225: a line shows its own glow and handles, not a box around its whole span */
 .card.type-board.selected{outline:none !important;}
 .sl-card{border-color:transparent !important;}
 .sl-top{grid-template-columns:minmax(0, 1fr) !important;}
@@ -4795,6 +4808,41 @@ canvas.pxicon.px-soft{image-rendering:auto !important;}
 .md-face.sel::after{content:""; position:absolute; left:30%; right:30%; bottom:0; height:3px; border-radius:2px; background:var(--mcol);}
 .md-face img.pxfix{display:block; margin:auto;}
 .md-day.has-face span{background:none !important; height:auto; min-height:24px;}
+
+/* b224: pixel icons in menus and Settings */
+#ctx .ctx-ic .pxicon, .setnav i .pxicon{image-rendering:pixelated; display:block;}
+#ctx .ctx-ic{width:auto; min-width:16px; height:auto;}
+#drawerFab .pxicon, #mbFocus .pxicon, #mbExport .pxicon{image-rendering:pixelated; display:block;}
+
+/* b225: the pixel font's fi/fl ligature read as an A ("file" → "Ale") */
+body{font-variant-ligatures:no-common-ligatures;}
+
+/* ---- b225: phones ---- */
+@media (max-width:640px){
+  /* the PDF reader's bar wraps, Done first, so it can always be closed */
+  #pdfBar{flex-wrap:wrap; row-gap:6px; padding:8px 10px;}
+  #pdfBar #pdfDone{order:-1;}
+  #pdfName{flex:1 1 100%; order:-2;}
+  /* Settings fills the screen: its sections in a scrolling row on top, the content below */
+  .panel.settings-panel{width:calc(100vw * var(--ui-zoom-inverse, 1) - 16px); height:calc(100vh * var(--ui-zoom-inverse, 1) - 16px); flex-direction:column;}
+  .settings-nav{width:auto; flex-direction:row; flex-wrap:nowrap; overflow-x:auto; align-items:center; gap:4px; padding:8px; border-bottom:1px solid var(--border);}
+  .settings-nav h2, .settings-nav .set-find, .settings-nav #setNoHit{display:none;}
+  .settings-nav .setnav{flex:none; width:auto; white-space:nowrap;}
+  .settings-nav #settingsClose{margin:0 0 0 auto; width:auto; flex:none;}
+  .settings-body{flex:1; min-height:0;}
+  /* the draw bar wraps onto two rows so every tool and Done stay on screen */
+  #drawBar{flex-wrap:wrap; justify-content:center; row-gap:6px; max-width:calc(100vw * var(--ui-zoom-inverse, 1) - 16px); box-sizing:border-box;}
+}
+#searchScroll .srow.kbd{background:color-mix(in srgb, var(--accent) 14%, transparent); outline:2px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset:-2px;}
+/* b225: faces shrink to fit a narrow card instead of spilling out */
+.md-face img.pxfix{max-width:100%; height:auto; object-fit:contain;}
+.vthumb.noimg{aspect-ratio:16/9; background:color-mix(in srgb, var(--text) 82%, var(--surface)); position:relative;}
+.vthumb.noimg::before{content:"YouTube"; position:absolute; left:10px; bottom:8px; font-size:12px; color:color-mix(in srgb, var(--surface) 85%, transparent);}
+.md-legend{flex-wrap:nowrap !important;}
+.lchip-n{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+body:has(#todoWin.open) #drawerFab{visibility:hidden;}   /* b225: it peeked out past the To-dos window */
+.card.type-line.selected .line-label{transform:translate(-50%, calc(-50% - 18px));}   /* b225: clear of the bend handle while selected */
+.ph-tg{white-space:nowrap; font-size:13px;} .ph-tg > span{overflow:hidden; text-overflow:ellipsis; min-width:0;}   /* b225: the pixel font wrapped these labels */
 </style>
 </head>
 <body>
@@ -4895,7 +4943,7 @@ canvas.pxicon.px-soft{image-rendering:auto !important;}
   <button class="barbtn iconbtn" id="btnTodos" title="To-dos and calendar">
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.2l2.8 2.8L16.5 9"/></svg>
   </button>
-  <button class="barbtn iconbtn" id="btnFavs" style="display:none" title="Favourites — starred boards and cards">
+  <button class="barbtn iconbtn" id="btnFavs" style="display:none" title="Favorites — starred boards and cards">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.8l5.9-.8z"/></svg>
   </button>
   <button class="barbtn iconbtn" id="btnBoardFolder" style="display:none" title="This board's folder on your computer">
@@ -5014,7 +5062,7 @@ canvas.pxicon.px-soft{image-rendering:auto !important;}
 
 <div id="searchPanel">
   <!-- hover opens Favourites beside Search; a click keeps it open -->
-  <button id="searchFavs" type="button" aria-haspopup="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg><span>Favourites</span><b>›</b></button>
+  <button id="searchFavs" type="button" aria-haspopup="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg><span>Favorites</span><b>›</b></button>
   <!-- the same, with everything grouped by tag -->
   <button id="searchTags" type="button" aria-haspopup="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1 1 0 0 1 0 1.4l-7.7 7.7a1 1 0 0 1-1.4 0z"/><circle cx="8" cy="8" r="1.4"/></svg><span>Tags</span><b>›</b></button>
   <input type="text" id="searchInput" placeholder="Search boards and cards…" autocomplete="off">
@@ -5045,6 +5093,7 @@ canvas.pxicon.px-soft{image-rendering:auto !important;}
         <div class="shortcut-row"><span>Search</span><kbd>Ctrl+K</kbd></div>
         <div class="shortcut-row"><span>Fit view</span><kbd>Z</kbd></div>
         <div class="shortcut-row"><span>Toggle snapping</span><kbd>S</kbd></div>
+        <div class="shortcut-row"><span>Draw</span><kbd>P</kbd></div>
         <div class="shortcut-row"><span>Focus mode</span><kbd>F</kbd></div>
         <div class="shortcut-row"><span>Zoom</span><kbd>Ctrl++ / −</kbd></div>
         <div class="shortcut-row"><span>Save an editing dialog</span><kbd>Enter</kbd></div>
@@ -5059,14 +5108,14 @@ canvas.pxicon.px-soft{image-rendering:auto !important;}
      starred items, so the two read and behave identically. -->
 <div id="favPanel">
   <button type="button" class="side-back" data-back="fav">‹ Search</button>
-  <input type="text" id="favInput" placeholder="Filter favourites…" autocomplete="off">
+  <input type="text" id="favInput" placeholder="Filter favorites…" autocomplete="off">
   <div id="favScroll"></div>
 </div>
 <!-- To-dos: every list, in a window over the workspace that stays open -->
 <div id="todoWin" role="dialog" aria-label="To-dos">
   <div id="twHead"><span class="tw-grip" aria-hidden="true">⋮⋮</span><span class="tw-title">To-dos</span><span id="twCount"></span>
     <button id="twHideDone" type="button" aria-pressed="false" title="Hide ticked items">Hide done</button>
-    <button id="twCal" type="button" title="Show or hide the calendar"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span class="tw-newword"> Calendar</span></button>
+    <button id="twCal" type="button" title="Calendar" aria-label="Calendar"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button>
     <button id="twNew" type="button" title="New list">＋<span class="tw-newword"> New list</span></button><button id="twClose" type="button" title="Close">✕</button></div>
   <div id="twSelBar"><span id="twSelN"></span><button type="button" id="twSelHide">Hide</button><button type="button" id="twSelClear">Clear</button></div>
   <div id="twBody"></div>
@@ -5213,7 +5262,7 @@ canvas.pxicon.px-soft{image-rendering:auto !important;}
       <button class="tool txt" data-cmd="underline" title="Underline (Ctrl+U)"><span class="txg" style="text-decoration:underline">U</span>Underline</button>
       <button class="tool txt" data-cmd="insertUnorderedList" title="Bulleted list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7h11 M9 12h11 M9 17h11"/><circle cx="4.5" cy="7" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="17" r="1" fill="currentColor"/></svg>Bullets</button>
       <button class="tool txt" data-cmd="insertOrderedList" title="Numbered list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 7h10 M10 12h10 M10 17h10 M4 5.5l1.2-.8V9 M3.7 14.6c.4-.6 1.8-.7 1.9.2.1.8-1.9 1.6-1.9 2.6h2"/></svg>Numbers</button>
-      <button class="tool txt" id="txAlign" title="Align: left, centre, right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16 M4 10h10 M4 14h16 M4 18h10"/></svg>Align</button>
+      <button class="tool txt" id="txAlign" title="Align: left, center, right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16 M4 10h10 M4 14h16 M4 18h10"/></svg>Align</button>
       <button class="tool txt" id="txCode" title="Code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l-5 5 5 5 M15 7l5 5-5 5"/></svg>Code</button>
       <button class="tool txt" id="txLink" title="Link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Link</button>
       <button class="tool txt" id="txColor" title="Text color"><span class="txg" style="border-bottom:3px solid var(--accent); line-height:1">A</span>Color</button>
@@ -5340,7 +5389,7 @@ canvas.pxicon.px-soft{image-rendering:auto !important;}
 <!-- labels popup (rail) -->
 <div id="labelPop" class="railpop">
   <div class="poplabel">Tags</div>
-  <input id="labelNew" type="text" placeholder="Find or add a tag, press Enter">
+  <input id="labelNew" type="text" placeholder="Find or add a tag">
   <div id="labelList" style="display:flex; flex-direction:column; gap:4px; max-height:220px; overflow-y:auto;"></div>
 </div>
 
@@ -5781,7 +5830,7 @@ canvas.pxicon.px-soft{image-rendering:auto !important;}
 <!-- settings -->
 <div class="bugdock" id="bugOverlay">
   <div class="bd-head" id="bugDragBar">
-    <span>🐛</span><span class="bd-name">Bugs &amp; suggestions</span><span class="bd-dev bd-mono">dev log</span>
+    <span>🐛</span><span class="bd-name">Bugs &amp; suggestions</span>
     <button id="bugClose" class="bd-x" title="Close">✕</button>
   </div>
   <textarea id="bugInput" placeholder="Describe a bug or a suggestion…" rows="4"></textarea>
@@ -5800,7 +5849,7 @@ canvas.pxicon.px-soft{image-rendering:auto !important;}
   <div class="panel" id="firstRunPanel">
     <h2>First time setup</h2>
     <ol class="first-run-steps setup-steps">
-      <li><b>What’s your name?</b> People you share boards with see it, in your colour, on whatever you’re editing.
+      <li><b>What’s your name?</b> People you share boards with see it, in your color, on whatever you’re editing.
         <div class="setup-act me-picker" id="setupMe"></div></li>
       <li><b>Sync your devices.</b> Saves to your Google Drive so your PC, iPad and phone share one workspace.
         <div class="setup-act"><button id="setupDrive">Connect Google Drive</button><span id="setupDriveState" class="meta"></span></div></li>
@@ -5880,13 +5929,13 @@ canvas.pxicon.px-soft{image-rendering:auto !important;}
     <div class="settings-nav">
       <h2>Settings</h2>
       <input id="setFind" class="set-find" type="search" placeholder="Find a setting" aria-label="Find a setting" spellcheck="false" autocomplete="off">
-      <button class="setnav sel" data-sec="appearance" style="--c:#E0867C"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18z M12 3a9 9 0 0 1 0 18"/></svg></i>Appearance</button>
-      <button class="setnav" data-sec="canvas" style="--c:#6E86D6"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z"/></svg></i>Board &amp; canvas</button>
-      <button class="setnav" data-sec="data" style="--c:#4FA872"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/></svg></i>Sync &amp; backups</button>
-      <button class="setnav" data-sec="toolbar" style="--c:#C9748F"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="6" height="17" rx="2"/><path d="M13 6h7 M13 12h7 M13 18h5"/></svg></i>Toolbar</button>
-      <button class="setnav" data-sec="tags" style="--c:#5F9EA0"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.2V4.5h7.7l9 9-7.7 7.7z M8 8h.01"/></svg></i>Tags</button>
-      <button class="setnav" data-sec="help" style="--c:#9A6CD0"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 9a3 3 0 0 1 5.6 1c0 2-3 2.5-3 4.5 M12 18h.01"/></svg></i>Help</button>
-      <button class="setnav" data-sec="patches" style="--c:#3FA3B3"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg></i>What's new</button>
+      <button class="setnav sel" data-sec="appearance" style="--c:#E0867C"><i data-pxkey="placeholder" data-pxsize="18"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18z M12 3a9 9 0 0 1 0 18"/></svg></i>Appearance</button>
+      <button class="setnav" data-sec="canvas" style="--c:#6E86D6"><i data-pxkey="board" data-pxsize="18"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z"/></svg></i>Board &amp; canvas</button>
+      <button class="setnav" data-sec="data" style="--c:#4FA872"><i data-pxkey="placeholder" data-pxsize="18"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/></svg></i>Sync &amp; backups</button>
+      <button class="setnav" data-sec="toolbar" style="--c:#C9748F"><i data-pxkey="more" data-pxsize="18"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="6" height="17" rx="2"/><path d="M13 6h7 M13 12h7 M13 18h5"/></svg></i>Toolbar</button>
+      <button class="setnav" data-sec="tags" style="--c:#5F9EA0"><i data-pxkey="tags" data-pxsize="18"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.2V4.5h7.7l9 9-7.7 7.7z M8 8h.01"/></svg></i>Tags</button>
+      <button class="setnav" data-sec="help" style="--c:#9A6CD0"><i data-pxkey="bug" data-pxsize="18"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 9a3 3 0 0 1 5.6 1c0 2-3 2.5-3 4.5 M12 18h.01"/></svg></i>Help</button>
+      <button class="setnav" data-sec="patches" style="--c:#3FA3B3"><i data-pxkey="placeholder" data-pxsize="18"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg></i>What's new</button>
       <div class="set-nohit meta" id="setNoHit" hidden>No setting matches.</div>
       <button id="settingsClose">Close</button>
     </div>
@@ -6010,7 +6059,7 @@ canvas.pxicon.px-soft{image-rendering:auto !important;}
         <div class="set-card">
           <label class="set-row"><div class="set-t"><b>Enable snapping</b></div><input type="checkbox" id="snapToggle"></label>
           <label class="set-row"><div class="set-t"><b>Sticky blocks</b><span>Cards dropped next to a block will stick together.</span></div><input type="checkbox" id="blockSnapToggle"></label>
-          <label class="set-row"><div class="set-t"><b>Workspace Borders</b></div><input type="checkbox" id="boundedPanToggle"></label>
+          <label class="set-row"><div class="set-t"><b>Workspace borders</b></div><input type="checkbox" id="boundedPanToggle"></label>
         </div>
         <div class="set-label">Deleting</div>
         <div class="set-card">
@@ -6059,7 +6108,7 @@ canvas.pxicon.px-soft{image-rendering:auto !important;}
               <li>Under <b>Credentials → Create credentials → OAuth client ID</b>, pick
                   <b>Web application</b>.</li>
               <li>Add your serving address (for example <code>https://YOUR-NAME.github.io</code> or <code>http://localhost:8080</code>)
-                  under <b>Authorised JavaScript origins</b>.</li>
+                  under <b>Authorized JavaScript origins</b>.</li>
               <li>Copy the Client ID it gives you and paste it below.</li>
             </ol>
           </div>
@@ -6093,7 +6142,7 @@ canvas.pxicon.px-soft{image-rendering:auto !important;}
         </details>
 
         <h3 class="sethead">Folder on this computer <span class="meta">(optional)</span></h3>
-        <div class="meta">Saves your original files to a folder on this computer. ie: Documents/CORKBORK</div>
+        <div class="meta">Saves your original files to a folder on this computer, for example Documents/CORKBORK.</div>
         <div class="meta" id="archiveUnsupported" style="display:none;"><b>Not available in this browser.</b>
           Archive folders work in Chrome or Edge on a computer. iPad and iPhone browsers cannot use folders, so here
           your files are kept in this browser's storage. Use “Save a copy” below for a backup.</div>
@@ -6179,7 +6228,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b223";
+window.BUILD = "b225";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -6380,6 +6429,9 @@ function snapshot(){
   return {
     boards: JSON.parse(JSON.stringify(state.boards)),
     cards: Object.assign({}, state.cards),      // card objects treated as immutable
+    /* b225: calendar events and calendars are undoable too; both maps are only ever replaced, never edited in place */
+    calEvents: state.calEvents || {}, calCats: state.calCats || {},
+    labels: Object.assign({}, state.labels || {}),   /* b225: tags undo too (records are replaced, never edited in place) */
     boardId: currentBoardId
   };
 }
@@ -6400,6 +6452,9 @@ function undoTarget(entry, now){
   const ws = {rootBoardId:state.rootBoardId,
     boards:tabMergeMap(after.boards, entry.boards, now.boards, () => true),
     cards:tabMergeMap(after.cards, entry.cards, now.cards, () => true)};
+  /* b225: the same map back when nothing in it changes, so a card undo doesn't redraw the calendar */
+  const keep = (m, cur) => { cur = cur || {}; const k1 = Object.keys(m), k2 = Object.keys(cur); return k1.length === k2.length && k1.every(k => m[k] === cur[k]) ? cur : m; };
+  const calEvents = keep(tabMergeMap(after.calEvents, entry.calEvents, now.calEvents, () => true), now.calEvents), calCats = keep(tabMergeMap(after.calCats, entry.calCats, now.calCats, () => true), now.calCats);
   syncRepairWorkspace(ws, new Set(Object.values(now.cards).filter(c => c.type === "board" && !c.shortcut).map(c => c.boardId)));
   /* A widget's running state and view (a timer counting down, the calendar's
      chips, the mood tab) aren't undoable steps. Undoing something else must
@@ -6413,16 +6468,24 @@ function undoTarget(entry, now){
     ws.cards[id] = n;
   }
   /* the live state edits boards in place; snapshots must not share them */
-  return {boards:JSON.parse(JSON.stringify(ws.boards)), cards:ws.cards, boardId:entry.boardId};
+  const labels = entry.labels ? keep(tabMergeMap(after.labels, entry.labels, now.labels, () => true), now.labels) : now.labels;
+  return {boards:JSON.parse(JSON.stringify(ws.boards)), cards:ws.cards, calEvents, calCats, labels, boardId:entry.boardId};
 }
 function restore(s){
   state.boards = s.boards; state.cards = s.cards;
+  const calChanged = s.calEvents && (s.calEvents !== state.calEvents || s.calCats !== state.calCats);
+  if (s.calEvents) state.calEvents = s.calEvents;
+  if (s.calCats) state.calCats = s.calCats;
+  if (s.labels && s.labels !== state.labels){ state.labels = s.labels; setTimeout(() => { try { afterTagChange(); } catch (_) {} }, 0); }
+  if (calChanged) setTimeout(() => { try { refreshCalendarWidgets(); } catch (_) {} }, 0);
   /* wholesale state swap: drop the drawn cards whose record changed (redrawing
      every card of a big board took seconds per undo) */
   for (const [id, hit] of [...cardElCache]) if (state.cards[id] !== hit.ref) invalidateCardEls(id);
   if (!state.boards[currentBoardId]) currentBoardId = s.boardId in state.boards ? s.boardId : state.rootBoardId;
   selection = new Set([...selection].filter(id => state.cards[id]));
   markDirty(); renderAll();
+  /* b225: undo took away the card whose page is open: close the page instead of leaving a dead one */
+  try { if (typeof cpId !== "undefined" && cpId && $("#cardPage")?.classList.contains("open") && !state.cards[cpId]) closeCardPage(); } catch (_) {}
 }
 function undo(){
   if (!undoStack.length) return;
@@ -6434,7 +6497,20 @@ function redo(){
   const now = snapshot(), target = undoTarget(redoStack.pop(), now);
   undoStack.push(Object.assign(now, {after:snapshotOf(target)})); restore(target);
 }
-function snapshotOf(t){ return {boards:JSON.parse(JSON.stringify(t.boards)), cards:Object.assign({}, t.cards), boardId:t.boardId}; }
+/* b225: a message's Undo takes back the step it names. Made right after that
+   step's pushUndo(). If you've done more since, only that step is reversed;
+   later work stays. */
+function undoEntryNow(entry){
+  const i = entry ? undoStack.indexOf(entry) : -1; if (i < 0) return;
+  if (i === undoStack.length - 1) return undo();
+  const now = snapshot(), target = undoTarget(entry, now);
+  undoStack.splice(i, 1); pushUndo(); restore(target);
+}
+function undoToastAction(){ const entry = undoStack[undoStack.length - 1]; return {label:"Undo", fn:() => undoEntryNow(entry)}; }
+/* b225: a full-screen view covers the board; board keys must not reach the cards behind it */
+const FULL_SCREEN_VIEWS = ["#docReader", "#pdfReader", "#noteFull", "#albumGallery", "#photos", "#calBig", "#packStage"];
+function fullScreenViewOpen(){ return FULL_SCREEN_VIEWS.some(sel => { const el = $(sel); return el && getComputedStyle(el).display !== "none"; }); }
+function snapshotOf(t){ return {boards:JSON.parse(JSON.stringify(t.boards)), cards:Object.assign({}, t.cards), calEvents:t.calEvents, calCats:t.calCats, labels:Object.assign({}, t.labels || {}), boardId:t.boardId}; }
 
 /* mutate helpers — always replace card objects, never edit in place */
 function patchCard(id, patch){
@@ -7798,7 +7874,7 @@ function renderBoard(){
   $("#trashBar").classList.toggle("open", inTrash);
   if (inTrash){
     const n = b.cardIds.length + b.unsortedIds.length;
-    $("#trashCount").textContent = n ? n + (n === 1 ? " item in Recycle" : " items in Recycle")
+    $("#trashCount").textContent = n ? n + (n === 1 ? " item in the Recycle Bin" : " items in the Recycle Bin")
                                      : "Recycle Bin is empty";
   }
   const ids = [...b.cardIds].sort((a,c) => card(a).z - card(c).z);
@@ -8059,7 +8135,8 @@ function buildCardEl(c){
       const v = document.createElement("div"); v.className = "vthumb";
       const img = document.createElement("img"); img.alt = "";
       img.src = yt ? ("https://i.ytimg.com/vi/" + yt + "/hqdefault.jpg") : c.thumbUrl;
-      img.addEventListener("error", () => v.remove());
+      /* b225: offline, a video keeps a plain dark frame with its play button instead of a blank box */
+      img.addEventListener("error", () => { if (yt){ img.remove(); v.classList.add("noimg"); } else v.remove(); });
       if (yt){
         const play = document.createElement("div"); play.className = "play";
         v.append(img, play);
@@ -8144,7 +8221,8 @@ function buildCardEl(c){
       const ch = document.createElement("span"); ch.className = "lchip"; ch.dataset.tag = lid;
       ch.style.setProperty("--dot", l.color); ch.title = tagPath(l);
       const x = document.createElement("button"); x.type = "button"; x.className = "lchip-x"; x.textContent = "\u00d7"; x.title = "Remove this tag";
-      ch.append(l.name, x);
+      const nm = document.createElement("span"); nm.className = "lchip-n"; nm.textContent = l.name;   /* b225: in its own span so a long name ends in … */
+      ch.append(nm, x);
       row.appendChild(ch);
     }
     if (row.childElementCount) el.appendChild(row);
@@ -8155,7 +8233,7 @@ function buildCardEl(c){
   el.classList.toggle("is-fav", isFav(c.id));
   if (isFav(c.id)){
     const st = document.createElement("div"); st.className = "favstar";
-    st.textContent = "★"; st.title = "Favourite — protected from deletion";
+    st.textContent = "★"; st.title = "Favorite — protected from deletion";
     el.appendChild(st);
   }
   const rsz = document.createElement("div"); rsz.className = "rsz";
@@ -8335,8 +8413,19 @@ function buildTable(c, el){
       });
       inp.addEventListener("keydown", e => {
         e.stopPropagation();
-        if (e.key === "Enter"){ inp.blur(); }
-        if (e.key === "Escape"){ inp.value = inp.dataset.raw; inp.blur(); }
+        if (e.key === "Escape"){ inp.value = inp.dataset.raw; inp.blur(); return; }
+        /* b225: Tab, Enter and the up/down arrows move between cells (the save redraws the table, so focus is put back after) */
+        let to = null;
+        if (e.key === "Tab") to = e.shiftKey ? [ri, ci - 1] : [ri, ci + 1];
+        else if (e.key === "Enter" || e.key === "ArrowDown") to = e.shiftKey && e.key === "Enter" ? [ri - 1, ci] : [ri + 1, ci];
+        else if (e.key === "ArrowUp") to = [ri - 1, ci];
+        if (!to) return;
+        e.preventDefault();
+        const nr = rowsNow().length, nc = cols;
+        if (to[1] >= nc){ to = [to[0] + 1, 0]; } else if (to[1] < 0){ to = [to[0] - 1, nc - 1]; }
+        if (to[0] < 0 || to[0] >= nr){ inp.blur(); return; }
+        inp.blur();
+        setTimeout(() => { const t = elForCard(c.id)?.querySelectorAll(".tb tr")[to[0] + 1]?.querySelectorAll("td input")[to[1]]; t?.focus(); }, 0);
       });
       td.appendChild(inp); tr.appendChild(td);
     });
@@ -8581,7 +8670,8 @@ function pdfGo(n, instant){
   $("#pdfPage").value = page;
   if (pdfView){
     const el = pdfView.pages[page - 1]?.el;
-    if (el) $("#pdfScroll").scrollTop = el.offsetTop - 14;
+    /* b225: measured from the scroll box itself (offsetTop also counted the toolbar, so page 1 opened cut off) */
+    if (el){ const sc = $("#pdfScroll"), z = uiz(); sc.scrollTop = Math.max(0, (el.getBoundingClientRect().top - sc.getBoundingClientRect().top) / z + sc.scrollTop - 14); }
   } else if ($("#pdfReader").classList.contains("basic")){
     const base = $("#pdfFrame").src.split("#")[0];
     if (base) $("#pdfFrame").src = base + "#page=" + page + "&view=FitH";
@@ -8774,7 +8864,8 @@ async function openDocumentReader(id){
   $("#docName").textContent = c.fileName || "Document";
   $("#docStatus").textContent = ext === "txt" ? "Editable text" : "Loading Word layout…";
   $("#docText").textContent = "Loading…";
-  $("#docText").setAttribute("contenteditable", ext === "txt" ? "true" : "false");
+  /* b225: plain text only, so Enter is a real new line that's saved (it was a <div> and got dropped) */
+  { const t = $("#docText"); t.setAttribute("contenteditable", ext === "txt" ? "plaintext-only" : "false"); if (ext === "txt" && t.contentEditable !== "plaintext-only") t.setAttribute("contenteditable", "true"); }
   $("#docSave").style.display = ext === "txt" ? "flex" : "none";
   $("#docViewToggle").style.display = ext === "docx" ? "flex" : "none";
   $("#docLayout").textContent = "";
@@ -8790,12 +8881,14 @@ async function openDocumentReader(id){
     if (ext === "docx"){
       try { await renderDocxLayout(file); if (docReaderId === id) $("#docStatus").textContent = ""; }
       catch (layoutErr){
-        if (docReaderId === id){ setDocumentView("text"); $("#docStatus").textContent = "Text fallback — layout engine needs internet the first time"; }
+        if (docReaderId === id){ setDocumentView("text"); $("#docStatus").textContent = "Showing text only. The page layout needs internet the first time."; }
       }
     }
   } catch (err){
     $("#docText").textContent = "CORKBORK could not read this document.\n\n" + (err?.message || "Unknown error");
     $("#docText").setAttribute("contenteditable", "false");
+    try { setDocumentView("text"); } catch (_) {}
+    $("#docStatus").textContent = "";   /* b225: not stuck on "Loading…" */
     $("#docSave").style.display = "none";
   }
 }
@@ -8807,23 +8900,27 @@ async function closeDocumentReader(){
   if (!docReaderId || docClosePromptOpen) return false;
   const c = card(docReaderId);
   const changed = c && fileExt(c.fileName) === "txt" && docOriginalText !== null &&
-    ($("#docText").textContent || "") !== docOriginalText;
+    docTextValue() !== docOriginalText;
   if (changed){
     docClosePromptOpen = true;
-    const save = await askConfirm({
-      title:"Save edits before exiting?",
-      message:"Your changes to " + (c.fileName || "this text file") + " have not been saved.",
-      okLabel:"Save", cancelLabel:"No"
-    });
+    /* b225: three answers; Escape or a click outside keeps you in the reader with your edits */
+    const choice = await askOpen({ title:"Save edits before exiting?",
+      build(body){ const m = document.createElement("div"); m.id = "askMsg"; m.textContent = "Your changes to " + (c.fileName || "this text file") + " have not been saved."; body.appendChild(m); return {}; },
+      buttons:[{label:"Keep editing", value:null}, {label:"Don't save", value:"discard"}, {label:"Save", value:"save", primary:true}] });
     docClosePromptOpen = false;
-    if (save) await saveDocumentText();
+    if (!choice) return false;
+    if (choice === "save") await saveDocumentText();
   }
   discardDocumentReader();
   return true;
 }
+function docTextValue(){
+  const t = $("#docText");
+  return (t.contentEditable === "plaintext-only" ? t.textContent : t.innerText) || "";
+}
 async function saveDocumentText(){
   const c = card(docReaderId); if (!c || fileExt(c.fileName) !== "txt") return;
-  const text = $("#docText").textContent || "";
+  const text = docTextValue();
   const blob = new Blob([text], {type:"text/plain"});
   pushUndo();
   if (c.archiveRef){
@@ -8982,9 +9079,12 @@ function buildBlock(c, el){
     body.dataset.ph = "Write anything here…";
     body.innerHTML = sanitizeHtml(c.html || "");
     body.classList.toggle("is-empty", !body.textContent.trim());
-    body.addEventListener("keydown", e => e.stopPropagation());
+    body.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Escape"){ e.preventDefault(); body.blur(); getSelection()?.removeAllRanges(); } });   /* b225: Escape leaves */
     body.addEventListener("pointerdown", e => e.stopPropagation());   /* type without dragging the card */
+    let typedSinceFocus = false;
+    body.addEventListener("focus", () => { typedSinceFocus = false; });
     body.addEventListener("input", () => {
+      if (!typedSinceFocus){ typedSinceFocus = true; pushUndo(); }   /* b225: each editing session is one undo step */
       patchCard(c.id, { html: sanitizeHtml(body.innerHTML) });
       body.classList.toggle("is-empty", !body.textContent.trim());
       markDirty();
@@ -10232,7 +10332,7 @@ function openChildCtx(x, y, colId, kidId){
   const k = card(kidId);
   ctx.innerHTML = "";
   const add = (label, fn, cls) => {
-    const b = document.createElement("button"); b.textContent = label; if (cls) b.className = cls;
+    const b = document.createElement("button"); ctxLabel(b, label); if (cls) b.className = cls;   /* b225: same styling as the main menu */
     b.addEventListener("click", () => { closeCtx(); fn(); });
     ctx.appendChild(b);
   };
@@ -10247,6 +10347,7 @@ function openChildCtx(x, y, colId, kidId){
     patchCard(kidId, { x: col.x + col.w + 24, y: col.y, z: maxZ()+1 });
     markDirty(); renderAll();
   });
+  { const h = document.createElement("hr"); h.className = "ctx-sep"; ctx.appendChild(h); }
   add("Delete", () => deleteCards([kidId]), "danger");
   ctx.classList.add("open");
   const z = uiz(), r = ctx.getBoundingClientRect();
@@ -10290,7 +10391,11 @@ function boardNearestJewel(hex){
   const h = boardHue(hex), dist = j => { const x = Math.abs(boardHue(j) - h); return Math.min(x, 360 - x); };
   return [...BOARD_JEWELS].sort((a, b) => dist(a) - dist(b))[0];
 }
-function boardTileShape(c){ return Number.isInteger(c.tileShape) ? ((c.tileShape % BOARD_SHAPES) + BOARD_SHAPES) % BOARD_SHAPES : boardHash(c.id) % BOARD_SHAPES; }
+function boardTileShape(c){
+  /* b225: a shortcut wears its board's shape */
+  if (c.shortcut && c.boardId){ const o = boardCardFor(c.boardId); if (o && o.id !== c.id && !o.shortcut) c = o; }
+  return Number.isInteger(c.tileShape) ? ((c.tileShape % BOARD_SHAPES) + BOARD_SHAPES) % BOARD_SHAPES : boardHash(c.id) % BOARD_SHAPES;
+}
 /* U-071: fill a board tile anywhere (board card, column row, album cell) */
 function fillBoardTile(tile, c){
   const col = boardTileColor(c);
@@ -10304,9 +10409,12 @@ function fillBoardTile(tile, c){
   }
 }
 function rerollBoardShape(c){
+  if (c.shortcut && c.boardId){ const o = boardCardFor(c.boardId); if (o && !o.shortcut) c = o; }   /* b225: reroll the board itself */
   const cur = boardTileShape(c); let n = cur;
   while (n === cur) n = Math.floor(Math.random() * BOARD_SHAPES);
-  pushUndo(); patchCard(c.id, {tileShape:n}); markDirty(); invalidateCardEls?.(c.id); renderBoard();
+  pushUndo(); patchCard(c.id, {tileShape:n}); markDirty(); invalidateCardEls?.(c.id);
+  for (const x of Object.values(state.cards)) if (x.shortcut && x.boardId === c.boardId) invalidateCardEls?.(x.id);   /* b225: its shortcuts too */
+  renderAll();
 }
 function autoIcon(title){
   const t = (title || "").toLowerCase();
@@ -10712,6 +10820,10 @@ function openColorPicker(opts){
     pop.remove(); document.removeEventListener("pointerdown", close, true);
   };
   setTimeout(() => document.addEventListener("pointerdown", close, true), 0);
+  /* b225: Escape closes the picker first, not what's behind it */
+  const esc = e => { if (e.key !== "Escape") return; if (!pop.isConnected){ removeEventListener("keydown", esc, true); return; }
+    e.preventDefault(); e.stopImmediatePropagation(); pop.remove(); removeEventListener("keydown", esc, true); document.removeEventListener("pointerdown", close, true); };
+  addEventListener("keydown", esc, true);
   return pop;
 }
 function autoAccent(title){
@@ -10917,23 +11029,19 @@ $("#binFloat").addEventListener("pointerdown", e => e.stopPropagation());
 $("#btnEmptyTrash").addEventListener("click", async () => {
   const tb = trashBoard();
   const ids = [...tb.cardIds, ...tb.unsortedIds];
-  if (!ids.length){ toast("Trash is already empty."); return; }
+  if (!ids.length){ toast("The Recycle Bin is already empty."); return; }
   const acc = { boards: new Set(), cards: new Set() };
   for (const id of ids) walkCard(id, acc);
   if (!await askConfirm({
     title: "Empty the Recycle Bin?",
     message: `${acc.cards.size} card${acc.cards.size!==1?"s":""}` +
       (acc.boards.size ? ` and ${acc.boards.size} board${acc.boards.size!==1?"s":""}` : "") +
-      " will be permanently deleted.",
-    detail: "This cannot be undone.",
+      " will be deleted. Favorites go to Home's Unsorted instead.",
     okLabel: "Empty it", danger: true })) return;
   pushUndo();
-  const rescued = rescueFavorites(ids);
-  for (const id of rescued){ acc.cards.delete(id); }
-  for (const bid of acc.boards) delete state.boards[bid];
-  for (const cid of acc.cards) delete state.cards[cid];
-  tb.cardIds = tb.cardIds.filter(x => rescued.includes(x));
-  tb.unsortedIds = tb.unsortedIds.filter(x => rescued.includes(x));
+  /* b225: favorites (and favorites inside what's going) are kept with
+     everything inside them; deleting a kept board's record stopped all saving */
+  deleteKeepingFavorites(ids);
   tb.cardIds = []; tb.unsortedIds = [];
   markDirty(); renderAll();
 });
@@ -11274,7 +11382,8 @@ function addCard(type, wx, wy, extra={}, toUnsorted=false){
   if (type === "sheet"){
     c.sheet = c.sheet || blankSheet();
     /* new sheets show the full Beyond view on the board */
-    if (!extra.sheetView){ c.sheetView = "beyond"; if (!extra.w) c.w = SHEET_VIEW_SIZES.beyond.w; if (!extra.h) c.h = SHEET_VIEW_SIZES.beyond.h; }
+    if (!extra.sheetView){ c.sheetView = "beyond"; if (!extra.w) c.w = SHEET_VIEW_SIZES.beyond.w; if (!extra.h) c.h = SHEET_VIEW_SIZES.beyond.h;
+      if (extra.x == null){ c.x = Math.round(c.x + (sz.w - c.w) / 2); c.y = Math.round(c.y + (sz.h - c.h) / 2); } }   /* b225: centered where it was dropped */
   }
   if (type === "doc"){ c.title = c.title || ""; if (c.html === undefined) c.html = ""; }
   if (type === "palette"){ c.colors = Array.isArray(c.colors) ? c.colors : ["#8C6A4A", "#C9A227", "#5D7B6F"]; }
@@ -11385,31 +11494,47 @@ function moveToTrash(ids){
     if (!!c.trashPrivate !== p){ if (p) patchCard(id, {trashPrivate:true}); else { const n = {...c}; delete n.trashPrivate; state.cards[id] = n; } }
   }
   detachEverywhere(ids);
-  let i = tb.cardIds.length;
+  /* b225: rows that grow by each card's real width, so nothing overlaps */
+  const placed = tb.cardIds.map(card).filter(Boolean).map(c => ({x:c.x, y:c.y, w:c.w, h:c.h}));
+  const ROW = 300, MAXX = 60 + 1700;
   for (const id of ids){
-    const c = card(id);
-    patchCard(id, { x: 60 + (i % 5) * (Math.max(c.w, 160) + 30), y: 60 + Math.floor(i / 5) * 260, });
-    tb.cardIds.push(id); i++;
+    const c = card(id), w = c.w || 200, h = c.h || 150;
+    let y = 60, x = 60;
+    for (;;){
+      const inRow = placed.filter(r => r.y < y + ROW && r.y + r.h > y);
+      x = inRow.length ? Math.max(...inRow.map(r => r.x + r.w)) + 30 : 60;
+      if (x + w <= MAXX || x === 60) break;
+      y += Math.max(ROW, ...inRow.map(r => r.y + r.h - y + 30));
+    }
+    patchCard(id, {x, y});
+    placed.push({x, y, w, h});
+    tb.cardIds.push(id);
   }
   selection.clear(); markDirty(); renderAll();
-  toast(ids.length === 1 ? "Moved to Recycle Bin." : ids.length + " cards moved to Recycle Bin.", 5000, {label:"Undo", fn:() => undo()});
+  toast(ids.length === 1 ? "Moved to Recycle Bin." : ids.length + " cards moved to Recycle Bin.", 5000, undoToastAction());
 }
 async function hardDelete(ids, silent){
-  /* favourites are pulled out first — they go to Home's Unsorted instead */
-  const rescued = rescueFavorites(ids);
-  ids = ids.filter(id => !rescued.includes(id));
-  if (!ids.length){ markDirty(); renderAll(); return; }
-  const acc = { boards: new Set(), cards: new Set() };
-  for (const id of ids) walkCard(id, acc);
-  /* a favourite nested inside something being deleted is rescued too */
-  const nested = rescueFavorites([...acc.cards]);
-  for (const id of nested) acc.cards.delete(id);
   /* U-042: no prompt here. Undo (and the message's Undo button) brings it back. */
   pushUndo();
+  deleteKeepingFavorites(ids);
+  selection.clear(); markDirty(); renderAll();
+}
+/* Delete these cards and everything inside them, except favorites: those
+   (top level or nested) go to Home's Unsorted with all they contain. */
+function deleteKeepingFavorites(ids){
+  const acc = { boards: new Set(), cards: new Set() };
+  for (const id of ids) walkCard(id, acc);
+  const rescued = rescueFavorites([...acc.cards]);
+  if (rescued.length){
+    const keep = { boards: new Set(), cards: new Set() };
+    for (const id of rescued) walkCard(id, keep);
+    for (const b of keep.boards) acc.boards.delete(b);
+    for (const c of keep.cards) acc.cards.delete(c);
+  }
   for (const bid of acc.boards) delete state.boards[bid];
   for (const cid of acc.cards) delete state.cards[cid];
   detachEverywhere([...acc.cards]);
-  selection.clear(); markDirty(); renderAll();
+  if (state.favorites && Array.isArray(state.favorites)) state.favorites = state.favorites.filter(id => state.cards[id]);
 }
 /* As few "are you sure?" prompts as possible (U-039, U-042, U-045): only a
    board with things in it asks, and only once.
@@ -11436,7 +11561,7 @@ async function deleteCards(ids, silent){
     for (const id of sharedTiles) hideSharedTile(id);
     markDirty(); renderAll();
     ids = ids.filter(id => !sharedTiles.includes(id) && card(id));
-    if (!silent) toast("Removed. Find in Search \u203a Shared with me", 7000, {label:"Undo", fn:() => undo()});
+    if (!silent) toast("Removed. Find in Search \u203a Shared with me", 7000, undoToastAction());
     if (!ids.length) return;
   }
   /* b199: deleting a board you shared ends sharing for everyone */
@@ -11456,7 +11581,7 @@ async function deleteCards(ids, silent){
     }
   }
   for (const bid of ownShared) await stopSharing(bid, {ask:false});
-  if (permanent){ await hardDelete(ids, true); if (!silent) toast(ids.length === 1 ? "Deleted." : ids.length + " deleted.", 5000, {label:"Undo", fn:() => undo()}); return; }
+  if (permanent){ await hardDelete(ids, true); if (!silent) toast(ids.length === 1 ? "Deleted." : ids.length + " deleted.", 5000, undoToastAction()); return; }
   moveToTrash(ids);
 }
 
@@ -11947,7 +12072,7 @@ $("#dbInsert").addEventListener("click", () => docMenu($("#dbInsert"), [
 $("#dbAlign").addEventListener("pointerdown", e => { e.preventDefault(); docKeepRange(); });
 $("#dbAlign").addEventListener("click", () => docMenu($("#dbAlign"), [
   {label:"Left", icon:"M3 6h18 M3 12h12 M3 18h16", fn:() => docExec("justifyLeft")},
-  {label:"Centre", icon:"M3 6h18 M6 12h12 M4 18h16", fn:() => docExec("justifyCenter")},
+  {label:"Center", icon:"M3 6h18 M6 12h12 M4 18h16", fn:() => docExec("justifyCenter")},
   {label:"Right", icon:"M3 6h18 M9 12h12 M5 18h16", fn:() => docExec("justifyRight")},
   {label:"Justify", icon:"M3 6h18 M3 12h18 M3 18h18", fn:() => docExec("justifyFull")}
 ], 170));
@@ -12145,7 +12270,7 @@ function docMenuRows(which){
     {label:"Underline", key:"Ctrl+U", fn:() => docExec("underline")}, {label:"Strikethrough", fn:() => docExec("strikeThrough")},
     {label:"Superscript", fn:() => docExec("superscript")}, {label:"Subscript", fn:() => docExec("subscript")},
     "-",
-    {label:"Align left", fn:() => docExec("justifyLeft")}, {label:"Centre", fn:() => docExec("justifyCenter")},
+    {label:"Align left", fn:() => docExec("justifyLeft")}, {label:"Center", fn:() => docExec("justifyCenter")},
     {label:"Align right", fn:() => docExec("justifyRight")}, {label:"Justify", fn:() => docExec("justifyFull")},
     "-",
     {label:"Clear formatting", key:"Ctrl+\\", fn:docClearFormat}];
@@ -12531,7 +12656,7 @@ const ICON_MONO = [
   ["snow","Nature","snow ice winter cold","M12 3v18 M4 7.5l16 9 M20 7.5l-16 9 M12 7l-2.5-2M12 7l2.5-2 M12 17l-2.5 2M12 17l2.5 2"],
   ["sun","Nature","sun day light","M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z M12 2.5v2.5 M12 19v2.5 M2.5 12H5 M19 12h2.5 M5.3 5.3l1.8 1.8 M16.9 16.9l1.8 1.8 M18.7 5.3l-1.8 1.8 M7.1 16.9l-1.8 1.8"],
   ["moon","Nature","moon night crescent","M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"],
-  ["star","Nature","star favourite night","M12 3.5l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17.4l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8z"],
+  ["star","Nature","star favorite favourite night","M12 3.5l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17.4l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8z"],
   ["castle","Places","castle keep fortress palace","M4 20V8l2.5 1.5V6L9 7.5V5l3-1.5L15 5v2.5L17.5 6v3.5L20 8v12z M4 15h16 M10.5 20v-4h3v4"],
   ["house","Places","house home cottage","M4 11 12 4l8 7 M6 10v10h12V10 M10 20v-6h4v6"],
   ["tower","Places","tower spire lighthouse","M9 20V9h6v11 M9 9l3-5.5L15 9 M7 20h10 M9 13h6"],
@@ -12599,7 +12724,7 @@ const ICON_MULTI = [
   ["m-gem","Multicolor","gem jewel treasure","<path fill=\"#5EC8D8\" d=\"M7 4h10l4 6-9 10-9-10z\"/><path fill=\"#3E9DB0\" d=\"M12 20 3 10h6z\"/><path fill=\"#8FE3EE\" d=\"M7 4l3 6h4l3-6z\"/>"],
   ["m-crown","Multicolor","crown king royal gold","<path fill=\"#E8B84B\" d=\"M4 17.5 5.5 7l4 3.5L12 5l2.5 5.5 4-3.5L20 17.5z\"/><rect fill=\"#C99A2E\" x=\"4\" y=\"17.5\" width=\"16\" height=\"2.5\" rx=\"1\"/>"],
   ["m-potion","Multicolor","potion flask magic","<path fill=\"#A86FD8\" d=\"M9.4 9.6 6.6 16a3.4 3.4 0 0 0 3 5h4.8a3.4 3.4 0 0 0 3-5l-2.8-6.4z\"/><path fill=\"none\" stroke=\"#6E4A9E\" stroke-width=\"1.6\" stroke-linecap=\"round\" d=\"M10 3.5h4M10.7 3.6v6M13.3 3.6v6\"/>"],
-  ["m-star","Multicolor","star favourite gold","<path fill=\"#F0C24B\" d=\"M12 3.5l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17.4l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8z\"/>"],
+  ["m-star","Multicolor","star favorite favourite gold","<path fill=\"#F0C24B\" d=\"M12 3.5l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17.4l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8z\"/>"],
   ["m-heart","Multicolor","heart love red","<path fill=\"#DE5B62\" d=\"M12 20s-7.5-4.4-7.5-9.4A4.1 4.1 0 0 1 12 8.4a4.1 4.1 0 0 1 7.5 2.2c0 5-7.5 9.4-7.5 9.4z\"/>"],
   ["m-book","Multicolor","book tome lore","<path fill=\"#B5654A\" d=\"M4 5.5h7.5v13H4z\"/><path fill=\"#8C4A36\" d=\"M12.5 5.5H20v13h-7.5z\"/><path fill=\"none\" stroke=\"#F2E3D0\" stroke-width=\"1.4\" d=\"M12 6v12\"/>"],
   ["m-map","Multicolor","map atlas world","<path fill=\"#C9B78A\" d=\"M3.5 6.5 9 4.5v13l-5.5 2z\"/><path fill=\"#B0A074\" d=\"M9 4.5l6 2v13l-6-2z\"/><path fill=\"#C9B78A\" d=\"M15 6.5l5.5-2v13L15 19.5z\"/>"],
@@ -13066,7 +13191,7 @@ function enterEdit(c, at){
     /* Edit (right-click) unlocks free width/height resize and shows the edit
        colour. Double-click opens the lightbox instead (see the dblclick handler). */
     pushUndo(); patchCard(c.id, { freeResize: !c.freeResize }); markDirty(); renderBoard();
-    toast(c.freeResize ? "Proportions locked." : "Free resize — drag any corner.");
+    toast(c.freeResize ? "Proportions locked." : "Free resize on.");
   }
   else if (c.type === "sheet") openSheet(c.id);
   else if (c.type === "file" && NOTE_IMPORT_EXT.has(fileExt(c.fileName))) openDocumentReader(c.id);
@@ -13718,7 +13843,7 @@ function cpSetCustom(key, patch){
    open card. Now that renderPropsInto et al take an explicit card, they are
    just kinds a block can be, on any surface. */
 const BLOCK_DATA_KINDS = [
-  { id:"props",    label:"Properties", hint:"Labelled fields. Height, faction, hometown…" },
+  { id:"props",    label:"Properties", hint:"Labeled fields. Height, faction, hometown…" },
   { id:"rels",     label:"Relations",  hint:"Connections to other cards, both ways." },
   { id:"timeline", label:"Timeline",   hint:"Dated events on an axis." },
   { id:"mentions", label:"Backlinks",  hint:"Anywhere this block's name is written." }
@@ -14942,7 +15067,7 @@ function fitBarTitle(){
 /* Least-needed first. Settings, the bug list, zoom and the cloud status
    always stay in the bar. */
 const BAR_FOLD_ORDER = ["#btnTags", "#btnBoardFolder", "#btnLabels", "#btnShortcuts", "#btnRecenter", "#btnTextBar", "#btnSnap", "#btnFavs", "#btnPhotos", "#btnSearch"];
-const BAR_LABELS = {btnBoardFolder:"Board folder", btnRecenter:"Center view", btnSnap:"Snap to grid", btnTextBar:"Text formatting", btnFavs:"Favourites", btnSearch:"Search"};
+const BAR_LABELS = {btnBoardFolder:"Board folder", btnRecenter:"Center view", btnSnap:"Snap to grid", btnTextBar:"Text formatting", btnFavs:"Favorites", btnSearch:"Search"};
 function barItemLabel(el){
   if (BAR_LABELS[el.id]) return BAR_LABELS[el.id];
   return (el.getAttribute("aria-label") || el.title || el.textContent || "").split(/ \u2014 | \(| — /)[0].trim();
@@ -15313,7 +15438,9 @@ HTMLInputElement.prototype.click = function(){
   const pop = $("#pickPop"), z = uiz(), at = pickPointer || {x:innerWidth / 2, y:innerHeight / 3};
   $("#pickLib").hidden = !libPickable(this).length;
   pop.classList.add("open");
-  pop.style.left = Math.min(at.x / z, innerWidth / z - 210) + "px"; pop.style.top = Math.min(at.y / z + 6, innerHeight / z - 150) + "px";
+  /* b225: opened from the left toolbar, it sits beside the toolbar instead of over it */
+  const railR = $("#rail")?.getBoundingClientRect().right || 0, ax = at.x < railR ? railR + 8 : at.x;
+  pop.style.left = Math.min(ax / z, innerWidth / z - 210) + "px"; pop.style.top = Math.min(at.y / z + 6, innerHeight / z - 150) + "px";
 };
 /* pictures in the Library this chooser can take */
 function libPickable(inp){
@@ -15555,8 +15682,8 @@ function createTodoShortcut(c){
    so a new row picks up a fitting icon without being listed here. */
 const CTX_ICONS = [
   [/^Delete|^Remove/, "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"],
-  [/^Unfavourite/, "m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z", true],
-  [/Favourite/, "m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"],
+  [/^Unfavorite/, "m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z", true],
+  [/Favorite/, "m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"],
   [/^Unlock|Make public/, "M5 11h14v9H5zM8 11V8a4 4 0 0 1 7.5-2"],
   [/Lock in place|Private|Make private/, "M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3"],
   [/Share/, "M9 5.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 20c0-3.2 2.7-5 6-5s6 1.8 6 5M16 6.2a2.7 2.7 0 1 1 .1 5.4M17 15.2c2.5.4 4 2.1 4 4.8"],
@@ -15596,6 +15723,11 @@ function ctxLabel(b, label){
   const text = String(label).replace(/^[^\p{L}\p{N}(]+/u, "");
   const hit = tick ? [null, "M5 12.5l4.5 4.5L19 7.5"] : off ? null : CTX_ICONS.find(([re]) => re.test(text));
   const ic = document.createElement("span"); ic.className = "ctx-ic";
+  /* b224: the user's pixel icon where one fits, else the placeholder face */
+  if (!hit && !off && /^Tags/.test(text)) ic.dataset.pxkey = "tags";
+  else if (!hit && !off) ic.dataset.pxkey = "placeholder";   /* b225: no empty icon slots */
+  else if (hit) ic.dataset.pxkey = tick ? "todos" : /^Remove from/.test(text) ? "arrow" : /^(Delete|Remove|Move to Trash)/.test(text) ? "deleteBin" : /tags/i.test(text) ? "tags" : /^(Edit|Rename)/.test(text) ? "note"
+    : /^More/.test(text) ? "more" : /calendar|Date|Time zone|Length/.test(text) ? "calendar" : /D&D/.test(text) ? "sheet" : /PDF|card page/.test(text) ? "doc" : "placeholder";
   if (hit) ic.innerHTML = '<svg viewBox="0 0 24 24" fill="' + (hit[2] ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="' + hit[1] + '"/></svg>';
   const t = document.createElement("span"); t.className = "ctx-t"; t.textContent = text;
   b.append(ic, t);
@@ -15614,6 +15746,19 @@ function openCtx(x, y, c){
     into.appendChild(b);
   };
   const add = (label, fn, cls) => item(ctx, label, fn, cls);
+  /* b225: in the Recycle Bin, put things back (to Home's Unsorted) */
+  if (currentBoardId === TRASH_ID) add("Put back", () => {
+    const all = (selection.has(c.id) ? [...selection] : [c.id]).filter(id => card(id));
+    /* cards from a private board stay private: they aren't put on Home, where they'd sync */
+    const ids = all.filter(id => !card(id).trashPrivate);
+    if (ids.length < all.length) toast("Cards from a private board stay here. Drag them back onto that board.");
+    if (!ids.length) return;
+    pushUndo(); const tb = trashBoard(), home = board(state.rootBoardId);
+    tb.cardIds = tb.cardIds.filter(x => !ids.includes(x)); tb.unsortedIds = (tb.unsortedIds || []).filter(x => !ids.includes(x));
+    home.unsortedIds = [...(home.unsortedIds || []), ...ids.filter(x => !(home.unsortedIds || []).includes(x))];
+    selection.clear(); markDirty(); renderAll();
+    toast(ids.length === 1 ? "Put back in Home's Unsorted." : ids.length + " cards put back in Home's Unsorted.", 5000, undoToastAction());
+  });
   /* b219: a dashed line between the menu's groups */
   const sep = () => { const last = ctx.lastElementChild; if (last && !last.classList.contains("ctx-sep")){ const h = document.createElement("hr"); h.className = "ctx-sep"; ctx.appendChild(h); } };
   /* A row that opens a side menu: on hover with a mouse, on tap otherwise
@@ -15672,7 +15817,7 @@ function openCtx(x, y, c){
       pushUndo(); patchCard(c.id, {calStyle:c.calStyle === "clear" ? "" : "clear"}); markDirty(); invalidateCardEls(c.id); renderBoard();
     });
   }
-  else add("Edit", () => enterEdit(c));
+  else if (!c.pinned) add("Edit", () => enterEdit(c));   /* b225: a locked card isn't edited */
   if (c.type === "grid"){
     add("View full screen", () => openAlbumGallery(c.id));
   }
@@ -15699,7 +15844,7 @@ function openCtx(x, y, c){
     $("#labelNew").focus();
   };
   sep();
-  add(isFav(c.id) ? "\u2605 Unfavourite" : "\u2606 Favourite", () => toggleFav(c.id));
+  if (currentBoardId !== TRASH_ID) add(isFav(c.id) ? "\u2605 Unfavorite" : "\u2606 Favorite", () => toggleFav(c.id));
   if (isBoard) add(boardPrivacyInherited(c.boardId) ? "\u{1F512} Private (inside a private board)"
     : board(c.boardId).private ? "\u{1F513} Make public" : "\u{1F512} Make private", () => toggleBoardPrivate(c.boardId));
   if (TAGGABLE.has(c.type) && c.type !== "image") sub("Tags", (_, pop) => buildTagSubmenu(pop, selection.has(c.id) && selection.size > 1 ? [...selection] : [c.id], openTagsFor));
@@ -15765,7 +15910,7 @@ function openCtx(x, y, c){
   if (c.type === "column") add(c.collapsed ? "Expand column" : "Collapse column", () => {
     pushUndo(); patchCard(c.id, { collapsed:!c.collapsed }); markDirty(); renderBoard();
   });
-  add(c.pinned ? "\u{1F513} Unlock" : "\u{1F512} Lock in place", () => {
+  if (currentBoardId !== TRASH_ID) add(c.pinned ? "\u{1F513} Unlock" : "\u{1F512} Lock in place", () => {
     const ids = selection.has(c.id) && selection.size > 1 ? [...selection] : [c.id];
     pushUndo();
     for (const id of ids){ const k = card(id); if (k) patchCard(id, { pinned: !c.pinned || undefined }); }
@@ -15780,8 +15925,10 @@ function openCtx(x, y, c){
     ex("Export board (.corkboard)", () => exportBoardFile(c.boardId));
   });
   sub("Send to\u2026", to => {
-    to("Front", () => { pushUndo(); patchCard(c.id, { z: maxZ()+1 }); markDirty(); renderBoard(); });
-    to("Back", () => { pushUndo(); patchCard(c.id, { z: minZ()-1 }); markDirty(); renderBoard(); });
+    /* b225: the whole selection moves, keeping its own order */
+    const group = () => (selection.has(c.id) ? [...selection] : [c.id]).filter(id => card(id)).sort((a, b) => (card(a).z || 0) - (card(b).z || 0));
+    to("Front", () => { pushUndo(); const g = group(); let z = maxZ(); for (const id of g) patchCard(id, { z: ++z }); markDirty(); renderBoard(); });
+    to("Back", () => { pushUndo(); const g = group(); let z = minZ() - g.length; for (const id of g) patchCard(id, { z: z++ }); markDirty(); renderBoard(); });
     if (cur().cardIds.includes(c.id))
       to("Unsorted", () => {
         pushUndo();
@@ -15845,7 +15992,9 @@ function openCtx(x, y, c){
   const permanent = currentBoardId === TRASH_ID || !state.settings?.deleteToRecycle;
   sep();
   add(isBoard && board(c.boardId).joined ? "Remove from this board" : permanent ? "Delete" : "Move to Trash",
-      () => deleteCards(selection.has(c.id) ? [...selection] : [c.id]), "danger");
+      () => { const all = selection.has(c.id) ? [...selection] : [c.id], ids = all.filter(id => !card(id)?.pinned);   /* b225: same rule as the Delete key */
+        if (ids.length < all.length) toast("Locked cards can't be deleted. Unlock to delete.");
+        if (ids.length) deleteCards(ids); }, "danger");
   ctx.classList.add("open");
   const z = uiz(), r = ctx.getBoundingClientRect();
   ctx.style.left = clamp(x/z, 4, innerWidth/z - r.width/z - 4) + "px";
@@ -16166,7 +16315,7 @@ $("#toolArrow").addEventListener("click", () => {
   arrowMode = !arrowMode; arrowFrom = null;
   $("#toolArrow").classList.toggle("armed", arrowMode);
   canvasEl.style.cursor = arrowMode ? "crosshair" : "";
-  toast(arrowMode ? "Arrow mode: click a card, then another to connect. Esc to stop." : "Arrow mode off.");
+  toast(arrowMode ? "Arrow on. Click two cards to connect them." : "Arrow off.");
 });
 /* Upload is deliberately click-only — no drag-ghost, no drop point other
    than the view centre. It is a chooser, not a placeable card type, so
@@ -16457,7 +16606,8 @@ const tbarToolEl = k => [...railMain().querySelectorAll(".tool"), ...railMoreBox
 function tbarChip(k){
   const el = tbarToolEl(k), c = document.createElement("span"); c.className = "tb-chip"; c.dataset.k = k;
   if (!el) { c.textContent = k; return c; }
-  const svg = el.querySelector("svg"); if (svg) c.appendChild(svg.cloneNode(true));
+  /* b225: the tool's own icon, even where its pixel icon has hidden the drawn one */
+  const svg = el.querySelector("svg"); if (svg){ const cl = svg.cloneNode(true); cl.style.display = ""; cl.removeAttribute("data-px"); c.appendChild(cl); }
   c.appendChild(document.createTextNode(el.textContent.trim()));
   c.style.setProperty("--hue", getComputedStyle(el).getPropertyValue("--hue") || "");
   return c;
@@ -16652,8 +16802,8 @@ function showRailCounts(on){
   if (!on) return;
   const n = railUsageCounts();
   for (const el of document.querySelectorAll("#railTools .tool, #morePop .tool")){
-    const k = railKey(el); if (!(k in n) && k !== "railMore") continue;
-    if (k === "railMore") continue;
+    const k = railKey(el);
+    if (k === "railMore") continue;   /* b225: every tool shows its count, 0 included */
     const b = document.createElement("span"); b.className = "rail-count"; b.textContent = (n[k] || 0) > 999 ? "999+" : String(n[k] || 0);
     el.appendChild(b);
   }
@@ -16748,7 +16898,7 @@ function arrowClickCard(id){
   b.connectors.push({ id: uid("cn"), from: arrowFrom, to: id, color: null, label: "", heads });
   /* keep going from here, so a row of notes links up click after click */
   arrowFrom = id; markDirty(); renderBoard();
-  toast("Connected. Click another card to keep linking from this one, or Esc to stop.");
+  toast("Connected.");
 }
 function openConnectorMenu(x, y, cid){
   const con = (cur().connectors || []).find(c => c.id === cid); if (!con) return;
@@ -17129,7 +17279,7 @@ const INK_TOOL_ICONS = {
   undo: '<path d="M9 7L4.5 11.5 9 16 M5 11.5h9a5 5 0 0 1 0 10h-2"/>',
   redo: '<path d="M15 7l4.5 4.5L15 16 M19 11.5h-9a5 5 0 0 0 0 10h2"/>'
 };
-const INK_TOOL_TIPS = {pen:"Pen", hl:"Highlighter", erase:"Eraser — removes whole lines", cut:"Pixel eraser — rubs out only what you touch"};
+const INK_TOOL_TIPS = {pen:"Pen", hl:"Highlighter", erase:"Eraser (whole lines)", cut:"Pixel eraser"};
 function drawBarEl(){
   let bar = $("#drawBar"); if (bar) return bar;
   bar = document.createElement("div"); bar.id = "drawBar"; bar.setAttribute("role", "toolbar");
@@ -17976,11 +18126,14 @@ addEventListener("pointercancel", pointerGone, true);
 /* pan */
 function startPan(e){
   canvasEl.classList.add("panning");
-  const sx = e.clientX, sy = e.clientY, px = panX, py = panY, gen = gestureGen;
-  const move = ev => { if (gen !== gestureGen) return up(); const z = uiz(); panX = px + (ev.clientX - sx)/z; panY = py + (ev.clientY - sy)/z; applyViewport(); };
-  const up = () => {
+  const sx = e.clientX, sy = e.clientY, px = panX, py = panY, gen = gestureGen, touch = e.pointerType === "touch";
+  let far = false;
+  const move = ev => { if (gen !== gestureGen) return up(); if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 6) far = true; const z = uiz(); panX = px + (ev.clientX - sx)/z; panY = py + (ev.clientY - sy)/z; applyViewport(); };
+  const up = ev => {
     canvasEl.classList.remove("panning");
     removeEventListener("pointermove", move); removeEventListener("pointerup", up);
+    /* b225: a touch tap on empty board (no pan, no pinch) clears the selection, like a mouse click does */
+    if (touch && ev?.type === "pointerup" && !far && gen === gestureGen && selection.size) setSelection([]);
   };
   addEventListener("pointermove", move); addEventListener("pointerup", up);
 }
@@ -18250,7 +18403,7 @@ function startCardDrag(e, cardEl){
           message: draggedIds.length === 1 ? "It's " + what[0] + "." : "They include " + [...new Set(what)].join(", ") + ".",
           detail: "Ctrl+Z brings it back.", okLabel:"Delete", danger:true })) return;
         await hardDelete(draggedIds);
-        toast(draggedIds.length === 1 ? "Deleted." : draggedIds.length + " deleted.", 5000, {label:"Undo", fn:() => undo()});
+        toast(draggedIds.length === 1 ? "Deleted." : draggedIds.length + " deleted.", 5000, undoToastAction());
       })();
       return;
     }
@@ -18742,9 +18895,14 @@ const ESC_LAYERS = [
   {sel:".railgrp.open", close:() => closeRailFly()},
   {sel:"#morePop", close:() => document.body.classList.contains("rail-edit") ? endRailEdit() : $("#morePop").classList.remove("open")},
   {sel:"#barMoreMenu"}, {sel:"#cloudMenu"},
-  {sel:"#zoomPanel", panel:true}, {sel:"#searchPanel", panel:true}, {sel:"#favPanel", panel:true}, {sel:"#tagSide", panel:true, close:() => closeTagSide()},
+  {sel:"#zoomPanel", panel:true}, {sel:"#searchPanel", panel:true}, {sel:"#favPanel", panel:true, close:() => { closeFavs(); if ($("#searchPanel").classList.contains("open")) $("#searchInput").focus(); }},
+  {sel:"#tagSide", panel:true, close:() => { closeTagSide(); if ($("#searchPanel").classList.contains("open")) $("#searchInput").focus(); }},   /* b225: back to the search box */
   {sel:"#libraryPanel", panel:true, close:() => openLibrary(false)},
   {sel:"#doneOverlay", close:() => closeDone()},
+  {sel:"#calPop"}, {sel:"#moodDayPop"},
+  {sel:"#labelPanel", panel:true}, {sel:"#tagPanel", panel:true}, {sel:"#folderPanel", panel:true},   /* b225 */
+  /* b225: the bug list is a dock you work beside: Escape closes it only when you're in it, or nothing else is in progress */
+  {sel:"#bugOverlay", close:() => closeOverlay($("#bugOverlay")), when:a => $("#bugOverlay").contains(a) || !(a && (a.isContentEditable || a.tagName === "INPUT" || a.tagName === "TEXTAREA")) && !selection.size},
 ];
 function escapeTopLayer(e){
   if ($("#askOverlay")?.classList.contains("open") || tourAt >= 0) return false;
@@ -18754,6 +18912,7 @@ function escapeTopLayer(e){
     const el = $(layer.sel);
     if (!el?.classList.contains("open")) continue;
     if (layer.panel && typing && !el.contains(a)) continue;
+    if (layer.when && !layer.when(a)) continue;
     layer.close ? layer.close() : el.classList.remove("open");
     return true;
   }
@@ -18780,12 +18939,21 @@ document.addEventListener("keydown", e => {
   }
   if ($("#cardPage").classList.contains("open")){
     if (e.key === "Escape") closeCardPage();
+    /* b225: Ctrl+Z / Ctrl+Y work in a card page too (not while typing: the text field has its own) */
+    const typingHere = /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || "") || document.activeElement?.isContentEditable;
+    if ((e.ctrlKey || e.metaKey) && !typingHere && /^[zy]$/i.test(e.key)){
+      e.preventDefault(); (e.key.toLowerCase() === "y" || e.shiftKey) ? redo() : undo();
+      try { renderCardPage(); } catch (_) {}
+    }
     return;
   }
   if ($("#sheetEditor").classList.contains("open")){
     if (e.key === "Escape") closeSheet();
     return;
   }
+  /* b225: a full-screen reader is open: board keys (Delete, Ctrl+A, letters)
+     must not act on the cards behind it. Escape is left to the reader. */
+  if (fullScreenViewOpen() && e.key !== "Escape") return;
   if ($("#lightbox").classList.contains("open")){
     if (e.key === "Escape") closeLightbox();
     if (e.key === "ArrowLeft") lbGo(-1);
@@ -18849,6 +19017,9 @@ document.addEventListener("keydown", e => {
      via a setTimeout that raced: the OS paste set lastOsPaste first, so the
      "> 150ms" test was always false and an internal paste never ran. Whatever
      was last on the system clipboard — a URL, usually — won every time. */
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "a"){
+    e.preventDefault(); getSelection()?.removeAllRanges(); setSelection([...cur().cardIds]); renderBoard?.(); return;   /* b225: every card, not the page's text */
+  }
   if (e.key === "Delete" || e.key === "Backspace"){
     if (selection.size){
       e.preventDefault();
@@ -18876,6 +19047,7 @@ document.addEventListener("keydown", e => {
       const p = viewCenterWorld();
       if (k === "i"){ $("#fileImage").click(); return; }   /* image needs a file */
       if (k === "u"){ openUploadPicker(p); return; }        /* Upload needs a file */
+      if (k === "l"){ openLinkDialog(null); return; }       /* b225: a link needs its address first */
       const c = addCard(map[k], p.x, p.y);
       setSelection([c.id]);
       if (map[k] === "note" || map[k] === "heading") enterEdit(c);
@@ -18938,6 +19110,7 @@ document.querySelectorAll(".tool[data-type]").forEach(btn => {
         const overCard = cr && ev.clientX >= cr.left && ev.clientX <= cr.right &&
                               ev.clientY >= cr.top  && ev.clientY <= cr.bottom;
         if (moved && overCard) createIntoCard(type, ev);
+        else if (!moved) toolClickHint();             // b225: a plain click says how, same as on the board
         return;                                       // a plain click makes nothing (b182); dragged out of the page: cancel
       }
       /* b182: a click only picks the tool; double-click or drag to make one */
@@ -19031,8 +19204,12 @@ function cpRevealBlock(key){
   const sc = $("#cpScroll");
   if (!el || !sc) return;
   const b = cpLayout()[key];
-  if (b && typeof sc.scrollTo === "function")
+  /* b225: scroll only when the new block is out of view (it used to jump every time), then put the cursor in it */
+  const er = el.getBoundingClientRect(), sr = sc.getBoundingClientRect();
+  const inView = er.top >= sr.top && er.bottom <= sr.bottom && er.left >= sr.left && er.right <= sr.right;
+  if (b && !inView && typeof sc.scrollTo === "function")
     sc.scrollTo({ left: Math.max(0, b.x - 24), top: Math.max(0, b.y - 24), behavior: "smooth" });
+  setTimeout(() => el.querySelector('[contenteditable="true"], input, textarea')?.focus({preventScroll:true}), 0);
   el.classList.remove("cpb-flash");
   void el.offsetWidth;                       /* restart the animation */
   el.classList.add("cpb-flash");
@@ -19685,7 +19862,7 @@ async function addFileAsDoc(file, wx, wy, toUnsorted){
   const html = await fileToDocHtml(file);
   const title = (file.name || "Imported document").replace(/\.(txt|docx|pdf)$/i, "") || "Imported document";
   const c = addCard("doc", wx, wy, {title, html:sanitizeHtml(html), sourceFileName:file.name || ""}, !!toUnsorted);
-  toast('"' + (file.name || title) + '" is now a document. Double-click it to open.');
+  toast('"' + (file.name || title) + '" is now a document.');
   return c;
 }
 /* kept for older callers: importing makes a document now */
@@ -19697,7 +19874,7 @@ function askFileImportMode(file){
       const m = document.createElement("div"); m.id = "askMsg";
       m.textContent = "Keep the original file, or turn its text into a document you can edit?";
       const d = document.createElement("span"); d.className = "sub";
-      d.textContent = "The document keeps the text, paragraphs, headings and lists. Pictures and exact layout aren't copied. If the text can't be read, CORKBORK keeps the original file instead.";
+      d.textContent = "Pictures and exact layout aren't copied.";
       m.appendChild(d); body.appendChild(m); return {};
     },
     buttons:[ {label:"Cancel", value:null}, {label:"Keep as file", value:"file"},
@@ -20425,7 +20602,7 @@ function toggleFav(id){
      touched the card */
   invalidateCardEls(id);
   markDirty(); renderBoard(); renderFavPanel();
-  toast(f.has(id) ? "Favourited — it can't be deleted now." : "Unfavourited.");
+  toast(f.has(id) ? "Favorited — it can't be deleted now." : "Unfavorited.");
 }
 /* Pull any favourites out of a set about to be destroyed and park them in
    Home's Unsorted tray. Returns the ids that were rescued. */
@@ -20440,7 +20617,7 @@ function rescueFavorites(ids){
     b.unsortedIds = (b.unsortedIds || []).filter(x => !saved.includes(x));
   }
   for (const id of saved) if (!home.unsortedIds.includes(id)) home.unsortedIds.push(id);
-  toast(saved.length + " favourite" + (saved.length!==1?"s":"") + " moved to Home's Unsorted instead of being deleted.");
+  toast(saved.length + " favorite" + (saved.length!==1?"s":"") + " moved to Home's Unsorted instead of being deleted.");
   return saved;
 }
 function closeTopPanels(){ $("#tagPanel").classList.remove("open"); $("#labelPanel").classList.remove("open"); $("#folderPanel")?.classList.remove("open"); }
@@ -20727,13 +20904,16 @@ function buildTagSubmenu(pop, ids, openPicker){
   const fill = () => {
     pop.innerHTML = "";
     const on = new Set(ids.flatMap(id => card(id)?.labelIds || []));
+    /* b225: with several cards, a tag only some of them have shows as mixed (–); clicking it adds it to all */
+    const onAll = l => ids.every(id => (card(id)?.labelIds || []).includes(l.id));
     const row = (l, checked) => {
+      const mixed = checked && !onAll(l);
       const b = document.createElement("button"); b.type = "button";
       const d = document.createElement("span"); d.className = "ctx-dot"; d.style.background = safeCssColor(l.color) || "#8A8F98";
       const t = document.createElement("span"); t.className = "ctx-t"; t.textContent = tagPath(l);
       b.append(d, t);
-      if (checked){ const k = document.createElement("span"); k.className = "ctx-check"; k.textContent = "✓"; b.appendChild(k); }
-      b.addEventListener("click", e => { e.stopPropagation(); setCardTag(ids, l.id, !checked); fill(); });
+      if (checked){ const k = document.createElement("span"); k.className = "ctx-check"; k.textContent = mixed ? "\u2013" : "✓"; b.appendChild(k); }
+      b.addEventListener("click", e => { e.stopPropagation(); setCardTag(ids, l.id, mixed || !checked); fill(); });
       b.addEventListener("contextmenu", e => { e.preventDefault(); e.stopPropagation(); openTagChipMenu(e.clientX, e.clientY, l.id, ids.length === 1 ? ids[0] : null); });
       pop.appendChild(b);
     };
@@ -21013,7 +21193,7 @@ async function turnTagAutomatic(lid){
   }
   autoTagAt = Date.now();
   markDirty(); afterTagChange();
-  if (want.length) toast("“" + l.name + "” is automatic. Tagged " + picked.size + (picked.size === 1 ? " card." : " cards."), 6000, {label:"Undo", fn:() => undo()});
+  if (want.length) toast("“" + l.name + "” is automatic. Tagged " + picked.size + (picked.size === 1 ? " card." : " cards."), 6000, undoToastAction());
   return true;
 }
 /* what to suggest for a card: [{lid, why}], up to 10 */
@@ -21210,7 +21390,7 @@ async function openMergeBoards(fromBid){
     return {};
   }, buttons:[{label:"Cancel", value:false}, {label:"Merge", value:() => !!target, primary:true}]});
   if (!ok || !target) return;
-  if (mergeBoards(fromBid, target)) toast("Merged into “" + (target === state.rootBoardId ? "Home" : board(target)?.title || "the board") + "”.", 7000, {label:"Undo", fn:() => undo()});
+  if (mergeBoards(fromBid, target)) toast("Merged into “" + (target === state.rootBoardId ? "Home" : board(target)?.title || "the board") + "”.", 7000, undoToastAction());
 }
 /* Where a board really sits: up through the boards holding its tile. A board
    sent to the Recycle Bin keeps its old parentId, so walking parentId alone
@@ -21283,7 +21463,7 @@ function sylTitle(raw){
   /* OCR runs an underlined title into its description: "Turn-Arounds Selecting the best of…" */
   const run = /^((?:\S+\s+){1,}?\S*[a-z)])\s+[A-Z][a-z]+\s+(?:the|a|an|your|you|of|to|and|from|with)\s+[a-z]/.exec(t); if (run && code != null) t = run[1];
   /* points in brackets "(40)" and a stray page or point digit at the end */
-  t = t.replace(/\s*\(\d{1,3}\s*(?:pts?|points?|%)?\)\s*$/i, "").replace(/\s+\d$/, "");
+  t = t.replace(/\s*\(\d{1,3}\s*(?:pts?|points?|%)?\)\s*$/i, "").replace(/(?<!\b(?:ch|chap|chapter|part|pt|week|wk|unit|module|lesson|vol|volume|page|pg|pp|p|no|step|level|round|act|scene|book|issue|draft|version|v|day|quiz|test|exam|midterm|project|lab|homework|hw|essay|paper|reading|section|sec|assignment|problem|set|sketch|study|exercise|ex|phase|sprint|stage|critique|review|check|checkpoint|presentation|activity|worksheet|journal|entry|response|reflection|blog|post|deliverable|milestone))\s+\d$/i, "");   /* b225: a counted thing keeps its number */
   if (t.length > 70) t = t.slice(0, 70).replace(/\s+\S*$/, "") + "…";
   t = t.replace(/^\w/, c => c.toUpperCase()).replace(/,(?=\S)/g, ", ");
   return {title:(code != null ? "A" + code + ": " : "") + t, code};
@@ -21461,7 +21641,8 @@ async function openSyllabusImport(files){
         color:CAL_COLORS[classes.length % CAL_COLORS.length], into:"new", meetOn:!!(r.meeting && (r.classDates.length || r.tasks.some(t => t.due))), fileOn:!f.fromCard});
     } catch (err){ toast("Couldn't read " + f.name + ": " + (err?.message || "unknown error"), 8000); }
   }
-  $("#toast").style.display = "none";
+  /* hide the "Reading…" note, but never a "Couldn't read" message (b225) */
+  if (classes.length) $("#toast").style.display = "none";
   if (!classes.length) return;
   if (!classes.some(c => c.tasks.length)){ toast("No tasks or dates found in " + (files.length === 1 ? files[0].name : "those files") + ".", 7000); return; }
   sylState = classes;
@@ -21554,6 +21735,9 @@ function sylCount(){
 }
 async function applySyllabusImport(classes){
   if (!classes?.length) return;
+  /* b225: the whole import is one Undo: one snapshot, and the calendar and Classes board come back too */
+  const fromBoard = currentBoardId, prevSyl = state.settings?.syllabusBoardId;
+  pushUndo(); const undoEntry = undoStack[undoStack.length - 1];   /* b225: the whole import is this one step */
   /* the Classes board, made on Home the first time */
   let bid = syllabusBoard();
   if (!bid){
@@ -21588,7 +21772,7 @@ async function applySyllabusImport(classes){
     /* class meetings: one calendar per class, events with steady ids so a re-import doesn't repeat them */
     if (cl.meetOn && cl.meeting){
       let cat = Object.values(state.calCats || {}).find(k => k.sylClass === sylKey(cl.name));
-      if (!cat){ cat = calNewCat(cl.name.trim() || "Class"); calSetCat(cat.id, {color:cl.color, sylClass:sylKey(cl.name)}); cat = state.calCats[cat.id]; }
+      if (!cat){ cat = calNewCat(cl.name.trim() || "Class"); calSetCat(cat.id, {color:cl.color, sylClass:sylKey(cl.name)}, true); cat = state.calCats[cat.id]; }
       const evs = Object.assign({}, state.calEvents || {});
       const [h0, m0] = cl.meeting.start, [h1, m1] = cl.meeting.end, dur = Math.max(15, (h1 * 60 + m1) - (h0 * 60 + m0)) * 60000;
       for (const day of sylMeetDates(cl)){
@@ -21600,8 +21784,14 @@ async function applySyllabusImport(classes){
       state.calEvents = evs; markDirty();
     }
   }
+  { const at = undoStack.indexOf(undoEntry); if (at >= 0){ undoStack.splice(at + 1); delete undoEntry.after; } }
   renderAll(); refreshCalendarWidgets();
-  toast("Added " + added + (added === 1 ? " task" : " tasks") + (updated ? ", updated " + updated : "") + (meets ? ", " + meets + " class meetings" : "") + ".", 6000, {label:"Undo", fn:() => undo()});
+  toast("Added " + added + (added === 1 ? " task" : " tasks") + (updated ? ", updated " + updated : "") + (meets ? ", " + meets + " class meetings" : "") + ".", 6000, {label:"Undo", fn:() => {
+    if (board(fromBoard)) openBoard(fromBoard);
+    undoEntryNow(undoEntry);   /* also takes back the class meetings and calendars; later work stays */
+    state.settings = Object.assign({}, state.settings, {syllabusBoardId:prevSyl}); if (prevSyl == null) delete state.settings.syllabusBoardId;
+    markDirty(); renderAll(); refreshCalendarWidgets();
+  }});
 }
 function pickSyllabusFiles(){
   const inp = document.createElement("input"); inp.type = "file"; inp.multiple = true; inp.accept = ".pdf,.docx,.txt,application/pdf";
@@ -22638,6 +22828,12 @@ $("#wheelZoomToggle").addEventListener("change", e => {
 });
 $("#zoomBtn").addEventListener("click", () => {
   $("#wheelZoomToggle").checked = !!state.settings?.wheelZoom;
+  /* b225: keep the panel on screen (on a phone the button sits near the left edge) */
+  const zp = $("#zoomPanel"); zp.style.right = ""; zp.style.left = "";
+  if (zp.classList.contains("open")){
+    const r = zp.getBoundingClientRect(), z = uiz();
+    if (r.left < 8) { zp.style.right = "auto"; zp.style.left = ((8 - $("#zoomCtl").getBoundingClientRect().left) / z) + "px"; }
+  }
 });
 document.addEventListener("pointerdown", e => {
   if (!$("#zoomCtl").contains(e.target)) $("#zoomPanel").classList.remove("open");
@@ -22655,7 +22851,7 @@ function boardCounts(bid){
   const nb = acc.boards.size - 1, nc = acc.cards.size;
   const p = [];
   if (nb > 0) p.push(nb + " board" + (nb !== 1 ? "s" : ""));
-  p.push(nc + " card" + (nc !== 1 ? "s" : ""));
+  p.push(nc + " item" + (nc !== 1 ? "s" : ""));   /* b225: same word as the board tiles */
   return p.join(" and ");
 }
 function findCardContainer(cid){
@@ -22701,7 +22897,8 @@ function boardRow(bid){
   if (bc){
     fillBoardTile(tile, bc);   /* U-071; a drawn icon stays drawn (U-015) */
     if (isIconRef(bc.icon)) tile.classList.add("stile-ic");
-  } else tile.textContent = "⌂";
+  } else if (bid === state.rootBoardId) tile.textContent = "⌂";
+  else fillBoardTile(tile, {id:bid, boardId:bid, type:"board", title:b?.title || ""});   /* b225: a board with no tile here still looks like a board, not Home */
   const main = document.createElement("div"); main.className = "smain";
   const t = document.createElement("div"); t.className = "stitle"; t.textContent = b.title || "Untitled";
   const path = document.createElement("div"); path.className = "spath";
@@ -22949,7 +23146,7 @@ function renderFavPanel(q){
   const ids = state.favorites || [];
   if (!ids.length){
     const n = document.createElement("div"); n.className = "snone";
-    n.textContent = "Nothing starred yet. Right-click anything and choose \u2606 Favourite.";
+    n.textContent = "Nothing starred yet. Right-click anything and choose \u2606 Favorite.";
     out.appendChild(n); return;
   }
   const match = (hay) => !q || (hay || "").toLowerCase().includes(q);
@@ -22975,7 +23172,7 @@ function renderFavPanel(q){
   }
   if (!boards.length && !rows.length){
     const n = document.createElement("div"); n.className = "snone";
-    n.textContent = q ? "No favourite matches \u201c" + q + "\u201d." : "Your favourites are no longer on any board.";
+    n.textContent = q ? "No favorite matches \u201c" + q + "\u201d." : "Your favorites are no longer on any board.";
     out.appendChild(n);
   }
 }
@@ -23045,7 +23242,7 @@ $("#searchTags").addEventListener("click", () => {
 });
 $("#tagSideInput").addEventListener("input", e => renderTagSide(e.target.value));
 for (const b of document.querySelectorAll(".side-back")) b.addEventListener("click", e => { e.stopPropagation(); b.dataset.back === "tag" ? closeTagSide() : closeFavs(); $("#searchInput").focus(); });
-$("#tagSideInput").addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Escape") closeTagSide(); });
+$("#tagSideInput").addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Escape"){ closeTagSide(); if ($("#searchPanel").classList.contains("open")) $("#searchInput").focus(); } });
 /* ---- To-dos window --------------------------------------------------------
    Every list in the workspace (not shortcuts: those are the same lists), in a
    window over the workspace that stays open across boards and reloads. Each
@@ -23209,7 +23406,11 @@ function syncTodoHideDone(){
   $("#todoWin").classList.toggle("hide-done", on); $("#twHideDone").classList.toggle("on", on); $("#twHideDone").setAttribute("aria-pressed", String(on));
 }
 $("#twHideDone").addEventListener("click", () => { const p = todoWinPrefs(); p.hideDone = !p.hideDone; saveTodoWinPrefs(p); syncTodoHideDone(); });
+/* b225: on a phone the calendar fills the screen, so the two windows take turns */
+const plannerNarrow = () => innerWidth / uiz() < 640;
+addEventListener("resize", () => { if (plannerNarrow() && $("#todoWin")?.classList.contains("open") && $("#calWin")?.classList.contains("open")) openTodoWin(false); });
 function openTodoWin(on){
+  if (on && plannerNarrow() && $("#calWin")?.classList.contains("open")) openCalWin(false);
   const w = $("#todoWin"), p = todoWinPrefs(); syncTodoHideDone();
   w.classList.toggle("open", on); plannerButtonState();
   if (!on) $("#twHiddenPop").classList.remove("open");
@@ -23237,7 +23438,7 @@ $("#twNew").addEventListener("click", () => {
 (function(){
   const head = $("#twHead"), w = $("#todoWin"); let sx = 0, sy = 0, ox = 0, oy = 0, moving = false;
   head.addEventListener("pointerdown", e => {
-    if (e.target.closest("button")) return;
+    if (e.target.closest("button") || e.button !== 0) return;   /* b225: only the main button moves it */
     const z = uiz(), r = w.getBoundingClientRect();
     moving = true; sx = e.clientX; sy = e.clientY; ox = r.left / z; oy = r.top / z;
     head.classList.add("moving"); try { head.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault();
@@ -23284,7 +23485,7 @@ $("#searchSort").addEventListener("click", e => {
 $("#favInput").addEventListener("input", e => renderFavPanel(e.target.value));
 $("#favInput").addEventListener("keydown", e => {
   e.stopPropagation();
-  if (e.key === "Escape") closeFavs();
+  if (e.key === "Escape"){ closeFavs(); if ($("#searchPanel").classList.contains("open")) $("#searchInput").focus(); }   /* b225: back to the search box */
 });
 
 function openSearch(){
@@ -23306,7 +23507,18 @@ $("#searchInput").addEventListener("input", e => {
 $("#searchInput").addEventListener("keydown", e => {
   e.stopPropagation();
   if (e.key === "Escape") closeSearch();
+  /* b225: arrows move through the results, Enter opens one */
+  if (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "Enter"){
+    const rows = [...document.querySelectorAll("#searchScroll .srow")].filter(r => r.offsetParent);
+    if (!rows.length) return;
+    let i = rows.findIndex(r => r.classList.contains("kbd"));
+    if (e.key === "Enter"){ e.preventDefault(); (rows[i] || rows[0]).click(); return; }
+    e.preventDefault();
+    i = e.key === "ArrowDown" ? Math.min(rows.length - 1, i + 1) : Math.max(0, i - 1);
+    rows.forEach(r => r.classList.remove("kbd")); rows[i].classList.add("kbd"); rows[i].scrollIntoView({block:"nearest"});
+  }
 });
+$("#searchInput").addEventListener("input", () => document.querySelectorAll("#searchScroll .srow.kbd").forEach(r => r.classList.remove("kbd")));
 document.addEventListener("pointerdown", e => {
   const p = $("#searchPanel");
   if (p.classList.contains("open") && !p.contains(e.target) && !$("#favPanel").contains(e.target) && !$("#tagSide").contains(e.target) && e.target !== $("#btnSearch") && !$("#btnSearch").contains(e.target)){
@@ -23591,6 +23803,7 @@ function openLibrary(open = !$("#libraryPanel").classList.contains("open")){
   document.body.classList.toggle("lib-open", open);
   $("#libDrive").style.display = librarySupportsPicker() ? "" : "none";
   if (open) renderLibrary();
+  else if ($("#libSearch")) $("#libSearch").value = "";   /* b225: closing clears the search, so it opens unfiltered */
 }
 $("#toolLibrary").addEventListener("click", () => openLibrary());
 $("#libClose").addEventListener("click", () => openLibrary(false));
@@ -24120,7 +24333,7 @@ async function updateArchiveFolder(handle, askPermission=true){
     await archiveWrite(root, "CORKBORK-workspace.json", workspaceText);
     await archiveWrite(root, "README.txt",
       "CORKBORK ordinary-file archive\r\n\r\n" +
-      "CORKBORK-workspace.json is the catalogue: board layout, notes and links. Pictures as CORKBORK shows them live once each in Assets, and original attachments once in Stored Files. Keep the whole CORKBORK Archive folder together.\r\n" +
+      "CORKBORK-workspace.json is the catalog: board layout, notes and links. Pictures as CORKBORK shows them live once each in Assets, and original attachments once in Stored Files. Keep the whole CORKBORK Archive folder together.\r\n" +
       "ARCHIVE-INDEX.txt lists the board structure. Each board keeps child boards in its own Boards folder, separate from Notes, Links, Images and Files.\r\n" +
       "ARCHIVE-MANIFEST.json records the exact saved revision, counts and workspace checksum.\r\n" +
       "ARCHIVE-REPORT.txt confirms whether every item was written. CORKBORK never deletes files from this folder.\r\n");
@@ -24168,7 +24381,7 @@ $("#archiveChoose").addEventListener("click", async () => {
   if (!await askConfirm({
     title:"Select a folder for CORKBORK's archive and storage.",
     message:'I highly recommend making a new “CORKBORK” folder and selecting that.',
-    detail:"CORKBORK will keep original files once, plus the small catalogue needed to display boards and relationships.",
+    detail:"CORKBORK will keep original files once, plus the small catalog needed to display boards and relationships.",
     okLabel:"Select folder"
   })) return;
   try {
@@ -24234,9 +24447,9 @@ async function packageArchiveHandle(){
 }
 async function readCorkborkPackage(file){
   const entries=await readZipDirectory(file),workspaceEntry=entries.get("CORKBORK-workspace.json");
-  if(!workspaceEntry)throw new Error("That package has no CORKBORK workspace catalogue.");
+  if(!workspaceEntry)throw new Error("That package has no CORKBORK workspace catalog.");
   const workspaceBlob=await readZipEntry(file,workspaceEntry); let data;
-  try{data=JSON.parse(await workspaceBlob.text());}catch(_){throw new Error("The package workspace catalogue is invalid JSON.");}
+  try{data=JSON.parse(await workspaceBlob.text());}catch(_){throw new Error("The package workspace catalog is invalid JSON.");}
   /* b180 copies: pictures are in Assets, one file each */
   let missingPictures=0;
   if(data?._assetStorageVersion){
@@ -24337,7 +24550,8 @@ const PX_ICONS = {
   sheet:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABU0lEQVR42r1Xy64DIQgdiYHkdtP//8muutA0165sDAUBZ6xJk6mDHDg8BtOxaSFSG//XWpIkl3cDWyvtBtc87wuuAEGktgIeNkADP8NajoKPXkXANYbyjsTqyq1ziNRSBJzH1GtYqeVrj5DWyjDKhgTe9wlpPQm54lLL1NOlPqB5q3mlgWvyYQYkZYT0+WmyMxbAALud7Y6WEWBQ+LS81+LPAbUwqAa047ivxD0CPi1DQnp4FIzvrIx3MzArtzPgkgwcm5Y3ZLDqfaTZuA1ozgFlBbCf4T0DmNC/5f2oiBvjGUC4Hrii1UbAay1plIWB/r9ovQe+lC9tXAOt60nx6s/cC2v4IKQssVRrSeChV0u6bshsaLlsJpSMkC4ffG9kbVqGXYADSbR5bz6ecgVJiWSEBKDt80SehQUimc0TbyZrUa8aEE0i6YwXfNut+Oxt6afrDRlr7e25aNEaAAAAAElFTkSuQmCC",
   more:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAOElEQVR42u3RMQoAIAxD0Y9Dev8T6wWkLjr53xQIhUJAkiQ1kppJzVc9wOiOd/lWf3zgmwkkSdICEr8TSQx4zcgAAAAASUVORK5CYII=",
   table:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAaklEQVR42u2UMQ6AIAxFH8od3L3/QbiMN1DrwsDQxGgHNPyXkLJ8aMKjIMTopFqt8/2vG7Bglqn3E6gBSSgHciC7NvsFOIDdqeenJcyekU9FuskmYK4rN3XzDtIv0CSUA+OO4hIU0RDir1zZ4R/90KdMpgAAAABJRU5ErkJggg==",
-  moodOkay2:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACLElEQVR42tWXPWgUQRTHfzNZLwvmiFxhEVAbsVKCdgHBXktB0ghaCBZikcbOysbCKBIbFSIIfpw2KWIvGrzGQt3GQgkeWEQIhiMwnJsZi9s99uZ2dtfc7kkeLAuz783/ffzfvhnYiyKlXAa09bSqxr2XADOORwOBw97WBUBYCnnrAKwt9d7TB30AtjYUd2/O8nrzU6zyDTiatUeMkQkkpVzQWi8CrD3orU3UYGraTw1x65fi8Z1DLH9vA/wEZuJvQbNnc/yCcjuQogRA65Eb1JadruLZUo3brS42eJoDXlr0QdPvK354WBy8lyGf+euKRgPOXcq3E0kHkp4CdH4r6gf8UpkcBdbPvMxSLhs8TbxEJkyVQDavUjPgUipZhMsBM6Yf6RGXA+L51bE4sF64C+yypH3Pq3ds82dbcfIyXaBWuAtsThThiEtn336fCHyg3HKcUzQtg3LUDUYe7WUDJm1s+9UnaqgVvSqi/hebsXLgvztw4w1vXbNgV621i1KcAT4OOSClfKG1nn+6qLm4IKtm/8BmEwDGmBUp5cz7dniq3pbMzolKpqEQYh04AezYHAi11lfGMIongW4mCZNnuVHl1f0B8E1jzOHM2Zz4T3eCpl8vI2ohxLYxphHdGcIibXgeqI9yOLFsvSjtYe7pJCGngXcxP4Kmn9uuPz4rzt4aWg6juutCxyNLjgFf+4pC6C8vJ4cy1tlQzF1zXsW8LPCiMpVxFzSuO9+ekb8Awc0E6TBXSQAAAABJRU5ErkJggg=="};
+  moodOkay2:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACLElEQVR42tWXPWgUQRTHfzNZLwvmiFxhEVAbsVKCdgHBXktB0ghaCBZikcbOysbCKBIbFSIIfpw2KWIvGrzGQt3GQgkeWEQIhiMwnJsZi9s99uZ2dtfc7kkeLAuz783/ffzfvhnYiyKlXAa09bSqxr2XADOORwOBw97WBUBYCnnrAKwt9d7TB30AtjYUd2/O8nrzU6zyDTiatUeMkQkkpVzQWi8CrD3orU3UYGraTw1x65fi8Z1DLH9vA/wEZuJvQbNnc/yCcjuQogRA65Eb1JadruLZUo3brS42eJoDXlr0QdPvK354WBy8lyGf+euKRgPOXcq3E0kHkp4CdH4r6gf8UpkcBdbPvMxSLhs8TbxEJkyVQDavUjPgUipZhMsBM6Yf6RGXA+L51bE4sF64C+yypH3Pq3ds82dbcfIyXaBWuAtsThThiEtn336fCHyg3HKcUzQtg3LUDUYe7WUDJm1s+9UnaqgVvSqi/hebsXLgvztw4w1vXbNgV621i1KcAT4OOSClfKG1nn+6qLm4IKtm/8BmEwDGmBUp5cz7dniq3pbMzolKpqEQYh04AezYHAi11lfGMIongW4mCZNnuVHl1f0B8E1jzOHM2Zz4T3eCpl8vI2ohxLYxphHdGcIibXgeqI9yOLFsvSjtYe7pJCGngXcxP4Kmn9uuPz4rzt4aWg6juutCxyNLjgFf+4pC6C8vJ4cy1tlQzF1zXsW8LPCiMpVxFzSuO9+ekb8Awc0E6TBXSQAAAABJRU5ErkJggg==",
+  placeholder:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACX0lEQVR42tWXS2jUUBSGv8xEW3EGQdGCoKZQLNiFSECwii4FXYkbqSuh7kWktArugrULcSeu6s4XEihYGHdVrCLMQpgKLoaGKkItCINKxzImbpKQ3rk3j3lhDwTy+M/9/3vuuSfnwha1WcAVrvfdJr0fIfMUlwtUFP4iFgBNACS9B2DfxGMADuzqB+BLrc73F2NQDaFVYChujIBDSwBdB+4BDPikO/Q8e3Zuk07xa63O6vw1qKwCfAP2B99MywagfOuCWoAEBIBx85mSVLQ/f10qpbvw9gMiuUyALpu9adkh8ODU09TkAH35HEfPTvKx8Ajz9JVEvK76YFo2a7822FvYnjlb9byWRB5GPheHaoU8s9iIIq+bRGJeSSOgAnXYNJUAj97YIZUALXd5ohcCHJkAD+DYkRNdYx26/RxgQ7YeLYVeUVwy54IOsOw4qTwGDYNlx2HQMJrI48YI/KLP/1cExEHrLz83oZcWJwEYGZ0O72Wle2R0Wsm4VFyE0tymrahFkzA6K5UQgP7zw0oS0SeKLb+ebRKgx8UojqhTPrmeNnKluYXUf8NW6npcovp2BijLBDwBLpXn72Cem1KSRZNNMnjqVZL9GHTgATDOyeOhCJGsHXLf1wGGoxUxiEADuAqMZwxp1iXrE8uxJmmd2wnvZuJXM7DwLnj8AQz4k1UKCET8NC272KEG5Dew2z8zNNJsw4tAsZ3mRPDV/bA3EruTiJ0C3gT5YVp24nb9tFJl/eEN8XXDX3c3VXsk2GEgWldd07KbIrZSW2dtZkx1FNPjyNNaIeYs6KnOfFvG/gF/g98Fv3v92gAAAABJRU5ErkJggg=="};
 const pxIconData = {};
 let pxIconSig = "", pxIconQueued = false;
 let pxProbe = null;
@@ -24355,15 +24569,21 @@ const PX_SLOTS = [
   ['.wp-ic[data-w="clock"]', "clock", 22], ['.wp-ic[data-w="timer"]', "stopwatch", 22], ['.wp-ic[data-w="mood"]', "mood", 22],
   ['.wd-ic[data-w="clock"]', "clock", 18], ['.wd-ic[data-w="timer"]', "stopwatch", 18], ['.wd-ic[data-w="mood"]', "mood", 18],
   ['.wp-ic[data-w="calendar"]', "calendar", 22], ['.wd-ic[data-w="calendar"]', "calendar", 18],
-  ["#toolLibrary", "folder"], ["#toolTrash", "recycleBin", 32], ["#toolDelete", "deleteBin", 32],
-  ['.tool[data-type="todo"]', "list"],
+  ["#toolLibrary", "folder", 28], ["#toolTrash", "recycleBin", 32], ["#toolDelete", "deleteBin", 32],
+  ['.tool[data-type="todo"]', "list", 28],
+  /* b224: the rest of the tools; the user's blue placeholder face until they draw one (ASSET-LIST.md) */
+  ["#drawerFab", "folder", 24], ['.tool[data-type="grid"]', "photos"], ["#btnDone", "threeDone", 22],
+  ['.tool[data-type="column"]', "placeholder"], ["#toolUpload", "placeholder"], ['.tool[data-type="block"]', "placeholder"], ["#toolDraw", "placeholder"], ["#toolLine", "placeholder"],
+  ['.tool[data-type="sketch"]', "placeholder"], ['.tool[data-type="link"]', "placeholder"], ['.tool[data-type="palette"]', "placeholder"], ['.tool[data-type="comment"]', "placeholder"],
+  ["#btnSnap", "placeholder", 22], ["#mbFocus", "placeholder", 22], ["#mbExport", "placeholder", 22],
+  ['.wp-ic[data-w="countdown"]', "placeholder", 22], ['.wd-ic[data-w="countdown"]', "placeholder", 18],
   /* the top bar */
   ["#crumbs .crumbhome", "home", 22], ["#btnSearch", "search", 22], ["#btnLabels", "tags", 22], ["#btnPhotos", "photos", 22],
   ["#btnTodos", "todos", 22], ["#btnSettings", "settings", 22], ["#btnRecenter", "recenter", 22],
   ['.tool[data-type="card"]', "card"], ['.tool[data-type="sheet"]', "sheet"], ['.tool[data-type="table"]', "table"], ["#railMore", "more"],
   ["#bugOpen", "bug", 26]];
 /* drawn in their own colours in every theme: the mood faces and the "3 done" smirk */
-const PX_FIXED = new Set(["moodAwful", "moodBad", "moodOkay", "moodOkay2", "moodGood", "moodGreat", "threeDone"]);
+const PX_FIXED = new Set(["placeholder", "moodAwful", "moodBad", "moodOkay", "moodOkay2", "moodGood", "moodGreat", "threeDone"]);
 /* a fixed-colour pixel picture as an image at about want CSS px, whole screen pixels per art pixel */
 const pxFixedCache = new Map();
 function pxFixedImg(key, want, alt){
@@ -24383,7 +24603,8 @@ function pxIconsApply(force){
   if (!Object.keys(pxIconData).length) return;
   const text = pxIconColor("var(--text)"), acc = pxIconColor("var(--accent)");
   const scale = (devicePixelRatio || 1) * uiz();
-  const hosts = PX_SLOTS.flatMap(([sel, key, size]) => [...document.querySelectorAll(sel)].map(el => ({el, key, size})));
+  const hosts = PX_SLOTS.flatMap(([sel, key, size]) => [...document.querySelectorAll(sel)].map(el => ({el, key, size})))
+    .concat([...document.querySelectorAll("[data-pxkey]")].map(el => ({el, key:el.dataset.pxkey, size:+el.dataset.pxsize || 16})));
   const sig = text + "|" + acc + "|" + scale;
   if (!force && sig === pxIconSig && !hosts.some(h => !h.el.querySelector(":scope > canvas.pxicon"))) return;
   pxIconSig = sig;
@@ -24400,11 +24621,14 @@ function pxIconsApply(force){
     /* a whole number of real pixels per art pixel; rail tools aim bigger */
     const was = +(svg?.dataset.pxw || 0);
     const want = size ? (was ? Math.min(size, Math.max(was, 14)) : size) : (el.closest(".railfly, #morePop") ? 30 : 40);
-    const k = Math.max(1, Math.round(want * scale / data.w));
+    /* the whole step closest to the size asked for (a tie goes to the smaller) */
+    const kf = want * scale / data.w;
+    let k = Math.max(1, kf - Math.floor(kf) <= .5 ? Math.floor(kf) : Math.ceil(kf));
+    if (size && data.w * k / scale < want * .85) k++;   /* far too small: take the next step and ease it down to size */
     cv.width = data.w * k; cv.height = data.h * k;
     cv.style.width = cv.width / scale + "px"; cv.style.height = cv.height / scale + "px";
     /* a screen too coarse for whole pixels at this size: shrink it smoothly rather than grow the button */
-    const tooBig = data.w / scale > want * 1.25;
+    const tooBig = data.w * k / scale > want * 1.12;
     if (tooBig){ cv.style.width = cv.style.height = want + "px"; }
     cv.classList.toggle("px-soft", tooBig);
     cv.style.setProperty("--lift", -2 / scale + "px");
@@ -24431,7 +24655,7 @@ Promise.all(Object.entries(PX_ICONS).map(([k, src]) => new Promise(res => {
   const mo = new MutationObserver(pxIconsSoon);
   mo.observe(document.documentElement, {attributes:true, attributeFilter:["data-theme", "style", "class"]});
   mo.observe(document.body, {attributes:true, attributeFilter:["class", "style"]});
-  for (const host of [$("#rail"), $("#morePop"), $("#mbTimer")?.parentNode]) if (host) mo.observe(host, {childList:true, subtree:true});
+  for (const host of [$("#rail"), $("#morePop"), $("#mbTimer")?.parentNode, $("#ctx")]) if (host) mo.observe(host, {childList:true, subtree:true});
   addEventListener("resize", pxIconsSoon);
 });
 /* ---- Text and app style (b218) ---------------------------------------------
@@ -24500,7 +24724,7 @@ function renderStyleLab(){
     return row; };
   const slider = (label, key, min, max, step, fmt) => { const w = mk("label", "sl-slider"), t = mk("span", "", label), v = mk("b", "", fmt(st[key])), r = mk("input"); r.type = "range"; r.min = min; r.max = max; r.step = step; r.value = st[key];
     r.addEventListener("input", () => { v.textContent = fmt(+r.value); const p = {...(state.settings.appStyle || {}), [key]:+r.value}; state.settings = Object.assign({}, state.settings, {appStyle:p}); applyAppStyle(); });
-    r.addEventListener("change", () => { markDirty(); renderStyleLab(); });
+    r.addEventListener("change", () => markDirty());   /* b225: no rebuild, so the slider keeps focus and arrow keys keep stepping */
     w.append(t, r, v); return w; };
   const pct = x => Math.round(x * 100) + "%";
   const top = mk("div", "sl-top");
@@ -24546,15 +24770,22 @@ function applyUiPrefs(){
      cap on resize therefore follows the app between differently scaled
      monitors as well as ordinary window resizes. */
   const fitCap = Math.min(innerWidth / 1460, innerHeight / 850);
-  const fitted = clamp(Math.min(wanted, fitCap), .72, wanted);
+  /* b225: fitting shrinks Medium to what this screen holds, and every other
+     size scales from that, so Small, Large and the rest still differ (before,
+     every size above the fit came out the same and the choice did nothing) */
+  const fitFactor = clamp(fitCap, .72, 1);
+  /* the top bar needs about 880px of room (phones have their own compact bar at 0.72) */
+  const barCap = innerWidth < 640 ? .72 : innerWidth / 880;
+  const fitted = Math.min(wanted * fitFactor, Math.max(barCap, wanted < 1 ? wanted * fitFactor : barCap));
   const scale = s.uiAutoFit === false || fitted > wanted - .02 ? wanted : fitted;
-  appliedUiScale = scale;
-  document.body.style.zoom = scale;
+  let applied = scale;
+  document.body.style.zoom = applied;
+  appliedUiScale = applied;
   /* Keep Settings proportional at every interface size. vh is itself scaled
      by body zoom, so the inverse makes the panel's physical cap stay 78% of
      the actual window instead of becoming nearly/full-screen at Large+. */
-  document.body.style.setProperty("--ui-zoom-inverse", String(1 / scale));
-  document.body.classList.toggle("ui-auto-compacted", scale < wanted - .01);
+  document.body.style.setProperty("--ui-zoom-inverse", String(1 / applied));
+  document.body.classList.toggle("ui-auto-compacted", applied < wanted - .01);
   const fitStatus = document.getElementById("uiFitStatus");
   if (fitStatus) fitStatus.textContent = s.uiAutoFit === false
     ? ""
@@ -24969,6 +25200,7 @@ function buildThemeGallery(){
 }
 function renameSavedThemeInline(id, nm){
   const t = savedThemes()[id]; if (!t) return;
+  if (nm.isContentEditable) return;   /* b225: already renaming: don't add a second set of listeners */
   nm.textContent = t.name;
   nm.setAttribute("contenteditable", "plaintext-only"); if (nm.contentEditable !== "plaintext-only") nm.setAttribute("contenteditable", "true");
   nm.classList.add("renaming"); nm.focus();
@@ -25013,7 +25245,7 @@ function buildThemeEditor(){
       chip.classList.add("edited"); applyTheme(); markDirty();
     });
     inp.addEventListener("change", () => { buildThemeGallery(); buildThemeEditor(); });
-    inp.addEventListener("contextmenu", e => {
+    chip.addEventListener("contextmenu", e => {   /* b225: on the chip; the input itself takes no pointer events */
       e.preventDefault();
       openColorPicker({ current: tokens[key], onPick: v => {
         setThemeEditsFor(id, Object.assign({}, themeEditsFor(id), { [key]: v }));
@@ -25844,7 +26076,15 @@ function buildWidget(c, el){
    laid out at their own size and the card scales that drawing, so making one
    bigger makes everything in it bigger instead of reflowing it. */
 const WIDGET_SCALED = new Set(["mood", "calendar"]);
-function widgetBase(c){ return WIDGET_KINDS[c.widget]?.size || {w:c.w, h:c.h}; }
+/* b225: the mood widget's Month and Year views are taller than Week; size the scaled box for the view shown */
+function widgetBase(c){
+  if (c.widget === "mood"){
+    const b = (c.moodView === "month" || c.moodView === "year") ? MOOD_VIEW_SIZE[c.moodView] : WIDGET_KINDS.mood.size;
+    /* a card wider than the view's shape: the content widens to fill it, rather than leave a blank strip (b225) */
+    return {w:Math.max(b.w, c.w && c.h ? c.w * b.h / c.h : b.w), h:b.h};
+  }
+  return WIDGET_KINDS[c.widget]?.size || {w:c.w, h:c.h};
+}
 function widgetScale(c, w = c.w, h = c.h){ const b = widgetBase(c); return Math.max(.3, Math.min(w / b.w, h / b.h)); }
 function widgetScaled(c, el, strip, body){
   const b = widgetBase(c), wrap = document.createElement("div"); wrap.className = "wd-scale";
@@ -25877,7 +26117,7 @@ setInterval(() => {
     moodTodayKey = moodDayKey(); invalidateCardEls(); renderBoard();
   }
   finishDueTimers();
-}, 1000);
+}, 250);   /* b225: four times a second, so a timer's seconds change on time (a 1s tick could lag almost a second) */
 /* Timers anywhere in the workspace, not just this board. Each finish is
    announced by one tab only (the first to claim it), and a timer about to
    end gets its own wake-up so a background tab isn't a minute late. */
@@ -26135,8 +26375,9 @@ function buildMoodWidget(c, body){
     b.addEventListener("pointerdown", e => e.stopPropagation());
     b.addEventListener("click", e => {
       e.stopPropagation(); if (v === view) return;
-      const min = MOOD_VIEW_SIZE[v], cc = card(c.id);
-      patchCard(c.id, {moodView:v, w:Math.max(cc.w, min.w), h:Math.max(cc.h, min.h)}); markDirty(); renderBoard();
+      /* b225: the card takes the new view's shape at its current scale, so it shrinks as well as grows */
+      const cc = card(c.id), sc = Math.max(.6, widgetScale(cc)), nb = v === "week" ? WIDGET_KINDS.mood.size : MOOD_VIEW_SIZE[v];
+      patchCard(c.id, {moodView:v, w:Math.round(nb.w * sc), h:Math.round(nb.h * sc)}); markDirty(); renderBoard();
     });
     tabs.appendChild(b);
   }
@@ -26187,7 +26428,7 @@ function buildMoodWidget(c, body){
   const head = document.createElement("div"); head.className = "md-head"; head.append(q, date);
   body.append(head, moodFaces(key, v => setMood(key, {m:v})), note, tabs, week, look);
 }
-const MOOD_VIEW_SIZE = {week:{w:300, h:280}, month:{w:300, h:430}, year:{w:340, h:410}};
+const MOOD_VIEW_SIZE = {week:{w:300, h:280}, month:{w:300, h:480}, year:{w:340, h:410}};   /* b225: room for a six-week month and Look back */
 /* a small editor for any one day */
 function openMoodDay(key, anchor){
   let pop = $("#moodDayPop");
@@ -26273,15 +26514,18 @@ function renderMoodLook(){
   right.appendChild(h);
   if (shown.length){
     const counts = new Map(); for (const m of shown) counts.set(m.v, (counts.get(m.v) || 0) + 1);
-    const top = moodOf([...counts.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0][0]);
-    const big = document.createElement("div"); big.className = "md-mostly"; big.innerHTML = "Mostly " + moodFaceHTML(top, 26); right.appendChild(big);
+    /* b225: a tie isn't "mostly" one mood: show every mood that ties, or say it's a mix */
+    const best = Math.max(...counts.values()), tied = [...counts.entries()].filter(([, n]) => n === best).map(([v]) => moodOf(v)).sort((a, b) => b.v - a.v);
+    const big = document.createElement("div"); big.className = "md-mostly";
+    big.innerHTML = tied.length <= 2 ? "Mostly " + tied.map(m => moodFaceHTML(m, 26)).join("") : "A mix";
+    right.appendChild(big);
     const avg = shown.reduce((n, m) => n + m.v, 0) / shown.length;
     const sub = document.createElement("div"); sub.className = "md-sub2";
     sub.textContent = shown.length + (shown.length === 1 ? " day logged" : " days logged") + " · average " + [...MOODS].sort((a, b) => Math.abs(a.v - avg) - Math.abs(b.v - avg))[0].name.toLowerCase();
     right.appendChild(sub);
   } else { const e = document.createElement("div"); e.className = "md-sub2"; e.textContent = "Nothing logged yet."; right.appendChild(e); }
   const leg = document.createElement("div"); leg.className = "md-legend";
-  for (const m of MOODS){ const s2 = document.createElement("span"); s2.innerHTML = "<b style='background:" + m.col + "'></b>" + moodFaceHTML(m, 18); leg.appendChild(s2); }
+  for (const m of MOODS){ const s2 = document.createElement("span"); s2.innerHTML = moodFaceHTML(m, 18); s2.title = m.name; leg.appendChild(s2); }   /* b225: the faces alone; the squares' colors didn't match them */
   right.appendChild(leg);
   const tip = document.createElement("div"); tip.className = "md-sub2"; tip.textContent = "Tap any day to log or change it."; right.appendChild(tip);
   wrap.append(left, right); body.appendChild(wrap);
@@ -26599,6 +26843,7 @@ async function calReadFiles(files){
 }
 async function calImportFiles(files){
   const texts = await calReadFiles(files);
+  pushUndo();   /* b225: an .ics import is one undo step */
   const keepFrom = Date.now() - CAL_KEEP_DAYS * 86400000;
   const cats = Object.assign({}, state.calCats || {}), events = Object.assign({}, state.calEvents || {});
   const res = {calendars:0, events:0, old:0, names:[]};
@@ -27025,8 +27270,10 @@ function calMakeByDrag(col, day, newEvent){
     let moved = false;
     draw(); col.appendChild(ghost);
     const move = ev => { const m = calSnap(calMinuteAt(col, ev.clientY)); if (Math.abs(m - a) >= 15) moved = true; if (moved){ b = m === a ? a + 15 : m; draw(); } };
-    const up = () => {
+    const up = ev => {
       removeEventListener("pointermove", move, true); removeEventListener("pointerup", up, true); removeEventListener("pointercancel", up, true);
+      /* b225: the browser took the touch for a scroll: no new event */
+      if (ev?.type === "pointercancel"){ ghost.remove(); return; }
       const lo = Math.min(a, b), hi = Math.max(lo + 15, Math.max(a, b));
       const hm = m => calPad(Math.floor(m / 60) % 24) + ":" + calPad(m % 60);
       Promise.resolve(newEvent(new Date(day), ghost, {from:hm(lo), to:hm(Math.min(hi, 1439))})).finally(() => ghost.remove());
@@ -27104,11 +27351,11 @@ function calMoveOcc(o, key, minute, length){
   rec.start = ev.allDay ? calKeyOf(s1) : calKeyOf(s1) + "T" + calPad(s1.getHours()) + ":" + calPad(s1.getMinutes()) + ":00";
   if (length != null && !ev.allDay) rec.dur = length * 60000;
   if (rec.start === ev.start && rec.dur === ev.dur) return;
+  pushUndo();   /* b225: Ctrl+Z moves it back */
+  const undoEntry = undoStack[undoStack.length - 1];
   state.calEvents = Object.assign({}, state.calEvents, {[rec.id]:rec});
   markDirty(); refreshCalendarWidgets();
-  toast(ev.rrule ? "Moved every repeat of \u201c" + (ev.title || "event") + "\u201d." : length != null ? "Changed \u201c" + (ev.title || "event") + "\u201d." : "Moved \u201c" + (ev.title || "event") + "\u201d.", 5000, {label:"Undo", fn:() => {
-    state.calEvents = Object.assign({}, state.calEvents, {[before.id]:before}); markDirty(); refreshCalendarWidgets();
-  }});
+  toast(ev.rrule ? "Moved every repeat of \u201c" + (ev.title || "event") + "\u201d." : length != null ? "Changed \u201c" + (ev.title || "event") + "\u201d." : "Moved \u201c" + (ev.title || "event") + "\u201d.", 5000, {label:"Undo", fn:() => undoEntryNow(undoEntry)});
 }
 /* ---- the main calendar ------------------------------------------------------
    One calendar for everything, in a window beside To-dos (the top-bar To-dos
@@ -27132,13 +27379,15 @@ function calWinEl(){
   let w = $("#calWin"); if (w) return w;
   w = document.createElement("div"); w.id = "calWin"; w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "Calendar");
   w.innerHTML = '<div id="cwHead"><span class="tw-grip" aria-hidden="true">\u22ee\u22ee</span><span class="tw-title">Calendar</span>' +
-    '<button type="button" id="cwTodos" title="Show or hide To-dos">To-dos</button><button type="button" id="cwClose" title="Close">\u2715</button></div>' +
+    '<button type="button" id="cwCals" title="Calendars">Calendars</button><button type="button" id="cwTodos" title="Show or hide To-dos">To-dos</button><button type="button" id="cwClose" title="Close">\u2715</button></div>' +
     '<div id="cwMain"><aside id="cwSide"></aside><div id="cwCal" class="wd-body"></div></div><span id="cwResize" title="Resize"></span>';
   document.body.appendChild(w);
   w.addEventListener("pointerdown", e => e.stopPropagation());
   w.addEventListener("keydown", e => e.stopPropagation());
   w.querySelector("#cwClose").addEventListener("click", () => openCalWin(false));
   w.querySelector("#cwTodos").addEventListener("click", () => openTodoWin(!$("#todoWin").classList.contains("open")));
+  /* b225: on a phone the calendar list (on/off, Manage, Due soon) opens over the calendar */
+  w.querySelector("#cwCals").addEventListener("click", () => w.classList.toggle("side-open"));
   floatWindow(w, w.querySelector("#cwHead"), w.querySelector("#cwResize"), calMainPrefs, saveCalMainPrefs, placeCalWin, {w:520, h:360});
   addEventListener("resize", () => { if (w.classList.contains("open")){ placeCalWin(); renderCalWin(true); } });
   return w;
@@ -27150,11 +27399,16 @@ function floatWindow(w, head, grip, get, set, place, min){
     if (e.target.closest("button") || e.button !== 0) return;
     const z = uiz(), r = w.getBoundingClientRect();
     mv = {sx:e.clientX, sy:e.clientY, x:r.left / z, y:r.top / z};
+    mv.w = r.width / z; mv.h = r.height / z;
     head.classList.add("moving"); try { head.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault();
   });
   head.addEventListener("pointermove", e => {
     if (!mv) return; if (e.pointerType === "mouse" && !(e.buttons & 1)){ mv = null; head.classList.remove("moving"); return; }
-    const z = uiz(), p = get(); p.x = mv.x + (e.clientX - mv.sx) / z; p.y = mv.y + (e.clientY - mv.sy) / z; set(p); place();
+    if (!mv.moved && Math.hypot(e.clientX - mv.sx, e.clientY - mv.sy) < 4) return;
+    mv.moved = true;
+    /* b225: pin the size it had once it really moves, so a move never changes it (not on phones, where it fills the screen) */
+    const z = uiz(), p = get(); if (p.w == null && !plannerNarrow()){ p.w = mv.w; p.h = mv.h; }
+    p.x = mv.x + (e.clientX - mv.sx) / z; p.y = mv.y + (e.clientY - mv.sy) / z; set(p); place();
   });
   const endMv = () => { mv = null; head.classList.remove("moving"); };
   head.addEventListener("pointerup", endMv); head.addEventListener("pointercancel", endMv);
@@ -27192,6 +27446,7 @@ function placeCalWin(){
   Object.assign(w.style, {left:x + "px", top:y + "px", width:wd + "px", height:Math.min(ht, vh - y - 8) + "px"});
 }
 function openCalWin(on){
+  if (on && plannerNarrow() && $("#todoWin").classList.contains("open")) openTodoWin(false);
   const w = on ? calWinEl() : $("#calWin"); if (!w) return;
   w.classList.toggle("open", on);
   const p = calMainPrefs(); if (p.open !== on){ p.open = on; saveCalMainPrefs(p); }
@@ -27210,6 +27465,8 @@ function togglePlanner(){
   const p = todoWinPrefs();
   if (t || k){ p.last = {todos:t, cal:k}; saveTodoWinPrefs(p); openTodoWin(false); openCalWin(false); return; }
   const last = p.last || {todos:true, cal:true};
+  /* b225: a phone shows one: To-dos unless only the calendar was open */
+  if (plannerNarrow()){ if (last.cal && !last.todos) openCalWin(true); else openTodoWin(true); return; }
   if (last.todos || !last.cal) openTodoWin(true);
   if (last.cal) openCalWin(true);
 }
@@ -27268,7 +27525,7 @@ function renderCalSide(c){
   const man = mk("button", "cs-link", cats.length ? "Manage calendars\u2026" : "\uFF0B New calendar"); man.addEventListener("click", openCalPanel);
   side.appendChild(man);
   /* what's due: late, today, the next 7 days */
-  const t0 = calDay0(new Date()), soon = calAddDays(t0, 8), due = [];
+  const t0 = calDay0(new Date()), soon = calAddDays(t0, 7), due = [];   /* b225: today plus the next 6 days: a week */
   for (const l of calListCards()) for (const it of l.items || []){
     if (it.done || !it.due || hidden.has("list:" + l.id)) continue;
     const q = calParts(it.due); if (!q) continue;
@@ -27283,7 +27540,7 @@ function renderCalSide(c){
     cb.addEventListener("change", () => calTickItem(l.id, it.id, true));
     const t = mk("button", "cs-dtitle", it.text || "(item)"); t.title = (l.title || "List") + " \u00b7 go to the list";
     t.addEventListener("click", () => calRevealCard(l.id));
-    const when = d < t0 ? "Late" : +d === +t0 ? "Today" : d.toLocaleDateString([], {weekday:"short"});
+    const when = d < t0 ? "Late" : +d === +t0 ? "Today" : +d === +calAddDays(t0, 1) ? "Tomorrow" : d.toLocaleDateString([], {weekday:"short"});
     row.append(cb, t, mk("span", "cs-when", when));
     side.appendChild(row);
   }
@@ -27374,19 +27631,25 @@ function calNewCat(name){
   state.calCats = Object.assign({}, state.calCats || {}, {[k.id]:k});
   markDirty(); return k;
 }
-function calSetCat(id, patch){
+function calSetCat(id, patch, noUndo){
   const k = state.calCats?.[id]; if (!k) return;
+  if (!noUndo) pushUndo();   /* b225 */
   state.calCats = Object.assign({}, state.calCats, {[id]:Object.assign({}, k, patch, {updatedAt:Date.now()})});
   markDirty(); refreshCalendarWidgets();
 }
 function calDeleteCat(id){
+  pushUndo();   /* b225 */
   const cats = Object.assign({}, state.calCats || {}), evs = Object.assign({}, state.calEvents || {});
   delete cats[id]; for (const [eid, e] of Object.entries(evs)) if (e.cat === id) delete evs[eid];
   state.calCats = cats; state.calEvents = evs; markDirty(); refreshCalendarWidgets();
 }
 function calDeleteEvent(id){
+  const gone = state.calEvents?.[id]; if (!gone) return;
+  pushUndo();   /* b225 */
+  const undoEntry = undoStack[undoStack.length - 1];
   const evs = Object.assign({}, state.calEvents || {}); delete evs[id];
   state.calEvents = evs; markDirty(); refreshCalendarWidgets();
+  toast("Deleted \u201c" + (gone.title || "event") + "\u201d.", 5000, {label:"Undo", fn:() => undoEntryNow(undoEntry)});
 }
 /* A new or changed event is a small card beside the day: type the title,
    Enter saves. Date, time and calendar are chips that open short lists;
@@ -27430,7 +27693,8 @@ function calEditEvent(ev, day, anchor, opts = {}){
           ...(v.allDay ? [] : [chip(timeName(v.from) + " \u2013 " + timeName(v.to), false, () => showSub(timeLists))]),
           chip("All day", v.allDay, () => { v.allDay = !v.allDay; showSub(null); draw(); }));
         cats.innerHTML = "";
-        const list = own.length ? own : [{id:"", name:"Personal", color:"var(--accent)"}];
+        /* b225: the color "Personal" will really get when it's made, so the dot doesn't change on save */
+        const list = own.length ? own : [{id:"", name:"Personal", color:CAL_COLORS.find(c => !new Set(Object.values(state.calCats || {}).map(k => k.color)).has(c)) || CAL_COLORS[0]}];
         for (const k of list){
           const b = chip("", v.cat === k.id, () => { v.cat = k.id; v.catName = ""; draw(); });
           const dot = mk("i", "qe-dot"); dot.style.background = k.color; b.append(dot, k.name); cats.appendChild(b);
@@ -27501,6 +27765,8 @@ function calEditEvent(ev, day, anchor, opts = {}){
 function calSaveEvent(ev, res){
   if (!calParts(res.date)){ toast("That event needs a date."); return null; }
   let catId = res.cat;
+  const madeCat = catId === "+" || !catId || !state.calCats?.[catId];
+  if (madeCat) pushUndo();   /* b225: the new calendar and its event are one step */
   if (catId === "+" || !catId || !state.calCats?.[catId]) catId = calNewCat(catId === "+" ? (res.catName.trim() || "New calendar") : "Personal").id;
   const rec = Object.assign({}, ev || {id:uid("e")}, {cat:catId, title:res.title.trim() || "(no title)", allDay:res.allDay, loc:res.loc.trim(), notes:res.notes.trim(), rrule:res.rrule || "", tz:"", updatedAt:Date.now()});
   if (!rec.rrule) delete rec.rrule;
@@ -27513,6 +27779,10 @@ function calSaveEvent(ev, res){
     let mins = (th * 60 + tm) - (fh * 60 + fm); if (mins < 0) mins += 1440;
     rec.dur = mins * 60000;
   }
+  /* b225: saved unchanged (opened and clicked away): no write, no undo step */
+  if (ev && state.calEvents?.[ev.id] === ev){ const a = Object.assign({}, rec), b = Object.assign({}, ev); delete a.updatedAt; delete b.updatedAt;
+    const keys = new Set([...Object.keys(a), ...Object.keys(b)]); if ([...keys].every(k => JSON.stringify(a[k]) === JSON.stringify(b[k]))) return ev; }
+  if (!madeCat) pushUndo();   /* b225 */
   state.calEvents = Object.assign({}, state.calEvents || {}, {[rec.id]:rec});
   markDirty(); refreshCalendarWidgets();
   return rec;
@@ -27851,7 +28121,7 @@ async function boardFileData(boardId){
   }
   const look = Object.values(state.cards).find(c => c.type === "board" && !c.shortcut && c.boardId === boardId);
   return {format:BOARD_FILE_FORMAT, version:1, build:window.BUILD || "", exportedAt:new Date().toISOString(), title:root.title || "Board",
-    root:boardId, boards, cards, labels, look:look ? {icon:look.icon, iconTone:look.iconTone, accent:look.accent, w:look.w, h:look.h} : null, dropped, missing};
+    root:boardId, boards, cards, labels, look:look ? {icon:look.icon, iconTone:look.iconTone, accent:look.accent, w:look.w, h:look.h, tileShape:boardTileShape(look)} : null, dropped, missing};
 }
 async function exportBoardFile(boardId){
   toast("Packing the board\u2026", 4000);
@@ -27900,7 +28170,7 @@ function importBoardData(data, {fresh = false} = {}){
   const id = uid("c"), title = String(data.title || ws.boards[data.root].title || "Board").slice(0, 200);
   state.boards[bMap[data.root]].title = title;
   state.cards[id] = scrubCard({id, type:"board", boardId:bMap[data.root], shortcut:false, title, x:Math.round(at.x - sz.w / 2), y:Math.round(at.y - sz.h / 2), w:sz.w, h:sz.h, z:maxZ() + 1, createdAt:t, updatedAt:t,
-    ...(typeof look.icon === "string" ? {icon:look.icon.slice(0, 200)} : {}), ...(typeof look.iconTone === "string" ? {iconTone:look.iconTone.slice(0, 20)} : {}), ...(typeof look.accent === "string" ? {accent:look.accent} : {})});
+    ...(typeof look.icon === "string" ? {icon:look.icon.slice(0, 200)} : {}), ...(typeof look.iconTone === "string" ? {iconTone:look.iconTone.slice(0, 20)} : {}), ...(typeof look.accent === "string" ? {accent:look.accent} : {}), ...(Number.isInteger(look.tileShape) ? {tileShape:look.tileShape} : {})});
   cur().cardIds.push(id);
   markDirty(); renderAll(); setSelection([id]);
   return id;
@@ -28664,6 +28934,19 @@ function askPick({ title, message, items, okLabel = "Choose", emptyText = "Nothi
 }
 $("#askOverlay").addEventListener("pointerdown", e => { if (e.target === $("#askOverlay")) askClose(null); });
 
+/* b225: Tab stays inside the open dialog instead of wandering to the toolbar behind it */
+document.addEventListener("keydown", e => {
+  if (e.key !== "Tab") return;
+  const ov = [...document.querySelectorAll(".overlay.open")].filter(o => o.id !== "bugOverlay" && getComputedStyle(o).display !== "none")
+    .sort((a, b) => (parseInt(getComputedStyle(a).zIndex) || 0) - (parseInt(getComputedStyle(b).zIndex) || 0)).pop(); if (!ov) return;
+  const f = [...ov.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"]), [contenteditable="true"], [contenteditable="plaintext-only"]')]
+    .filter(x => !x.disabled && x.offsetParent !== null && getComputedStyle(x).visibility !== "hidden");
+  if (!f.length) return;
+  const a = document.activeElement, i = f.indexOf(a);
+  if (i < 0){ e.preventDefault(); (e.shiftKey ? f[f.length - 1] : f[0]).focus(); }
+  else if (!e.shiftKey && i === f.length - 1){ e.preventDefault(); f[0].focus(); }
+  else if (e.shiftKey && i === 0){ e.preventDefault(); f[f.length - 1].focus(); }
+}, true);
 function openOverlay(ov){
   if (typeof ov === "string") ov = $(ov);
   if (!ov) return false;
@@ -28696,6 +28979,9 @@ function openBugList(){
   if (!openOverlay("#bugOverlay")) return;
   renderBugs();
   if (bugDockReclamp) bugDockReclamp();   /* never open somewhere unreachable */
+  /* b225: opened over Settings, sit below its ✕ rather than on it */
+  const sx = $("#settingsOverlay").classList.contains("open") && $("#settingsX")?.getBoundingClientRect(), dock = $("#bugOverlay"), dr = dock.getBoundingClientRect();
+  if (sx && sx.width && dr.left < sx.right && dr.right > sx.left && dr.top < sx.bottom && dr.bottom > sx.top){ const z = uiz(); dock.style.top = (sx.bottom + 12) / z + "px"; if (bugDockReclamp) bugDockReclamp(); }
   const i = $("#bugInput"); if (i) i.focus();
 }
 $("#bugOpen").addEventListener("click", () => { if (!$("#bugOverlay").classList.contains("open")) openBugList(); });
@@ -28808,7 +29094,7 @@ async function refreshStorageStatus(){
        archiveResult?.verified ? "; read-back verified" :
        archiveResult?.errors?.length ? "; report lists " + archiveResult.errors.length + " skipped item(s)" :
        lastArchive ? "; complete" : "")],
-    ["Portable copy", "Save a copy packages the catalogue and referenced files into one .corkbork file; very large archives use a streamed folder copy"]
+    ["Portable copy", "Save a copy packages the catalog and referenced files into one .corkbork file; very large archives use a streamed folder copy"]
   ];
   host.innerHTML = "";
   for (const [label, value] of rows){
@@ -28884,8 +29170,8 @@ async function renderSnapshots(){
       renderSnapshots();
     });
     const dl = document.createElement("button");
-    dl.textContent = "Index JSON";
-    dl.title = "Download this catalogue version; archive-backed originals remain in the master folder";
+    dl.textContent = "Catalog";
+    dl.title = "Download this catalog version; archive-backed originals remain in the master folder";
     dl.addEventListener("click", async () => {
       const snap = await idbGet(snapKey(ts));
       if (!snap) return;
@@ -28974,7 +29260,9 @@ $("#pdfPage").addEventListener("keydown", e => {
 });
 $("#pdfPage").addEventListener("change", () => pdfGo(Number($("#pdfPage").value)));
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape" && pdfReaderId){ e.stopPropagation(); closePdfReader(); }
+  if (e.key === "Escape" && pdfReaderId){ e.stopPropagation();
+    if ($("#pdfSelChip")?.className){ pdfCloseChip(); return; }   /* b225: the highlight chip first */
+    closePdfReader(); }
 }, true);
 $("#docDone").addEventListener("click", closeDocumentReader);
 $("#docSave").addEventListener("click", saveDocumentText);
@@ -29196,7 +29484,7 @@ $("#setupTour").addEventListener("click", () => { finishFirstRun(); startTour();
 const TOUR_STEPS = [
   {title:"Welcome to CORKBORK!", text:"Let's get started."},
   {target:"#railTools", place:"right", title:"Tools",
-    text:"Click or drag a tool to add it to the canvas. Look under <b>?</b> in the top right to view each tool's keybind."},
+    text:"Click or drag a tool to add it to the canvas. Press <b>?</b> to see each tool's key."},
   {target:'#railTools .tool[data-type="board"]', place:"right", title:"Boards inside boards",
     text:"Creates an entirely new board/working canvas. Shortcut: <b>B</b>."},
   {target:'#railTools .tool[data-type="block"]', place:"right", title:"Blocks",
@@ -29204,7 +29492,8 @@ const TOUR_STEPS = [
   {target:"#crumbs", place:"down", title:"Navigation",
     text:"Used to navigate your boards. Click any part of the trail to go back up."},
   {target:"#canvas", place:"center", title:"Move around",
-    text:"Scroll to move, <b>Ctrl</b>+scroll or pinch to zoom, <b>Z</b> to fit everything. Right-click any card for more options."},
+    text:"Scroll to move, <b>Ctrl</b>+scroll or pinch to zoom, <b>Z</b> to fit everything. Right-click any card for more options.",
+    touchText:"Drag with one finger to move, pinch to zoom. Press and hold a card for more options."},
   {target:"#toolUpload", place:"right", title:"Upload",
     text:"Upload files (any type: .jpg, .png, .gif, .webp, .pdf, .docx, .txt, .csv, .zip, .exe, or any other file)"},
   {target:"#toolLibrary", place:"right", title:"Library",
@@ -29238,11 +29527,13 @@ function tourGo(d){
 function renderTour(){
   if (tourAt < 0) return;
   const step = TOUR_STEPS[tourAt], tip = $("#tourTip"), spot = $("#tourSpot");
-  $("#tourCount").textContent = (tourAt + 1) + " of " + TOUR_STEPS.length;
+  /* b225: count only the steps this screen can show, so it never skips a number */
+  const shown = TOUR_STEPS.map((st, i) => i === 0 || !st.target || i === tourAt || !!tourVisible(st.target));
+  $("#tourCount").textContent = shown.slice(0, tourAt + 1).filter(Boolean).length + " of " + shown.filter(Boolean).length;
   $("#tourTitle").textContent = step.title;
-  $("#tourText").innerHTML = step.text;
+  $("#tourText").innerHTML = (step.touchText && matchMedia("(hover:none) and (pointer:coarse)").matches) ? step.touchText : step.text;   /* b225: touch screens get touch words */
   $("#tourBack").style.visibility = tourAt ? "" : "hidden";
-  $("#tourNext").textContent = tourAt === TOUR_STEPS.length - 1 ? "Thanks!" : "Next";
+  $("#tourNext").textContent = !shown.slice(tourAt + 1).some(Boolean) ? "Thanks!" : "Next";
   /* the interface is scaled with body zoom: measure in screen pixels,
      position in the zoomed page's own units */
   const z = uiz() || 1, raw = tourVisible(step.target);
@@ -29325,7 +29616,7 @@ function setFindRun(q){
   document.querySelectorAll(".set-hit").forEach(e => e.classList.remove("set-hit"));
   $("#setNoHit").hidden = true;
   if (!q) return;
-  const pick = sec => sec.querySelectorAll(".set-row, .set-card > .me-picker, .themecard, .tool-row, .tutorial-card, label, .sethead, .btnrow button, .set-title");
+  const pick = sec => sec.querySelectorAll(".set-row, .set-card > .me-picker, .themecard, .tool-row, .tutorial-card, label, .sethead, .btnrow button, .set-title, .set-label, .sl-h, .sl-sub, .sl-chip");   /* b225: Text and app style too */
   let first = null;
   for (const sec of document.querySelectorAll(".setsec")){
     let hit = false;
@@ -29339,7 +29630,10 @@ function setFindRun(q){
   document.querySelector(".setsec .set-hit")?.scrollIntoView?.({block:"nearest"});
 }
 $("#setFind").addEventListener("input", e => setFindRun(e.target.value));
-$("#setFind").addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Escape" && e.target.value){ e.preventDefault(); e.target.value = ""; setFindRun(""); } });
+$("#setFind").addEventListener("keydown", e => {
+  /* b225: Escape clears the text first; in an empty field it closes Settings like anywhere else */
+  if (e.key === "Escape" && !e.target.value){ e.target.blur(); return; }
+  e.stopPropagation(); if (e.key === "Escape"){ e.preventDefault(); e.target.value = ""; setFindRun(""); } });
 document.querySelectorAll(".overlay").forEach(ov =>
   ov.addEventListener("pointerdown", e => { if (e.target === ov) closeOverlay(ov); }));
 
@@ -32946,8 +33240,11 @@ function seField(label, value, oninput, opts={}){
   if (opts.rows) inp.rows = opts.rows;
   if (opts.type) inp.type = opts.type;
   if (opts.placeholder) inp.placeholder = opts.placeholder;
-  inp.addEventListener("input", () => oninput(inp.value));
-  inp.addEventListener("keydown", e => e.stopPropagation());
+  /* b225: each time you edit a field is one undo step; Escape leaves the field */
+  let typed = false;
+  inp.addEventListener("focus", () => { typed = false; });
+  inp.addEventListener("input", () => { if (!typed){ typed = true; pushUndo(); } oninput(inp.value); });
+  inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Escape"){ e.preventDefault(); inp.blur(); } });
   f.appendChild(inp);
   if (opts.hint){ const h = document.createElement("div"); h.className = "se-hint"; h.textContent = opts.hint; f.appendChild(h); }
   return f;
@@ -34790,7 +35087,7 @@ async function buildSheetPdf(sh){
   doc.rect(m, q0, pw, 223, {r:6, lw:1.2});
   doc.label("Portrait", m + pw / 2, q0 + 233, "center");
   const allies = [["Organizations", sh.organizations], ["Allies", sh.allies], ["Enemies", sh.enemies]].filter(([, v]) => String(v || "").trim()).map(([l, v]) => l + ": " + String(v).trim()).join("\n\n");
-  pdfLabelBox(doc, "Allies & organisations", allies, m, q0 + 240, pw, y1 - q0 - 240, {ruled:!allies});
+  pdfLabelBox(doc, "Allies & organizations", allies, m, q0 + 240, pw, y1 - q0 - 240, {ruled:!allies});
   const nx = m + pw + gap, nw = 612 - m - nx, nh = y1 - q0 - 150;
   const extra = overflow.filter(([, lines]) => lines.length).map(([lab, lines]) => lab + " (continued)\n" + lines.join(" "));
   const looks = [["Age", sh.age], ["Height", sh.height], ["Weight", sh.weight], ["Eyes", sh.eyes], ["Skin", sh.skin], ["Hair", sh.hair], ["Gender", sh.gender], ["Faith", sh.faith], ["Lifestyle", sh.lifestyle]].filter(([, v]) => String(v || "").trim()).map(([l, v]) => l + " " + String(v).trim()).join(" \u00b7 ");
@@ -34988,10 +35285,14 @@ $("#lbRotate").addEventListener("click", () => {
   });
 });
 $("#lbApply").addEventListener("click", () => {
-  const sel = LB.crop;
-  if (!sel || sel.w < 8 || sel.h < 8){ toast("Drag on the image first to choose the crop area."); return; }
+  let sel = LB.crop;
+  if (!sel || sel.w < 8 || sel.h < 8){ toast("Drag over the picture to choose what to keep."); return; }
   lbBake(img => {
     const r = $("#lbImg").getBoundingClientRect();
+    /* b225: only the part of the box that's on the picture (no empty padding) */
+    { const x0 = Math.max(sel.x, r.left), y0 = Math.max(sel.y, r.top), x1 = Math.min(sel.x + sel.w, r.right), y1 = Math.min(sel.y + sel.h, r.bottom);
+      if (x1 - x0 < 8 || y1 - y0 < 8){ toast("Drag over the picture to choose what to keep."); return null; }   /* the box missed the picture */
+      sel = {x:x0, y:y0, w:x1 - x0, h:y1 - y0}; }
     const sx = (sel.x - r.left) / r.width  * img.naturalWidth;
     const sy = (sel.y - r.top)  / r.height * img.naturalHeight;
     const sw = sel.w / r.width  * img.naturalWidth;
@@ -38176,6 +38477,19 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b225", [
+    "Fixed: emptying the Recycle Bin with a favorite in it stopped saving.",
+    "Fixed: text files lost new lines on save; keys reached cards behind open files.",
+    "Left toolbar: text tools, toolbar icons and edit counts are back.",
+    "Undo covers calendars and tags; a message's Undo takes back what it names.",
+    "Search: arrow keys and Enter. Tables: Tab, Enter and arrows move between cells.",
+    "Phones: PDF reader, Settings, zoom panel, draw bar and calendar list fit.",
+    "Interface size works with Fit to this screen. Recycle Bin: Put back.",
+  ]],
+  ["b224", [
+    "Smaller List and Library icons. Unsorted uses the folder.",
+    "Every remaining tool, menu and Settings icon uses your art or a placeholder face.",
+  ]],
   ["b223", [
     "Boards inside columns, albums, Search and Unsorted use the new tiles.",
     "No outlines on cards inside a column.",
@@ -38200,25 +38514,6 @@ const PATCH_NOTES = [
     "Boards: matte jewel tiles in hand-made shapes. No automatic pictures.",
     "Right-click a board \u203a More \u203a Reroll square.",
     "Right-click menus: dashed lines between groups; shortcuts shown at the right.",
-  ]],
-  ["b218", [
-    "Settings \u203a Appearance \u203a Text and app style: fonts, sizes and card outlines, with a preview.",
-    "New default look: Jersey 10 headings, Pixelify Sans text, sketched card outlines. Classic fonts are still there.",
-    "Card outlines: None, Clean, Sketch, Boil, Pixel, with opacity and weight.",
-    "Cork dots a little stronger.",
-  ]],
-  ["b217", [
-    "Import a syllabus: To-dos \u203a Import syllabus, or right-click a PDF \u203a Import tasks.",
-    "Syllabus import makes a list per class on a Classes board and adds class meetings to the calendar.",
-    "PDF, Word and text cards show a page with arrows to turn pages.",
-  ]],
-  ["b216", [
-    "Rail: bigger icons, no labels. Names show on hover.",
-    "New pixel icons for Board, Document, Arrow, Widgets, Clock, Timer, Mood tracker and the focus timer.",
-    "Sharper logo.",
-  ]],
-  ["b215", [
-    "New CORKBORK logo in the top bar. It follows the theme's text color.",
   ]]
 ];
 function renderPatchNotes(){
