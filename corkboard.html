@@ -1964,15 +1964,36 @@ body.focus-mode #focusExit{display:flex;}
 .tb-dragging{opacity:.35;}
 .tool-row{display:grid; grid-template-columns:96px 34px 1fr; gap:10px; align-items:baseline; padding:7px 4px; border-bottom:1px solid var(--border); font-size:13px;}
 .tool-row kbd, .setsec .meta kbd{font:600 11px/1.2 var(--font-ui); background:var(--surface); border:1px solid var(--border); border-radius:4px; padding:2px 6px; text-align:center;}
-.setup-steps li{margin-bottom:12px;}
+.setup-steps{list-style:none; margin:0; padding:0; display:flex; flex-direction:column;}
+.setup-steps li{display:flex; align-items:center; gap:14px; padding:13px 0;}
+.setup-steps li + li{border-top:2px dashed color-mix(in srgb, var(--text) 12%, transparent);}
+.su-ic{width:36px; height:36px; flex:none; align-self:flex-start; display:flex; align-items:center; justify-content:center; font-style:normal;}
+.su-ph{width:32px; height:32px; display:block;}
+.su-main{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; font-size:13px; line-height:1.4;}
+.su-main > b{font-family:var(--font-serif); font-weight:var(--hw,700); font-size:18px; line-height:1.15;}
+.su-sub{color:var(--text-dim);}
+.su-psst{font-size:12px; opacity:.38;}
+.su-state{font-size:13px; color:var(--text-dim); max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.su-fonts{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:7px;}
+.su-font{display:flex; flex-direction:column; gap:3px; padding:10px 12px; border-radius:12px; text-align:left; color:var(--text); background:color-mix(in srgb, var(--text) 7%, transparent);}
+.su-font b{font-size:20px; line-height:1.1;} .su-font span{font-size:13px; line-height:1.25;}
+.su-font:hover{background:color-mix(in srgb, var(--text) 12%, transparent);}
+.su-font[aria-pressed=true]{background:var(--accent); color:#fff;}
+.su-more{align-self:flex-start; padding:6px 0; color:var(--text-dim); text-decoration:underline; text-underline-offset:3px; font-size:13px;}
+.su-more:hover{color:var(--text);}
+.su-end{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.su-end button{min-height:46px; border-radius:12px; background:var(--accent); color:#fff; font-weight:700; font-size:15px; box-shadow:0 3px 0 color-mix(in srgb, var(--accent) 72%, #000);}
+.su-end button:active{transform:translateY(3px); box-shadow:none;}
+@media(max-width:600px){.setup-steps li{flex-wrap:wrap;} .setup-act{margin-left:50px;} .su-fonts{grid-template-columns:1fr;}}
 .me-picker{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:6px;}
 .me-picker input[type=text]{padding:6px 9px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--text); font-size:13px; width:180px; border-left:5px solid var(--me, var(--border));}
 .me-swatches{display:flex; gap:5px; flex-wrap:wrap; align-items:center;}
 .me-swatch{width:20px; height:20px; border-radius:50%; border:2px solid transparent; padding:0; cursor:pointer; box-shadow:0 0 0 1px rgba(0,0,0,.15) inset;}
 .me-swatch.sel{border-color:var(--text);}
 .me-custom{width:24px; height:22px; padding:0; border:1px solid var(--border); border-radius:5px; background:none; cursor:pointer;}
-.setup-act{display:flex; align-items:center; gap:10px; margin-top:6px; flex-wrap:wrap;}
-.setup-act button{padding:6px 12px; border-radius:6px; background:var(--surface); border:1px solid var(--border); color:var(--text); font-weight:600; font-size:12.5px;}
+.setup-act{display:flex; align-items:center; gap:10px; flex:none;}
+.setup-act button{padding:9px 14px; border-radius:10px; background:color-mix(in srgb, var(--text) 8%, transparent); color:var(--text); font-weight:600; font-size:13px;}
+.setup-act button:hover{background:color-mix(in srgb, var(--text) 14%, transparent);}
 #welcomeBar{position:fixed; left:50%; top:46px; transform:translate(-50%,-140%); z-index:170; display:flex; align-items:center; gap:10px;
   width:max-content; max-width:calc(100vw - 32px); padding:10px 12px 10px 16px; border-radius:9px; background:var(--surface-hi); color:var(--text);
   border:1px solid var(--border); box-shadow:0 8px 26px rgba(0,0,0,.3); font-size:13.5px; opacity:0; pointer-events:none;
@@ -3352,8 +3373,8 @@ body.focus-mode #textBarWrap{display:none;}
   background:var(--surface-hi); border:1px solid var(--border); border-radius:6px;
   width:min(420px,100%); padding:16px; display:flex; flex-direction:column; gap:10px;
 }
-#firstRunPanel{width:min(560px,100%); padding:24px; gap:14px;}
-#firstRunPanel h2{font-size:18px;}
+#firstRunPanel{width:min(600px,100%); border-radius:14px; max-height:calc(94vh * var(--ui-zoom-inverse,1)); overflow:auto; padding:22px 24px; gap:12px;}
+#firstRunPanel h2{font-size:26px;}
 .tutorial-actions{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;}
 .tutorial-card{display:flex; flex-direction:column; align-items:flex-start; gap:5px; padding:14px;
   text-align:left; background:var(--surface); border:1px solid var(--border); border-radius:8px;}
@@ -3363,9 +3384,6 @@ body.focus-mode #textBarWrap{display:none;}
 .personalize-grid label{margin:0;}.personalize-check{display:flex; flex-direction:row; align-items:flex-start; gap:8px;
   color:var(--text); font-size:13px; line-height:1.4;}
 .personalize-check input{width:15px; height:15px; flex:0 0 auto; margin-top:2px;}
-.first-run-steps{margin:0; padding-left:21px; display:flex; flex-direction:column; gap:9px;
-  font-size:13px; line-height:1.5; color:var(--text);}
-.first-run-note{font-size:12px; line-height:1.5; color:var(--text-dim);}
 .panel h2{font-size:15px;}
 .panel label{font-size:12px; color:var(--text-dim); display:flex; flex-direction:column; gap:3px;}
 .panel .row{display:flex; gap:8px; justify-content:flex-end;}
@@ -5992,23 +6010,23 @@ img.pic-waiting:not([src]){visibility:hidden;}
 <div class="overlay" id="firstRunOverlay">
   <div class="panel" id="firstRunPanel">
     <h2>First time setup</h2>
-    <ol class="first-run-steps setup-steps" id="setupSteps">
-      <li><b>What’s your name?</b> People you share boards with see it, in your color, on whatever you’re editing.
-        <div class="setup-act me-picker" id="setupMe"></div></li>
-      <li id="setupDriveStep"><b>Sync your devices.</b> Saves to your Google Drive so your PC, iPad and phone share one workspace.
-        <div class="setup-act"><button id="setupDrive">Connect Google Drive</button><span id="setupDriveState" class="meta"></span></div></li>
-      <li id="setupFolderStep"><b>Keep a folder copy on this computer.</b> Make a folder called <b>CORKBORK</b> in Documents, then choose it.
-        <div class="setup-act"><button id="firstRunArchive">Choose folder…</button></div></li>
-      <li id="firstRunNoFolder" style="display:none;"><b>No folder needed here.</b> iPad and phone browsers can't use folders, so your work is kept in this browser and in Google Drive.</li>
-      <li><b>Install CORKBORK as an app,</b> so it has its own icon and opens even without internet.
-        <div class="setup-act"><button id="setupInstall" style="display:none;">Install</button><span id="setupInstallHint" class="meta"></span></div></li>
-      <li><b>Make it yours.</b> Theme, interface size and image storage.
-        <div class="setup-act"><button id="setupPersonalize">Personalize…</button></div></li>
+    <ol class="setup-steps" id="setupSteps">
+      <li id="setupFolderStep"><i class="su-ic" data-pxkey="folder" data-pxsize="32"></i><div class="su-main"><b>Backup folder</b><span class="su-sub">Pick a folder on this computer. CORKBORK makes its backup folder inside.</span></div>
+        <div class="setup-act"><span id="setupFolderState" class="su-state"></span><button id="firstRunArchive">Choose folder</button></div></li>
+      <li id="firstRunNoFolder" style="display:none;"><i class="su-ic" data-pxkey="folder" data-pxsize="32"></i><div class="su-main"><b>Saved in this browser</b><span class="su-sub">iPads and phones can't use a backup folder.</span></div></li>
+      <li id="setupDriveStep"><i class="su-ic"><svg class="su-ph" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2F6FE4" d="M5 2h4v1h-4zM4 3h1v1h-1zM9 3h2v1h-2zM3 4h1v1h-1zM10 4h2v1h-2zM2 5h2v1h-2zM11 5h2v1h-2zM1 6h1v1h-1zM12 6h2v1h-2zM0 7h1v1h-1zM13 7h2v1h-2zM0 8h1v1h-1zM14 8h1v1h-1zM0 9h1v1h-1zM14 9h1v1h-1zM0 10h16v1h-16z"/><path fill="#BFD4FF" d="M5 3h4v1h-4zM4 4h6v1h-6zM4 5h7v1h-7zM2 6h10v1h-10zM1 7h12v1h-12zM1 8h13v1h-13zM1 9h13v1h-13z"/><path fill="#1B479E" d="M0 11h16v1h-16z"/></svg></i><div class="su-main"><b>Google Drive</b><span class="su-sub">Same boards on every device.</span><small class="su-psst">this is important</small></div>
+        <div class="setup-act"><span id="setupDriveState" class="su-state"></span><button id="setupDrive">Connect</button></div></li>
+      <li id="setupFontStep"><i class="su-ic" data-pxkey="heading" data-pxsize="32"></i><div class="su-main"><b>Font</b>
+        <div class="su-fonts" id="setupFonts" role="group" aria-label="Font"></div></div></li>
+      <li><i class="su-ic" data-pxkey="mood" data-pxsize="32"></i><div class="su-main"><b>Your name</b><span class="su-sub">Shown to people you share boards with.</span>
+        <div class="me-picker" id="setupMe"></div></div></li>
+      <li id="setupInstallStep"><i class="su-ic"><svg class="su-ph" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2F6FE4" d="M0 1h16v1h-16zM0 2h1v1h-1zM15 2h1v1h-1zM0 3h1v1h-1zM15 3h1v1h-1zM0 4h1v1h-1zM15 4h1v1h-1zM0 5h1v1h-1zM15 5h1v1h-1zM0 6h1v1h-1zM15 6h1v1h-1zM0 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM15 8h1v1h-1zM0 9h16v1h-16zM6 11h4v1h-4zM6 12h4v1h-4zM3 13h10v1h-10z"/><path fill="#BFD4FF" d="M1 2h14v1h-14zM1 3h14v1h-14zM1 4h14v1h-14zM1 5h14v1h-14zM1 6h14v1h-14zM1 7h14v1h-14zM1 8h14v1h-14z"/><path fill="#1B479E" d="M0 10h16v1h-16zM3 14h10v1h-10z"/></svg></i><div class="su-main"><b>Install the app</b><span class="su-sub" id="setupInstallHint"></span></div>
+        <div class="setup-act"><button id="setupInstall" style="display:none;">Install</button></div></li>
     </ol>
-    <div class="first-run-note">Your work always saves automatically on this device.</div>
-    <div class="row">
-      <button id="setupTour">Tutorial</button>
-      <button id="firstRunDone" class="primary">Done</button>
+    <button id="setupPersonalize" class="su-more">Theme and size</button>
+    <div class="su-end">
+      <button id="setupTour">Play tutorial</button>
+      <button id="firstRunDone">Skip tutorial</button>
     </div>
   </div>
 </div>
@@ -6374,7 +6392,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b232";
+window.BUILD = "b233";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -12063,6 +12081,20 @@ function openNoteFull(id){
   document.body.classList.add("note-full-open");
   $("#noteFull").classList.add("open");
   setTimeout(() => { ed.focus(); const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); docRange = r.cloneRange(); docSync(); }, 0);
+}
+/* a click on the fog around the page goes back to the board */
+{
+  let onFog = false;
+  const fog = e => {
+    const sc = $("#noteFullScroll"), el = e.target;
+    if (el !== sc && el !== $("#noteFull")) return false;
+    if (el !== sc) return true;
+    const r = sc.getBoundingClientRect(), k = r.width / (sc.offsetWidth || 1);
+    return e.clientX < r.left + sc.clientWidth * k;   /* not the scroll bar */
+  };
+  /* window capture: runs before an open menu closes itself on the same press */
+  addEventListener("pointerdown", e => { onFog = !!noteFullId && e.button === 0 && !miniPopClose && !$("#ctx").classList.contains("open") && fog(e); }, true);
+  $("#noteFull").addEventListener("click", e => { if (onFog && fog(e)) closeNoteFull(); onFog = false; });
 }
 function closeNoteFull(){
   if (!noteFullId) return;
@@ -24894,11 +24926,12 @@ async function updateArchiveFolderLocked(handle, askPermission){
   $("#setupFolderStep").style.display = "none";
   $("#firstRunNoFolder").style.display = "";
 })();
-$("#archiveChoose").addEventListener("click", async () => {
+$("#archiveChoose").addEventListener("click", () => chooseArchiveFolder());
+async function chooseArchiveFolder(ask = true){
   if (typeof showDirectoryPicker !== "function"){
     toast("Archive folders need Chrome or Edge on a computer. Save a copy still works.", 7000); return;
   }
-  if (!await askConfirm({
+  if (ask && !await askConfirm({
     title:"Select a folder for CORKBORK's archive and storage.",
     message:'I highly recommend making a new “CORKBORK” folder and selecting that.',
     detail:"CORKBORK will keep original files once, plus the small catalog needed to display boards and relationships.",
@@ -24926,7 +24959,7 @@ $("#archiveChoose").addEventListener("click", async () => {
     const updated = await updateArchiveFolder(h, true);
     if (updated){ await idbSet(ARCHIVE_DIR_KEY, h); if ($("#archiveNow")) $("#archiveNow").disabled=false; await refreshStorageStatus(); }
   } catch (e){ if (e?.name !== "AbortError") toast("Could not use that archive folder: " + (e?.message || "unknown error")); }
-});
+}
 $("#archiveNow").addEventListener("click", async () => {
   const handle = await archiveHandle();
   if (handle && await archivePermission(handle, true)){
@@ -29889,8 +29922,8 @@ function fillPersonalization(){
 function openPersonalization(){ fillPersonalization(); openOverlay("#personalizeOverlay"); }
 function finishFirstRun(showNext=true){
   closeOverlay("#firstRunOverlay");
-  if (!state?.settings?.firstRunDone){
-    state.settings = Object.assign({}, state.settings, { firstRunDone:true });
+  if (!state?.settings?.firstRunDone || personalizationIsDue()){
+    state.settings = Object.assign({}, state.settings, { firstRunDone:true, personalizationVersion:PERSONALIZATION_VERSION });
     markDirty();
   }
 }
@@ -29946,7 +29979,7 @@ function fillMePickers(){
     box.querySelector(".me-custom").value = col;
   }
 }
-$("#firstRunArchive").addEventListener("click", () => $("#archiveChoose").click());
+$("#firstRunArchive").addEventListener("click", async () => { await chooseArchiveFolder(false); refreshSetupSteps(); });
 $("#personalizeSkip").addEventListener("click", () => {
   state.settings = Object.assign({}, state.settings, { personalizationVersion:PERSONALIZATION_VERSION });
   markDirty(); closeOverlay("#personalizeOverlay");
@@ -29954,7 +29987,7 @@ $("#personalizeSkip").addEventListener("click", () => {
 $("#personalizeSave").addEventListener("click", () => {
   const backupHabit = $("#personalizeBackup").value;
   state.settings = Object.assign({}, state.settings, {
-    theme:$("#personalizeTheme").value,
+    ...($("#personalizeTheme").value !== (state.settings?.theme || DEFAULT_THEME) ? {theme:$("#personalizeTheme").value} : {}),   /* leaving it alone isn't picking it */
     uiScale:$("#personalizeScale").value,
     imageMax:Number($("#personalizeImages").value),
     uiAutoFit:$("#personalizeFit").checked,
@@ -29992,13 +30025,33 @@ addEventListener("appinstalled", () => { installPrompt = null; refreshSetupSteps
 function appIsInstalled(){
   return matchMedia?.("(display-mode: standalone)").matches || navigator.standalone === true;
 }
+/* the three recommended pairs: heading font, text font */
+const SETUP_FONTS = [["Jersey 10", "Pixelify Sans"], ["Gaegu", "Gaegu"], ["Noticia Text", "Karla"]];
+function fillSetupFonts(){
+  const box = $("#setupFonts"), st = appStyle(); if (!box) return;
+  if (!box.children.length) for (const [head, text] of SETUP_FONTS){
+    loadStyleFont(head); loadStyleFont(text);
+    const b = document.createElement("button"); b.type = "button"; b.className = "su-font";
+    const n = document.createElement("b"), t = document.createElement("span");
+    n.textContent = head; n.style.fontFamily = '"' + head + '"'; t.textContent = "Pitch due Friday"; t.style.fontFamily = '"' + text + '"';
+    if (head !== "Noticia Text" && head !== "Gaegu") n.style.fontWeight = 400;
+    b.append(n, t); b.addEventListener("click", () => { setAppStyle({head, text}); fillSetupFonts(); }); box.appendChild(b);
+  }
+  [...box.children].forEach((b, i) => b.setAttribute("aria-pressed", String(st.head === SETUP_FONTS[i][0] && st.text === SETUP_FONTS[i][1])));
+}
+let setupConnecting = false;
 function refreshSetupSteps(){
   const drive = $("#setupDrive"), driveState = $("#setupDriveState");
   if (drive){
-    const connected = !!SYNC.clientId;
-    drive.style.display = connected || !syncAvailable() ? "none" : "";
-    driveState.textContent = connected ? "✓ Connected" : syncAvailable() ? "" : "Needs the app's web address.";
+    const connected = !!SYNC.clientId && !setupConnecting;
+    drive.style.display = connected || setupConnecting || !syncAvailable() ? "none" : "";
+    driveState.textContent = connected ? "✓ Connected" : setupConnecting ? "Connecting…" : syncAvailable() ? "" : "Needs the app's web address.";
   }
+  archiveHandle().then(h => {
+    $("#setupFolderState").textContent = h ? "✓ " + (h.name || "Folder") : "";
+    $("#firstRunArchive").textContent = h ? "Change" : "Choose folder";
+  }).catch(() => {});
+  fillSetupFonts();
   const btn = $("#setupInstall"), hint = $("#setupInstallHint");
   if (!btn) return;
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -30024,10 +30077,9 @@ function welcomeNewPerson(){
   else if (ARRIVED.start) openFirstTimeSetup(ARRIVED.start);
   else showWelcomeBar();
 }
-$("#setupDrive").addEventListener("click", () => {
-  closeOverlay("#firstRunOverlay"); openSettings();
-  document.querySelector('.setnav[data-sec="data"]')?.click();
-  setTimeout(() => $("#syncConnect")?.click(), 60);
+$("#setupDrive").addEventListener("click", async () => {
+  setupConnecting = true; refreshSetupSteps();
+  try { await connectDrive(); } finally { setupConnecting = false; refreshSetupSteps(); }
 });
 $("#setupInstall").addEventListener("click", async () => {
   if (!installPrompt) return;
@@ -37551,7 +37603,8 @@ function refreshSyncUI(){
     }[SYNC.status] || "Connected.";
   }
 }
-$("#syncConnect").addEventListener("click", async () => {
+$("#syncConnect").addEventListener("click", connectDrive);
+async function connectDrive(){
   if (location.protocol === "file:"){
     toast("Google sign-in can't run from a file opened off disk — it needs the app's web address. See the setup guide.");
     return;
@@ -37575,7 +37628,7 @@ $("#syncConnect").addEventListener("click", async () => {
   const ok = await requestCloudSync();
   toast(ok ? "Google Drive connected." : "Google Drive connected. The first sync hit a problem: " + (SYNC.lastError || "unknown") + ". It keeps trying.", ok ? 4000 : 12000);
   refreshSyncUI();
-});
+}
 $("#syncNow").addEventListener("click", async () => {
   try { await getToken(true); } catch (e){ toast("Google sign-in didn't finish: " + e.message); return; }
   if (await requestCloudSync()) toast("Synced.");
@@ -39282,6 +39335,10 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b233", [
+    "New First time setup: backup folder, Google Drive, font, then Play or Skip tutorial.",
+    "Click the fog around a document to close it.",
+  ]],
   ["b232", [
     "New home page for people without boards yet. Browsers with boards skip it.",
     "The archive folder updates itself after edits. Settings shows its status.",
@@ -39313,15 +39370,6 @@ const PATCH_NOTES = [
     "New icons: Upload, Widgets, Palette, Countdown; redrawn Clock, Arrow, Home and Table.",
     "Boards can use any pixel icon (Edit board › Icon › Pixel), tinted to the board's color.",
     "Move tool next to zoom: drag anywhere to move around the board. Esc turns it off.",
-  ]],
-  ["b225", [
-    "Fixed: emptying the Recycle Bin with a favorite in it stopped saving.",
-    "Fixed: text files lost new lines on save; keys reached cards behind open files.",
-    "Left toolbar: text tools, toolbar icons and edit counts are back.",
-    "Undo covers calendars and tags; a message's Undo takes back what it names.",
-    "Search: arrow keys and Enter. Tables: Tab, Enter and arrows move between cells.",
-    "Phones: PDF reader, Settings, zoom panel, draw bar and calendar list fit.",
-    "Interface size works with Fit to this screen. Recycle Bin: Put back.",
   ]],
 ];
 function renderPatchNotes(){
