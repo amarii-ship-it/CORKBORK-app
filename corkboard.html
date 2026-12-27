@@ -4943,6 +4943,24 @@ input[type=date]:focus, input[type=time]:focus, input[type=password]:focus, text
 /* rows inside a settings card: dashed rules, like a notebook */
 .set-row{border-bottom:1.5px dashed color-mix(in srgb, var(--text) 12%, transparent);}
 .emoji-grid{border:none; border-radius:10px; background:color-mix(in srgb, var(--text) 5%, var(--surface));}
+
+/* U-073: first-sync progress and sync problems, in plain words */
+#syncBanner{position:fixed; left:50%; top:calc(var(--topbar-h) + 12px); transform:translate(-50%, -8px); z-index:170; width:min(440px, calc(100vw * var(--ui-zoom-inverse, 1) - 24px));
+  background:var(--surface-hi); color:var(--text); border-radius:12px; padding:12px 40px 12px 16px; box-shadow:0 3px 0 color-mix(in srgb, var(--text) 14%, transparent), 0 10px 28px rgba(0,0,0,.18);
+  opacity:0; pointer-events:none; transition:opacity .15s, transform .15s;}
+#syncBanner.open{opacity:1; pointer-events:auto; transform:translate(-50%, 0);}
+#syncBanner .sb-t{font-family:var(--font-serif); font-size:18px; line-height:1.2;}
+#syncBanner .sb-l{font-size:13px; color:var(--text-dim); margin-top:3px; line-height:1.35;}
+#syncBanner .sb-bar{height:10px; border-radius:5px; background:color-mix(in srgb, var(--text) 10%, transparent); margin-top:9px; overflow:hidden;}
+#syncBanner .sb-bar i{display:block; height:100%; width:2%; border-radius:5px; background:var(--accent); transition:width .3s;}
+#syncBanner .sb-bar[hidden]{display:none;}
+#syncBanner .sb-acts{display:flex; gap:6px; margin-top:9px;} #syncBanner .sb-acts:empty{display:none;}
+#syncBanner .sb-acts button{border:none; border-radius:9px; padding:6px 12px; font:inherit; font-size:13px; font-weight:700; background:color-mix(in srgb, var(--text) 8%, transparent); color:var(--text); cursor:pointer;}
+#syncBanner .sb-acts button.p{background:var(--accent); color:#fff;}
+#syncBanner .sb-x{position:absolute; top:8px; right:8px; border:none; background:none; color:var(--text-dim); font-size:14px; cursor:pointer; padding:4px 6px;}
+/* U-073: a picture still on its way: a soft paper tile, not the browser's empty-image frame */
+img.pic-waiting:not([src]){visibility:hidden;}
+.pic-box:has(> img.pic-waiting){background:color-mix(in srgb, var(--text) 7%, transparent); border-radius:6px;}
 </style>
 </head>
 <body>
@@ -6331,7 +6349,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b227";
+window.BUILD = "b229";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -6783,7 +6801,7 @@ async function mapStoredAssets(value, mode, memo=new Map()){
       for (const [k, v] of got) if (typeof v === "string"){ const t = ASSET_TOKEN_PREFIX + k.slice(ASSET_KEY_PREFIX.length); memo.set(t, v); assetTokenCache.set(v, t); }
     }
     memo.__batched = true;
-    return unpackFromMemo(value, memo);
+    return unpackFromMemo(value, memo, await missingAreOwed(value, memo));
   }
   if (typeof value === "string"){
     if (mode === "pack") return packStringAssets(value);
@@ -6822,6 +6840,15 @@ async function mapStoredAssets(value, mode, memo=new Map()){
    place is a pointer check when nothing changed. Rebuilt each pass, so
    strings of deleted cards aren't kept alive. */
 let packPathMemo = new Map();
+/* U-073: true when every picture missing from memo is one sync still owes
+   (sync:coming). Those may wait as tokens; any other missing picture is real
+   damage and still stops the load. */
+async function missingAreOwed(value, memo){
+  const missing = [...collectAssetTokens(value).keys()].filter(id => !memo.has(ASSET_TOKEN_PREFIX + id));
+  if (!missing.length) return false;
+  const owed = await assetsComingSet();
+  return missing.every(id => owed.has(id));
+}
 /* the unpacking walk itself, once every picture is in hand: no awaits per field */
 function unpackFromMemo(value, memo, partial = false){
   if (typeof value === "string"){
@@ -7335,8 +7362,11 @@ if (tabChannel){
     if (m.id === TAB_ID) return;
     if (m.type === "saved" || m.type === "flushed") tabQueueAbsorb();
     else if (m.type === "claim" && !m.multi) pauseThisTab();
-    else if (m.type === "sync" && !syncRunning && typeof updateCloudChip === "function"){
-      Object.assign(SYNC, {status:m.status, lastSync:m.lastSync, lastError:m.lastError, pending:false});
+    else if (m.type === "sync" && !SYNC.inLock && typeof updateCloudChip === "function"){
+      /* U-073: also while this tab waits its turn; their progress keeps "stuck?" quiet here */
+      Object.assign(SYNC, {status:m.status, lastSync:m.lastSync, lastError:m.lastError, pending:false,
+        stage:m.stage || "", detail:m.detail || "", progress:m.progress ?? null, picturesLeft:m.picturesLeft || 0, picturesTotal:m.picturesTotal || 0,
+        firstSync:!!m.firstSync, firstPct:m.firstPct || 0, errInfo:m.errInfo || null, stageAt:m.stage ? Date.now() : 0, slow:false});
       updateCloudChip();
     }
   };
@@ -18837,6 +18867,29 @@ document.addEventListener("dblclick", e => {
   if (e.target === document.documentElement || e.target === document.body) boardDblClick(e);
 });
 worldEl.addEventListener("dblclick", boardDblClick);
+/* U-074: iPad Safari often sends no dblclick for a double-tap, so a touch
+   double-tap is spotted here and sent on as a dblclick at the same point.
+   Where the browser does send its own (Chrome on Android), that one is
+   dropped, so nothing happens twice. */
+const dblTap = {x:0, y:0, t:0, id:"", downX:0, downY:0, synthAt:0};
+document.addEventListener("pointerdown", e => { if (e.pointerType === "touch"){ dblTap.downX = e.clientX; dblTap.downY = e.clientY; } }, true);
+document.addEventListener("pointerup", e => {
+  if (e.pointerType !== "touch" || !e.isPrimary) return;
+  if (Math.hypot(e.clientX - dblTap.downX, e.clientY - dblTap.downY) > 12){ dblTap.t = 0; return; }   /* a drag, not a tap */
+  const el = document.elementFromPoint(e.clientX, e.clientY), cardEl = el?.closest?.("#world .card");
+  const id = cardEl?.dataset.id || "";
+  const now = Date.now();
+  if (id && id === dblTap.id && now - dblTap.t < 400 && Math.hypot(e.clientX - dblTap.x, e.clientY - dblTap.y) < 30){
+    dblTap.t = 0; dblTap.synthAt = now;
+    setTimeout(() => {
+      const target = document.elementFromPoint(e.clientX, e.clientY) || cardEl;
+      target.dispatchEvent(new MouseEvent("dblclick", {bubbles:true, cancelable:true, clientX:e.clientX, clientY:e.clientY, view:window}));
+    }, 0);
+    return;
+  }
+  dblTap.x = e.clientX; dblTap.y = e.clientY; dblTap.t = now; dblTap.id = id;
+}, true);
+document.addEventListener("dblclick", e => { if (e.isTrusted && Date.now() - dblTap.synthAt < 700) e.stopImmediatePropagation(); }, true);
 /* albums double-clicked into arrange mode: resizing changes the grid, not the icons */
 const albumFree = new Set();
 function toggleAlbumFree(id, el){
@@ -35650,6 +35703,16 @@ function syncClone(v){
   return v;
 }
 const syncSame = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
+/* U-073: the same, ignoring key order (a pulled copy and this device's rebuild list cards in different orders) */
+function syncSameDeep(a, b){
+  if (a === b) return true;
+  if (typeof a !== "object" || typeof b !== "object" || !a || !b) return false;
+  if (Array.isArray(a)){ if (!Array.isArray(b) || a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (!syncSameDeep(a[i], b[i])) return false; return true; }
+  if (Array.isArray(b)) return false;
+  const ka = Object.keys(a), kb = Object.keys(b); if (ka.length !== kb.length) return false;
+  for (const k of ka){ if (!(k in b) || !syncSameDeep(a[k], b[k])) return false; }
+  return true;
+}
 function syncMergeIdList(base=[], local=[], remote=[]){
   base = base || []; local = local || []; remote = remote || [];
   const inRemote = new Set(remote), inBase = new Set(base);
@@ -36026,6 +36089,8 @@ const SYNC = {
 /* U-060: the step sync is on right now. It shows in the chip's tip and the
    sync menu, and a step that goes quiet too long is called out, so
    "Connecting…" never sits there unexplained. */
+/* U-073: one number for a first sync's blocking part that never goes backwards */
+function syncPhase(pct){ SYNC.firstPct = Math.max(SYNC.firstPct || 0, Math.min(100, Math.round(pct))); }
 function syncStage(text){
   SYNC.stage = text || ""; SYNC.stageAt = text ? Date.now() : 0; SYNC.slowWarned = false;
   if (SYNC.slow){ SYNC.slow = false; }
@@ -36125,6 +36190,9 @@ async function getToken(interactive){
       if (SAFE_STORE.get("cb_refresh")) syncStage("Renewing the Google sign-in…");
       const silent = await workerRefresh();
       if (silent) return silent;
+      /* U-073: a background sync never opens Google's window (browsers block
+         pop-ups without a click); it stops at "Sign in to sync" instead */
+      if (!interactive && (SAFE_STORE.get("cb_signedin") || SAFE_STORE.get("cb_hint"))) throw Object.assign(new Error("Google needs a fresh sign-in."), {needsSignIn:true});
       if (ANDROID) return androidSignIn();   /* b189: in the Android app, sign in through Chrome */
       syncStage("Loading Google sign-in…");
       await loadGIS();
@@ -36200,7 +36268,12 @@ async function driveFetch(path, opts = {}){
       if (!e.timeout || attempt >= DRIVE_RETRY_MS.length) throw e.timeout ? new Error("Google Drive " + e.message.replace(/^\S+ /, "")) : e;
       continue;   /* no answer: ask again */
     }
-    if (r.status === 401){ SYNC.token = null; SAFE_STORE.del("cb_token"); throw new Error("Google needs a fresh sign-in."); }
+    if (r.status === 401){
+      SYNC.token = null; SAFE_STORE.del("cb_token");
+      /* U-073: an expired token is renewed quietly once before giving up */
+      if (attempt === 0 && authWorkerUrl() && SAFE_STORE.get("cb_refresh")) continue;
+      throw Object.assign(new Error("Google needs a fresh sign-in."), {needsSignIn:true});
+    }
     if (r.ok) return r;
     let err = null; try { err = (await r.json())?.error || null; } catch (_) {}
     const reason = err?.errors?.[0]?.reason || "";
@@ -36210,7 +36283,7 @@ async function driveFetch(path, opts = {}){
       continue;
     }
     const why = err?.message || "";
-    const e = new Error("Drive error " + r.status + (why ? " — " + why : "")); e.status = r.status; throw e;
+    const e = new Error("Drive error " + r.status + (why ? " — " + why : "")); e.status = r.status; e.reason = reason; e.path = path; throw e;
   }
 }
 const driveJson = async (path, opts) => (await driveFetch(path, opts)).json();
@@ -36290,6 +36363,7 @@ async function cloudCatalogue(base){
    thousand names a request), pictures go four at a time, the chip shows how
    far along it is, and what's done is remembered, so a reload carries on. */
 const DRIVE_PARALLEL = 4;
+const DRIVE_PARALLEL_READ = 8;   /* U-073: downloads are cheaper for Drive than uploads */
 async function driveAssetIndex(folder){
   const index = new Map(); let pageToken = "";
   do {
@@ -36304,7 +36378,8 @@ async function driveAssetIndex(folder){
   } while (pageToken);
   return index;
 }
-async function runPool(items, limit, fn){
+async function runPool(items, limit, fn, {keepGoing = false} = {}){
+  /* keepGoing: fn handles its own per-item failures; a throw still stops the run */
   let next = 0, failed = false;
   const worker = async () => {
     while (!failed && next < items.length){ const i = next++; try { await fn(items[i], i); } catch (e){ failed = true; throw e; } }
@@ -36335,6 +36410,7 @@ async function readWithProgress(r, what){
       if (Date.now() - shown > 250){
         shown = Date.now();
         SYNC.progress = total ? Math.min(99, Math.floor(got / total * 100)) : null;
+        if (total) syncPhase(15 + 65 * got / total);
         SYNC.detail = what + ": " + mb(got) + (total ? " of " + mb(total) : "") + " MB";
         refreshSyncUI();
       }
@@ -36346,6 +36422,7 @@ async function readWithProgress(r, what){
 }
 function syncProgress(verb, done, total){
   SYNC.stageAt = Date.now();   /* moving along: not stuck */
+  tabShareSoon();
   if (total < 2){ SYNC.progress = null; SYNC.detail = ""; }
   else {
     SYNC.progress = Math.floor(done / total * 100);
@@ -36386,22 +36463,60 @@ async function downloadAssets(catalogue, meta, remoteMap = catalogue.driveAssets
   const have = new Set(await idbKeys());
   return downloadAssetIds([...collectAssetTokens(catalogue).keys()].filter(id => !have.has(ASSET_KEY_PREFIX + id)), meta, remoteMap);
 }
-async function downloadAssetIds(want, meta, remoteMap = {}){
-  if (!want.length) return;
+/* U-073: one picture can never hold sync up. A picture whose Drive file is
+   gone (deleted, made private on another device, a stale id from long ago)
+   is looked up again once, then skipped; a download that stops sending is
+   given up on. Returns {missing, failed}: ids it couldn't get. The caller
+   keeps them owed and tries again next time; nothing here throws for one
+   picture. */
+async function downloadAssetIds(want, meta, remoteMap = {}, onArrived = null){
+  const out = {missing:[], failed:[]};
+  if (!want.length) return out;
+  const folder = () => driveLayout().then(l => l.assets);
   const unknown = want.filter(id => !remoteMap[id] && !meta.assets[id]);
-  const index = unknown.length ? await driveAssetLookup(unknown, (await driveLayout()).assets) : null;
+  const index = unknown.length ? await driveAssetLookup(unknown, await folder()) : null;
   const saver = assetProgressSaver(meta);
-  let done = 0; syncProgress("Downloading", 0, want.length);
+  let done = 0, relook = null; syncProgress("Downloading", 0, want.length);
+  const fetchOne = async fileId => readTextWithin(await driveFetch(`/drive/v3/files/${fileId}?alt=media`));
   try {
-    await runPool(want, DRIVE_PARALLEL, async id => {
-      const fileId = remoteMap[id] || meta.assets[id] || index?.get(id);
-      if (!fileId) throw new Error("Drive is missing an attachment another device uploaded. Sync that device first.");
-      const text = await (await driveFetch(`/drive/v3/files/${fileId}?alt=media`)).text();
+    await runPool(want, DRIVE_PARALLEL_READ, async id => {
+      let fileId = remoteMap[id] || meta.assets[id] || index?.get(id), text = null;
+      try {
+        if (!fileId) throw Object.assign(new Error("not on Drive"), {status:404});
+        text = await fetchOne(fileId);
+      } catch (e){
+        if (e.status === 404){
+          /* the id we had is stale: look the picture up by name, once */
+          delete meta.assets[id];
+          relook = relook || driveAssetIndex(await folder()).catch(() => new Map());
+          const again = (await relook).get(id);
+          if (again && again !== fileId){ try { text = await fetchOne(again); fileId = again; } catch (_) {} }
+          if (text == null){ out.missing.push(id); return; }
+        } else if (syncLooksOffline(e)) throw e;   /* offline: the whole run stops and says so */
+        else { out.failed.push(id); return; }
+      }
       await idbSet(ASSET_KEY_PREFIX + id, text);
       meta.assets[id] = fileId;
       saver.tick(); syncProgress("Downloading", ++done, want.length);
-    });
+      SYNC.picturesLeft = Math.max(0, want.length - done);
+      onArrived?.(id, text);
+    }, {keepGoing:true});
   } finally { await saver.flush(); syncProgress("", 0, 0); }
+  return out;
+}
+/* a reply body read with a stall guard (fetchWithin only times the headers) */
+async function readTextWithin(r){
+  const reader = r.body?.getReader?.(); if (!reader) return r.text();
+  const dec = new TextDecoder(), parts = [];
+  for (;;){
+    let timer;
+    const stalled = new Promise((_, rej) => { timer = setTimeout(() => rej(Object.assign(new Error("Google Drive stopped sending"), {timeout:true})), window.__fetchTimeoutMs ?? 60000); });
+    let step; try { step = await Promise.race([reader.read(), stalled]); } catch (e){ try { reader.cancel(); } catch (_) {} throw e; } finally { clearTimeout(timer); }
+    if (step.done) break;
+    parts.push(dec.decode(step.value, {stream:true})); SYNC.stageAt = Date.now();
+  }
+  parts.push(dec.decode());
+  return parts.join("");
 }
 /* Originals: anything this device holds that Drive does not have yet. */
 function cardUploadSource(c){
@@ -36550,12 +36665,69 @@ function storedBoardCardIds(ws, bid){
   const b = ws.boards?.[bid]; for (const id of [...(b?.cardIds || []), ...(b?.unsortedIds || [])]) walk(id);
   return out;
 }
+/* U-073: which owed pictures first: the board on screen, then Home, then the
+   other boards (most recently changed first), then everything else (Library) */
+function picturePriority(ids){
+  if (ids.length < 2) return ids;
+  const rank = new Map(), tokensOf = cid => [...collectAssetTokens(state.cards[cid] || {}).keys()];
+  const put = (cids, r) => { for (const cid of cids) for (const t of tokensOf(cid)) if (!rank.has(t)) rank.set(t, r); };
+  put(boardCardIdsDeep(currentBoardId), 0);
+  if (currentBoardId !== state.rootBoardId) put(boardCardIdsDeep(state.rootBoardId), 1);
+  const boards = Object.values(state.boards).filter(b => b.id !== currentBoardId && b.id !== state.rootBoardId)
+    .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  boards.sort((a, b) => (b.lastViewedAt || 0) - (a.lastViewedAt || 0)).forEach((b, i) => put(boardCardIdsDeep(b.id), 2 + i / 1e6));
+  return [...ids].sort((a, b) => (rank.get(a) ?? 9) - (rank.get(b) ?? 9));
+}
+/* U-073: pictures go into their cards a few at a time as they land, not all at
+   the end (desktop: every card; phone: only the board on screen, the rest when opened) */
+function pictureFiller(){
+  const byToken = new Map();
+  for (const [cid, c] of Object.entries(state.cards)){
+    if (!hasAssetToken(c)) continue;
+    for (const t of collectAssetTokens(c).keys()){ if (!byToken.has(t)) byToken.set(t, []); byToken.get(t).push(cid); }
+  }
+  const memo = bootPending?.memo || tabAssetMemo();
+  let queued = new Set(), timer = null;
+  const run = () => {
+    timer = null; if (!queued.size) return;
+    const cids = queued; queued = new Set();
+    const onBoard = new Set(boardCardIdsDeep(currentBoardId));
+    let changedHere = false;
+    for (const cid of cids){
+      if (lazyPictures() && !onBoard.has(cid)) continue;
+      for (const ws of [state, tabBase]){
+        const c = ws?.cards?.[cid]; if (!c || !hasAssetToken(c)) continue;
+        ws.cards[cid] = unpackFromMemo(c, memo, true);
+        if (ws === state){ invalidateCardEls(cid); if (onBoard.has(cid)) changedHere = true; }
+      }
+    }
+    if (changedHere) renderBoard();
+  };
+  return {
+    arrived(id, text){
+      const token = ASSET_TOKEN_PREFIX + id; memo.set(token, text); assetTokenCache.set(text, token);
+      for (const cid of byToken.get(id) || []) queued.add(cid);
+      if (!timer) timer = setTimeout(run, 300);
+    },
+    async flush(){ clearTimeout(timer); run(); }
+  };
+}
 /* bring down the pictures still owed, then put them in their cards */
 async function downloadAssetsComing(meta){
-  const coming = await assetsComingSet(); if (!coming.size) return;
+  const coming = await assetsComingSet(); if (!coming.size){ SYNC.picturesLeft = 0; return; }
   const have = new Set(await idbKeys());
-  await downloadAssetIds([...coming].filter(id => !have.has(ASSET_KEY_PREFIX + id)), meta);
-  await setAssetsComing([]);
+  /* U-073: only pictures something still shows; never fails the sync */
+  const needed = new Set([...collectAssetTokens(state).keys()]);
+  const want = picturePriority([...coming].filter(id => needed.has(id) && !have.has(ASSET_KEY_PREFIX + id)));
+  SYNC.picturesLeft = want.length; SYNC.picturesTotal = want.length;
+  let res = {missing:[], failed:[]};
+  const filler = pictureFiller();
+  try { res = await downloadAssetIds(want, meta, {}, filler.arrived); }
+  catch (e){ res.failed = want; if (!syncLooksOffline(e)) console.warn("pictures:", e); }
+  finally { await filler.flush(); }
+  const owed = [...res.missing, ...res.failed];
+  await setAssetsComing(owed);
+  SYNC.picturesLeft = 0; SYNC.picturesTotal = 0; SYNC.picturesMissing = res.missing.length; SYNC.picturesFailed = res.failed.length;
   /* cards still naming a picture by token get it now (on a phone: those on screen; the rest when opened) */
   const waiting = Object.keys(state.cards).filter(id => hasAssetToken(state.cards[id]));
   if (waiting.length){ bootPending = {memo:bootPending?.memo || tabAssetMemo(), ids:waiting}; await bootHydrateRest(); }
@@ -36568,9 +36740,12 @@ async function downloadAssetsComing(meta){
 async function mergeRemoteCatalogue(base, remote, meta){
   const remoteMap = remote.driveAssets || {};
   for (const [id, f] of Object.entries(remoteMap)) if (!meta.assets[id]) meta.assets[id] = f;
-  const {cards:remoteCards = {}, ...remoteRest} = remote;
-  const firstRemote = new Set([...storedBoardCardIds(remote, remote.rootBoardId), ...storedBoardCardIds(remote, currentBoardId)]);
-  await downloadAssets([remoteRest, [...firstRemote].map(id => remoteCards[id])], meta, remoteMap);
+  /* U-073: before the boards show, only what the whole app wears (theme,
+     wallpaper, board records) comes down. Card pictures and the Library come
+     after, in order: this board, Home, the rest. Home holding everything
+     used to mean nothing showed until all of it had downloaded. */
+  const {cards:remoteCards = {}, library:remoteLibrary, ...remoteRest} = remote;
+  await downloadAssets([remoteRest], meta, remoteMap);
   /* what this device looked like when the merge began; anything done while
      Drive's copy is being unpacked (a drag, a paste, another tab's save) is
      laid back on top instead of being overwritten */
@@ -36596,7 +36771,6 @@ async function mergeRemoteCatalogue(base, remote, meta){
   await setAssetsComing([...new Set([...(await assetsComingSet()), ...coming])]);
   undoStack = []; redoStack = []; selection.clear();
   dirty = true; await saveNow(); renderAll();
-  await downloadAssetsComing(meta);
   if (report.copies.length) toast(report.copies.length === 1
     ? "One card was edited on two devices. The other version is kept as a conflict copy beside it."
     : report.copies.length + " cards were edited on two devices. The other versions are kept as conflict copies.", 9000);
@@ -36725,6 +36899,7 @@ async function cloudSyncOnce(){
     : (() => { const v = validateWorkspace(state); return v.ok ? "" : "this device's copy failed its check (" + v.errors[0] + ")"; })();
   if (blocked){ SYNC.status = "error"; SYNC.lastError = blocked; syncStage(""); tabShareSync(); return false; }
   if (navigator.onLine === false){ SYNC.status = "offline"; SYNC.pending = false; refreshSyncUI(); return false; }
+  SYNC.inLock = true;
   try {
     SYNC.status = "syncing"; SYNC.pending = false; refreshSyncUI(); tabShareSync();
     /* start from everything every tab has saved */
@@ -36734,11 +36909,13 @@ async function cloudSyncOnce(){
     syncStage("Finding the CORKBORK folder in your Google Drive…");
     const layout = await driveLayout();
     const meta = await syncMeta();
-    await downloadAssetsComing(meta);   /* U-058: a pull cut short last time */
     let base = await idbGetRaw(SYNC_BASE_KEY) || null;
+    if (!meta.rev){ if (!SYNC.firstSync){ SYNC.firstSync = true; SYNC.firstPct = 0; } syncPhase(10); }
     syncStage("Checking Drive for changes…");
     let file = await driveFind("catalogue", layout.root);
     let readRev = file?.headRevisionId || "";
+    /* U-073: the revision of Drive's copy that `base` is (base and meta.rev are saved together) */
+    let baseRev = meta.rev;
     /* Another device changed something. Don't swap the workspace out from
        under a drag, an open editor or an open card page; try again shortly.
        U-060: it says so, instead of claiming "Synced". */
@@ -36750,16 +36927,18 @@ async function cloudSyncOnce(){
     }
     if (file && readRev === meta.rev && syncedState === startState && syncedModified === startModified && Date.now() - syncedAt < 10 * 60 * 1000){
       await syncSpellLibrary(layout);   /* another device may have changed it */
-      SYNC.status = "ok"; SYNC.lastError = ""; SYNC.lastSync = Date.now();
+      SYNC.status = "ok"; SYNC.lastError = ""; SYNC.errInfo = null; SYNC.lastSync = Date.now();
       syncStage(""); tabShareSync(); return true;
     }
+    syncPhase(15);
     if (file && readRev !== meta.rev){
       const remote = await readRemoteCatalogue(file.id);
       syncStage("Bringing Drive's boards onto this device…");
       await mergeRemoteCatalogue(base, remote, meta);
-      base = remote;
+      base = remote; baseRev = readRev;
     }
     let readBase = base, purged = false;
+    syncPhase(85);
     syncStage("Sending new files to Drive…");
     await uploadLibraryPending();
     await uploadOriginals();
@@ -36772,9 +36951,11 @@ async function cloudSyncOnce(){
       if (catalogue.withheld.some(id => !before.has(id))) purged = true;
       await uploadAssets(catalogue, meta);
       catalogue.driveAssets = {...(base?.driveAssets || {}), ...meta.assets};
-      const unchanged = file && readRev === meta.rev && base && syncSame({...catalogue, lastModified:0, saveRevision:0},
+      /* U-073: after a pull, base IS Drive's copy at readRev; if this device adds
+         nothing to it, don't send the whole boards file back */
+      const unchanged = file && base && baseRev === readRev && syncSameDeep({...catalogue, lastModified:0, saveRevision:0},
         {...base, lastModified:0, saveRevision:0});
-      if (unchanged) break;
+      if (unchanged){ if (baseRev !== meta.rev){ await idbSet(SYNC_BASE_KEY, base); await setSyncMeta({rev:readRev, assets:meta.assets}); } break; }
       const body = JSON.stringify(catalogue);
       let written;
       if (file) written = await driveJson(`/upload/drive/v3/files/${file.id}?uploadType=media&fields=id,headRevisionId`,
@@ -36797,24 +36978,42 @@ async function cloudSyncOnce(){
     }
     if (purged && file) await dropOldCatalogueVersions(file.id);
     await setSyncMeta({rev:readRev, assets:meta.assets, at:Date.now()});
+    /* U-073: pictures still owed come down after the boards are agreed with
+       Drive, and can't fail the sync (U-058: a pull cut short last time) */
+    syncPhase(100);
+    syncStage("Bringing pictures down…");
+    await downloadAssetsComing(meta);
+    await setSyncMeta({assets:meta.assets});
+    if (SYNC.picturesMissing && SYNC.picturesMissing !== SYNC.missingTold){
+      SYNC.missingTold = SYNC.picturesMissing;
+      toast(SYNC.picturesMissing === 1 ? "One picture is no longer in Google Drive. Your boards are fine; that card shows an empty picture."
+        : SYNC.picturesMissing + " pictures are no longer in Google Drive. Your boards are fine; those cards show an empty picture.", 10000);
+    }
+    SYNC.firstSync = false;
     await syncSpellLibrary(layout);
     setTimeout(async () => { if (!await mirrorCloudFilesToArchive()) keepOriginalsOffline(); }, 0);
     syncedState = startState; syncedModified = startModified; syncedAt = Date.now();
-    SYNC.status = "ok"; SYNC.lastError = ""; SYNC.lastSync = Date.now();
+    SYNC.status = "ok"; SYNC.lastError = ""; SYNC.errInfo = null; SYNC.lastSync = Date.now();
     syncStage(""); tabShareSync(); return true;
   } catch (e){
     /* the step it failed on goes into the message, so a report says where */
     if (SYNC.stage && !e.syncStageNoted){ try { e.message += " — while: " + SYNC.stage.replace(/…$/, ""); e.syncStageNoted = true; } catch (_) {} }
     SYNC.stage = ""; SYNC.stageAt = 0; SYNC.slow = false;
-    SYNC.status = syncLooksOffline(e) ? "offline" : SYNC.token ? "error" : "reconnect";
+    SYNC.status = syncLooksOffline(e) ? "offline" : e.needsSignIn || !SYNC.token ? "reconnect" : "error";
     SYNC.lastError = e.message; SYNC.detail = ""; SYNC.progress = null;
+    SYNC.errInfo = {status:e.status || 0, reason:e.reason || "", needsSignIn:!!e.needsSignIn, timeout:!!e.timeout, name:e.name || "", msg:e.message || ""};
     refreshSyncUI(); tabShareSync(); return false;
-  }
+  } finally { SYNC.inLock = false; }
 }
 /* other tabs show the same cloud status as the tab doing the syncing */
 function tabShareSync(){
-  tabChannel?.postMessage({type:"sync", id:TAB_ID, status:SYNC.status, lastSync:SYNC.lastSync, lastError:SYNC.lastError});
+  tabChannel?.postMessage({type:"sync", id:TAB_ID, status:SYNC.status, lastSync:SYNC.lastSync, lastError:SYNC.lastError,
+    stage:SYNC.stage, detail:SYNC.detail, progress:SYNC.progress, picturesLeft:SYNC.picturesLeft || 0, picturesTotal:SYNC.picturesTotal || 0,
+    firstSync:!!SYNC.firstSync, firstPct:SYNC.firstPct || 0, errInfo:SYNC.errInfo || null});
 }
+/* U-073: the tab doing the syncing tells the others how far along it is, about once a second */
+let tabShareAt = 0;
+function tabShareSoon(){ if (Date.now() - tabShareAt > 1000){ tabShareAt = Date.now(); tabShareSync(); } }
 let cloudTimer = null, cloudPoll = null;
 function queueCloudPush(){
   if (!SYNC.clientId) return;
@@ -36843,7 +37042,9 @@ function updateCloudChip(){
     st = SYNC.status === "syncing" ? "syncing" : SYNC.pending ? "pending" : SYNC.status;
     const t = SYNC.lastSync ? new Date(SYNC.lastSync).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"}) : "";
     ({
-      syncing:  () => { text = SYNC.progress != null ? "Syncing " + SYNC.progress + "%" : "Syncing…"; tip = SYNC.detail || SYNC.stage || "Sending changes to Google Drive."; },
+      syncing:  () => { text = SYNC.progress != null ? "Syncing " + SYNC.progress + "%" : "Syncing…"; tip = SYNC.detail || SYNC.stage || "Sending changes to Google Drive.";
+        /* U-073: boards are in; only pictures are still coming */
+        if (SYNC.picturesLeft > 0 && SYNC.picturesTotal > 1){ text = "Pictures: " + SYNC.picturesLeft.toLocaleString() + " left"; tip = "Your boards are ready. Pictures fill in as they arrive."; } },
       pending:  () => { text = "Saved · syncing soon"; tip = SYNC.stage || "Saved on this device. Sending to Drive in a moment."; },
       ok:       () => { text = t ? "Synced " + t : "Synced"; tip = "Everything is saved on this device and in Google Drive."; },
       offline:  () => { text = "Offline · saved here"; tip = "No internet. Everything is saved on this device and will sync when you're back online."; },
@@ -36862,12 +37063,67 @@ function updateCloudChip(){
     }
   }
   chip.dataset.state = st;
+  try { renderSyncBanner(); } catch (_) {}
   if (chip.querySelector(".cc-text").textContent !== text) queueFitTopbar();
   chip.querySelector(".cc-text").textContent = text;
   chip.dataset.tip = tip;
   chip.title = tip + " Click for sync and backups.";
   if ($("#cloudMenu")?.classList.contains("open")) $("#cloudMenuStatus").textContent = tip;
   syncAlert(st);
+}
+/* U-073: what went wrong, in plain words, and the one thing to do about it.
+   The raw message stays in Settings › Sync & backups for bug reports. */
+function syncAdvice(){
+  const i = SYNC.errInfo || {}, m = (SYNC.lastError || "") + " " + (i.reason || "");
+  if (SYNC.status === "reconnect" || i.needsSignIn) return {title:"Sign in to sync", text:"Google needs you to sign in again. Your work is safe on this device.", act:"signin"};
+  if (SYNC.status === "offline") return {title:"Offline", text:"No internet right now. Everything is saved on this device and syncs when you're back online."};
+  if (/storageQuota|quotaExceeded/i.test(m)) return {title:"Google Drive is full", text:"Your Google Drive has no space left. Free up some space in Drive, then try again.", act:"retry"};
+  if (i.name === "QuotaExceededError" || /QuotaExceeded/.test(m)) return {title:"This browser is full", text:"This browser has run out of space for CORKBORK. Free up space on this device, or use Save a copy in Settings.", act:"details"};
+  if (/rateLimit|429/i.test(m)) return {title:"Google Drive is busy", text:"Google Drive asked CORKBORK to slow down. It tries again on its own in a minute.", act:"retry"};
+  if (/another tab|older CORKBORK/i.test(m)) return {title:"Another window is open", text:"Another CORKBORK window has an older version open. Close or refresh it, then try again.", act:"retry"};
+  if (/integrity|failed its check|not readable/i.test(m)) return {title:"Sync stopped to keep your boards safe", text:"Drive's copy didn't pass a safety check, so nothing was changed on this device.", act:"details"};
+  if (i.timeout || /stopped sending|didn't answer|no answer|timed out/i.test(m)) return {title:"Google Drive isn't answering", text:"Check your internet connection. CORKBORK tries again on its own.", act:"retry"};
+  return {title:"Sync hit a problem", text:"Your work is safe on this device. Try again, or open the details to send them to the developer.", act:"retry"};
+}
+let syncBannerShut = "";
+function renderSyncBanner(){
+  let b = $("#syncBanner");
+  const connected = !!SYNC.clientId && syncAvailable();
+  const pics = SYNC.picturesLeft > 0 && SYNC.picturesTotal > 1;
+  const errKey = (SYNC.status === "error" || SYNC.status === "reconnect") ? SYNC.status + ":" + (SYNC.lastError || "") : "";
+  let mode = !connected ? "" : errKey ? (syncBannerShut === errKey ? "" : "error")
+    : SYNC.firstSync && SYNC.status === "syncing" && !pics ? "first" : pics && (SYNC.firstSync || SYNC.picturesTotal >= 20) ? "pictures" : "";
+  if (!mode){ if (b) b.classList.remove("open"); return; }
+  if (!b){
+    b = document.createElement("div"); b.id = "syncBanner"; b.setAttribute("role", "status");
+    b.innerHTML = '<div class="sb-t"></div><div class="sb-l"></div><div class="sb-bar"><i></i></div><div class="sb-acts"></div><button class="sb-x" type="button" title="Hide" aria-label="Hide">\u2715</button>';
+    b.querySelector(".sb-x").addEventListener("click", () => { syncBannerShut = errKey || "progress"; b.classList.remove("open"); });
+    document.body.appendChild(b);
+  }
+  if (!errKey && syncBannerShut === "progress"){ b.classList.remove("open"); return; }
+  const t = b.querySelector(".sb-t"), l = b.querySelector(".sb-l"), bar = b.querySelector(".sb-bar"), acts = b.querySelector(".sb-acts");
+  acts.innerHTML = ""; b.dataset.mode = mode;
+  const btn = (label, fn, primary) => { const x = document.createElement("button"); x.type = "button"; x.textContent = label; if (primary) x.className = "p"; x.addEventListener("click", fn); acts.appendChild(x); };
+  if (mode === "first"){
+    t.textContent = "Getting your boards from Google Drive";
+    l.textContent = (SYNC.stage || "Starting…").replace(/…$/, "") + (SYNC.firstPct ? " · " + SYNC.firstPct + "%" : "");
+    bar.hidden = false; bar.firstChild.style.width = (SYNC.firstPct || 2) + "%";
+  } else if (mode === "pictures"){
+    const done = SYNC.picturesTotal - SYNC.picturesLeft;
+    t.textContent = "Your boards are ready";
+    l.textContent = "Pictures: " + SYNC.picturesLeft.toLocaleString() + " left. They fill in as they arrive; you can work meanwhile.";
+    bar.hidden = false; bar.firstChild.style.width = Math.max(2, Math.round(done / SYNC.picturesTotal * 100)) + "%";
+  } else {
+    const a = syncAdvice();
+    t.textContent = a.title; l.textContent = a.text; bar.hidden = true;
+    if (a.act === "signin") btn("Sign in", () => $("#syncNow").click(), true);
+    if (a.act === "retry") btn("Try again", () => requestCloudSync(), true);
+    btn("Details", () => $("#cloudChip").click());
+  }
+  /* below the welcome bar when that's showing (a new device has both) */
+  const wb = $("#welcomeBar"), wr = wb && wb.offsetParent ? wb.getBoundingClientRect() : null;
+  b.style.top = wr && wr.height ? (wr.bottom / uiz() + 10) + "px" : "";
+  b.classList.add("open");
 }
 /* U-060: a sync problem gets a message once, not only a red dot */
 function syncAlert(st){
@@ -36877,8 +37133,11 @@ function syncAlert(st){
   if (!key || key === SYNC.alerted) return;
   SYNC.alerted = key;
   const details = {label:"Details", fn:() => $("#cloudChip").click()};
-  if (SYNC.status === "reconnect") toast("Sync paused: Google needs you to sign in again. Your work is saved on this device.", 12000, {label:"Sign in", fn:() => $("#syncNow").click()});
-  else toast("Sync problem: " + (SYNC.lastError || "unknown error") + ". Your work is saved on this device.", 12000, details);
+  /* U-073: the banner says it in plain words with the right button; this toast only points at it on small screens */
+  if ($("#syncBanner")?.classList.contains("open")) return;
+  const a = syncAdvice();
+  if (SYNC.status === "reconnect") toast(a.text, 12000, {label:"Sign in", fn:() => $("#syncNow").click()});
+  else toast(a.title + ". " + a.text, 12000, details);
 }
 /* U-060: watch for a step that goes quiet */
 setInterval(() => {
@@ -36948,17 +37207,20 @@ $("#syncConnect").addEventListener("click", async () => {
   if (!cid){ toast("Paste the Client ID from the setup guide first."); return; }
   SYNC.clientId = cid;
   syncStage("Opening Google sign-in…");
-  try {
-    await getToken(true);
-    syncStage("Signed in. Starting the first sync…");
-    const ok = await requestCloudSync();
-    if (!ok) throw new Error(SYNC.lastError || "the first sync did not finish");
-    startCloudPolling();
-    toast("Google Drive connected.");
-  } catch(e){
+  try { await getToken(true); }
+  catch(e){
     SYNC.clientId = ""; SYNC.layout = null; syncStage("");
-    toast("Couldn't connect: " + e.message, 12000);
+    toast("Google sign-in didn't finish: " + e.message, 12000);
+    refreshSyncUI(); return;
   }
+  SAFE_STORE.set("cb_signedin", "1");
+  /* U-073: signed in is connected. A first sync that fails or is slow no
+     longer disconnects (it looked like the sign-in had failed); it says what
+     went wrong and keeps trying. */
+  startCloudPolling();
+  syncStage("Signed in. Starting the first sync…");
+  const ok = await requestCloudSync();
+  toast(ok ? "Google Drive connected." : "Google Drive connected. The first sync hit a problem: " + (SYNC.lastError || "unknown") + ". It keeps trying.", ok ? 4000 : 12000);
   refreshSyncUI();
 });
 $("#syncNow").addEventListener("click", async () => {
@@ -36967,7 +37229,7 @@ $("#syncNow").addEventListener("click", async () => {
 });
 $("#syncOff").addEventListener("click", async () => {
   SYNC.clientId = ""; SYNC.token = null; SYNC.layout = null;
-  SAFE_STORE.del("cb_token"); SAFE_STORE.del("cb_hint"); SAFE_STORE.del("cb_refresh");
+  SAFE_STORE.del("cb_token"); SAFE_STORE.del("cb_hint"); SAFE_STORE.del("cb_refresh"); SAFE_STORE.del("cb_signedin");
   clearInterval(cloudPoll);
   try { await idbDel(SYNC_BASE_KEY); await idbDel(SYNC_STATE_KEY); for (const L of LIBRARY_FILES) await idbDel(L.key); } catch (_) {}
   refreshSyncUI();
@@ -38491,10 +38753,12 @@ async function bootReadWorkspace(){
   for (const id of [...first]) for (const k of [...(raw.cards[id]?.childIds || []), ...(raw.cards[id]?.attachedIds || [])]) first.add(k);
   const {cards, ...rest} = raw, firstCards = [...first].map(id => cards[id]).filter(Boolean);
   await fetchAssetsInto(memo, [...collectAssetTokens([rest, firstCards]).keys()]);
-  /* the opening board and everything that isn't a card must be complete; a missing picture there stops the load */
-  const out = unpackFromMemo({...rest, cards:{}}, memo);
-  for (const [id, c] of Object.entries(cards)) out.cards[id] = first.has(id) ? unpackFromMemo(c, memo) : unpackFromMemo(c, memo, true);
-  const pendingIds = Object.keys(cards).filter(id => !first.has(id) && hasAssetToken(out.cards[id]));
+  /* the opening board and everything that isn't a card must be complete; a missing picture there stops the load
+     (U-073: unless sync still owes it; then its card waits for it) */
+  const owedOk = await missingAreOwed([rest, firstCards], memo);
+  const out = unpackFromMemo({...rest, cards:{}}, memo, owedOk);
+  for (const [id, c] of Object.entries(cards)) out.cards[id] = first.has(id) ? unpackFromMemo(c, memo, owedOk) : unpackFromMemo(c, memo, true);
+  const pendingIds = Object.keys(cards).filter(id => hasAssetToken(out.cards[id]));
   if (pendingIds.length) bootPending = {memo, ids:pendingIds};
   return out;
 }
@@ -38643,6 +38907,14 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b229", [
+    "Sync: a new device shows your boards first; pictures fill in after, this board first.",
+    "Sync: a missing or stuck picture no longer stops syncing.",
+    "Sync: a progress panel on first sync, and problems in plain words with Sign in or Try again.",
+  ]],
+  ["b228", [
+    "iPad: double-tapping a board opens it again.",
+  ]],
   ["b227", [
     "D&D sheet: no outlines, chunky filled boxes, pixel headings and numbers.",
     "Tick boxes, switches, text fields and settings rows match the pixel look.",
@@ -38675,15 +38947,6 @@ const PATCH_NOTES = [
     "New icons: List, Note, Character card, D&D sheet, Table, More.",
     "Bug list moved to Settings \u203a Help. It stays open after Settings closes.",
     "Mood tracker: a sixth face in the middle; no bubbles behind the faces.",
-  ]],
-  ["b221", [
-    "No outlines on cards or boards; only what's selected is outlined.",
-    "Settings \u203a Text and app style: outline choices removed.",
-  ]],
-  ["b220", [
-    "Mood tracker: new hand-drawn faces.",
-    "New pixel icons: Arrow, Library, Recycle Bin, Trash, Calendar widget.",
-    "Your third tick of the day gets a \u201c3 done\u201d.",
   ]]
 ];
 function renderPatchNotes(){
