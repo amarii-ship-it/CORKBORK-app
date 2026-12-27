@@ -2181,6 +2181,8 @@ body.in-card #toolLine{display:none;}
 .ink-live .ink-ring{fill:color-mix(in srgb, var(--text) 8%, transparent); stroke:var(--text); stroke-opacity:.6;}
 body.drawing #canvas, body.drawing #canvas .card{cursor:crosshair;}
 body.drawing.ink-erasing #canvas, body.drawing.ink-erasing #canvas .card{cursor:cell;}
+body.drawing.ink-hand #canvas, body.drawing.ink-hand #canvas .card{cursor:grab;} body.drawing.ink-hand #canvas.panning, body.drawing.ink-hand #canvas.panning .card{cursor:grabbing;}
+#inkCanvas{position:fixed; pointer-events:none; z-index:35;}
 body.drawing #canvas .card:hover{box-shadow:none;}
 #drawBar{position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:140; display:none; align-items:center; gap:6px;
   padding:6px 8px; border-radius:12px; background:var(--surface); color:var(--text); box-shadow:0 4px 18px rgba(0,0,0,.18);}
@@ -6223,6 +6225,10 @@ img.pic-waiting:not([src]){visibility:hidden;}
           <label class="set-row"><div class="set-t"><b>Sticky blocks</b><span>Cards dropped next to a block will stick together.</span></div><input type="checkbox" id="blockSnapToggle"></label>
           <label class="set-row"><div class="set-t"><b>Workspace borders</b></div><input type="checkbox" id="boundedPanToggle"></label>
         </div>
+        <div class="set-label">Drawing</div>
+        <div class="set-card">
+          <label class="set-row"><div class="set-t"><b>Draw with a finger</b><span>Off: fingers scroll, the pen draws.</span></div><input type="checkbox" id="fingerDrawToggle"></label>
+        </div>
         <div class="set-label">Deleting</div>
         <div class="set-card">
           <label class="set-row"><div class="set-t"><b>Delete sends to the Recycle Bin</b></div><input type="checkbox" id="deleteToRecycleToggle"></label>
@@ -6392,7 +6398,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b233";
+window.BUILD = "b234";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -7267,7 +7273,7 @@ let cloudDirty = false;
 function markViewDirty(){
   dirty = true;
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(saveNow, 500);
+  saveTimer = setTimeout(saveWhenIdle, 500);
 }
 let editCount = 0;   /* every edit bumps this, so slow merges can tell they were overtaken */
 /* b187 freeze recorder: if the page stops responding for 4+ seconds, the
@@ -7288,12 +7294,23 @@ let editCount = 0;   /* every edit bumps this, so slow merges can tell they were
     } catch (_) {}
   }, 1000);
 })();
+/* A save can take long enough to skip frames, so it waits for the hand to stop:
+   no saving inside a pen stroke, a drag or a pinch. Never later than 8 s. */
+let saveHeldAt = 0;
+const handBusy = () => !!inkLive || !!drag?.moved || !!pinch;
+function saveWhenIdle(){
+  if (handBusy() && !document.hidden){
+    saveHeldAt = saveHeldAt || Date.now();
+    if (Date.now() - saveHeldAt < 8000){ clearTimeout(saveTimer); saveTimer = setTimeout(saveWhenIdle, 200); return; }
+  }
+  saveHeldAt = 0; return saveNow();
+}
 function markDirty(){
   dirty = true; cloudDirty = true; editCount++;
   entityIdxCache = null;
   state.lastModified = now();
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(saveNow, 500);
+  saveTimer = setTimeout(saveWhenIdle, 500);
   shareSchedule();
   if (typeof widgetPushSoon === "function") widgetPushSoon();
   if (typeof scheduleAutoTags === "function") scheduleAutoTags();
@@ -17446,6 +17463,8 @@ function startPinch(){
 }
 canvasEl.addEventListener("pointerdown", e => {
   if (e.pointerType !== "touch") return;
+  /* a hand resting on the screen while the pen writes */
+  if (drawMode && (inkLive?.byPen || performance.now() - penUpAt < 250)){ e.stopImmediatePropagation(); e.preventDefault(); return; }
   activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (activePointers.size >= 2){
     if (!pinch) startPinch(); else pinch = pinchPoints();
@@ -17492,7 +17511,7 @@ function onCanvasPointerDown(e){
    goes into one transparent sketch card per draw session, which grows to
    fit. Ink is {vw, vh, s:[{c, w, o?, p:[x,y, x,y, …]}]}: a viewBox and its
    strokes. Strokes are vectors, so they stay sharp and sync like any card.
-   Two fingers still pan and zoom; once a pen has been used, fingers only pan
+   Two fingers still pan and zoom; once a pen has been used, fingers only pan unless Settings says otherwise
    (a resting palm doesn't draw). */
 const INK_COLOURS = ["#E5484D", "#F59E0B", "#22A06B", "#2F80ED", "#8B5CF6", "#EC4899", "#2A2C2E", "#FFFFFF"];
 const INK_SIZES = [2, 4, 9];               /* pen widths, in screen pixels at the zoom you draw at */
@@ -17509,7 +17528,12 @@ function loadInkPrefs(){
     if ([0, 1, 2].includes(v.size)) inkPrefs.size = v.size;
   } catch (_) {}
 }
-let drawMode = false, inkSession = null, inkLive = null, penSeen = false;
+let drawMode = false, inkSession = null, inkLive = null, inkHand = false, penUpAt = -1e9;
+/* Fingers draw until a pen touches the board; from then on they scroll.
+   Settings › Board & canvas › Draw with a finger overrides either way. */
+const penSeen = () => SAFE_STORE.get("cb_penSeen") === "1";
+const fingerDraws = () => { const v = SAFE_STORE.get("cb_fingerDraw"); return v === "1" || (v !== "0" && !penSeen()); };
+function notePen(){ if (!penSeen()) SAFE_STORE.set("cb_penSeen", "1"); }
 const inkColourOk = v => typeof v === "string" && /^#[0-9a-f]{3,8}$/i.test(v) ? v : "#2A2C2E";
 const inkNum = (v, lo, hi, d) => { const n = Number(v); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
 function saveInkPrefs(){ SAFE_STORE.set(INK_PREFS_KEY, JSON.stringify(inkPrefs)); }
@@ -17545,7 +17569,7 @@ function inkPressurePathD(p, t, w){
     L.push(x - dy * k, y + dx * k); R.push(x + dy * k, y - dx * k);
   }
   const back = []; for (let i = R.length - 2; i >= 0; i -= 2) back.push(R[i], R[i+1]);
-  const cap = (i, x, y) => `A${f(r(i))} ${f(r(i))} 0 0 1 ${f(x)} ${f(y)}`;
+  const cap = (i, x, y) => `A${f(r(i))} ${f(r(i))} 0 0 0 ${f(x)} ${f(y)}`;
   return inkPathD(L) + cap(n - 1, back[0], back[1]) + inkPathD(back).replace(/^M[^QL]*/, "") + cap(0, L[0], L[1]) + "Z";
 }
 function inkStrokeEl(st, i){
@@ -17574,12 +17598,24 @@ function inkStrokeEl(st, i){
 }
 function fillInkSvg(svg, ink, hit){
   svg.textContent = "";
-  (ink?.s || []).forEach((st, i) => {
-    svg.appendChild(inkStrokeEl(st, i));
-    /* a drawing on the bare board is clicked by its lines; thin ones get a
-       wider invisible line on top so they can still be picked up */
-    if (hit){ const h = inkStrokeEl({...st, f:undefined, t:undefined}, i); h.setAttribute("class", "ink-hit"); h.setAttribute("stroke-width", String(inkNum(st.w, 0.1, 500, 3) + 12)); svg.appendChild(h); }
-  });
+  (ink?.s || []).forEach((st, i) => inkAddTo(svg, st, i, hit));
+}
+function inkAddTo(svg, st, i, hit){
+  svg.appendChild(inkStrokeEl(st, i));
+  /* a drawing on the bare board is clicked by its lines; thin ones get a
+     wider invisible line on top so they can still be picked up */
+  if (hit){ const h = inkStrokeEl({...st, f:undefined, t:undefined}, i); h.setAttribute("class", "ink-hit"); h.setAttribute("stroke-width", String(inkNum(st.w, 0.1, 500, 3) + 12)); svg.appendChild(h); }
+}
+/* One more stroke on a drawing already on screen: add it to what's there, so a
+   drawing with hundreds of strokes isn't rebuilt for each new one. */
+function inkAppended(id, before){
+  const c = card(id), kept = cardElCache.get(id), svg = kept?.el?.querySelector("svg.ink");
+  if (!svg || kept.ref !== before) return;
+  const n = c.ink.s.length - 1;
+  svg.setAttribute("viewBox", `0 0 ${inkNum(c.ink.vw, 1, 1e6, 1)} ${inkNum(c.ink.vh, 1, 1e6, 1)}`);
+  inkAddTo(svg, c.ink.s[n], n, c.type === "sketch" && !c.bg);
+  const st = kept.el.style; st.left = c.x + "px"; st.top = c.y + "px"; st.width = c.w + "px"; st.height = c.h + "px";
+  kept.ref = c;
 }
 function inkSvg(ink, hit){
   const svg = document.createElementNS(SVGNS, "svg");
@@ -17638,9 +17674,12 @@ function drawBarEl(){
   const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${INK_TOOL_ICONS[k]}</svg>`;
   const grp = cls => { const g = document.createElement("div"); g.className = "db-grp " + (cls || ""); bar.appendChild(g); return g; };
   const tools = grp("db-tools");
+  const hand = document.createElement("button"); hand.id = "inkHand"; hand.title = "Scroll [H]"; hand.setAttribute("aria-label", "Scroll");
+  hand.dataset.pxkey = "pan"; hand.dataset.pxsize = "32";
+  hand.addEventListener("click", () => { inkHand = !inkHand; renderDrawBar(); }); tools.appendChild(hand);
   for (const t of ["pen", "hl", "erase", "cut"]){
     const b = document.createElement("button"); b.dataset.tool = t; b.title = INK_TOOL_TIPS[t]; b.innerHTML = ico(t);
-    b.addEventListener("click", () => { inkPrefs.tool = t; saveInkPrefs(); renderDrawBar(); });
+    b.addEventListener("click", () => { inkPrefs.tool = t; inkHand = false; saveInkPrefs(); renderDrawBar(); });
     tools.appendChild(b);
   }
   grp("db-cols");
@@ -17648,7 +17687,7 @@ function drawBarEl(){
   INK_SIZES.forEach((_, i) => {
     const b = document.createElement("button"); b.dataset.size = i; b.title = ["Thin", "Medium", "Thick"][i];
     const dot = document.createElement("i"); dot.style.width = dot.style.height = [4, 7, 12][i] + "px"; b.appendChild(dot);
-    b.addEventListener("click", () => { inkPrefs.size = i; saveInkPrefs(); renderDrawBar(); });
+    b.addEventListener("click", () => { inkPrefs.size = i; inkHand = false; saveInkPrefs(); renderDrawBar(); });
     sizes.appendChild(b);
   });
   const hist = grp("db-hist");
@@ -17665,7 +17704,8 @@ function drawBarEl(){
 }
 function renderDrawBar(){
   const bar = drawBarEl();
-  bar.querySelectorAll("[data-tool]").forEach(b => b.classList.toggle("on", b.dataset.tool === inkPrefs.tool));
+  bar.querySelectorAll("[data-tool]").forEach(b => b.classList.toggle("on", !inkHand && b.dataset.tool === inkPrefs.tool));
+  bar.querySelector("#inkHand").classList.toggle("on", inkHand); document.body.classList.toggle("ink-hand", inkHand);
   bar.querySelectorAll("[data-size]").forEach(b => b.classList.toggle("on", Number(b.dataset.size) === inkPrefs.size));
   const erasing = inkPrefs.tool === "erase" || inkPrefs.tool === "cut";
   document.body.classList.toggle("ink-erasing", erasing);
@@ -17675,7 +17715,7 @@ function renderDrawBar(){
   for (const col of list){
     const b = document.createElement("button"); b.className = "db-col" + (col === inkPrefs.colour ? " on" : "");
     b.style.setProperty("--c", col); b.title = col;
-    b.addEventListener("click", () => { inkPrefs.colour = col; if (erasing) inkPrefs.tool = "pen"; saveInkPrefs(); renderDrawBar(); });
+    b.addEventListener("click", () => { inkPrefs.colour = col; inkHand = false; if (erasing) inkPrefs.tool = "pen"; saveInkPrefs(); renderDrawBar(); });
     cols.appendChild(b);
   }
   const more = document.createElement("button"); more.className = "db-more"; more.title = "Any color…"; more.textContent = "+";
@@ -17690,7 +17730,7 @@ function setDrawMode(on){
   if (on && (inCardPage() || currentBoardId === TRASH_ID)){ toast(inCardPage() ? "Drawing works on boards." : "Nothing can be drawn in the Recycle Bin."); return; }
   if (on && shareReadOnly()){ toast("This shared board is view-only."); return; }
   if (on === drawMode) return;
-  drawMode = on;
+  drawMode = on; inkHand = false; document.body.classList.remove("ink-hand");
   if (on && arrowMode){ arrowMode = false; arrowFrom = null; $("#toolArrow").classList.remove("armed"); canvasEl.style.cursor = ""; }
   document.body.classList.toggle("drawing", on);
   $("#toolDraw")?.classList.toggle("armed", on);
@@ -17707,6 +17747,48 @@ function inkLiveLayer(){
     worldEl.appendChild(svg);
   }
   return svg;
+}
+/* The stroke under the pen is painted on its own canvas, each new piece as it
+   arrives, so a long stroke costs no more than a short one. It becomes a
+   normal drawing when the pen lifts. The canvas sits outside the page's zoom. */
+let inkCv = null, inkCvClear = 0;
+function inkCanvasOpen(L){
+  if (!inkCv){
+    inkCv = document.createElement("canvas"); inkCv.id = "inkCanvas"; inkCv.setAttribute("aria-hidden", "true");
+    inkCv._g = inkCv.getContext("2d", {desynchronized:true});
+  }
+  if (inkCvClear){ cancelAnimationFrame(inkCvClear); inkCvClear = 0; }
+  const r = canvasEl.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+  if (inkCv.width !== w || inkCv.height !== h){ inkCv.width = w; inkCv.height = h; }
+  else { inkCv._g.setTransform(1, 0, 0, 1, 0, 0); inkCv._g.clearRect(0, 0, w, h); }
+  Object.assign(inkCv.style, {left:r.left + "px", top:r.top + "px", width:r.width + "px", height:r.height + "px", opacity:L.o || 1});
+  if (!inkCv.isConnected) document.documentElement.appendChild(inkCv);
+  L.box = r; L.at = 0; L.view = "";
+}
+function inkPaint(L){
+  const g = inkCv._g, view = panX + "," + panY + "," + zoom, p = L.pts, n = p.length >> 1;
+  if (view !== L.view){                                  /* the board moved under the stroke: start over */
+    const k = uiz() * zoom * (devicePixelRatio || 1), o = screenToWorld(L.box.left, L.box.top);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, inkCv.width, inkCv.height);
+    g.setTransform(k, 0, 0, k, -o.x * k, -o.y * k); L.view = view; L.at = 0;
+    g.lineCap = g.lineJoin = "round"; g.strokeStyle = inkColourOk(L.c);
+  }
+  const wide = i => L.w * (L.t ? L.t[i] : 1), mx = i => (p[2*i] + p[2*i+2]) / 2, my = i => (p[2*i+1] + p[2*i+3]) / 2;
+  if (n === 1){ g.lineWidth = wide(0); g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(p[0] + .01, p[1]); g.stroke(); return; }
+  for (let i = Math.max(1, L.at); i < n - 1; i++){       /* the finished curve, as inkPathD draws it */
+    g.lineWidth = wide(i); g.beginPath();
+    if (i === 1) g.moveTo(p[0], p[1]); else g.moveTo(mx(i-1), my(i-1));
+    g.quadraticCurveTo(p[2*i], p[2*i+1], mx(i), my(i)); g.stroke(); L.at = i + 1;
+  }
+  g.lineWidth = wide(n - 1); g.beginPath();              /* and up to the pen's tip */
+  if (n === 2) g.moveTo(p[0], p[1]); else g.moveTo(mx(n-2), my(n-2));
+  g.lineTo(p[2*n-2], p[2*n-1]); g.stroke();
+}
+/* cleared a frame later, once the finished stroke is on screen in its place */
+function inkCanvasDone(){
+  if (!inkCv || inkCvClear) return;
+  inkCvClear = requestAnimationFrame(() => { inkCvClear = requestAnimationFrame(() => { inkCvClear = 0; if (!inkLive) inkCv.remove(); }); });
 }
 /* where a card's ink sits on the board: its origin and how big one ink unit is */
 function inkFrame(id){
@@ -17729,20 +17811,16 @@ function inkTargetAt(e){
 }
 function inkBegin(e){
   const w = screenToWorld(e.clientX, e.clientY);
-  const tool = inkPrefs.tool, size = inkPrefs.size;
-  const L = inkLive = {pointerId:e.pointerId, tool, pts:[w.x, w.y], sx:e.clientX, sy:e.clientY, raf:0};
-  const layer = inkLiveLayer();
+  const byPen = e.pointerType === "pen", tool = byPen && (e.button === 5 || e.buttons & 32) ? "erase" : inkPrefs.tool, size = inkPrefs.size;   /* the pen's eraser end erases */
+  const L = inkLive = {pointerId:e.pointerId, byPen, tool, pts:[w.x, w.y], sx:e.clientX, sy:e.clientY, raf:0};
   if (tool === "pen" || tool === "hl"){
     L.target = inkTargetAt(e);
     if (tool === "pen" && e.pointerType === "pen"){ L.pr = inkPressureOf(e, null); L.t = [L.pr]; }
     L.w = (tool === "hl" ? INK_HL_SIZES : INK_SIZES)[size] / zoom;
     L.c = inkPrefs.colour; L.o = tool === "hl" ? 0.35 : 0;
-    L.path = document.createElementNS(SVGNS, "path");
-    L.path.setAttribute("stroke", inkColourOk(L.c)); L.path.setAttribute("stroke-width", String(L.w));
-    if (L.o) L.path.setAttribute("stroke-opacity", String(L.o));
-    L.path.setAttribute("d", inkPathD(L.pts));
-    layer.appendChild(L.path);
+    L.draws = true; inkCanvasOpen(L); inkPaint(L);
   } else {
+    const layer = inkLiveLayer();
     L.r = INK_ERASE_SIZES[size] / zoom;
     L.ring = document.createElementNS(SVGNS, "circle");
     L.ring.setAttribute("class", "ink-ring"); L.ring.setAttribute("r", String(L.r));
@@ -17769,10 +17847,9 @@ function inkMove(e){
     if (L.t){ L.pr = inkPressureOf(ev, L.pr); L.t.push(L.pr); }
     if (L.ring) inkEraseAlong(L, px, py, w.x, w.y);
   }
+  if (L.draws){ inkPaint(L); return; }
   if (!L.raf) L.raf = requestAnimationFrame(() => {
     L.raf = 0;
-    if (L.path && L.t){ L.path.setAttribute("d", inkPressurePathD(L.pts, L.t, L.w)); L.path.setAttribute("fill", inkColourOk(L.c)); L.path.setAttribute("stroke", "none"); }
-    else if (L.path) L.path.setAttribute("d", inkPathD(L.pts));
     if (L.ring){ L.ring.setAttribute("cx", String(L.pts[L.pts.length-2])); L.ring.setAttribute("cy", String(L.pts[L.pts.length-1])); }
     for (const o of L.owners || []) if (o.dirty){ o.dirty = false; inkRedrawOwner(o); }
   });
@@ -17782,7 +17859,7 @@ function inkStop(){
   removeEventListener("pointerup", inkEnd, true);
   removeEventListener("pointercancel", inkCancel, true);
   const L = inkLive; inkLive = null;
-  if (L){ cancelAnimationFrame(L.raf); L.path?.remove(); L.ring?.remove(); }
+  if (L){ cancelAnimationFrame(L.raf); L.ring?.remove(); if (L.byPen) penUpAt = performance.now(); if (L.draws) inkCanvasDone(); }
   return L;
 }
 function inkCancel(){
@@ -17813,6 +17890,7 @@ function inkCommitStroke(L){
     let st = {c:L.c, w:Math.round(L.w / f.kx * 100) / 100, p:inkRound(loc)}; if (L.o) st.o = L.o; st = withT(st);
     pushUndo();
     patchCard(c.id, {ink:{vw:f.vw, vh:f.vh, s:[...(c.ink?.s || []), st]}});
+    if (c.ink?.s?.length) inkAppended(c.id, c);
     markDirty(); renderBoard();
     return;
   }
@@ -17834,10 +17912,11 @@ function inkCommitStroke(L){
     const nx = Math.min(sess.x, x0), ny = Math.min(sess.y, y0);
     const nw = Math.max(sess.x + sess.w, x1) - nx, nh = Math.max(sess.y + sess.h, y1) - ny;
     const dx = (sess.x - nx) / kx, dy = (sess.y - ny) / ky;
-    const old = (sess.ink?.s || []).map(s => ({...s, p:inkRound(inkPoints(s).map((v, i) => v + (i % 2 ? dy : dx)))}));
+    const old = !dx && !dy ? sess.ink?.s || [] : (sess.ink?.s || []).map(s => ({...s, p:inkRound(inkPoints(s).map((v, i) => v + (i % 2 ? dy : dx)))}));
     const loc = []; for (let i = 0; i < pts.length; i += 2) loc.push((pts[i] - nx) / kx, (pts[i+1] - ny) / ky);
     let st = {c:L.c, w:Math.round(L.w / kx * 100) / 100, p:inkRound(loc)}; if (L.o) st.o = L.o; st = withT(st);
     patchCard(sess.id, {x:nx, y:ny, w:nw, h:nh, ink:{vw:nw / kx, vh:nh / ky, s:[...old, st]}});
+    if (!dx && !dy) inkAppended(sess.id, sess);
   }
   markDirty(); renderBoard();
 }
@@ -17952,14 +18031,21 @@ function inkCommitErase(L){
   markDirty(); renderBoard();
 }
 
+/* the pen's side button drags the board, so it opens no menu here */
+canvasEl.addEventListener("contextmenu", e => { if (drawMode && penSeen() && e.pointerType !== "mouse"){ e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 /* in draw mode a press on the board draws (or erases) instead of selecting */
 canvasEl.addEventListener("pointerdown", e => {
   if (!drawMode) return;
   if (e.target.closest?.("#binFloat, #drawerFab, #drawer, #modeBar, .scrollbar, #trashBar")) return;
-  if (e.pointerType === "pen") penSeen = true;
-  if (pinch || (e.pointerType === "touch" && (penSeen || activePointers.size >= 2))){ inkCancel(); return; }
+  const pen = e.pointerType === "pen", touch = e.pointerType === "touch";
+  if (pen){ notePen(); gestureGen++; pinch = null; activePointers.clear(); canvasEl.classList.remove("panning"); }   /* a palm that landed first lets go of the board */
+  if (pinch || (touch && activePointers.size >= 2)){ inkCancel(); return; }
+  /* scrolling: the hand, Space, the pen's side button, or a finger that doesn't draw */
+  if (inkHand || spaceDown || (pen && e.button === 2) || (touch && !fingerDraws())){
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    e.preventDefault(); e.stopImmediatePropagation(); inkCancel(); startPan(e); return;
+  }
   if (e.pointerType === "mouse" && e.button !== 0) return;   /* middle button still pans */
-  if (spaceDown) return;
   e.preventDefault(); e.stopImmediatePropagation();
   if (inkLive) inkCancel();
   inkBegin(e);
@@ -19415,6 +19501,7 @@ document.addEventListener("keydown", e => {
     const k = e.key.toLowerCase();
     if (k === "f"){ e.preventDefault(); setFocusMode(true); return; }
     if (k === "p"){ e.preventDefault(); setDrawMode(!drawMode); return; }
+    if (k === "h" && drawMode){ e.preventDefault(); inkHand = !inkHand; renderDrawBar(); return; }
     const map = { n:"note", b:"board", t:"todo", i:"image", u:"file", l:"link", h:"heading",
       c:"column", g:"grid", d:"card", e:"table", r:"sheet", k:"block" };
     if (map[k]){
@@ -25900,6 +25987,7 @@ $("#snapToggle").addEventListener("change", e => {
   state.settings = Object.assign({}, state.settings, { snap: e.target.checked });
   markDirty();
 });
+$("#fingerDrawToggle").addEventListener("change", e => SAFE_STORE.set("cb_fingerDraw", e.target.checked ? "1" : "0"));
 $("#boundedPanToggle").addEventListener("change", e => {
   state.settings = Object.assign({}, state.settings, { boundedPan: e.target.checked });
   markDirty(); applyViewport();
@@ -30199,6 +30287,7 @@ function fillSettings(){
   syncSnapUi();
   $("#deleteToRecycleToggle").checked = !!state.settings?.deleteToRecycle;
   $("#blockSnapToggle").checked = state.settings?.blockSnap !== false;
+  $("#fingerDrawToggle").checked = fingerDraws();
   $("#boundedPanToggle").checked = state.settings?.boundedPan !== false;
   refreshSyncUI();
   const bytes = jsonSize(state, 4);
@@ -39335,6 +39424,13 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b234", [
+    "Drawing: long strokes stay fast, and nothing saves mid-stroke.",
+    "Drawing: Scroll button on the draw bar [H]. A pen's side button scrolls, its eraser end erases.",
+    "Drawing: a resting palm no longer cancels a stroke or moves the board.",
+    "Settings \u203a Board & canvas: Draw with a finger.",
+    "Fixed: pen strokes had a notch at each end.",
+  ]],
   ["b233", [
     "New First time setup: backup folder, Google Drive, font, then Play or Skip tutorial.",
     "Click the fog around a document to close it.",
