@@ -2953,7 +2953,8 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
 .ph-nav:hover{background:color-mix(in srgb, var(--text) 7%, transparent);}
 .ph-nav.on{background:color-mix(in srgb, var(--accent) 18%, transparent); color:var(--accent); font-weight:700;}
 .ph-nav.on span{color:inherit;}
-#phShowHead{font-size:12.5px; color:var(--text-dim); margin:16px 10px 4px;}
+#phShowHead, #phTagHead{font-size:12.5px; color:var(--text-dim); margin:16px 10px 4px;}
+#phTagWrap{display:flex; flex-direction:column;} #phTagHead[hidden], #phTagWrap[hidden]{display:none;}
 .ph-tg{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 10px; font-size:13.5px; cursor:pointer; border-radius:8px;}
 .ph-tg:hover{background:color-mix(in srgb, var(--text) 5%, transparent);}
 .ph-tg input{position:absolute; opacity:0; pointer-events:none;}
@@ -3029,8 +3030,8 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
   #phSide h2{display:none;}
   .ph-nav{width:auto; padding:6px 10px;}
   .ph-nav span{display:none;}
-  #phShowHead{display:none;}
-  #phShowWrap{display:flex; flex-wrap:wrap; gap:0 6px; width:100%;}
+  #phShowHead, #phTagHead{display:none;}
+  #phShowWrap, #phTagWrap{display:flex; flex-direction:row; flex-wrap:wrap; gap:0 6px; width:100%;}
   .ph-tg{padding:4px 6px; font-size:12.5px;}
   #phScroll{padding-right:14px;}
   #phScrub{display:none;}
@@ -4961,6 +4962,12 @@ input[type=date]:focus, input[type=time]:focus, input[type=password]:focus, text
 /* U-073: a picture still on its way: a soft paper tile, not the browser's empty-image frame */
 img.pic-waiting:not([src]){visibility:hidden;}
 .pic-box:has(> img.pic-waiting){background:color-mix(in srgb, var(--text) 7%, transparent); border-radius:6px;}
+/* b230: Photos switches match Settings (chunky bar, square knob); labels use the room they have */
+.ph-tg > span{flex:1 1 auto;}
+@media (min-width:701px){ #phSide{width:236px; border-right:none;} }   /* room for "Link thumbnails" in the pixel font; no outline (b227) */
+.ph-tg i{border-radius:6px; width:32px; box-shadow:inset 0 -2px 0 color-mix(in srgb, var(--text) 10%, transparent);}
+.ph-tg i::after{border-radius:4px; box-shadow:0 2px 0 rgba(0,0,0,.18);}
+.ph-tg input:checked + i::after{transform:translateX(14px);}
 </style>
 </head>
 <body>
@@ -5708,6 +5715,8 @@ img.pic-waiting:not([src]){visibility:hidden;}
       <label class="ph-tg"><span>Shared with me</span><input type="checkbox" data-k="shared"><i></i></label>
       <label class="ph-tg" id="phPrivRow"><span>Private boards</span><input type="checkbox" data-k="priv"><i></i></label>
     </div>
+    <div id="phTagHead">Tags</div>
+    <div id="phTagWrap"></div>
   </div>
   <div id="phMain">
     <div id="phBar">
@@ -6349,7 +6358,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b229";
+window.BUILD = "b230";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -22324,6 +22333,34 @@ document.addEventListener("keydown", e => {
 const PH = {view:"all", q:"", tags:[], board:null, sort:"new", sel:new Set(), items:[], list:[], blocks:[], total:0,
   shown:new Map(), lastClick:null, raf:0, W:0, libKeys:null};
 function phPrefs(){ return Object.assign({pic:true, gif:true, video:true, link:false, shared:true, priv:false}, state.settings?.photosShow || {}); }
+/* b230: photos can be hidden by tag. Reference tags start hidden (pictures kept
+   to look at while making something, not memories); every other tag starts shown.
+   Choices are kept in settings and sync with the workspace. */
+function phIsReferenceTag(l){ return /^reference( photos?)?$/i.test(String(l?.name || "").trim()); }
+function phTagOn(lid){
+  const v = state.settings?.photosTags?.[lid];
+  return typeof v === "boolean" ? v : !phIsReferenceTag(state.labels?.[lid]);
+}
+function phSetTag(lid, on){
+  state.settings = Object.assign({}, state.settings, {photosTags:Object.assign({}, state.settings?.photosTags, {[lid]:!!on})});
+  markDirty(); phRefresh();
+}
+function phRenderTagSwitches(items){
+  const wrap = $("#phTagWrap"); if (!wrap) return;
+  const ids = [...new Set(items.flatMap(it => it.tags))].filter(t => state.labels?.[t])
+    .sort((a, b) => tagPath(state.labels[a]).localeCompare(tagPath(state.labels[b])));
+  $("#phTagHead").hidden = wrap.hidden = !ids.length;
+  const key = ids.map(t => t + ":" + phTagOn(t) + ":" + state.labels[t].name).join("|");
+  if (wrap.dataset.key === key) return;
+  wrap.dataset.key = key; wrap.innerHTML = "";
+  for (const t of ids){
+    const lab = document.createElement("label"); lab.className = "ph-tg";
+    const name = document.createElement("span"); name.textContent = tagPath(state.labels[t]);
+    const inp = document.createElement("input"); inp.type = "checkbox"; inp.checked = phTagOn(t); inp.dataset.tag = t;
+    inp.addEventListener("change", () => phSetTag(t, inp.checked));
+    lab.append(name, inp, document.createElement("i")); wrap.appendChild(lab);
+  }
+}
 function phSetPref(k, v){
   state.settings = Object.assign({}, state.settings, {photosShow:Object.assign({}, state.settings?.photosShow, {[k]:v})});
   markDirty(); phRefresh();
@@ -22389,6 +22426,8 @@ function phMatches(it, prefs){
   if (it.priv && !prefs.priv) return false;
   if (PH.board && it.bid !== PH.board) return false;
   if (PH.tags.length && !PH.tags.some(t => it.tags.includes(t))) return false;
+  /* a tag switched off hides its photos, unless you're looking at that tag on purpose */
+  if (it.tags.some(t => !PH.tags.includes(t) && !phTagOn(t))) return false;
   if (PH.q){
     const hay = (it.name + " " + (board(it.bid)?.title || "") + " " + it.tags.map(t => state.labels?.[t]?.name || "").join(" ")).toLowerCase();
     if (!PH.q.split(/\s+/).every(w => hay.includes(w))) return false;
@@ -22613,6 +22652,7 @@ function phRenderNav(){
     b.querySelector("span").textContent = (counts[b.dataset.v] || 0).toLocaleString();
   }
   for (const i of document.querySelectorAll("#phShowWrap input")) i.checked = !!prefs[i.dataset.k];
+  phRenderTagSwitches(phCollect());
   $("#phPrivRow").hidden = !!state.settings?.photosHidePrivate;
 }
 function phRefresh(keepScroll = true){
@@ -26117,19 +26157,7 @@ function renderDonePage(){
   const book = mk("div", "dn-book");
   for (const s of STICKERS) book.appendChild(owned[s.id] ? stickerEl(s, owned[s.id]) : stickerEl(null));
   panel.appendChild(book);
-  /* pictures */
-  const pics = Object.values(state.cards).filter(c => c?.type === "image" && c.dataUrl);
-  const ph = mk("div", "dn-sec"); ph.append(mk("span", "", "Pictures in your boards · " + pics.length.toLocaleString())); panel.appendChild(ph);
-  if (!pics.length) panel.appendChild(mk("div", "dn-empty", "Pictures you add to boards show up here."));
-  else {
-    const wall = mk("div", "dn-pics");
-    for (const c of pics.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 42)){
-      const im = mk("img"); im.alt = c.caption || ""; im.decoding = "async"; thumbImg(im, c.dataUrl, {w:c.naturalW, h:c.naturalH});
-      im.title = "Go to this picture"; im.addEventListener("click", () => { closeDone(); goToCard(c.id); });
-      wall.appendChild(im);
-    }
-    panel.appendChild(wall);
-  }
+  /* b230: pictures live in Photos now */
   /* day by day */
   const dh = mk("div", "dn-sec");
   dh.appendChild(mk("span", "", doneSelDay ? new Date(doneSelDay + "T12:00").toLocaleDateString([], {weekday:"long", month:"long", day:"numeric"}) : "Day by day"));
@@ -38907,6 +38935,10 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b230", [
+    "Photos: show or hide pictures by tag. Reference tags start hidden.",
+    "Done page: the pictures section is gone (they're all in Photos).",
+  ]],
   ["b229", [
     "Sync: a new device shows your boards first; pictures fill in after, this board first.",
     "Sync: a missing or stuck picture no longer stops syncing.",
@@ -38940,13 +38972,6 @@ const PATCH_NOTES = [
   ["b223", [
     "Boards inside columns, albums, Search and Unsorted use the new tiles.",
     "No outlines on cards inside a column.",
-  ]],
-  ["b222", [
-    "Top bar: new pixel icons for Search, Tags, Photos, To-dos, Settings and Re-center. Home is a house.",
-    "Zoom % framed in corner brackets.",
-    "New icons: List, Note, Character card, D&D sheet, Table, More.",
-    "Bug list moved to Settings \u203a Help. It stays open after Settings closes.",
-    "Mood tracker: a sixth face in the middle; no bubbles behind the faces.",
   ]]
 ];
 function renderPatchNotes(){
