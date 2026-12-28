@@ -2559,11 +2559,14 @@ body.tag-filtering .card.tag-hit{box-shadow:0 0 0 2px var(--accent), 0 8px 22px 
 .tag-suggest button:hover{color:var(--accent); opacity:1;}
 .auto-prev{max-height:46vh; overflow:auto; display:flex; flex-direction:column; gap:4px; margin-top:8px;}
 .auto-prev label{display:flex; align-items:center; gap:8px; font-size:13.5px;}
-#dupBoardsBtn{margin-left:auto; padding:6px 14px; border-radius:8px; background:var(--surface-hi); font-weight:600;}
-#dupBoardsBtn:hover{background:color-mix(in srgb, var(--accent) 18%, var(--surface-hi));}
+#dupBoardsBtn, #dupPhotosBtn{margin-left:auto; padding:6px 14px; border-radius:8px; background:var(--surface-hi); font-weight:600;}
+#dupBoardsBtn:hover, #dupPhotosBtn:hover{background:color-mix(in srgb, var(--accent) 18%, var(--surface-hi));}
 .dup-list .dup-head{margin-top:10px; font-size:14px;}
 .dup-list .dup-head:first-child{margin-top:0;}
 .dup-list .dup-row{padding-left:22px;}
+#askBody .dup-list label{flex-direction:row; align-items:center; text-align:left;}
+.dup-photos .dup-row img{width:56px; height:56px; object-fit:contain; flex:none; border-radius:6px; }
+.dup-photos .dup-gone img{opacity:.45;}
 .dup-list .dup-gone span{text-decoration:line-through; color:var(--text-dim);}
 .auto-prev small{margin-left:auto; color:var(--text-dim); font-size:11.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:45%;}
 .tm-opts input[type=text]{font:inherit; font-size:13px; padding:4px 7px; border:1px solid var(--border); border-radius:7px; background:var(--panel); color:var(--text); flex:1; min-width:0;}
@@ -5473,7 +5476,7 @@ img.pic-waiting:not([src]){visibility:hidden;}
   </button>
   <span class="barsep"></span>
   <div class="barSet">
-  <button class="barbtn iconbtn" id="btnSnap" data-pxkey="snapStrong" data-pxsize="32" title="Snapping (S)">
+  <button class="barbtn iconbtn" id="btnSnap" data-pxkey="snapSoft" data-pxsize="32" title="Snapping (S)">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9h16 M4 15h16 M9 4v16 M15 4v16"/></svg>
   </button>
   <button class="barbtn iconbtn small" id="btnRecenter" title="Center the view on this board's content">
@@ -5528,7 +5531,7 @@ img.pic-waiting:not([src]){visibility:hidden;}
   <button class="barbtn iconbtn" id="btnLabels" title="Tags">
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12.3 2.8H20a1.2 1.2 0 0 1 1.2 1.2v7.7a2 2 0 0 1-.6 1.4l-8.2 8.2a2 2 0 0 1-2.8 0L4 15.7a2 2 0 0 1 0-2.8l8.3-8.3a2 2 0 0 1 0 0z"/><circle cx="16.4" cy="7.6" r="1.5"/></svg>
   </button>
-  <button class="barbtn iconbtn" id="btnPcf" title="Computer files" data-pxkey="tanFolder" data-pxsize="22" hidden>
+  <button class="barbtn iconbtn" id="btnPcf" title="Computer files" data-pxkey="barFolder" data-pxtone="text" data-pxsize="22" hidden>
   </button>
   <button class="barbtn iconbtn" id="btnPhotos" title="Photos">
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><circle cx="9" cy="9.6" r="1.7"/><path d="M4 17.2l4.6-4.4 3.3 3 3.1-3.2 5.4 5"/></svg>
@@ -5539,7 +5542,7 @@ img.pic-waiting:not([src]){visibility:hidden;}
   <button class="barbtn iconbtn" id="btnFavs" style="display:none" title="Favorites">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.8l5.9-.8z"/></svg>
   </button>
-  <button class="barbtn iconbtn" id="btnBoardFolder" style="display:none" title="This board's folder on your computer">
+  <button class="barbtn iconbtn" id="btnBoardFolder" data-pxtone="text" style="display:none" title="This board's folder on your computer">
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2.5h8.5A1.5 1.5 0 0 1 21 10v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z"/></svg>
   </button>
   <button class="barbtn iconbtn small" id="btnShortcuts" style="display:none" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><i class="pxel" data-pxkey="question" data-pxsize="20"></i></button>
@@ -6720,6 +6723,7 @@ img.pic-waiting:not([src]){visibility:hidden;}
         </div>
         <div class="set-label">Pictures and links</div>
         <div class="set-card">
+          <div class="set-row"><div class="set-t"><b>Duplicate photos</b><span>Same photo saved as different files.</span></div><button type="button" id="dupPhotosBtn">Find&hellip;</button></div>
           <div class="set-row"><div class="set-t"><b>Imported picture size</b></div>
             <div class="mp-seg set-seg" data-for="imgQuality"></div>
             <select id="imgQuality" hidden>
@@ -6897,7 +6901,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b256";
+window.BUILD = "b257";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -14142,7 +14146,7 @@ function iconName(ref){
 const PX_NAMES = {goblin:"Portrait", sheet:"Dragon", heart:"Red heart", paleHeart:"Pale heart", bang:"Exclamation mark", question:"Question mark", smallClock:"Small clock", ribbonX:"Ribbon with an X",
   sendOut:"Send out", bringIn:"Bring in", thinArrow:"Thin arrow", chunkyArrow:"Chunky arrow", arrow:"Diagonal arrow", mood:"Devil", moodAwful:"Crying", moodBad:"Angry", moodOkay:"Not sure", moodOkay2:"Okay",
   moodGood:"Good", moodGreat:"Great", threeDone:"Smirk", placeholder:"Unimpressed", card:"Playing card", list:"Check box, red", todos:"Check box", deleteBin:"Red bin", recycleBin:"Bin", pan:"Pointer",
-  more:"Three dots", snapOff:"Grid, off", snapSoft:"Grid, subtle", snapStrong:"Grid, strong", doc:"Document", settings:"Gear", recenter:"Center"};
+  more:"Three dots", snapOff:"Grid, off", snapSoft:"Grid, outlined", snapStrong:"Grid, bright", doc:"Document", settings:"Gear", recenter:"Center"};
 /* the icon picker, top to bottom, likely ones first (the user's order). Every
    drawing not named here goes in App icons, so a new one is never left out. */
 const ICON_GROUPS = [
@@ -14189,7 +14193,7 @@ function iconGroups(q){
   const out = ICON_GROUPS.map(([name, keys]) => [name, keys.map(px)]);
   out.find(g => g[0] === "Basic symbols")[1].push(...ICON_BASIC.map(([id, kw]) => ({ref:"ic:" + id, name:iconName("ic:" + id), kw:kw + " " + (ICON_WORDS["ic:" + id] || "")})));
   out.push(["Emoji", symbolSearch(t).map(e => ({ref:symbolGlyph(e), name:symbolWords(e)}))]);
-  out.push(["App icons", Object.keys(PX_ICONS).filter(k => !used.has(k)).map(px)]);
+  out.push(["App icons", Object.keys(PX_ICONS).filter(k => !used.has(k) && k !== "barFolder").map(px)]);
   return out.map(([name, list]) => [name, list.filter(e => !t || !e.kw || e.kw.toLowerCase().includes(t))]).filter(g => g[1].length);
 }
 /* ---- symbol library -----------------------------------------------------
@@ -21981,7 +21985,7 @@ async function importFileIntoBoard(file, boardId, counters){
   const image = file.type?.startsWith("image/") || /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(file.name || "");
   if (image){
     const archive = await archiveHandle();
-    const out = archive ? await processArchiveImagePreview(file) : await processImageBlob(file);
+    const out = archive ? await processArchiveImagePreview(file) : await reuseSamePicture(await processImageBlob(file));
     const size = imageCardSize(out.naturalW, out.naturalH);
     const p = importSlot(boardId, counters, size.w, size.h), id = uid("c");
     state.cards[id] = {id,type:"image",x:p.x,y:p.y,w:size.w,h:size.h,z:p.z,
@@ -22202,7 +22206,7 @@ async function addImageCard(blob, wx, wy, toUnsorted){
     const archiveDir = await archiveHandle();
     const archive = archiveDir && await archivePermission(archiveDir, true) ? archiveDir : null;
     const { dataUrl, naturalW, naturalH } = archive
-      ? await processArchiveImagePreview(blob) : await processImageBlob(blob);
+      ? await processArchiveImagePreview(blob) : await reuseSamePicture(await processImageBlob(blob));
     if (!await storagePreflight(Math.ceil(dataUrl.length * .75), blob.name || "image")) return null;
     const sz = imageCardSize(naturalW, naturalH);
     const c = addCard("image", wx, wy, { dataUrl, caption:"", naturalW, naturalH,
@@ -22225,7 +22229,7 @@ let pendingCardImage = null;
 async function addImageBlockToCard(file, ev){
   if (!cpId) return false;
   try {
-    const { dataUrl } = await processImageBlob(file);
+    const { dataUrl } = await reuseSamePicture(await processImageBlob(file));
     if (!await storagePreflight(Math.ceil(dataUrl.length * .75), file.name || "image")) return true;
     createBlockInCard("photo", ev && ev.clientX !== undefined ? ev : null,
                       { label: "Image", dataUrl });
@@ -23997,6 +24001,231 @@ async function openDuplicateBoards(){
   groups.forEach((g, i) => { if (on[i]) for (const x of g.boards) if (x.bid !== g.keep && card(x.tile.id)) ids.push(x.tile.id); });
   if (ids.length) moveToTrash(ids);
 }
+/* ---- duplicate photos ------------------------------------------------------
+   The same file is stored once whatever board it is on (putSharedAsset). These
+   cover the same photo in a different file: a screenshot of it, a PNG of a
+   JPEG, a smaller copy. A picture's signature is 16 x 16 averaged colors, kept
+   per stored picture, so comparing doesn't read the originals. */
+const PIC_SIG_KEY = "picsig", PIC_SIG_N = 16, PIC_LOOK_N = 48;
+/* everything on an image card that says which file it shows */
+const PICTURE_FILE_FIELDS = ["dataUrl", "naturalW", "naturalH", "fileType", "fileSize", "archiveRef", "driveRef"];
+let picSigs = new Map(), picSigsLoad = null;
+const picSigsReady = () => picSigsLoad = picSigsLoad || idbGetRaw(PIC_SIG_KEY).then(v => { if (v instanceof Map) for (const [k, x] of v) if (!picSigs.has(k)) picSigs.set(k, x); }).catch(() => {});
+function picSigsSave(){
+  const live = new Set();
+  for (const c of Object.values(state.cards)) if (c?.type === "image" && c.dataUrl) live.add(isAssetToken(c.dataUrl) ? c.dataUrl : assetTokenCache.get(c.dataUrl));
+  picSigs = new Map([...picSigs].filter(([k]) => live.has(k)));
+  return idbSet(PIC_SIG_KEY, picSigs).catch(() => {});
+}
+/* as stored: dataUrlToBlob would make a kept-smaller PNG into a PNG again first */
+const pictureBlob = async src => (await fetch(await storedPicture(src))).blob();
+/* the token a picture has, or would get when it's stored */
+async function pictureId(src){ return isAssetToken(src) ? src : assetTokenCache.get(src) || ASSET_TOKEN_PREFIX + await assetDigest(src); }
+/* n x n colors with alpha, premultiplied so invisible colors don't count */
+async function pictureGrid(blob, n){
+  const bmp = await createImageBitmap(blob);
+  try {
+    const cv = document.createElement("canvas"); cv.width = cv.height = n;
+    const g = cv.getContext("2d", {willReadFrequently:true}); g.imageSmoothingQuality = "high";
+    g.drawImage(bmp, 0, 0, n, n);
+    const d = g.getImageData(0, 0, n, n).data, out = new Uint8Array(d.length);
+    for (let i = 0; i < d.length; i += 4){ const a = d[i + 3] / 255; out[i] = d[i] * a; out[i + 1] = d[i + 1] * a; out[i + 2] = d[i + 2] * a; out[i + 3] = d[i + 3]; }
+    return out;
+  } finally { bmp.close(); }
+}
+/* the kept small copy when there is one. onlySmall: don't read an original for it */
+async function pictureSig(src, onlySmall = false){
+  await picSigsReady(); await picInfoReady();
+  const id = await pictureId(src), had = picSigs.get(id); if (had) return had;
+  const k = isAssetToken(src) ? picInfo.get(src)?.k : thumbable(src) ? thumbKey(src) : null;
+  let blob = k ? await idbGetRaw(k).catch(() => null) : null;
+  if (!(blob instanceof Blob)){
+    if (onlySmall && (k || !picInfo.has(src))) return null;
+    blob = await pictureBlob(src);
+  }
+  const sig = await pictureGrid(blob, PIC_SIG_N); picSigs.set(id, sig); return sig;
+}
+/* true when two grids are the same picture. A changed eyebrow or a recolor
+   shows up as one square that is far off, so the worst square counts too. */
+function gridsMatch(a, b, meanMax, worstMax){
+  let sum = 0; const limit = meanMax * a.length;
+  for (let i = 0; i < a.length; i++){ const d = Math.abs(a[i] - b[i]); if (d > worstMax || (sum += d) > limit) return false; }
+  return true;
+}
+const sigsClose = (a, b) => gridsMatch(a, b, 4, 40);
+const looksMatch = (a, b) => gridsMatch(a, b, 2.5, 48);
+/* the parts a PNG or WebP file is made of; null when it's neither or it's cut short */
+function pictureChunks(src){
+  let d; try { d = Uint8Array.from(atob(src.slice(src.indexOf(",") + 1).replace(/\s+/g, "")), c => c.charCodeAt(0)); } catch (_) { return null; }
+  const v = new DataView(d.buffer), tag = at => String.fromCharCode(...d.subarray(at, at + 4)), names = []; let phys = "";
+  if (d.length > 33 && tag(1).startsWith("PNG")){
+    for (let at = 8; at + 12 <= d.length; at += 12 + v.getUint32(at)){ names.push(tag(at + 4)); if (tag(at + 4) === "pHYs") phys = btoa(String.fromCharCode(...d.subarray(at + 8, at + 8 + v.getUint32(at)))); }
+    return {kind:"png", names, deep:d[24] > 8, phys};
+  }
+  if (d.length > 20 && tag(0) === "RIFF" && tag(8) === "WEBP"){
+    for (let at = 12; at + 8 <= d.length; at += 8 + v.getUint32(at + 4, true) + (v.getUint32(at + 4, true) & 1)) names.push(tag(at));
+    return {kind:"webp", names, deep:false, phys:pngNote(src)?.phys || ""};
+  }
+  return null;
+}
+/* moving pictures are never compared: only their first frame would be */
+function movingPicture(src){
+  if (/^data:image\/jpe?g|^data:image\/bmp/i.test(src)) return false;
+  const c = pictureChunks(src);
+  return !c || c.names.includes("acTL") || c.names.includes("ANIM");
+}
+/* A PNG or WebP that is only its pixels: no text, color profile or camera
+   data that another file with equal pixels could be missing. */
+const PNG_PLAIN = new Set(["IHDR", "PLTE", "tRNS", "IDAT", "IEND", "sRGB", "gAMA", "cHRM", "bKGD", "sBIT", "pHYs"]);
+function plainPicture(src){
+  const c = pictureChunks(src); if (!c || c.deep) return false;
+  return c.kind === "png" ? c.names.every(n => PNG_PLAIN.has(n)) : !c.names.some(n => ["ICCP", "EXIF", "XMP ", "ANIM"].includes(n));
+}
+/* with equal pixels, can b stand in for a? (pHYs is a PNG's print size) */
+function standsFor(b, a){
+  const size = pictureChunks(a)?.phys;
+  return plainPicture(a) ? !size || size === pictureChunks(b)?.phys : !plainPicture(b);
+}
+/* every pixel equal, read in strips so a big photo doesn't need its whole size twice.
+   Half see-through pixels never count as equal: a canvas rounds their colors. */
+async function samePixels(a, b){
+  const [x, y] = await Promise.all([createImageBitmap(a), createImageBitmap(b)]);
+  try {
+    if (x.width !== y.width || x.height !== y.height) return false;
+    const W = x.width, H = x.height, S = Math.min(512, H), g = [0, 1].map(() => { const cv = document.createElement("canvas"); cv.width = W; cv.height = S; return cv.getContext("2d", {willReadFrequently:true}); });
+    for (let top = 0; top < H; top += S){
+      const n = Math.min(S, H - top), px = [x, y].map((bmp, i) => { g[i].clearRect(0, 0, W, S); g[i].drawImage(bmp, 0, -top); return new Uint32Array(g[i].getImageData(0, 0, W, n).data.buffer); });
+      for (let i = 0; i < px[0].length; i++) { const v = px[0][i], a = v >>> 24; if (v !== px[1][i] || (a && a !== 255)) return false; }
+    }
+    return true;
+  } finally { x.close(); y.close(); }
+}
+/* A picture about to go on a board: if one with exactly the same pixels is
+   already stored, use that one, unless either file carries more than pixels (a
+   stored one's EXIF, say from a private board, must not turn up on another). Takes and returns what processImageBlob gives. */
+async function reuseSamePicture(out){
+  try {
+    if (!out?.dataUrl || out.dataUrl.length < ASSET_MIN_CHARS || !plainPicture(out.dataUrl) || movingPicture(out.dataUrl)) return out;
+    const own = await pictureId(out.dataUrl), seen = new Set(), stop = Date.now() + 500;
+    const list = Object.values(state.cards).filter(c => c?.type === "image" && !c.pcRef && (isAssetToken(c.dataUrl) || c.dataUrl?.length >= ASSET_MIN_CHARS) && c.naturalW === out.naturalW && c.naturalH === out.naturalH && !seen.has(c.dataUrl) && seen.add(c.dataUrl));
+    let sig = null, blob = null;
+    for (const c of list) if (await pictureId(c.dataUrl) === own) return out;      /* the same file: stored once already */
+    for (const c of list){
+      if (Date.now() > stop) break;      /* Duplicate photos in Settings finds the rest */
+      try {
+        const theirs = await pictureSig(c.dataUrl); sig = sig || await pictureGrid(blob = await pictureBlob(out.dataUrl), PIC_SIG_N);
+        if (!sigsClose(sig, theirs)) continue;
+        const text = await storedPicture(c.dataUrl);
+        if (movingPicture(text) || !plainPicture(text) || !standsFor(text, out.dataUrl) || !await samePixels(blob, await pictureBlob(text))) continue;
+        return {...out, dataUrl:text};
+      } catch (_) { /* that one isn't on this device yet */ }
+    }
+  } catch (e){ console.warn("Looking for the same picture:", e); }
+  return out;
+}
+/* Groups of stored pictures that show the same photo. Private boards are only
+   matched with each other, and boards shared with you are left alone. */
+async function findDuplicatePhotos(progress){
+  const pics = new Map();
+  for (const it of phCollect()){
+    if (it.kind !== "pic" || it.shared || !(isAssetToken(it.src) || it.src?.length >= ASSET_MIN_CHARS) || card(it.id).pcRef || !(isAssetToken(it.src) || /^data:image\//i.test(it.src))) continue;   /* tiny ones aren't stored separately */
+    const key = (it.priv ? "p:" : "") + await pictureId(it.src);
+    if (pics.has(key)){ pics.get(key).cards.push(it.id); continue; }
+    pics.set(key, {id:key.replace(/^p:/, ""), priv:it.priv, src:it.src, w:it.w, h:it.h, cards:[it.id]});
+  }
+  const list = [...pics.values()]; let n = 0;
+  for (const x of list){ try { x.sig = await pictureSig(x.src); } catch (_) {} progress?.(++n, list.length); }
+  await picSigsSave();
+  const usable = list.filter(x => x.sig).sort((a, b) => a.w / a.h - b.w / b.h), looks = new Map(), groups = [];
+  const look = async x => { if (!looks.has(x)){ const text = await storedPicture(x.src); looks.set(x, movingPicture(text) ? null : await pictureGrid(await pictureBlob(text), PIC_LOOK_N)); } return looks.get(x); };
+  let turn = Date.now();
+  for (let i = 0; i < usable.length; i++){
+    const a = usable[i]; if (a.used) continue;
+    const g = [a];
+    for (let j = i + 1; j < usable.length; j++){
+      const b = usable[j]; if (b.w / b.h > a.w / a.h * 1.02) break;
+      if (b.used || a.priv !== b.priv || !sigsClose(a.sig, b.sig)) continue;
+      try { const x = await look(a), y = await look(b); if (x && y && looksMatch(x, y)){ b.used = true; g.push(b); } } catch (_) {}
+    }
+    if (Date.now() - turn > 40){ await new Promise(r => setTimeout(r)); turn = Date.now(); }
+    if (g.length > 1) groups.push(g);
+  }
+  for (const g of groups){
+    for (const x of g){ x.bytes = isAssetToken(x.src) ? (await picInfoFor(x.src)).b : approxDataBytes(x.src); x.file = Math.max(x.bytes, ...x.cards.map(id => card(id)?.archiveRef || card(id)?.driveRef ? Number(card(id).fileSize) || 0 : 0)); }
+    /* keep the biggest picture; at the same size the bigger file. When every pixel is
+       equal the smaller file will do, unless only the bigger one has text or a color profile */
+    g.sort((a, b) => b.w * b.h - a.w * a.h || b.file - a.file);
+    const top = g[0], rest = g.filter(x => x !== top && x.w === top.w && x.h === top.h).reverse();
+    for (const x of rest) try { const [t, y] = [await storedPicture(top.src), await storedPicture(x.src)]; if (standsFor(y, t) && await samePixels(await pictureBlob(t), await pictureBlob(y))){ g.splice(g.indexOf(x), 1); g.unshift(x); break; } } catch (_) {}
+  }
+  return groups;
+}
+/* Point every card of the dropped copies at the kept one. The cards, their
+   captions, tags, places and sizes don't change; no stored file is deleted
+   here, cleanup takes one once no card, restore point or undo step uses it. */
+async function useOnePhoto(groups){
+  const jobs = [];
+  for (const {keep, drop} of groups){
+    const from = keep.cards.map(card).find(Boolean); if (!from) continue;
+    const text = await storedPicture(from.dataUrl);
+    const file = Object.fromEntries(PICTURE_FILE_FIELDS.map(k => [k, from[k]]));
+    for (const x of drop) for (const id of x.cards){
+      const c = card(id); if (!c || await pictureId(c.dataUrl) !== x.id) continue;      /* changed since it was found */
+      const ext = /\.[A-Za-z0-9]{1,6}$/.exec(from.fileName || "")?.[0];
+      jobs.push([id, {...file, dataUrl:isAssetToken(c.dataUrl) ? from.dataUrl : text, ...(ext && c.fileName ? {fileName:c.fileName.replace(/\.[A-Za-z0-9]{1,6}$/, "") + ext} : {})}]);
+    }
+  }
+  if (!jobs.length) return 0;
+  pushUndo();
+  for (const [id, patch] of jobs) if (card(id)) patchCard(id, patch);
+  markDirty(); renderAll(); return jobs.length;
+}
+async function openDuplicatePhotos(progress){
+  const groups = (await findDuplicatePhotos(progress)).map(g => ({pics:g, keep:g[0], on:true}));
+  if (!groups.length){ toast("No duplicate photos."); return; }
+  let countEl = null;
+  const dropped = () => groups.filter(g => g.on).flatMap(g => g.pics.filter(x => x !== g.keep));
+  const count = () => { const d = dropped(), n = d.reduce((t, x) => t + x.cards.length, 0); countEl.textContent = n ? n + (n === 1 ? " card switches" : " cards switch") + " to the kept photo. Frees about " + humanSize(d.reduce((t, x) => t + x.bytes, 0)) + " as older restore points clear." : "Nothing selected."; };
+  const ok = await askOpen({title:"Duplicate photos", wide:true, build(body){
+    const list = document.createElement("div"); list.className = "auto-prev dup-list dup-photos";
+    groups.forEach((g, gi) => {
+      const head = document.createElement("label"); head.className = "dup-head";
+      const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = true;
+      const nm = document.createElement("b"); nm.textContent = g.pics.length + " copies"; head.append(cb, nm); list.appendChild(head);
+      const rows = [];
+      for (const x of g.pics){
+        const lab = document.createElement("label"); lab.className = "dup-row";
+        const rb = document.createElement("input"); rb.type = "radio"; rb.name = "dupPhoto" + gi; rb.checked = x === g.keep;
+        rb.addEventListener("change", () => { g.keep = x; paint(); });
+        const im = document.createElement("img"); im.alt = ""; thumbImg(im, x.src, {w:x.w, h:x.h});
+        const t = document.createElement("span"), names = [...new Set(x.cards.map(id => board(findCardBoard(id))).filter(Boolean).map(b => b.id === state.rootBoardId ? "Home" : b.title || "Untitled"))];
+        t.textContent = names.slice(0, 3).join(", ") + (names.length > 3 ? " +" + (names.length - 3) : "");
+        const w = document.createElement("small"); w.textContent = x.w + " × " + x.h + " · " + humanSize(x.file);
+        lab.append(rb, im, t, w); list.appendChild(lab); rows.push({lab, x});
+      }
+      const paint = () => { for (const r of rows) r.lab.classList.toggle("dup-gone", g.on && r.x !== g.keep); if (countEl) count(); };
+      cb.addEventListener("change", () => { g.on = cb.checked; paint(); });
+      paint();
+    });
+    countEl = document.createElement("div"); countEl.className = "merge-prev"; count();
+    body.append(list, countEl);
+    return {};
+  }, buttons:[{label:"Cancel", value:false}, {label:"Keep one of each", value:() => dropped().length > 0, primary:true}]});
+  if (!ok) return;
+  const n = await useOnePhoto(groups.filter(g => g.on).map(g => ({keep:g.keep, drop:g.pics.filter(x => x !== g.keep)})));
+  if (n) toast(n + (n === 1 ? " card now uses" : " cards now use") + " the kept photo.");
+}
+/* signatures ahead of time, from small copies already made, so adding a picture doesn't wait */
+async function picSigFill(){
+  await picSigsReady(); await picInfoReady();
+  let made = 0;
+  for (const c of Object.values(state.cards || {})){
+    if (c?.type !== "image" || !isAssetToken(c.dataUrl) || picSigs.has(c.dataUrl)) continue;
+    try { if (await pictureSig(c.dataUrl, true)){ made++; await new Promise(r => setTimeout(r, document.hidden ? 500 : 40)); } } catch (_) {}
+  }
+  if (made) await picSigsSave();
+}
+setTimeout(() => { if (!window.__noThumbFill) picSigFill().catch(() => {}); }, 60000);
 /* ---- b202: rows dragged out of Search; middle-click opens a new tab ---------- */
 /* U-065: a list as plain text, for pasting anywhere */
 function listPlainText(L){
@@ -26681,20 +26910,45 @@ async function archiveReferenceFile(ref, handle=null, askPermission=true){
     throw new Error("The archived file size does not match its card.");
   return file;
 }
+async function sameBytes(a, b){
+  if (a.size !== b.size) return false;
+  for (let at = 0, step = 8 * 1024 * 1024; at < a.size; at += step){
+    const [x, y] = (await Promise.all([a, b].map(f => f.slice(at, at + step).arrayBuffer()))).map(v => new Uint8Array(v));
+    for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return false;
+  }
+  return true;
+}
+/* the same file already in Stored Files for another card, or null */
+async function archiveSameFile(c, value, handle){
+  const seen = new Set();
+  for (const other of Object.values(state.cards)){
+    const ref = other?.archiveRef; if (!ref || other.id === c.id || ref.size !== value.size || !value.size) continue;
+    const key = ref.dir + "/" + ref.name; if (seen.has(key)) continue; seen.add(key);
+    try { if (await sameBytes(value, await archiveReferenceFile(ref, handle, false))) return ref; } catch (_) { /* not in this folder */ }
+  }
+  return null;
+}
 async function archiveStoreCardSource(c, value, handle=null, askPermission=true){
   if (!c || !(value instanceof Blob)) throw new Error("Nothing was provided to archive.");
   handle = handle || await archiveHandle();
   if (!handle) return false;
   if (!await archivePermission(handle, askPermission)) throw new Error("Archive folder permission was not granted.");
   const store = await archiveStoredFilesDir(handle, true);
-  const dirName = archiveStorageId(c.id), dir = await store.getDirectoryHandle(dirName, {create:true});
   const fallback = c.type === "image" ? "Image." + archiveDataExt(c.dataUrl && !isAssetToken(c.dataUrl) ? c.dataUrl : "data:" + (value.type || "image/png")) : "Attachment";
-  const name = archiveSafeFileName(c.fileName || value.name || fallback, fallback);
-  await archiveWrite(dir, name, value);
-  const written = await (await dir.getFileHandle(name)).getFile();
-  if (written.size !== value.size) throw new Error("The archived file failed its size check after writing.");
-  c.archiveRef = {version:1, dir:dirName, name, size:written.size,
-    type:c.fileType || value.type || "", lastModified:Number(value.lastModified)||Date.now()};
+  let name = archiveSafeFileName(c.fileName || value.name || fallback, fallback);
+  const same = await archiveSameFile(c, value, handle);
+  if (same) c.archiveRef = {version:1, dir:same.dir, name:same.name, size:same.size, type:c.fileType || value.type || "", lastModified:same.lastModified};
+  else {
+    const dirName = archiveStorageId(c.id), dir = await store.getDirectoryHandle(dirName, {create:true});
+    /* another card may be using the file in this card's folder: never write over it */
+    const taken = new Set(Object.values(state.cards).filter(o => o?.archiveRef?.dir === dirName && o.id !== c.id).map(o => o.archiveRef.name.toLowerCase()));
+    for (let n = 2, first = name; taken.has(name.toLowerCase()); n++) name = archiveSafeFileName(first.replace(/(\.[A-Za-z0-9]{1,12})?$/, m => " (" + n + ")" + m), fallback);
+    await archiveWrite(dir, name, value);
+    const written = await (await dir.getFileHandle(name)).getFile();
+    if (written.size !== value.size) throw new Error("The archived file failed its size check after writing.");
+    c.archiveRef = {version:1, dir:dirName, name, size:written.size,
+      type:c.fileType || value.type || "", lastModified:Number(value.lastModified)||Date.now()};
+  }
   c.fileName = c.fileName || value.name || name;
   c.fileType = c.fileType || value.type || "";
   c.fileSize = value.size;
@@ -27554,6 +27808,8 @@ const PX_ICONS = {
   unlocked:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAaUlEQVR42mNgGAWjYIABIzmafj5/+R+Zzy4pzkgXB6BbjA7IcQgTtSwnVg1ZIUAoyCmJEiZqxDchB1EUAsiGUZLYKE4DtAJMg7ocICdVk5oYR6Ng1AGjDhh1wKgDBnddQI8m2SgYBaMAAMlhK7XeEAC0AAAAAElFTkSuQmCC",
   locked:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAa0lEQVR42mNgGAWjYIABIzmafj5/+R+Zzy4pzkgXB6BbjA7IcQgTtSwnVg1ZIUAoyCmJEiZq+IqQg6gSBYR8R25CZBrobMhEDd/TrBwgJ1WT6uChFQWjDhh1wKgDRh0wLB0w4E2yUTAKRgEAcWIoJuik2kwAAAAASUVORK5CYII=",
   get coloredEye(){ return this.redEye; },
+  /* the tan folder in one color, for the top bar */
+  get barFolder(){ return this.tanFolder; },
   /* b244: the user's drawings for boards, cropped square with a 2-pixel margin */
   water:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFUAAABVCAYAAAA49ahaAAAFhklEQVR42u2dv2scRxTHv7OcVISsgnQmihApfDJYdYoNpEgVucgJUhmEUXAb3FwgQn+E4iJugtrDIAyBgIyTwkqjIgZvoXSOXOhcmCBkdDbcGhfy4UmxP241N3u7szezO3O3DxafjXTsffR5b96bm5OBKqowIYh2d3SX0ujxFiEmQrW0vrs44ArqdIPVKr2cnwcAXfbODCoFWprqErON1RKqQ80uBZaOqX8J7PXgMghsTdcbC0vAH/UL/8FX/h/NJ7OooOawNDI0Ft+6HgCgszkHbF7QxmezpEp/EUtXzW61LC0t5cSfjo0XG3NGgNXGVPeTwYXT4bQ3yVhLW0tPB4aG8W+HGgFW29U/jGZ3dtABALj6oAcAoDWA9OtVTeVZ6gbXKFtN2yPQ3lScAs3ToDddAtCvX263njNgNdgjsMq0NA9gzI3uZ3UwtlYmUJcAoDnhhrFU1dThIBh/A3JOL1stbdK+F1zjWKsJ2NJMdckIuDJsnQZTEy09Cy4VUZKter5H1Svoe0yGylrKTf2sti4JAi3B1nJMtWPXNUHzRKas6xNqqlCjL7u2Pi/H1sJNdXmr9KKEOpm2+hcI1tLCUnuErWlge1O6UI20lGfrWcJgwLvSfkgl2GoVZWkiUC8GYhETEeX3qXbGMiD6fAm2tnZf08mHysY19dOWarBWEakvHIuSWi17WtM/Ccaimj2Ce2/nldsqHypnheUuUl4OsHnglmCr9J1/h0p8saMWrjOBIcJoqHcpBVVQCrwR1saB2inPwZQAI6A6qqqUnVAuNO1rlS5U7rjvPXkMWDvFRsFy09p9TVUsWDVtU98D1lb70V8P/qtp0S5lCSIVKlMGXJL/xa8t91O/Zgi0qP0AHn30BgCwfmeB6GeqxIgDXakP9D/pyj98sv5uXvonXyxTgFYbKhKCB5T9tywlgrdgOVRhp6Ib1BCSiKG5wHLWg0e/yusC5ECVuPmbJ+XXlvtCcNmxOVystDS1sd9GY7+d29I0oGkLlai1YQloXnxA8+KD3ul//rCN84c+XKdXUArHn8tDqaH/oV+F7VTUrEs+5q50ocpbCsa2dTXd/HCEVtEFWKUD9Mq1dKr6VNXBGkprXdBfzunEQWWNPOkSZZbG2yrZJaCYU389MbAqYfLiwffvzYIatlajxsayY+P+TFVTdQ+lfWrn89sAgCtTBrUQU10CpVPOSp0K7xmEdd4lmkO9sXMLN3ZuDXrXl0E9PSrWlIPj2mSk/1+/+TB3XqQ0+rZcQ2UufuTHK8SY9C/S1nEs1a75/+bmHtfSqATEbfXGB8FaqtMoW15LJXHhCoEeHNcypT47jDyd6WqY/sG7kdtX/SvR1iMkWitqKzt55U17rXepOt/dLq0eRt+X0VL3lYHpH2+rRBcsEbAHx7XcPwj3lZoeVe5EtUVIA5R2NvmbE42X7WjCwhGAL7KBZTecEyHmqKUOlV9PlZgadgA8W4c6AQEbx7FyVHz5vq7/2ym7f2fc8ZHZtwpYytZTl0DzYz/BzT3e3sPj7b3EMiAVbI60B4DOT36Zkv2ev5qFaouQtE5AGlhBoDxL19/NGwA1Y4s1NljB+T4O1PkUePb7W99SBb/HSg3U4EbjYFMXrqMEuPFP8KWdpmbjEHD/8a8w5cO0N3NMDcDGtwOTwHKttZH6kcg0oJM5+28RkrkbkNUZHHKALg8ebtyf8WvpnQUi8/R0sRsqDNikWjvUwx4K2pb09cuX66iKFoqN4vbLOMctk061RJPXuBED6hK/fVJlZ7GmxmtsRkPyTF5JQFsrb6IZvwigxZqaYm2SuXmsbX3tN/TRJ/sK/vWf5W+Xp5zCbuy3U8FGEE/m0VoZTEj3flgo5fXpeZxO8Lh76+OYmYb+H1ZVVFF8/A/DHC+U6r8qoQAAAABJRU5ErkJggg==",
   loveHeart:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEMAAABDCAYAAADHyrhzAAADOklEQVR42u2avWobQRDH/7eoMKQwBAUTwhUprwkOuHAdDH6KVHkJN6nS+CVS+RHUCpEyRcAhjUpXwYjIhnQuBEmjO/ZW+72zu3frGxBY59Pt7O/+Mzv7AUw2mcyqMTn7Fvhnc9+dZ7+qUgBQQKnGDOIKp93f1/gZDKWK+ZbuAmDL2uI7rzMZGBtfqthSdQUTAkEHJBiGCoLOOZ1cbZwS2/QBofLH1HaV+g3pnKIG4QqE2T7Q17ErnB78VgY6FgiXkDe+IUqndHEcq00XdbBUIGTPo0jMPm2r2q1UMC7wurt2hpPePR+/ful9v/n0OTiPxA4PG3Uw1zclgmivya7n6HCIOqQJlFeFCUTMMEptM9MNYoj4hIWu46a6JKUxXa5ILd3coTKjbqwNJRf15A4PLxi2HaQIo6xhQmVjBSGFscR97/sPbFCaqcKSUaw9lGIMk7nBKDFUJmVQwShJHaqqVwpDHFGepTJMI0rpuePZ5QzdmoYShipUSlbHAQyb4qtUIGwKEUsYulGlRHVIYZQ4T7FZUQsKk7Gqw3rfRPxBCQUY+fbiWNXhsuDMbORkUsdQgbgeSyAbWoeuEJtBgdk+xCZ3DAtIHbfoEoHs0AwUSI1rLJxLBRYisRnWAwwIPxBOypCFyw5N9xmGOuqg4tEpTEz5o4WyQ4PveJkFBK8KV/Mqu/l92R0azLCW5g8AOMdjFhA+UwqvoZVXiClvxFcIDQiSOmOJe+OwmzJkQiaZLFWj9EDqA1WEzraDp+riGYf3+AAAOFbcH55DaqHkXpCogiRMTA783X9oht14IMjmJrwjt1jhFqve/1uVbLANAFJHyRNRJmqiQ9+w6ikCAI4wx2+88gBSS2akC1IQpDBkjj1h26miBXOCeVeT2AFRg6A28tVxHsgav7DBtgNx7DzT1YOgXquNslUgAnna5wo+qT5wFascSFoQJEOr7bDb4B2OMD+4pwX1Bn+4M6fpQURThq1C2qQKYJ9Y62wgosOQARGHXR6IzGIlyywwWiBiLWIDRAQRe3Mr6V6rCUhOENETqOt85hIvsoFIrgxV53iV5AKRTRkqhcSac4wChg5KjpMAgzisMh3VnmzY9h9ZqSaxWLAD1AAAAABJRU5ErkJggg==",
@@ -27626,13 +27882,13 @@ const pxIconData = {};
 /* The 97-pixel drawings and the 32-pixel symbols: [left, top, side] of the square that holds each one.
    They are redrawn on a coarser grid to fit the size asked for (pxReduce), so
    they sit next to the 32-pixel ones without smoothing. */
-const PX_BIG = {sendOut:[3, 2, 26], bringIn:[3, 2, 26], thinArrow:[8, 7, 18], chunkyArrow:[8, 8, 18], locked:[4, 5, 22], unlocked:[4, 5, 22], play:[12, 8, 80], pause:[10, 9, 80], skip:[10, 9, 80], question:[4, 8, 80], bang:[6, 6, 80], dot:[38, 38, 22], paleHeart:[24, 25, 48], smallClock:[22, 22, 54], hidden:[8, 9, 80], visible:[13, 13, 72], ribbon:[10, 14, 74], ribbonX:[10, 14, 74], crown:[6, 12, 80]};
+const PX_BIG = {barFolder:[0, 0, 80], sendOut:[3, 2, 26], bringIn:[3, 2, 26], thinArrow:[8, 7, 18], chunkyArrow:[8, 8, 18], locked:[4, 5, 22], unlocked:[4, 5, 22], play:[12, 8, 80], pause:[10, 9, 80], skip:[10, 9, 80], question:[4, 8, 80], bang:[6, 6, 80], dot:[38, 38, 22], paleHeart:[24, 25, 48], smallClock:[22, 22, 54], hidden:[8, 9, 80], visible:[13, 13, 72], ribbon:[10, 14, 74], ribbonX:[10, 14, 74], crown:[6, 12, 80]};
 /* the simple symbols: a lit face and a shaded side, in the set that reads best on
    what's behind them (the user's three: pale, indigo, and a warm dark for tan and
    yellow). data-pxtone picks one instead: light, dark, warm, accent, text, or
    current for the color of the text around it. Holes stay holes, so the clock's
    hands show in every color. */
-const PX_SYMS = new Set(["play", "pause", "skip", "question", "bang", "dot", "paleHeart", "smallClock", "hidden", "visible", "sendOut", "bringIn", "thinArrow", "chunkyArrow", "locked", "unlocked"]);
+const PX_SYMS = new Set(["play", "pause", "skip", "question", "bang", "dot", "paleHeart", "smallClock", "hidden", "visible", "sendOut", "bringIn", "thinArrow", "chunkyArrow", "locked", "unlocked", "barFolder"]);
 const PX_TONES = {light:["#F6E8E9", "#AB9798"], dark:["#2B2552", "#867FB4"], warm:["#561B1E", "#B45850"], accent:["var(--accent)"], text:["var(--text)"], current:["currentColor"]};
 /* pale, indigo or warm: whichever has the most contrast with the color behind it */
 function pxToneOn(el){
@@ -27770,7 +28026,7 @@ const PX_SLOTS = [
   ["#searchFavs", "paleHeart", 18], ["#searchTags", "tags", 18], ["#twCal", "calendar", 18], ["#twHiddenBtn", "hidden", 16],
   ['.ph-nav[data-v="all"]', "photos", 20], ['.ph-nav[data-v="boards"]', "board", 20], ['.ph-nav[data-v="tags"]', "tags", 20],
   ['.ph-nav[data-v="albums"]', "placeholder", 20], ['.ph-nav[data-v="library"]', "folder", 20], [".ph-search", "search", 18],
-  ["#btnFavs", "paleHeart", 22], ["#btnBoardFolder", "tanFolder", 22], ["#btnBugs", "bug", 22], ["#saveWarn", "bang", 18],
+  ["#btnFavs", "paleHeart", 22], ["#btnBoardFolder", "barFolder", 22], ["#btnBugs", "bug", 22], ["#saveWarn", "bang", 18],
   /* the top bar */
   ["#crumbs .crumbhome", "home", 22], ["#btnSearch", "search", 22], ["#btnLabels", "tags", 22], ["#btnPhotos", "photos", 22],
   ["#btnTodos", "calendar", 22], ["#btnSettings", "settings", 22], ["#btnRecenter", "recenter", 22],
@@ -28642,7 +28898,7 @@ function setSnap(mode, announce){
 }
 function syncSnapUi(){
   /* may run before the workspace has loaded, so tolerate a null state */
-  const mode = snapMode(), btn = $("#btnSnap"), key = {off:"snapOff", soft:"snapSoft", strong:"snapStrong"}[mode];
+  const mode = snapMode(), btn = $("#btnSnap"), key = {off:"snapOff", soft:"snapStrong", strong:"snapSoft"}[mode];   /* the user swapped these two drawings */
   if (btn){
     btn.classList.toggle("on", mode !== "off"); btn.title = {off:"Snapping: off", soft:"Snapping: subtle", strong:"Snapping: strong"}[mode] + " (S)";
     if (btn.dataset.pxkey !== key){ btn.dataset.pxkey = key; btn.querySelector(":scope > canvas.pxicon")?.remove(); if (typeof pxIconsSoon === "function") pxIconsSoon(); }
@@ -28668,6 +28924,12 @@ $("#deleteToRecycleToggle").addEventListener("change", e => {
   markDirty();
 });
 $("#dupBoardsBtn").addEventListener("click", () => openDuplicateBoards());
+$("#dupPhotosBtn").addEventListener("click", async e => {
+  const b = e.currentTarget, label = b.textContent; b.disabled = true;
+  try { await openDuplicatePhotos((n, all) => { b.textContent = n < all ? n + " / " + all : label; }); }
+  catch (err){ toast("Couldn't check the photos: " + (err?.message || "unknown error"), 7000); }
+  finally { b.disabled = false; b.textContent = label; }
+});
 $("#phPrivToggle").addEventListener("change", e => {
   state.settings = Object.assign({}, state.settings, { photosHidePrivate: e.target.checked });
   markDirty(); phRefresh();
@@ -43845,6 +44107,13 @@ addEventListener("keydown", e => {
 }, true);
 
 const PATCH_NOTES = [
+  ["b257", [
+    "Adding a photo you already have reuses the stored one.",
+    "Settings \u203a Board & canvas \u203a Duplicate photos: find copies and keep one.",
+    "The backup folder keeps one copy of a file used on several cards.",
+    "The top bar folder matches the other icons.",
+    "Subtle and strong snapping swapped pictures.",
+  ]],
   ["b256", [
     "Fixed tagged items reloading when you add or change a tag.",
     "Every icon can be a board icon, sorted into groups.",
@@ -43874,13 +44143,6 @@ const PATCH_NOTES = [
   ["b252", [
     "iPad: one finger moves the board again.",
     "iPad: short hold picks up a card. Selected cards move right away.",
-  ]],
-  ["b251", [
-    "Fixed an error when you undo a note you just made.",
-  ]],
-  ["b250", [
-    "New board icons: mourn, borb, smile, smile-tongue, folder, mel, little bird, little bird exposed and athena.",
-    "The backup folder's readable text files update by themselves too.",
   ]],
 ];
 function renderPatchNotes(){
