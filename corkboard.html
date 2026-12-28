@@ -2657,7 +2657,6 @@ body.tag-filtering .card.tag-hit{box-shadow:0 0 0 2px var(--accent), 0 8px 22px 
 }
 .card.type-board .btile,
 .card.type-board .btitle,
-.card.type-board .bcount,
 .card.type-board .bshort,
 .card.type-board .inline-title{pointer-events:auto;}
 /* the resize handle keeps its own opacity-gated rule below; re-assert it here
@@ -2677,12 +2676,10 @@ body.tag-filtering .card.tag-hit{box-shadow:0 0 0 2px var(--accent), 0 8px 22px 
   font-size:14px; font-weight:600; text-align:center; max-width:100%;
   overflow:hidden; text-overflow:ellipsis; white-space:nowrap; letter-spacing:.02em;
   cursor:text; border-radius:4px;
-  /* Real padding, not just tight-to-text: the title used to be a thin sliver
-     that a double-click routinely missed, landing on the surrounding card
-     and opening the board instead of renaming it. Negative margin cancels
-     the padding's effect on layout so the title doesn't visually shift or
-     push the tile/count apart — only its HIT AREA grows. */
-  padding:5px 9px; margin:-5px -9px;
+  /* A little padding so a double-click to rename doesn't miss; the negative
+     margin keeps the layout where it was. Kept small: this is also where the
+     board can be grabbed, and that must not reach past its name (U-080). */
+  padding:3px 4px; margin:-3px -4px;
 }
 .card.type-board .btitle:hover{background:var(--surface-hi);}
 .card.type-board .bcount{font-size:12px; color:var(--text-dim); text-align:center;}
@@ -3238,25 +3235,28 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
   background:none; border:0; display:flex; flex-direction:column;
   align-items:center; gap:5px; aspect-ratio:auto; overflow:visible;
   align-self:start; height:auto; justify-content:flex-start;
+  /* only the square picks the board up; the space around it is the album's,
+     so the album can be dragged from there (U-080) */
+  pointer-events:none;
 }
+.gcell.g-board .g-tile, .gcell.g-board .g-name{pointer-events:auto;}
 .g-tile{
   /* A fixed square, not aspect-ratio: inside a flex cell whose row height is
      set by its siblings, aspect-ratio kept resolving against the row and the
      square became a slab. A phone app grid uses a fixed icon size anyway. */
   width:58px; height:58px; flex:none; border-radius:14px; display:flex;
   align-items:center; justify-content:center; font-size:26px; font-weight:700;
-  color:#1B1D1F; box-shadow:0 2px 6px rgba(0,0,0,.28); pointer-events:none;
+  color:#1B1D1F; box-shadow:0 2px 6px rgba(0,0,0,.28);
 }
 .g-tile .ic{width:58%; height:58%;}
 .g-tile.is-shiny{background-size:300% 100% !important; animation:shinySweep 5s linear infinite;}
 .g-name{
   font-size:10.5px; text-align:center; color:var(--text-dim); max-width:100%;
-  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; pointer-events:none;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
 }
-.chead.is-blank{min-height:6px; padding-bottom:0;}
 .gcell.drag-src{opacity:.35;}
 .gcell.selected:not(.g-board), .gcell.g-board.selected .g-tile{outline:2px solid var(--accent); outline-offset:2px;}
-.gcell .g-name.renaming{pointer-events:auto; overflow:visible; text-overflow:clip; color:var(--text); outline:none; min-width:24px; cursor:text;}
+.gcell .g-name.renaming{overflow:visible; text-overflow:clip; color:var(--text); outline:none; min-width:24px; cursor:text;}
 /* b208: Photos, every picture in CORKBORK in one window */
 #btnPhotos svg{width:20px; height:20px;}
 #btnPcf[hidden], .set-row[hidden]{display:none;}
@@ -5028,11 +5028,14 @@ body.note-full-open #textBar{visibility:hidden !important;}
 .card.wd-calkind .cal-title{font-family:var(--font-serif); font-size:21px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; flex:none; margin-right:4px;}
 .card.wd-calkind .cal-gap{flex:1;}
 /* albums scale as a whole: --gs grows the cells, icons, names and title together */
-.card.type-grid .gridcells{grid-template-columns:repeat(auto-fill, minmax(calc(86px * var(--gs, 1)), 1fr)); gap:calc(6px * var(--gs, 1)); padding:0 calc(8px * var(--gs, 1)) calc(10px * var(--gs, 1));}
+/* the edge and the gaps are what you drag an album by. The cells may be a
+   little narrower than they were, so existing albums keep their columns. */
+.card.type-grid .gridcells{grid-template-columns:repeat(auto-fill, minmax(calc(80px * var(--gs, 1)), 1fr)); gap:calc(10px * var(--gs, 1)); padding:0 calc(14px * var(--gs, 1)) calc(18px * var(--gs, 1));}
 .card.type-grid .g-tile{width:calc(58px * var(--gs, 1)); height:calc(58px * var(--gs, 1)); border-radius:calc(14px * var(--gs, 1)); font-size:calc(26px * var(--gs, 1));}
 .card.type-grid .g-name{font-size:calc(10.5px * var(--gs, 1));}
 .card.type-grid .gcell.g-board{gap:calc(5px * var(--gs, 1));}
-.card.type-grid .chead{font-size:calc(15px * var(--gs, 1));}
+.card.type-grid .chead{font-size:calc(15px * var(--gs, 1)); padding:calc(11px * var(--gs, 1)) 14px calc(10px * var(--gs, 1));}
+.card.type-grid .chead.is-blank{min-height:calc(24px * var(--gs, 1)); padding:0;}
 .card.type-grid.album-free{outline:2px solid color-mix(in srgb, var(--edit) 80%, transparent); outline-offset:2px;}
 /* headings scale their words with the box */
 .card.type-heading .h-text, .card.type-heading .note-edit{font-size:calc(27px * var(--fscale, 1) * var(--hs, 1));}
@@ -6804,7 +6807,6 @@ img.pic-waiting:not([src]){visibility:hidden;}
         <!-- each group: what it is in the left third, its controls in the other two -->
         <section class="sb">
           <div class="sb-what"><h3 class="sethead">Cloud sync</h3>
-            <p>Your boards and files sync to a <b>CORKBORK</b> folder in your Google Drive.</p>
             <p><a href="privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="terms.html" target="_blank" rel="noopener">Terms</a></p></div>
           <div class="sb-card">
             <div class="set-row sb-main"><i class="sb-dot" id="syncDot"></i>
@@ -6837,45 +6839,42 @@ img.pic-waiting:not([src]){visibility:hidden;}
             </div>
             <div id="syncActive" style="display:none;">
               <div class="set-row" id="vaultBox"><div class="set-t"><b>Private boards</b><span id="vaultSay"></span></div>
-                <div class="sb-act"><button type="button" class="set-btn" id="vaultMain">Sync private boards, encrypted</button><button type="button" class="set-btn plain" id="vaultStop" hidden>Stop syncing them</button></div></div>
-              <label class="set-row"><div class="set-t"><b>Keep original files on this device</b><span>So they open without internet.</span></div><input type="checkbox" id="syncKeepOffline"></label>
-              <label class="set-row"><div class="set-t"><b>Space they can use on this device</b><span>Past the limit, the files opened longest ago are removed from this device. They stay in Drive.</span></div>
+                <div class="sb-act"><button type="button" class="set-btn" id="vaultMain">Sync encrypted</button><button type="button" class="set-btn plain" id="vaultStop" hidden>Stop syncing</button></div></div>
+              <label class="set-row"><div class="set-t"><b>Keep original files offline</b></div><input type="checkbox" id="syncKeepOffline"></label>
+              <label class="set-row"><div class="set-t"><b>Offline storage limit</b><span>Files you haven't opened in a while are removed first. They stay in Drive.</span></div>
                 <select id="driveCacheLimit">
                   <option value="0">No limit</option><option value="1">1 GB</option><option value="2">2 GB</option>
                   <option value="5">5 GB</option><option value="10">10 GB</option><option value="25">25 GB</option><option value="50">50 GB</option>
                 </select></label>
-              <div class="set-row" id="driveCacheRow"><div class="set-t"><b>Drive files on this device</b><span id="driveCacheUse"></span></div>
-                <button type="button" class="set-btn" id="driveCacheClear">Remove Drive files from this device</button></div>
+              <div class="set-row" id="driveCacheRow"><div class="set-t"><b>Offline files</b><span id="driveCacheUse"></span></div>
+                <button type="button" class="set-btn" id="driveCacheClear">Remove from device</button></div>
             </div>
           </div>
         </section>
 
         <section class="sb">
-          <div class="sb-what"><h3 class="sethead">Backups</h3><p>A snapshot of the whole workspace is kept every few minutes, and the newest 10 are retained.</p></div>
+          <div class="sb-what"><h3 class="sethead">Backups</h3><p>Automatic. The newest 10 are kept.</p></div>
           <div class="sb-card">
-            <div class="set-row"><div class="set-t"><b>Restore point</b><span>Kept on this device.</span></div><button type="button" class="set-btn" id="snapNow">Back up now</button></div>
-            <div class="set-row"><div class="set-t"><b>Copy</b><span>One file with every board in it.</span></div>
+            <div class="set-row"><div class="set-t"><b>Restore point</b><span>On this device only.</span></div><button type="button" class="set-btn" id="snapNow">Back up now</button></div>
+            <div class="set-row"><div class="set-t"><b>Backup file</b></div>
               <div class="sb-act"><button type="button" class="set-btn" id="btnSaveCopy2">Save a copy</button><button type="button" class="set-btn" id="btnOpenFile">Open a copy…</button></div></div>
             <details class="sb-fold">
               <summary>Restore an earlier version</summary>
-              <p>Restoring keeps the current version as a snapshot too.</p>
               <div id="snapList" class="snaplist"></div>
             </details>
           </div>
         </section>
 
         <section class="sb">
-          <div class="sb-what"><h3 class="sethead">Folder on this computer</h3><p>Optional. Saves your original files to a folder on this computer, for example Documents/CORKBORK.</p></div>
+          <div class="sb-what"><h3 class="sethead">Folder on this computer</h3><p>Optional. Stores your original files.</p></div>
           <div class="sb-card">
-            <div class="sb-note" id="archiveUnsupported" style="display:none;"><b>Not available in this browser.</b>
-              Archive folders work in Chrome or Edge on a computer. iPad and iPhone browsers cannot use folders, so here
-              your files are kept in this browser's storage. Use “Save a copy” for a backup.</div>
+            <div class="sb-note" id="archiveUnsupported" style="display:none;">Requires Chrome or Edge on a computer.</div>
             <div class="archive-actions">
               <div class="set-row"><div class="set-t"><b id="folderName">No folder yet</b><span id="folderState" aria-live="polite" hidden></span></div>
                 <div class="sb-act"><button type="button" class="set-btn" id="archiveReconnect" hidden>Reconnect folder</button><button type="button" class="set-btn" id="archiveChoose">Set up Archive</button><button type="button" class="set-btn" id="archiveNow" hidden>Update archive folder</button></div></div>
               <details class="sb-fold" id="archiveMore" hidden>
                 <summary>More</summary>
-                <div class="sb-btns"><button type="button" class="set-btn" id="archiveVerify">Verify archive</button><button type="button" class="set-btn" id="archiveCopy">Copy master archive to another folder…</button><button type="button" class="set-btn plain" id="archiveForget">Forget folder</button></div>
+                <div class="sb-btns"><button type="button" class="set-btn" id="archiveVerify">Verify archive</button><button type="button" class="set-btn" id="archiveCopy">Copy to another folder…</button><button type="button" class="set-btn plain" id="archiveForget">Forget folder</button></div>
               </details>
             </div>
           </div>
@@ -6887,12 +6886,12 @@ img.pic-waiting:not([src]){visibility:hidden;}
             <details class="sb-fold">
               <summary>Storage health and repair</summary>
               <div id="storageHealth" class="storage-health" aria-live="polite"></div>
-              <div class="sb-btns"><button type="button" class="set-btn" id="integrityNow">Check integrity</button><button type="button" class="set-btn" id="storagePersist">Protect local data</button><button type="button" class="set-btn" id="storageCompact">Compact storage</button></div>
+              <div class="sb-btns"><button type="button" class="set-btn" id="integrityNow">Check integrity</button><button type="button" class="set-btn" id="storagePersist">Protect storage</button><button type="button" class="set-btn" id="storageCompact">Compact storage</button></div>
             </details>
             <details class="sb-fold">
               <summary>Start fresh</summary>
-              <p>The saved workspace lives in the browser, not in the HTML file. Every corkboard file opened from this computer shares the same boards. To test a build against a truly blank workspace:</p>
-              <div class="sb-btns"><button type="button" class="set-btn danger" id="btnEraseAll">Start fresh — erase workspace, keep backups…</button></div>
+              <p>Restore points are kept.</p>
+              <div class="sb-btns"><button type="button" class="set-btn danger" id="btnEraseAll">Erase workspace…</button></div>
             </details>
           </div>
         </section>
@@ -6959,7 +6958,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b259";
+window.BUILD = "b260";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -7104,7 +7103,7 @@ function dropAcross(ev, over, g0, members){
   const back = why => { for (const id of ids) invalidateCardEls(id); renderBoard(); if (why) toast(why); };
   if (shareReadOnly(bid)) return back("You can only look at that board.");
   if (bid === TRASH_ID){ selection.clear(); moveToTrash(ids); return; }
-  if (ids.some(id => { const c = card(id); return c.type === "board" && !c.shortcut && c.boardId && boardInside(bid, c.boardId); })) return back("A board can't go inside itself.");
+  if (boardsCarried(ids).some(k => boardInside(bid, k.boardId))) return back("A board can't go inside itself.");
   const at = withView(over, () => ({tile:boardDropAt(ev, ids), ent:entityDropAt(ev, ids), g:screenToWorld(ev.clientX, ev.clientY),
     col:members.some(m => isContainer(card(m.id))) ? null : columnElAt(ev, ids, members.every(m => albumTakes(card(m.id))))}));
   if (at.tile){ const to = card(at.tile.dataset.id).boardId; for (const id of ids) invalidateCardEls(id); moveCardsIntoBoard(ids, to); activateView(over); return; }
@@ -7119,7 +7118,7 @@ function dropAcross(ev, over, g0, members){
     const s = snap ? snapToCorks(lead.x + dx, lead.y + dy) : {x:lead.x + dx, y:lead.y + dy};
     if (!same){
       b.cardIds = [...b.cardIds, ...ids]; if (arrows.length) b.connectors = [...(b.connectors || []), ...arrows];
-      for (const id of ids){ const c = card(id); if (c.type === "board" && !c.shortcut && board(c.boardId)) board(c.boardId).parentId = bid; }
+      for (const k of boardsCarried(ids)) board(k.boardId).parentId = bid;
     }
     for (const m of members) patchCard(m.id, {x:Math.round(m.x + s.x - lead.x), y:Math.round(m.y + s.y - lead.y)});
   }
@@ -11192,18 +11191,12 @@ function boardDropAt(ev, draggedIds){
     const el = hit.closest ? (hit.closest(".type-board") || hit.closest(".gcell.g-board")) : null;
     if (!el || !el.dataset.id) continue;
     if (draggedIds.includes(el.dataset.id)) continue;
+    /* U-081: a board in the album being dragged is under the pointer the whole way */
+    if (draggedIds.includes(el.closest(".card")?.dataset.id)) continue;
     const target = card(el.dataset.id);
     if (!target || !target.boardId || !board(target.boardId)) continue;
     /* cycle check: is the target board inside any dragged board's subtree? */
-    let cyclic = false;
-    for (const did of draggedIds){
-      const d = card(did);
-      if (d?.type !== "board" || !d.boardId) continue;
-      for (let b = board(target.boardId); b; b = b.parentId ? board(b.parentId) : null)
-        if (b.id === d.boardId){ cyclic = true; break; }
-      if (cyclic) break;
-    }
-    if (cyclic) continue;
+    if (boardsCarried(draggedIds).some(k => boardInside(target.boardId, k.boardId))) continue;
     return el;
   }
   return null;
@@ -11237,10 +11230,20 @@ function boardInside(innerBid, outerBid){
   for (let b = board(innerBid), n = 0; b && n < 500; b = board(b.parentId), n++) if (b.id === outerBid) return true;
   return false;
 }
+/* the board cards that travel with these cards: themselves, and those inside an album or column */
+function boardsCarried(ids, seen = new Set()){
+  const out = [];
+  for (const id of ids){
+    const c = card(id); if (!c || seen.has(id)) continue; seen.add(id);
+    if (c.type === "board"){ if (!c.shortcut && board(c.boardId)) out.push(c); }
+    else out.push(...boardsCarried([...(c.childIds || []), ...(c.attachedIds || []), ...(c.unsortedIds || [])], seen));
+  }
+  return out;
+}
 function moveCardsIntoBoard(ids, boardId){
   const b = board(boardId); if (!b) return;
   /* a board can't go inside itself, or inside a board within it */
-  ids = ids.filter(id => { const c = card(id); return c && !(c.type === "board" && !c.shortcut && c.boardId && boardInside(boardId, c.boardId)); });
+  ids = ids.filter(id => card(id) && !boardsCarried([id]).some(k => boardInside(boardId, k.boardId)));
   if (!ids.length){ toast("A board can't go inside itself."); return; }
   pushUndo();
   detachEverywhere(ids);
@@ -11248,8 +11251,8 @@ function moveCardsIntoBoard(ids, boardId){
   for (const id of ids){
     const c = card(id); if (!c) continue;
     if (!b.unsortedIds.includes(id)) b.unsortedIds.push(id);
-    if (c.type === "board" && !c.shortcut && board(c.boardId)) board(c.boardId).parentId = boardId;
   }
+  for (const k of boardsCarried(ids)) board(k.boardId).parentId = boardId;
   selection.clear();
   markDirty(); renderAll();
   toast("Moved into \u201c" + (b.title || "Untitled") + "\u201d, in its Unsorted.");
@@ -11717,7 +11720,8 @@ function buildGrid(c, el){
       const img = document.createElement("img"); img._pic = k.dataUrl; lazySrc(img, k.dataUrl); img.alt = k.caption || "";
       cell.appendChild(img);
     }
-    if (!smart) cell.addEventListener("pointerdown", e => startChildDrag(e, cell, c.id, kid));
+    /* a board's name belongs to the album when dragging: only the square lifts the board out */
+    if (!smart) cell.addEventListener("pointerdown", e => { if (k.type === "board" && !e.target.closest(".g-tile")) return; startChildDrag(e, cell, c.id, kid); });
     cell.addEventListener("dblclick", e => {
       e.stopPropagation();
       const live = card(kid), nm = k.type === "board" && !live.locked && !live.pinned && cell.querySelector(".g-name"), r = nm && nm.getBoundingClientRect();
@@ -20776,6 +20780,10 @@ function boardDblClick(e){
   }
   if (c.type === "grid" && !c.locked && !c.pinned){
     e.stopPropagation();
+    /* a board's name: the first click selected the album and may have redrawn it, so look by position */
+    const inBox = q => { const b = q.getBoundingClientRect(); return e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top - 2 && e.clientY <= b.bottom + 2; };
+    const named = [...el.querySelectorAll(".g-name")].find(inBox)?.closest(".gcell"), kid = named && card(named.dataset.id);
+    if (kid){ if (!kid.locked && !kid.pinned){ setSelection([kid.id]); renameBoardCard(kid, worldEl.querySelector('.gcell[data-id="' + kid.id + '"]') || named); } return; }
     const head = el.querySelector(".chead")?.getBoundingClientRect();
     if (head && e.clientY <= head.bottom && e.clientY >= head.top) { enterEdit(c); return; }
     openAlbumGallery(c.id);   /* b205: full screen; the grid resizes from its corner anchor */
@@ -24497,7 +24505,7 @@ function copyCardTree(id){
    Something waiting in this board's Unsorted is simply placed. */
 function placeFromSearch(d, ev){
   const over = srowCanvasAt(ev); if (!over) return;
-  if (shareReadOnly(over.boardId)){ toast("You can only look at that board."); return; }
+  if (shareReadOnly(over.boardId)){ toast("That board is view-only."); return; }
   if (over.boardId === TRASH_ID) return;
   activateView(over);
   const p = screenToWorld(ev.clientX, ev.clientY), src = d.id && card(d.id), bid = d.bid || (src?.type === "board" ? src.boardId : null);
@@ -24514,7 +24522,7 @@ function placeFromSearch(d, ev){
   } else if (src.type === "todo"){
     const o = src.linkTo ? card(src.linkTo) || src : src, t = now(); id = uid("c"); said = "Shortcut made.";
     state.cards[id] = {id, type:"todo", linkTo:o.id, title:o.title || "List", items:[], listMode:o.listMode || "check", w:o.w || 260, h:o.h || 200, createdAt:t, updatedAt:t};
-  } else { id = copyCardTree(src.id); said = "Copied. The original stays where it is."; }
+  } else { id = copyCardTree(src.id); said = "Copied."; }
   const c = card(id);
   patchCard(id, {x:Math.round(p.x - (c.w || 220) / 2), y:Math.round(p.y - (c.h || 120) / 2), z:maxZ() + 1});
   if (col) containerInsert(col, [id], ev, null); else cur().cardIds.push(id);
@@ -25626,7 +25634,7 @@ async function pcfRefresh(bid, ask = false, more = false, quiet = false){
 function maxZOn(bid){ return Math.max(0, ...(board(bid)?.cardIds || []).map(id => card(id)?.z || 0)) + 1; }
 /* back from another app: read the folder again */
 addEventListener("focus", () => {
-  if (!pcfSupported()) return;
+  if (!state || !pcfSupported()) return;   /* U-083: the boards may still be loading */
   if ($("#pcf").classList.contains("open") && PCF.fid && !PCF.problem && !PCF.loading) pcfGo(PCF.fid, PCF.path, true);
   else if (cur()?.pcFolder) pcfAllowedHere(cur().pcFolder).then(yes => { if (yes && cur()?.pcFolder) pcfRefresh(cur().id, false, false, true); });
 });
@@ -27696,7 +27704,7 @@ function renderFolderState(){
   const line = $("#folderState"), btn = $("#archiveReconnect"); if (!line || !btn) return;
   btn.hidden = FOLDER.state !== "permission";
   line.hidden = !FOLDER.state;
-  line.textContent = FOLDER.state === "ok" ? "Updates by itself. Last copy: " + new Date(FOLDER.time).toLocaleString() + "."
+  line.textContent = FOLDER.state === "ok" ? "Updated " + new Date(FOLDER.time).toLocaleString()
     : (FOLDER_SAYS[FOLDER.state] || "") + (FOLDER.state === "error" && FOLDER.detail ? " (" + FOLDER.detail + ")" : "");
 }
 async function reconnectFolder(){
@@ -33366,35 +33374,22 @@ async function refreshStorageStatus(){
   let folder = "Not connected";
   if (handle){
     let allowed = false; try { allowed = await archivePermission(handle, false); } catch (_) {}
-    folder = (handle.name || "Chosen folder") + (allowed ? " — ready" : " — permission needed next update");
+    folder = (handle.name || "Chosen folder") + (allowed ? "" : ", needs permission");
   }
   const rows = [
-    ["Integrity", integrity.ok
-      ? "Passed — " + integrity.counts.boards + " boards and " + integrity.counts.cards + " cards checked"
-      : "FAILED — " + integrity.errors[0]],
-    ["Autosave", saveBroken ? "FAILED — use Save a copy now" :
-      (lastSaveVerifiedAt ? "Verified " + new Date(lastSaveVerifiedAt).toLocaleTimeString() : "Waiting for first verified save")],
+    ["Integrity", integrity.ok ? "Passed" : "Failed: " + integrity.errors[0]],
+    ["Autosave", saveBroken ? "Failed. Save a copy now." : lastSaveVerifiedAt ? "Saved " + new Date(lastSaveVerifiedAt).toLocaleTimeString() : "Not saved yet"],
     ["Browser storage", storage.supported
-      ? humanSize(storage.usage) + " used" + (storage.quota ? " of about " + humanSize(storage.quota) : "") +
-        (storage.persisted === true ? "; protected from automatic cleanup" :
-         storage.persisted === false ? "; browser may clear it under storage pressure — keep external backups" : "")
-      : "This browser does not report a usable quota; keep an archive folder or downloaded copy"],
-    ["Shared assets", assets.count
-      ? assets.count + " large attachment" + (assets.count === 1 ? "" : "s") + " stored once (" +
-        humanSize(assets.bytes) + "); about " + humanSize(assets.avoided) + " of snapshot duplication avoided"
-      : "No large embedded attachments are using shared local storage yet"],
-    ["Master archive files",archiveCards.length
-      ? archiveCards.length+" original file"+(archiveCards.length===1?"":"s")+" ("+humanSize(archiveBytes)+") live in Stored Files; browser copies are previews only"
-      : "No cards are using archive-backed original files yet"],
-    ["Version history", snaps.length + " local restore point" + (snaps.length === 1 ? "" : "s") +
-      " (kept when Start fresh is used)"],
-    ["Archive folder", folder + (lastArchive ? "; last updated " + new Date(lastArchive).toLocaleString() : "") +
-      (archiveResult?.fatal ? "; last attempt failed — " + archiveResult.fatal :
-       archiveResult?.verifyError ? "; verification failed — " + archiveResult.verifyError :
-       archiveResult?.verified ? "; read-back verified" :
-       archiveResult?.errors?.length ? "; report lists " + archiveResult.errors.length + " skipped item(s)" :
-       lastArchive ? "; complete" : "")],
-    ["Portable copy", "Save a copy packages the catalog and referenced files into one .corkbork file; very large archives use a streamed folder copy"]
+      ? humanSize(storage.usage) + (storage.quota ? " of " + humanSize(storage.quota) : "") + " used" +
+        (storage.persisted === true ? ", protected" : storage.persisted === false ? ". Not protected: the browser can clear it." : "")
+      : "Unknown"],
+    ["Attachments", assets.count ? assets.count + ", " + humanSize(assets.bytes) : "None"],
+    ["Archive files", archiveCards.length ? archiveCards.length + ", " + humanSize(archiveBytes) : "None"],
+    ["Restore points", String(snaps.length)],
+    ["Archive folder", folder + (lastArchive ? ", updated " + new Date(lastArchive).toLocaleString() : "") +
+      (archiveResult?.fatal ? ". Last update failed: " + archiveResult.fatal :
+       archiveResult?.verifyError ? ". Check failed: " + archiveResult.verifyError :
+       archiveResult?.errors?.length && !archiveResult?.verified ? ". " + archiveResult.errors.length + " skipped" : "")]
   ];
   host.innerHTML = "";
   for (const [label, value] of rows){
@@ -33415,25 +33410,25 @@ async function refreshStorageStatus(){
   persist.style.display = navigator.storage?.persist ? "" : "none";
   persist.disabled = storage.persisted === true;
   persist.textContent = storage.persisted === true
-    ? "Local browser data is protected"
-    : "Ask browser to protect local data";
+    ? "Storage protected"
+    : "Protect storage";
 }
 $("#integrityNow").addEventListener("click", async () => {
   lastIntegrityReport = validateWorkspace(state);
   if (!lastIntegrityReport.ok){ saveBroken = true; refreshSaveHealth(); }
   await refreshStorageStatus();
   toast(lastIntegrityReport.ok
-    ? "Workspace integrity passed."
+    ? "Integrity check passed."
     : "Integrity check failed: " + lastIntegrityReport.errors[0], lastIntegrityReport.ok ? 3200 : 9000);
 });
 $("#storagePersist").addEventListener("click", async () => {
-  if (!navigator.storage?.persist){ toast("This browser does not offer persistent local storage."); return; }
+  if (!navigator.storage?.persist){ toast("This browser can't protect storage."); return; }
   let kept = false;
   try { kept = await navigator.storage.persist(); } catch (_) {}
   await refreshStorageStatus();
   toast(kept
-    ? "The browser will protect CORKBORK's local data from automatic cleanup."
-    : "The browser did not grant protection. Autosave still works; keep an archive folder or downloaded copy.", 7000);
+    ? "Storage protected."
+    : "The browser refused. Save a copy as a backup.", 7000);
 });
 $("#storageCompact").addEventListener("click", async e => {
   const button = e.currentTarget; button.disabled = true; button.textContent = "Compacting…";
@@ -33441,10 +33436,9 @@ $("#storageCompact").addEventListener("click", async e => {
     const result = await compactLocalStorage(true);
     state.settings = Object.assign({}, state.settings, {assetStorageVersion:ASSET_STORAGE_VERSION});
     markDirty(); await saveNow(); await refreshStorageStatus();
-    toast("Local storage compacted. " + result.stats.count + " shared attachment" +
-      (result.stats.count === 1 ? " is" : "s are") + " stored once.");
+    toast("Storage compacted.");
   } catch (err){ toast("Storage could not be compacted: " + err.message, 8000); }
-  finally { button.disabled = false; button.textContent = "Compact local storage now"; }
+  finally { button.disabled = false; button.textContent = "Compact storage"; }
 });
 async function renderSnapshots(){
   const host = $("#snapList"); if (!host) return;
@@ -33453,7 +33447,7 @@ async function renderSnapshots(){
   try { list = await pruneSnapshots(); } catch (err){}
   if (!list.length){
     const e2 = document.createElement("div"); e2.className = "meta";
-    e2.textContent = "No snapshots yet — the first is taken a few minutes after you start working.";
+    e2.textContent = "No restore points yet.";
     host.appendChild(e2); return;
   }
   for (const ts of list){
@@ -33468,14 +33462,14 @@ async function renderSnapshots(){
     restore.addEventListener("click", async () => {
       if (!await askConfirm({ title:"Restore this version?",
         message:"The workspace goes back to how it was on " + new Date(ts).toLocaleString() + ".",
-        detail:"Your current version is snapshotted first, so this can be undone.",
+        detail:"A restore point is made first.",
         okLabel:"Restore" })) return;
       await restoreSnapshot(ts);
       renderSnapshots();
     });
     const dl = document.createElement("button");
     dl.textContent = "Catalog";
-    dl.title = "Download this catalog version; archive-backed originals remain in the master folder";
+    dl.title = "Download without original files";
     dl.addEventListener("click", async () => {
       const snap = await idbGet(snapKey(ts));
       if (!snap) return;
@@ -33643,7 +33637,7 @@ $("#bugCopyAll").addEventListener("click", async () => {
 $("#bugDeleteAll").addEventListener("click", async () => {
   const n = state.bugs.length; if (!n) return;
   const unsent = state.bugs.filter(b => !b.sent).length;
-  if (!await askConfirm({title:"Delete all " + n + (n === 1 ? " entry?" : " entries?"), message:unsent ? unsent + " not sent to the developer." : "All were sent to the developer.", okLabel:"Delete all", danger:true})) return;
+  if (!await askConfirm({title:"Delete all " + n + (n === 1 ? " entry?" : " entries?"), message:unsent ? unsent + " not sent to the developer." : "", okLabel:"Delete all", danger:true})) return;
   const before = state.bugs;
   state.bugs = []; markDirty(); renderBugs();
   toast(n === 1 ? "Entry deleted." : n + " entries deleted.", 5000, {label:"Undo", fn:() => { state.bugs = [...before, ...state.bugs]; markDirty(); renderBugs(); }});
@@ -34020,7 +34014,7 @@ function fillSettings(){
   const mb = bytes / (1024*1024);
   const nb = Object.keys(state.boards).length, nc = Object.keys(state.cards).length;
   $("#statsLine").textContent =
-    `Workspace: ${nb} board${nb!==1?"s":""}, ${nc} card${nc!==1?"s":""} — about ${mb < 1 ? Math.round(bytes/1024) + " KB" : mb.toFixed(1) + " MB"}.`;
+    `Workspace: ${nb} board${nb!==1?"s":""}, ${nc} card${nc!==1?"s":""}, ${mb < 1 ? Math.round(bytes/1024) + " KB" : mb.toFixed(1) + " MB"}.`;
   paintSetSegs();
 }
 $("#settingsClose").addEventListener("click", () => closeOverlay($("#settingsOverlay")));
@@ -40345,6 +40339,32 @@ function syncRepairWorkspace(ws, openedBefore=new Set()){
    device now settles on the same Home, the one holding more (a tie goes to
    the smaller id), and the other becomes a board in Home's Unsorted; an empty
    one is dropped. Also run on opening, to mend a workspace already split. */
+/* U-081: an album dropped into a board it held left both unreachable, each
+   inside the other. Whatever holds the board goes back to the Unsorted of the
+   board it was on. Run on opening. */
+function rescueSwallowed(ws){
+  const boards = ws.boards || {}, cards = ws.cards || {}, holder = new Map(), on = new Map(), tile = new Map();
+  for (const c of Object.values(cards)){
+    if (c?.type === "board" && !c.shortcut && boards[c.boardId]) tile.set(c.boardId, c.id);
+    for (const k of ["childIds", "attachedIds", "unsortedIds"]) for (const id of c?.[k] || []) holder.set(id, c.id);
+  }
+  for (const b of Object.values(boards)) for (const id of [...(b.cardIds || []), ...(b.unsortedIds || [])]) on.set(id, b.id);
+  /* the outermost card around a board's tile, and the board that card is on */
+  const top = bid => { let id = tile.get(bid); for (let n = 0; id && !on.has(id) && n < 100; n++) id = holder.get(id); return id && on.has(id) ? id : null; };
+  let fixes = 0;
+  for (const start of Object.keys(boards)){
+    if (start === ws.rootBoardId || start === TRASH_ID) continue;
+    const loop = []; let at = start;
+    while (at && !loop.includes(at)){ loop.push(at); const t = top(at); at = t ? on.get(t) : null; }
+    if (at !== start) continue;
+    const out = bid => { const p = boards[bid].parentId; return p && boards[p] && p !== TRASH_ID && !loop.includes(p) ? p : null; };
+    const pick = loop.find(out) || start, to = out(pick) || ws.rootBoardId, t = top(pick), from = boards[on.get(t)];
+    if (!boards[to]) continue;
+    from.cardIds = from.cardIds.filter(x => x !== t); from.unsortedIds = (from.unsortedIds || []).filter(x => x !== t);
+    boards[to].unsortedIds = [...(boards[to].unsortedIds || []), t]; on.set(t, to); boards[pick].parentId = to; fixes++;
+  }
+  return fixes;
+}
 function syncReconcileRoots(ws){
   const boards = ws.boards || {}, cards = ws.cards || {};
   /* Private boards stay on their own device, so another PC can't count them.
@@ -40902,9 +40922,9 @@ async function vaultCleanDrive(){
 function renderVault(){
   const say = $("#vaultSay"), a = $("#vaultMain"), b = $("#vaultStop"); if (!say) return;
   const on = !!VAULT.key && !VAULT.locked;
-  say.textContent = VAULT.locked ? "Drive has private boards from another device. Enter the recovery code to open them here."
-    : on ? "Private boards sync encrypted. Only devices with your recovery code can read them." : "Private boards stay on the device they were made on.";
-  a.textContent = VAULT.locked ? "Enter recovery code" : on ? "Show recovery code" : "Sync private boards, encrypted"; b.hidden = !on;
+  say.textContent = VAULT.locked ? "Drive has private boards from another device."
+    : on ? "Encrypted. Other devices need your recovery code." : "Not synced. They stay on the device they were made on.";
+  a.textContent = VAULT.locked ? "Enter recovery code" : on ? "Show recovery code" : "Sync encrypted"; b.hidden = !on;
 }
 $("#vaultMain").addEventListener("click", () => VAULT.locked ? enterRecoveryCode() : VAULT.key ? showRecoveryCode(VAULT.code) : startVault());
 $("#vaultStop").addEventListener("click", stopVault);
@@ -41252,7 +41272,7 @@ function driveCacheTrim(limit, keep = null){
 async function refreshDriveCacheUI(){
   const at = $("#driveCacheUse"); if (!at) return;
   const {files, bytes} = await driveCacheTotal().catch(() => ({files:0, bytes:0}));
-  at.textContent = files ? `${files} file${files === 1 ? "" : "s"} on this device now, ${humanSize(bytes)}.` : "No Drive files on this device now.";
+  at.textContent = files ? `${files} file${files === 1 ? "" : "s"}, ${humanSize(bytes)}` : "None";
   $("#driveCacheRow").hidden = !files;
 }
 /* On-demand download for a card whose original lives only in Drive. */
@@ -41871,11 +41891,7 @@ function refreshSyncUI(){
   if (note){
     note.className = "sb-note" + (blocked ? " syncblocked" : "");
     note.innerHTML = blocked
-      ? "<b>Drive sync cannot run from a file opened straight off disk.</b> " +
-        "Google sign-in needs a real web address. Open CORKBORK from its hosted address " +
-        "(see HOSTING.md), or serve this folder locally — for example, run <code>npx http-server -p 8080</code> " +
-        "and open <code>http://localhost:8080/corkboard.html</code>. " +
-        "Everything else, including local snapshots and “Save a copy”, works normally as a file."
+      ? "Requires the <a href=\"https://amarii-ship-it.github.io/CORKBORK-app/\" target=\"_blank\" rel=\"noopener\">web version</a> of CORKBORK."
       : "";
   }
   setup.style.display = (connected || blocked) ? "none" : "";
@@ -41890,19 +41906,16 @@ function refreshSyncUI(){
     if (!builtin) own.open = true;
   }
   if (!connected){
-    st.textContent = blocked
-      ? "Local saving and snapshots are unaffected — only Drive sync is unavailable here."
-      : builtin
-        ? "Not connected. Press Connect and sign in with Google. CORKBORK only gets access to the CORKBORK folder it creates, never the rest of your Drive."
-        : "Not connected. Paste the Client ID from the setup guide and connect — the app only gets access to the CORKBORK folder it creates, never the rest of your Drive.";
+    st.textContent = blocked ? "Not available from a file on disk."
+      : "Not connected. CORKBORK can only open the folder it creates in your Drive.";
   } else {
     const when = SYNC.lastSync ? " Last synced " + new Date(SYNC.lastSync).toLocaleTimeString() + "." : "";
     st.textContent = {
-      ok: "Connected. Boards and files sync to the CORKBORK folder in your Drive. Private boards " + (VAULT.key && !VAULT.locked ? "sync encrypted." : "stay on this device.") + when,
+      ok: "Connected." + when,
       syncing: SYNC.detail || "Syncing…",
-      reconnect: "Connected, but Google needs a fresh sign-in — press “Sync now”.",
-      offline: "Offline. Everything is saved on this device and will sync when you're back online.",
-      error: "Sync problem: " + SYNC.lastError + " Your work is still saved on this device.",
+      reconnect: "Signed out of Google. Press Sync now to sign in.",
+      offline: "Offline. Changes sync when you reconnect.",
+      error: "Sync problem: " + SYNC.lastError,
       off: "Connected."
     }[SYNC.status] || "Connected.";
   }
@@ -43737,8 +43750,8 @@ async function bootHydrateRest(){
     if (c.layout === undefined) c.layout = null;
   }
   /* U-062: mend a workspace an earlier sync split across two Homes */
-  let homesMended = 0;
-  if (!workspaceLoadFailure){ try { homesMended = syncReconcileRoots(state); } catch (_) {} }
+  let homesMended = 0, rescued = 0;
+  if (!workspaceLoadFailure){ try { rescued = rescueSwallowed(state); homesMended = syncReconcileRoots(state); } catch (_) {} }
   currentBoardId = state.rootBoardId;
   /* U-064: a refresh, or a board opened in a new tab, opens that board */
   { const fromAddr = boardFromAddress(); if (fromAddr) currentBoardId = fromAddr; }
@@ -43755,6 +43768,10 @@ async function bootHydrateRest(){
   refreshSaveHealth();
   if (!workspaceLoadFailure) folderCopySoon();
   if (bootPending) setTimeout(bootHydrateRest, 50);
+  if (rescued){
+    markDirty();
+    setTimeout(() => toast(rescued === 1 ? "An album was inside a board it held. It\u2019s back in Unsorted." : rescued + " albums were inside boards they held. They\u2019re back in Unsorted.", 15000), 1200);
+  }
   if (homesMended){
     markDirty();
     setTimeout(() => toast("Fixed: an earlier sync had split Home in two. The other Home is now a board in Home\u2019s Unsorted.", 15000), 1200);
@@ -44288,6 +44305,12 @@ addEventListener("keydown", e => {
 }, true);
 
 const PATCH_NOTES = [
+  ["b260", [
+    "Albums: more room to drag. Boards inside lift out by their square only.",
+    "Fixed albums falling into their own boards. Lost ones come back in Unsorted.",
+    "Sync & backups: shorter text.",
+    "Fixed a red error when you clicked into the app while it was loading.",
+  ]],
   ["b259", [
     "Unsorted: boards are at the top.",
     "Unsorted: pictures are smaller and wider.",
@@ -44314,17 +44337,6 @@ const PATCH_NOTES = [
     "Symbols turn pale, indigo or dark red to suit what's behind them.",
     "Timer buttons use the hand-drawn button shape.",
     "\u201cLock in place\u201d is now \u201cLock\u201d.",
-  ]],
-  ["b255", [
-    "Drag anything from Search onto a board. Boards and lists become shortcuts.",
-    "Boards in albums: full right-click menu. Double-click the name to rename.",
-    "Right-click: Tags sit under Edit. Removed View full size on PC.",
-    "Bugs & suggestions: Delete all. Top toolbar button in Settings \u203a Toolbar.",
-    "Sync & backups: new layout.",
-  ]],
-  ["b254", [
-    "New PNGs take about a third less room. Same pixels, and they still download as PNGs.",
-    "Small pictures load faster on a new device.",
   ]],
 ];
 function renderPatchNotes(){
