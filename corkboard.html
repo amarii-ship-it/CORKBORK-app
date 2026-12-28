@@ -5392,7 +5392,7 @@ img.pic-waiting:not([src]){visibility:hidden;}
   <button class="barbtn iconbtn" id="btnLabels" title="Tags">
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12.3 2.8H20a1.2 1.2 0 0 1 1.2 1.2v7.7a2 2 0 0 1-.6 1.4l-8.2 8.2a2 2 0 0 1-2.8 0L4 15.7a2 2 0 0 1 0-2.8l8.3-8.3a2 2 0 0 1 0 0z"/><circle cx="16.4" cy="7.6" r="1.5"/></svg>
   </button>
-  <button class="barbtn iconbtn" id="btnPcf" title="Computer files" data-pxkey="placeholder" data-pxsize="22" hidden>
+  <button class="barbtn iconbtn" id="btnPcf" title="Computer files" data-pxkey="tanFolder" data-pxsize="22" hidden>
   </button>
   <button class="barbtn iconbtn" id="btnPhotos" title="Photos">
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><circle cx="9" cy="9.6" r="1.7"/><path d="M4 17.2l4.6-4.4 3.3 3 3.1-3.2 5.4 5"/></svg>
@@ -6749,7 +6749,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b249";
+window.BUILD = "b250";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -13803,7 +13803,7 @@ const ICON_BASIC_IDS = new Set(ICON_BASIC.map(i => i[0]));
 const BOARD_ART = {
   grass:["Grass", "grass leaf leaves lawn meadow field fields garden gardens gardening plant plants moss fern ferns herb herbs weed weeds nature green farm farming crop crops jungle swamp seed seeds sprout sprouts"],
   water:["Water", "water waters sea seas ocean oceans rain rains rainy river rivers lake lakes pond ponds stream drop drops droplet wave waves beach beaches swim swimming pool aqua aquatic tide tides storm storms marine underwater bath shower tears drink drinks"],
-  feather:["Feather", "feather feathers quill write writes writing writings writer writers written story stories essay essays novel novels poem poems poetry poet draft drafts script scripts screenplay journal journals journaling diary letter letters blog article articles chapter chapters prose lyrics book books reading literature lore word words text author fic fics fanfic fanfiction note notes bird birds wing wings"],
+  feather:["Feather", "feather feathers quill write writes writing writings writer writers written story stories essay essays novel novels poem poems poetry poet draft drafts script scripts screenplay journal journals journaling diary letter letters blog article articles chapter chapters prose lyrics book books reading literature lore word words text author fic fics fanfic fanfiction note notes wing wings"],
   flower:["Flower", "flower flowers floral florist bloom blooms blooming blossom blossoms rose roses tulip tulips daisy daisies lily lilies petal petals bouquet sunflower sunflowers lavender orchid orchids botanical botany"],
   redTree:["Tree", "tree trees autumn oak maple wood woods wooden woodland bark timber lumber cabin orchard"],
   pineTree:["Simple tree", "pine pines fir spruce evergreen forest forests christmas xmas winter snow snowy camp camping hike hikes hiking trail trails mountain mountains outdoor outdoors wilderness"],
@@ -13814,10 +13814,19 @@ const BOARD_ART = {
   goldEye:["Wilo eye", "gold golden monster monsters dragon dragons creature creatures beast beasts demon demons villain villains horror spooky halloween mystery mysteries secret secrets cat cats kitten owl owls snake snakes reptile reptiles lizard"],
   dog:["Dog", "dog dogs doggo puppy puppies pup pups pet pets hound hounds canine animal animals wolf wolves fox foxes vet"],
   fire:["Fire", "fire fires flame flames blaze burn burning wildfire wildfires"],
-  magicFire:["Magic fire", "magic magical spell spells spellbook wizard wizards witch witches sorcerer sorcery warlock mage mages arcane fantasy dnd campaign campaigns rpg dungeon dungeons potion potions ritual rituals enchanted alchemy mythology wilo wilofire eautiphen malachite"]
+  magicFire:["Magic fire", "magic magical spell spells spellbook wizard wizards witch witches sorcery warlock mage mages arcane fantasy dnd campaign campaigns rpg dungeon dungeons potion potions ritual rituals enchanted alchemy mythology wilo wilofire eautiphen malachite"],
+  mourn:["Mourn", "mourn"],
+  borb:["Borb", "borb borbs bird birds birb birbs birding parrot parrots"],
+  smile:["Smile", "smile smiles smiley happy happiness joy cheerful"],
+  smileTongue:["Smile-tongue", "smiletongue silly goofy funny joke jokes"],
+  tanFolder:["Folder", "folder folders file files archive archives document documents documentation storage"],
+  mel:["Mel", "mel sorcerer sorcerers sorceress"],
+  littleBird:["Little bird", "littlebird"],
+  littleBirdExposed:["Little bird exposed", "littlebirdexposed"],
+  athena:["Athena", "athena"]
 };
-/* two words side by side beat any single word: "Red eye" isn't the plain eye */
-const ICON_PHRASES = {"red eye":"redEye", "colored eye":"coloredEye", "color eye":"coloredEye", "wilo eye":"goldEye", "wilo fire":"magicFire", "magic fire":"magicFire"};
+/* words side by side beat any single word, and three beat two: "Red eye" isn't the plain eye */
+const ICON_PHRASES = {"red eye":"redEye", "colored eye":"coloredEye", "color eye":"coloredEye", "wilo eye":"goldEye", "wilo fire":"magicFire", "magic fire":"magicFire", "smile tongue":"smileTongue", "little bird":"littleBird", "little bird exposed":"littleBirdExposed"};
 /* the older drawings and two plain shapes that a title can also pick */
 const ICON_WORDS = {
   "px:home":"home homes house apartment household room rooms bedroom kitchen",
@@ -13825,7 +13834,6 @@ const ICON_WORDS = {
   "px:calendar":"calendar schedule schedules planner planning plan plans agenda week weekly month monthly",
   "px:photos":"photo photos photography picture pictures image images camera album gallery",
   "px:color":"color colors colour colours palette palettes paint painting paintings art artwork",
-  "px:folder":"folder folders file files archive archives document documents documentation storage",
   "px:bug":"bug bugs insect insects",
   "ic:star":"star stars idea ideas goal goals best",
   "ic:check":"done complete completed finished"
@@ -13836,7 +13844,8 @@ for (const [ref, words] of Object.entries(ICON_WORDS)) for (const w of words.spl
 /* the icon a title asks for, or null */
 function iconFromTitle(title){
   const ws = String(title || "").toLowerCase().replace(/\bto[ -]dos?\b/g, "todo").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").match(/[a-z]+/g) || [];
-  for (let i = 1; i < ws.length; i++){ const k = ICON_PHRASES[ws[i - 1].replace(/^colour(ed)?$/, "color$1") + " " + ws[i].replace(/^eyes$/, "eye")]; if (k) return "px:" + k; }
+  const ph = ws.map(w => w.replace(/^colour(ed)?$/, "color$1").replace(/^(eye|bird)s$/, "$1"));
+  for (const n of [3, 2]) for (let i = 0; i + n <= ph.length; i++){ const k = ICON_PHRASES[ph.slice(i, i + n).join(" ")]; if (k) return "px:" + k; }
   for (const w of ws) if (iconWordMap.has(w)) return iconWordMap.get(w);
   return null;
 }
@@ -21634,7 +21643,7 @@ function importedBoardRecord(title, parentId, x, y, folderStyle){
   state.boards[bid] = {id:bid, title, parentId, cardIds:[], unsortedIds:[],
     viewport:{panX:0,panY:0,zoom:1}};
   const c = {id:cid,type:"board",boardId:bid,title,x:Math.round(x),y:Math.round(y),w:150,h:150,z,
-    createdAt:now(),updatedAt:now(),accent:autoAccent(title),icon:folderStyle ? "px:folder" : null,
+    createdAt:now(),updatedAt:now(),accent:autoAccent(title),icon:folderStyle ? "px:tanFolder" : null,
     importedFolder:!!folderStyle};
   state.cards[cid] = c; parent.cardIds.push(cid);
   return {boardId:bid,cardId:cid};
@@ -26701,11 +26710,59 @@ async function folderCopyNow(){
   if (!document.hidden && syncUserBusy() && waited < 60000){ FOLDER.timer = setTimeout(folderCopyNow, 2000); return false; }
   const handle = await archiveHandle(); if (!handle){ FOLDER.want = 0; folderState(""); return false; }
   FOLDER.busy = true; FOLDER.want = 0;
-  try { return await withLock("corkbork-folder", () => folderCopyLocked(handle)); }
+  try { const ok = await withLock("corkbork-folder", () => folderCopyLocked(handle)); if (ok) folderTextSoon(); return ok; }
   catch (err){
     folderState(err?.name === "NotFoundError" ? "missing" : "error", err?.message || "unknown error");
     return false;
   } finally { FOLDER.busy = false; if (FOLDER.want && !FOLDER.timer) folderCopySoon(); }
+}
+/* ---- the readable text copies, kept up by themselves (b250) ----
+   Notes, lists, cards, tables and links under Boards, written when they
+   change. A file someone edited in the folder is left alone. A renamed or
+   moved note's old copy goes only if it is exactly what this app wrote. */
+const FOLDER_TEXT = new Set(["note", "heading", "todo", "block", "card", "table", "link"]), folderTextSeen = new Map();
+function folderTextPlaces(){
+  const out = new Map(), seen = new Set(), been = new Set();
+  const walk = (bid, under) => {
+    const b = board(bid); if (!b || been.has(bid)) return; been.add(bid);
+    const path = under + archiveSafeName(b.title || "Untitled") + " [" + archiveId(b.id) + "]", ids = [];
+    for (const id of [...(b.cardIds || []), ...(b.unsortedIds || [])]){ const c = card(id); if (c && c.type !== "board") archiveNestedIds(c, ids, seen); }
+    for (const id of ids){ const c = card(id); if (!FOLDER_TEXT.has(c.type) || (c.type === "link" && !c.url)) continue;
+      out.set(id, path + "/" + (c.type === "link" ? "Links" : "Notes") + "/" + archiveSafeFileName(archiveReadableName(archiveCardTitle(c), c.id, c.type === "table" ? ".csv" : ".txt"), "file")); }
+    for (const x of Object.values(state.boards)) if (x.parentId === bid) walk(x.id, path + "/Boards/");
+  };
+  walk(state.rootBoardId, ""); return out;
+}
+async function folderTextLocked(handle){
+  if (!await archivePermission(handle, false)) return 0;
+  const root = await archiveRootDir(handle, false), me = await folderWriterId(); if (await folderHeldBack(handle, state)) return 0;
+  let list = {}; try { const old = JSON.parse(await archiveReadText(root, ARCHIVE_WRITTEN)); if (old.root !== state.rootBoardId || old.by !== me) return 0; list = plainObject(old.files) ? old.files : {}; } catch (e){ if (e?.name !== "NotFoundError") return 0; }
+  const base = await root.getDirectoryHandle("Boards", {create:true}), byId = new Map(), low = p => p.normalize("NFC").toLowerCase(); let wrote = 0, changed = false;
+  for (const p of Object.keys(list)){ const k = list[p]?.id; if (k) byId.set(k, [...(byId.get(k) || []), p]); }
+  const at = async (path, create) => { const parts = path.split("/"), name = parts.pop(); let d = base; for (const s of parts) d = await d.getDirectoryHandle(s, {create}); return [d, name]; };
+  const ours = async (path, x) => { try { const [d, n] = await at(path, false), f = await (await d.getFileHandle(n)).getFile(); return f.size === x?.size && await archiveSum(f) === x?.sha ? [d, n] : false; } catch (e){ if (e?.name === "NotFoundError") return null; throw e; } };
+  for (const [id, path] of folderTextPlaces()){
+    const c = card(id), was = folderTextSeen.get(id); if (!c || (was && was.c === c && was.path === path)) continue;
+    const text = archiveText(c), sha = await archiveSum(text), key = archiveId(id),
+      listed = list[path] || list[(byId.get(key) || []).find(p => low(p) === low(path))];   /* Windows and Mac: "Grass" and "grass" are one file */
+    if (listed?.sha !== sha){
+      if (await ours(path, listed) === false){ folderTextSeen.set(id, {c, path}); continue; }   /* there, and not what this app wrote */
+      const [d, name] = await at(path, true), stats = {wrote:{}}; await archiveWriteListed(d, name, text, path.slice(0, path.length - name.length - 1), stats, key);
+      Object.assign(list, stats.wrote); wrote++; changed = true;
+    }
+    for (const old of byId.get(key) || []) if (low(old) !== low(path) && /\/(Notes|Links)\/[^/]+$/.test(old)){ const mine = await ours(old, list[old]); if (mine){ await mine[0].removeEntry(mine[1]); delete list[old]; changed = true; } else if (mine === null){ delete list[old]; changed = true; } }
+    folderTextSeen.set(id, {c, path}); if (wrote >= 400) break;
+  }
+  if (changed) await archiveWrite(root, ARCHIVE_WRITTEN, JSON.stringify({by:me, root:state.rootBoardId, files:list}));
+  return wrote;
+}
+let folderTextTimer = null;
+function folderTextSoon(wait = window.__folderWait ?? 20000){
+  if (folderTextTimer) return; folderTextTimer = setTimeout(async () => {
+    folderTextTimer = null; if (FOLDER.busy || syncUserBusy() || tabPaused || workspaceLoadFailure){ folderTextSoon(); return; }
+    const handle = await archiveHandle(); if (!handle) return;
+    try { if (await withLock("corkbork-folder", () => folderTextLocked(handle)) >= 400) folderTextSoon(); } catch (e){ console.warn("text copies:", e); }
+  }, wait);
 }
 async function folderCopyLocked(handle){
   const ws = await idbGetRaw("workspace"), last = await idbGetRaw(FOLDER_COPY_KEY);
@@ -26789,7 +26846,7 @@ async function updateArchiveFolderLocked(handle, askPermission){
       "ARCHIVE-INDEX.txt lists the board structure. Each board keeps child boards in its own Boards folder, separate from Notes, Links, Images and Files.\r\n" +
       "ARCHIVE-MANIFEST.json records the exact saved revision, counts and workspace checksum.\r\n" +
       "ARCHIVE-REPORT.txt confirms whether every item was written. When you rename, move or delete something, CORKBORK removes the old copy it wrote under Boards, unless that copy was changed. It never removes a file it did not write.\r\n" +
-      "While CORKBORK is open, the catalog, pictures and originals here update by themselves. The text files in Boards are rewritten by Update archive folder in Settings.\r\n" +
+      "While CORKBORK is open, everything here updates by itself, the text files in Boards too. A text file you change yourself is left alone until you press Update archive folder in Settings.\r\n" +
       "CORKBORK-workspace.previous.json is the copy before the latest one.\r\n");
     await archiveWrite(root, "ARCHIVE-INDEX.txt", archiveIndexText());
     try { await archiveBoardTo(state.rootBoardId, boardsDir, stats, new Set(), handle); }
@@ -27021,6 +27078,15 @@ const PX_ICONS = {
   dog:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEcAAABHCAYAAABVsFofAAACVElEQVR42u2bS27FIAxFg5WN9O1/TS9LSQdVKhQFYvDFGLClDlqlgA/+QZxtc3FxcdGTMLuCP9t2Pv39YOgeuAMeA4JMgeHqFNADWgXzPf9+/YTA1odyE1wDlsCzKLEeTzqx4MSKX4N8z7NowBHcKdYn9yy1mNyq1ZTqQzmryU1iFdCbHiXQCL0LMwlJzHTE4Fyy2TSTdXBdiht3CLmg5d1qpdhDCH+1Zj0lm5d7ljaXNnAsWQ9i/vsYu/XF9zzo7mgAlzIoS+p5SxAQNcL9GqA2CJaOg8ym19wx7B21mJxi3MVynkMBVHcrjTpIs8baY9+VxIkZC0PqbbqWz2deBLYqApeCcyzwHgtiOavFnaeEAk3lMdAZshe1AKNpeZ8Q/n+Q63+EM3LcQW8IWSnVp3YrKzFGuqGx5wxf57TcFC8CM9bmcEotJ/a7lYPyPor/a8i9jFnerXKeQdIB3K0M7SyndwjhUqpwOEpqW+zb+MQh2SLQ5haWOkhqB3zq7TKW4xlZiSsXpBQstNXE86RuItSylSTG9KqfzNc5reNddQd7b0V7V9zEzf3aL/lbgeFaTTe3emuetnJGY5mDpD0l3q231pPSoC1pleHclZs4PmhYSk1YYLkVKvbkir63ghBZMHLfsLBnS33cVbtr8f/XKC2ZHw5HCqhHxpOAKYbTE5AkEdSAqYLTApDGqb/mTS4EjoVqFg2mGk4KUG9ITy4refcvjpAWIKXimLQpApI+Sr7GHQEKFA4XkkaWQ7bQNLuj1PyKplVPkdoFLhKWN3a6uLi4LCa/oNskeCFSPxAAAAAASUVORK5CYII=",
   pineTree:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFUAAABVCAYAAAA49ahaAAABfklEQVR42u2dMRLCMAwEk6t5CC3/fwQtD6GHio4ZhsSWddKqggp5vVISxqNsG0E4xJ45uef98fp8vtyuuwtUOQD99h2ok0ADtSA8G6i/gDoAl6Oh2cHKtcQygxWQikI9CjTrRsjdioxgVQFKNrDCMsrfYoNUCUIWsNqIGlBnGpXB1pKmrgarqgteCZae6g412p5Vtqr6Ain/IpvZoqdGgxWlj6kWG6tOlkblwn2qG9SMvTQiJ0wFqoet6lT6UflR/i5QXW72Z+WJqUD1sFVdS39mzpQ/5e9hq7qXPqaa2CosxdQ+UCtZOmItmJrR1Iq99OyaMDWbqVzxMTVMGGEppgIVqMSwODWXpGpfPTuvZfiwF2fQo4bfhE/QWQE9elKQqgNd8btcqJyhru61pQ79YmpRS6PzwFRHqNnuWzlJjak+T1e2J6kxtZGlXP1NWwDlD1SP2N1L7d+I+Bsw5UTyI5uQabo65Q9UoAKVACpQgUoAFahA9XmUdHpXFUHkiTepggcsSWS9KQAAAABJRU5ErkJggg==",
   fire:"data:image/png;base64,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",
+  mourn:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAFVElEQVR42u1dzU4bMRCeLLSItocorRRVqkQVcePYCxckTrwEB1AfgFsvfQAu3HgAJA55CU6VeAZuKCpVpQqpRDlQ0YT89FAcnJV31/aM7fHGIyEB2azt7/tmxmM7WYBkyZbZGlUXbMDbmc2Nb+CukeCtttUEQVixZdwGs2yWJQgiCkHtVqfymtt+b8ELYs0F7VYH+oOf8DgdKccujzPlAEchs9X8oP1eW6FlLpQTey7Q8fSUA2pCkhEBtnEvzYhSDvCaQ0zyQebLPTl7Qci+OcsBPhNZKsSWNLlSiKySAKpCKi3OMfEAbrnARX9M7pnVZdDJAwyBrwsJ2DyQJdWHnbkFnQWFJoWDKLK6KyzlgBz4iYQABBSBHrI2oAw/GFGlSjhweFz1PSixpJ0qY0sPoNoLVYWEZSzQvO4H5Dfs6zT9bLc6VuLU8gCf4SIEMSFnZhlWyckiroQ5V6hLRYDPLUxu5GoTkM8DVGFo2Stk1oWYD7WGJr6BBYV6AGWeRTEbc9l/ue+6fWV3LqhsPl3H5GwcglzlghBEU3uvfD9dsWRcwVkWs46prnOByrtiIMY0D2Tcw0TygMBeEJvVygNSIZaMNwF1mZKGNFQhFnthVCUYHzmt4YIA7snY1FN1x5O/L6skfNvvzX/q5imY8IsKQTLDZeEo3znxt29PwZB//+cO3rx+yysHYAftiwgKrxuNh3FMQ2UwdQfuMjRR3Xc8GQLALB4PsBn4bb/nbH1e2Pev7wuv/3j8q/C1GczgcfQXXrxcN56ep0LsCfgy8KvIAQAYTYZxeABGeVReIPehClhdexxHQoCNOmUiXCfnw+P+/PdvMNQmaOyAAJIQRFUR58MERQLNgyuDDwCwC2ulsV+2yWxMjkdQD8iDIYOmC4pOCJxuDf6r7aqpvH4X1uDwuA9n3Qx63XXo7D94W5ogJUC3g0XAq17H5gQBvuuxOT2cS+Vu062BNiCYxFkEVhXxqvu42LwnI8BkMQ4TUmxDUK+7DtxtlQJ4FwoRnhLLNqfthCHDgF/mnmXAnXXD1H+qds+62fwHAAoTsKvQ3MASYKMQERo+709LgersPxh7gKoAK8s72VVTGR4x7ZosSQQhoIgEWaFCiRRA5HNBdtWE6dagVO02oc9mQwZ9MAvrBSqzBZ+qgKNq1wsBWE/QBUJ+n82StyvQi8amuyJKtidMTULVVwUXFT4m5BS14Sv8oAmgJkG8X1X9loGJVS/FGdRgBGBIMFWdi8O6VV7kMvyQEWCblDGAUas+hPpJ1oLyjeoe4bDdB263OrC28mr+9/Dh3rg9ud2Lo51g4JN6gKknUCrQtA0Z9L3TS+u2f/d/wATG1uA7IUCXBF31m85Uqu5LBT5W+U4J0CEh1Am56/MvAACweXBCAj72k5teD2atwAq8a22UzuMpTahdVjoGfCrVeyHgBu4a+RXBCUwWQgglCfnQcnG0A51P20//uZyrnwp8KnPqAUIh4hkrqiVamQRVfC5SsXjtGeRFdef/z0353kKQ3GGZBLnaFSTsnV7OY7RQrQDy+nx7DuDzNW7XfWyXmE3M+86IPADVAtvmwcmCUlVW9XrZtZzA9+YBOvmhKDFvHpxYKZ4y1rv8xrBgZ0OLKmcVWLqhR+UZnMF3WgdQ1AuYmYevLcXaEIAt2ih3z3x+SWEUj7FytcIaGvxoCPABfAjwgxMQ4nPGHFTPYhbks9znCn7wJOzrg96cQg7rWZALIjiqnlUIKgMDG5K4g8/CA0y8weRURAzgsyPAdnZUdRiL88Mi2HaMaorK/Ukd7B8jgiEihsekRPccFx1C0vNpkiWLxf4BIPULDI/Hay8AAAAASUVORK5CYII=",
+  borb:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFgAAABYCAYAAABxlTA0AAAC/UlEQVR42u2dPW7CQBCFd1f0NNRISClScoE0qXOAXCKn4RIcgJqGC1BSIEVyTZMTkCLZAI7XsOvd2XnjGYkGywY+P8/fDrYxampqmW1uZufQ+6FtXM2hQUYzh6bqxpysAh5obYjIanYIqg2BV8Dqi41FBYuiZosC9XjYmafnFzjQliPY42F3d582bK6gLRrYPtAcIVsOcFPAoqjZosPlrmYrASxnyE4S3PaxOeTQVhJcjmomreQo4XJRs6NSLzVcLpBh2pVIVw6JDw6pJaVKywXJH5fSH1tKuI8A64KLDNnVgBsC2Qf3ke0x7oLKH7sacHMC4w7Z1YLbBXm7XomDzCaLaPZ7kUp2NdV7reL5ckmu4tHmwdv1xmzXGxEqtrXV25WCNfuv289YTkl6FiVSNzaAa1dcpSCPolSG9cFS5sdK+mJV8BiziNoqZgE496VUM8CV/G0kCm7MyfrovF2vxBUTfTYpDTakCg/59f1DAQ8Bi+QaIIJcH9y2a/D9B8mBLknBXUEAcTgaRsEpcDmqlyVgVS7DQmMs6h0MWKJ6c68TulSwQ+DWWB4ahYuQXlRUBYzkTnJ+10rdtMW/ZSGJ/pcccGNO9sdNfP6+1EUUhMwr2Ilak7v+EdIzimorGpeMYlEdMutl+0EVnZmdLwMmn1UqvNLjrNVTp1vIvpSeksIVDTgEOSdoD9L3ein/Gcom+fc95tBMWizsmJx2FIBv1bz6C4DR+y+nvXA9TKp7ALEsX7sXSBd3spK3KFVSAZ5wBNxWWV+TqO1SuPU8YBowoWGQVKBzMzvrakwHlBxTN4h3EISCTAnXIYPWXkTBAIhyYiAVjBScoOeDU9VIeYJ0AFsBP1aMKGBVsAY7BQyYE6uLUMAKGM4Pay9CFYyveMibIqkJBJyiREoVi1FwaiO+NGQrTa0xWcX18URP9uRQWCygvuPmhG0lwI2BQt1DhnvcWdc/nIbCvbf/EEVPDID1PZ1rCNybQfBCTwCDG7woAbekTQyopQLSaR41tRj7BkNjgHbLHKGOAAAAAElFTkSuQmCC",
+  smile:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEUAAABFCAYAAAAcjSspAAACkUlEQVR42u2bv04DMQzGk6jTiQ0mJAbGihmxVUg8QcVzonsCJMSGmE83MiAxwVZ1pEyp0iPJJbGTc/546lCa3K+fP8ehZqxFC5fgKRf7+fo4QP7+/PKaZw8FCmEpQDw3GCng8FxhxITDSwCCDYeXAgMTjCgNCMa+RGlAMPYnSgQC3acoFQhkv6JkIKH7nnXpp7f3A2OM3V9dZN/TuFYl4QKklHBVjFP6lKCSZOeUUtUiavASXzCiBi9p6YOgFtEM1gFKTaljUku16dM8BQKl9qojYxXzw9c32+PrcejJ+sq0JxKxYKhApoCq8xTbw0PBSNixAWdrtDHhiFxM1gQgBpikSqFstrNQIMd7qg8OVsrL5ze6InKCtaotVcCeAlVMbMjj0EeBv8rpG0ylvtYQ+kCp9YLpBMrj3S3X+YnJV3LqZeZi2hCCPCWHLnhRT6GiHIyeKPjiWqcMKmCgqnVSislXqIGRa6MqxWS2vt/KEmBC19T9EmFWKS6leWkw2Gv9o2S7V5kDZNpcrMqEsZ63UsSu8za4VKqJBcR6TpFAxK5jm3Xn1RyOQ2+8uIaqRgcDW4laUjKFVKX8nu29j/82hbg+CMZn+KjECEWCgUKJmT5QdQRBYYyx/nk4MV0IGAw4mGlig5L0PkV9qNSVyhWIt1Iw1EKtI/Y+5m8fbji0TBfZJUtllAAG5cfF035IBUTpUhsTiHOXLGGoChG7LhswvkNRXm82GS9l0w2ZEgsaK1PhUK5GoWNzwbN2uoMdJTCQOULQAKIunTbrLmsgYCgmMEvCITGCawOTEg7JYe2U1el13B+Bkx/rj+U1EoJLG0IWiq18m1oEXTshS70KJRaIpFDUUC/Fp3CmUKb/bmnRgl78AXjRWfgy7uhRAAAAAElFTkSuQmCC",
+  smileTongue:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEUAAABFCAYAAAAcjSspAAAC3UlEQVR42u2bsWrDMBCGZeHJZGunQodOIWQu3UqhTxD6KnmMvErIExRCt9A5hEwdAp3SzXgKcScFVbVkyXenSLJvCg2N5M///ac7bMaGGMImMp+L/Xx/1ZD/v7l7yKKHAoVwLUBZbDB8wMlihUEJJ0sBCDacLBUYmGB4akAw9sVTA4KxP54iEOg+eapAIPvlKQPpuu9Wl15uPmvGGHu5v42+p7GtStwGSCphqxir9ElBJd7OKamqhffBS1zB8D54yZA+CGrhg8FaQOlT6ujU0tv0GTwFAqXvVUdETvnjk+ns8nm3XQXrK2pPxKlgyEBUQL3zFNPFQ8EI2NSAozVaSjg8FpPVAaAA41UpIZttKxTI8T7UCwcrZX04oisiJlh531IF7ClQxVBD3m1XJPDzmO6gL/UNDaELlL4OmP5AeXt6zJr8ROcrMfUybaE2hCBPiaELvqqnhKIcjJ6o8+C6SRmhgIGq1kopOl8JDYxYG1UpOrN1vSvXANN1zaYnEVqVYlOarw0Ge61/lExzlTZAus1RVSaM9ZyVwsvC2eB8qYYKiBGKAMLLwvl0qwODAcf0O1iKbCQlUkhWynlUOR//TRBsL8AGZBcYpke9tF8sN581FAq16UKUYYKiTR+1PAtAXWYsWHOPxfjEFuMTeTXzOk+RwbiqBxNG21OSTlB4WbDzqGLrwxE8WhCABBz1ouf7nCR1bB4bNZbk2es0g5ZpDBXI37fB8tIlC4OlBmOjEvF3SpVYQZENVwaEOdR2ufvUQKy7ZAFDVggvC7Jpv5wu4vN8n3sBYm20Qi2r922tphGG6ZrAQD2ky1tinV4rk+FADnVqeTZVIOxTKzqUJtWcRxUKGB/HeDIoTWAYY+x5UqCB8eUhqFB0YKBwfHsIOhQTGJ9wgnxZWwcH6jVN8bGrLsCDf62fymsEBJs2JFgopvKtaxGa2glR6mUoVCC8QpFDHoqrcFQo6jxniCHCi1/zl4bK5viS4gAAAABJRU5ErkJggg==",
+  tanFolder:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABQCAYAAACOEfKtAAABOElEQVR42u3bMW6CUACA4Qfp4MbacIFeo12lUx2Ze4IeoPEAPQGzY8d27jW8gGF1Y8MJAyFpbYtG4PsmFcMzv095QQkBAAAAAEYjam5s16s6SavBdnz7/BHNIWDcvrPfLQbbcVlk9ewCDm0OEeNzD1AWWT3lkPGlBppqxJtLDlYWWd0cXN7uo07Ql6/6eNBptrUfu/qjcPOi83x53LjZfJ60kzxfnvzcKWi/sb2A/DHgdr2qQwghSauzzab27B6z9hq39x243y3C48NTGHJRbRmDgAJekfaaVkAzUEABBURAAacWcMjT+7MIePf6HsnhIyyggAIioIACCoiAAgo454B+FzYDBRRQQAQUUEABEVBAAQXkVwH9M2GAGSjizzqXOSRp1YsmYrfPtzNwLhdJ/5dOAAAAAIzUATCpTmvXJTg7AAAAAElFTkSuQmCC",
+  mel:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFsAAABbCAYAAAAcNvmZAAADKUlEQVR42u2avYsTQRiHfxMW4VQs7ghErORWAoeN5ESSVGIsA2J9kkLQ2kJL/wAt7O3EqyxC4NqzUU4RLtgchxrDgeBHE4t4XiGBtbhszK37vTOzs8fvacKG3WXfZ968885kAUIIIYQQQgghhBBCCCGEEEIIIYQQQgghJDHClAdZtladJOcPJ9uCshXJLaJ8N0b32UTRJZsm3i8+7bJ1SM5bephoLbLzkKxzEKLi0ybbRNGyBiFubFpkex/m+f2zAIBbj78XVnzWjknoyGZXtExMHzS/wRK6MloVYdI7jSoA4Nmbj0aUI1Fk0VFsbp2JPEf2QITVfWGa6J9PXwIAFu9c0zYQreZ4dpxWfpzJ1TKx6/g9OsCi4qxvNcfSSs9wsi2WrVUnSnhJRSAyyoeb4bpoNceBAxAno+NkdsmU8nHknljKrc67wjuN6izLgyQnXRxZpokGgCFGwAjKS0mY8LAuJ+0K1DJNtMuppZOpr63Y+7HP/fH5dKJ2MstSX8oEqaLFq4wW8CejyKQDc/3uL6X7KVbWrJYp2jspyhYbRJhkWaJTyVYlumLv48RoYVqzDwAAuw/eYeXRFSWCH94+nAjfWkK55FSyZffTujLXT7KMRUouNVum1NrFFWBn9/ATwJ4iwUEZrfIPByttRkeVkDRZ6woGgEGviws3bkqVHFYy/GLNtYzoKA2DXhdDu4xL0+PzTybYu2cplxwmXtsE6ZfVnUYVm1v/FgB51N6s5SIP6Ykz27uENUG0rExWLd1K232sdb5JD+bFzmvALs/2Rga9Lt7bZVzG1Vgdhew2Lij+ODt8sWUH3SxsYyZJW/UVAufwfxzt+b0Ru4wN1NCOuG+cLE6bid7rsra+Ikmd9svqJIL98Epvo3/keAM1aSUi77emYv+D3GlU8enVh8RCv1j6ggmSqbKdSy077GdSnziBcr1CZQcU9lxFesFSyKpHRXyrVDcllT9fkrBm1ydO5D7C/DV+5SaMdfRnN19DzfF+d5yworK0jpozL3AdfeHKdT+TCibeRcs0y4hhNZsQQgghhBBCCCGEEEIIIYQQQgghhBBCCCHkOPAX5Dp0k3yJcAIAAAAASUVORK5CYII=",
+  littleBird:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFgAAABYCAYAAABxlTA0AAAECUlEQVR42u2cu24TQRSG/xnv4oKCIk1okOKsXPAGqXkNOiregjfgQXgDJAoqeAWQZYGMUiEFESEE9u7QZIPjeHfnPmcuI1mK7Xh29/N//nPmsgZKKy3mxlQ/sKwbMfTe5+2KFaQGgMfgFtAeARfgBhZRQKs17vNgy7oRul9OsYiiaD3ArhWXOmQe+gRStwwuqzKXSkvZmxlFxaVkG9YAd7vubmhUvMB26cHdrrsHPUf74LZgAsBKrPFarFGLn/8PsL3K2qe5qT30cF+JNd4CuHh2gTf4jpVYAwB27FHWcxHWLKIGcArg8t0HdAA+ojSrgDsAVwD+3jy/LnWzGuCpC2sBbG4e3wC8ZIsyOAFQGVtDBTzdfcXzm+cvALzfg2urXMvWIjgEGAMatkDDFvjtoBaOWcXGCj4VPzDvWtQ1sNhd3qq6Rd7KVVKwjFpacHypHuOaPfB28jGo2IrM+qvcYoZP1ROv6qUO2dgiNuwEm/pE9WN/AMyLRbhr81xUbHVFo922t3/P6pn3i6E48yaj4FbOh8Wvfajttr0DvH8+9khRyTIePJMLBfawV+4hWF0FprDKUbnotFeyDNz+f4+F97HXkpqLML2YWT2b9GJVa3C9Pug1ydlUy1ACPHxdFd7+OVIE7w3wGOix6kMGWn+eBbAm5BjKMVKAD0Gb1MzUYbOYJ1JSGWhE0yiKIhhgW6M36pB5ComEMmQeSr2myU0Gsk3Quv0FAexzps0G5P0+VPsLtgHbh4pt2Z4Mg6G+s1qZ1AnzZd0Ik4TMXX3rsjbhopKwochl3YhznAndqdcsFSwD+Rxn98Aeyx3774+JsKJwse22DbLEtA9ZRZ2ycKUV7KMmDmEVqsfW8eKgFnGo2lCQdaJHdu5aGrDrZBe6qZyHysIAmbuMTJf8bdbVY5GkuupCpooYytA6cEy3AgytJeosaXm9215HPaqKHIJqQ9k6Nqntq5Qh2+7HJAdx3wfUrS50wv0w1G3uInKuYB9KthXyU0nLpbCsqNDHBPeU6mRB2YCtAtlamFOAfAhKpnSbmnMwBR3VZM+x8ql/bWpn51SfOglQRlTWAPtcwxtKXGOgZJKbLmgvFuHTKlTDXKZccyUQp79iQtFmjk2Nuow+p2FNeXeQL0vLckXDZ77gBS7xkVwMNhFyl5L3A/sGHnoLGA+hppx+JJSHDNscQAdPcqlDJnNxOvu/TPaMZVWmuQQVuoopv76aqkXogFW9tZaCv7OY4Y71SSV5kh5oyEKifDttBYJNBRJ1D+fU1JsSXK8WMQXD5C57yoOWKja4yf44qGu/lblBJcaamYVQrI6aXVQfUVmEi9o2hdFeFdoaQs5TRF9FmAxjYwcbfC7CZ0lXRnKRJa7SSsun/QMeYoW7PDcV8AAAAABJRU5ErkJggg==",
+  littleBirdExposed:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFgAAABYCAYAAABxlTA0AAAEQ0lEQVR42u2du27UQBSGf489pEgZCYUGKRtrKyQkOhoa2jxCnoFn4A14mW3TpAmvAAoBFCmiCyJCCDZeUxAvjuPL3OfMeEaKstnNjr1f/vOfMxc7QGqphdwy2TcseVkPvfZxfZ4lpBqAx+Am0A4BJ+AaFpFAyzXm8mBLXtaqf5xkEUnRaoBtKy52yMz3CcRuGUxUZTaVFrM3ZxQVF5NtGAO8ud3cD42CJdg2PXhzu3kAfY72wUzBBIDz+gLv6gvw+sf/A6yvZ+3T2nVwA/dtfYHHAF68folvJ2d4BqDMFr12sTpdbR8fvTqK2jKMWQQHsA/g6uQMGwDvJd67Ol1tobcfpzq4rWQA1wD+3P18Y6DPPtih2USmYw9diwCAXQA7AN7c2YNORdHA7bORUKxCW8G8AJ7jK44BHANYGYKr4s9RAmaokWX/ElqZLfBLoBbuhv6Y/7Yht18LxSoK3Q726+/Y2VTgHFjcXm1VXVkosUNUtBAFEbVUYPhSPMFN9sjoCY5VFCGouDDRSfMp18jxoXgqrUQdZS55WVNOeNqAL7M9XPI92bf9vis2oktqzuYiJtqOrD2MDUAoWwUTCUHRzqp1tf1y3ahCFrGICkA+7cP1z5znuw3c5nvO83s/j7Xmd1Utg6IfW1mTU1XwJ3zOdI9NDXBho1MV1faB6XsutLkIZtPXcp4/CHtdtdteH3RqESbV0gbZht59XhZe+xwpgncGeAz0EHxRaM15JsCKkKknMnKAu6CngIYMOwt5IiUE2AwRNYqi8AbY1pCaGmQWQyKhDJn5Uq9uchOBbBK0an9eANsEa0PN7T5k+/O2AduFik3ZngiDob6jqiJshPmSl7VOQma2/uqiNkF1cn7Jy/oQB3X7/FTOdVYKFoF8iIMHYPtyR/v1MREWFD5sta6cenEfZBl1isIVVrCLmtiHVcgeW8WLvVpEV7W+IKtEj+jctTBg28nOd5M5D5mFATJXGcnMB9uuq8ciSXbVhUwVMZShVeDo7s8YWktUWdJyerW9inpkFTkE1YSyVWxS2VcpQzbdj04OYq4PqFpdqIR7N9R9bO3ShuRq3U4n5KeSlk1hGVGhiwnuKdWJgjIBWwaysTCnALkLSqR0m5pz0AUd1GRPX/nUPNfntaKqFdnipSoqY4BdruENJa4xUCLJTRW0E4twaRWyYS5SrtkSiNW7mFC0mb6pUZvRZzWsKe8OcmVps1zRcJkvWIJLfCQXgk343KXk/MCugfveAsZ8qGlONwllPsN2DqC9J7nYIZP5cCr7v3T2jM2qTLMJyncVk+6+GqtFmLoOmfp/RchChjvWJ5XkSXqgIQqJ8uW0BQg2GUjUPZxRU29McJ1axBQMnavsKQ9aitDgRnVDDpd+K3KBSvQ3aHahsiE126g+grIImzcwCnm0V/i2Bp/zFMFXETrD2NDBep+LcFnSpZFcYIkrtdTm0/4CXq+nsO9GScsAAAAASUVORK5CYII=",
+  athena:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGEAAABhCAYAAADGBs+jAAACSElEQVR42u3asUvDQBiH4UuJo6OLOogdBacKbi51KVJwUNBNUUfBWVf/AUcV3DrYQZDipIObYCfBUXFQF8HF0WIdJBJpzuYud7kmeZ/JhLRpv993d0mNEAAAAAAAAAAAAAAAAAAAAAAAZJqX9A3KfqVr8gM9dNoeIaRcdELJQAhFCMrLegB5CMwrUgCDGhohDEBgHgG4D8ZZCENfH79/f5aG/+wLtoUQ4uxwP/G5Ls7vYx131Go4CcRzHYDM6fFBKp0qC8h2IOFQ/DS+aJyiu1KrT/3ZXtzaTTS16DSt9RAmOo/ipTTy7zFjX29CCPF7XLCtanx6NPaxz3evPfvCAegusjqvMxrC5sJqT4ctb2xLix53v2qBVQObmV2TdrTzS9S4Qytc/HAAO+sriT5cs31t9ctHFd/F/YJvoutl8+ugUil+VEOaDsQ3Ne1khU4AtqcqvygBmCi+rdGhPR3lYeqJKpzufVHZr3R1gzB6dWT6CibN4qexACuHENURUYtxlorvqsjGRkJUAKaLfyl+zlEVjUIU/98Q+s2LtfpUrACa7WuxVJmj822sCaZGQND5QferjIA8FF8agu3/HYQLr3u3rLvoZn4kHLUa0oXZdABFKLw0hDijYGtvXvtkVdGIDEI2DeW58GGeagi3NyfKJ1FdnJ/8ydwXPtHCHHSnThgUvs9ISLIg9wtENhKuxHvhHnlUDuGh0/ZUwinic6RWQ6CgjpT9SpdnjNJXogSMAqT9kwWYjgAAAAAAAAAAAAAAAAAAAAAAgB3fQsLo98/H9AMAAAAASUVORK5CYII=",
   redEye:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFQAAABUCAYAAAAcaxDBAAADuUlEQVR42u2bPWsbQRCGZ09nVSqCiYka48pNsAs1bhJC0A9wYVdp3LrLD0jlP+E2dQhYRbo0IhhcxI0CJgkhJEG4sImC84HAoLO5FM6a82nvbj9mblfOPCAwMj7dPffuzowkAzAMwzAMwzAMwzAMwzAMwzAM4x/h+wSWmq3U9G+Gk7FgoY4SKcTK88C8QSJUiasLm3A02iORmz+XmRNaJXN1YfP6ZxOJplIpRUpiXyKzErFfLyuq6Byo9mERikyXZIZU1ESdMn2LrKNDiP8XkTPXNlHIHPT6hb/rbHSDSycAQDSryRz0+qXCfQ0DgkqmSqirTIzEUoslF4q9V+qkUkdukG0T1ghJIdZkjw1iUvIpkyKxWGJFXTLffTqB+M6PG8+t3FsNTqqrXFShRXumSiYAwJOVHbTKb1LxKeUK6nQWyQQASA5GhRe437isPPajy0ZtUnXFRtRLnZL9xqWWeNdEZ6+/ykFEecFl6dRJn3z4LGimYmNf6bz4dRcARtpyTZPYenx/6rnxmw+oNyTrRG4Hsa+lnr7/iJ64zkYXPp+dakvuttdhsbkGx5ND69ccTsYi6yemkjno9a+kPVgoLEa+cRGZTWW2WJG9Y9/Z6MKg14fkYARz/6SqRNpUW6w9sSidLg1+XMdSv9ovYWrPxJSJRDKcjJsuByCt8lvbu9f7ZX7PpJBpcsxue12xscO+6znElOk8Gu3B1vb0c8ESiddkQrEabzh7ebMFAv99pUxnbv9M4ujihfM9oboQ2wnGF2kKu1/Oz49JhJosd9tpgwJVM6+VzhS+x8ncDsqugZVMSrFlaccZTcWzr/DzN8a5xpjLPHSW59uqxf52mIyfo9U1m+XuItPlHaIyykbO7JiZtxmljacAgDZax7OcTJPlXjBmim/Jn0PMc0Kp8rIY+JJdlU71UsedBq0TKmd0k8pqWmhM0lkmUzkNlUjF+JAucrlbtjLrQFcmdlqFzcGKUiHfwJUzNVVzX5XOrEy5d8r06V6nbVoj1wPUXbh0lnqRTPmz6qFKq01irb+XXpVSzKTmq3lVMrMV3TYoqo83UIWqpC4216B/+qpy6dsWJFVbZLPM68Tp7slGWSVVp2XBaI2W59s3GnafMq2FqqQWia1Kq0uPqUqlT5lOQrNiq6TapNWkvwxFJopQldQqsSrBOlW7TCRGyxOMUJVYebE2oqua87zI/Gfjt0aoioetLsqsrJvGpWYrvdVCdZNsSsj/kTxThPYNQIZhGIZhGIZhGIZhGIZhGIZhQuQvH0Q0Pk5TTEEAAAAASUVORK5CYII=",
   goldEye:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAF8AAABfCAYAAACOTBv1AAAEH0lEQVR42u2cMWzTQBSG37lVpaIsFQNLqmTrRJuhqmCpVBWGbKgKE2zMZcgQWFk7dEGMFUJqJyrERIcEVbCAEEJtl6piaVSWIlUsEUWVaBggxrHv7Dv7zj47/ydZSupzbP//u3fvTnaJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGnD0jhJZaLUVz2me9FjED9FwUfNHJY30YtkBiuC8Hk1gRVF9DyawIoofF5MYEUW3nYTnFGpqSsTpb5tweKMQtTbet3MhhtYnb0r3fbpwcvCpCKWpfAqopsyJEsDWBbC6xJdlwlZGcBMCL99e4mIiKrNX+7fXjwqD7VZ2dxwP7+6/0DLzeyfHLmf3/84sN4ArdXOQHRVVjY3qNzvDm1xmJuecT8vTs3S4tSs1dUQSxr127eXqNHepc87N4XHv239pm+s4n4v97u0sNUJtPt071bodXh/owi9gMUR3h/h3vTCw59yBpHtNWCyc0jvnq9KX/jOtTUiIrr+/VluDVASX1V0b+SLWNjq0GTnkIiIHr85D+yvn7YCgvMQmWCzAY6a8B/dTVb4qHTxpPkleFFXSwHBw4RXGZNUxiXTYwCTE36SiG78E56o2qxJnyAs6nmieoW/POvxI0bQpn7aEhq9f3JED+e/EhFRo32eWQ+oTJT6g99z5B1XF142b/NE5X2XaSOqlOamZ6jarFG1WQstDtLsAeMqjXUKr5QbOSaEUe53Iyujv71ZvhcMDNDZC5wolwcXmZXAqsJH9QBvIFWbNeW5SZJe4E05gcjPcsXv8qwXENqf8+Ma8d+MsdDJYaO9a6wX8LR1ogYY1cEpC9Nkol+UhlSqNtGsOGx27N3nN4vxnBk04qWgOHk/rOKRKSHrpy23nah3eOcDPJbXxkL3z9c/GA8Uv/hOWAN/40b7XPtFRonm33951hvadHC8vpe68EM5X5S/uhc9ZnosiDLA28bfU2SOzRqRtuNxfmwQ/ar1clpGqaQcXtTzxJIJQNUy1EninGwKisq3eYjS7kWPRW3alhdUa1zZXhC13KCbKOOP1/cCFZ01S8omDEjLBBnhZctpkSFJZr7an16IMw6YMEJWeB1zmbg9JXb3khmAkgzIqoYsr425x8iMMSpRr1v0xOInXZLQbYzqoJ50vqJjXLDyEXFTJWyU4Gk/wWD0ZCYnZzyDrrA79LP/OlGUp2mAsTdT4k5UbK71cxH53nVr3oJdHoyw4ukFE+lHtGqahZhh12DagFQHGG9KyqJHRInJO7dJAzJ9RDpqdmjKCFUTTBlgtfhhBviPMfGitah36sL614J4Ny36m4pAMm1Np8PxrIWVXSeXvfkwwWx7KS5Xb23HTQP+RzbSOm/u046OyE0q2Cj8Ew4rli0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAxeYPle9dCQ0RV/wAAAAASUVORK5CYII=",
   snapOff:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAZklEQVR42u2WUQ7AIAhDhfvfmR1gmkAziXGvfyZAG1uMY/wdVqyPRG9U5rtIPjtna2QBW4AABFgh9Vs4vZn8NZsMmHp1i/6ocmDBsRmILl4s8I9+SrLtvAMIQICr67NItzWuM7gED2D6DjBT6KkIAAAAAElFTkSuQmCC",
@@ -27099,7 +27165,7 @@ const PX_SLOTS = [
   ['.tool[data-type="card"]', "card"], ['.tool[data-type="sheet"]', "sheet"], ['.tool[data-type="table"]', "table"], ["#railMore", "more"],
   ["#bugOpen", "bug", 26]];
 /* drawn in their own colours in every theme: the mood faces and the "3 done" smirk */
-const PX_FIXED = new Set(["color", "rainbowCat", "placeholder", "moodAwful", "moodBad", "moodOkay", "moodOkay2", "moodGood", "moodGreat", "threeDone"]);
+const PX_FIXED = new Set(["color", "tanFolder", "rainbowCat", "placeholder", "moodAwful", "moodBad", "moodOkay", "moodOkay2", "moodGood", "moodGreat", "threeDone"]);
 /* a fixed-colour pixel picture as an image at about want CSS px, whole screen pixels per art pixel */
 const pxFixedCache = new Map();
 function pxFixedImg(key, want, alt){
@@ -42623,6 +42689,10 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b250", [
+    "New board icons: mourn, borb, smile, smile-tongue, folder, mel, little bird, little bird exposed and athena.",
+    "The backup folder's readable text files update by themselves too.",
+  ]],
   ["b249", [
     "Phones open on a list of your notes. Search, read, edit, tick lists. Full board is one tap away.",
     "On a phone, + Note, Photo and File go to Unsorted, to sort later on the computer.",
@@ -42633,7 +42703,6 @@ const PATCH_NOTES = [
     "D&D: the full sheet card lists spells. Print on A4 or in color.",
     "Android app: downloads save to the phone, and widgets update about once an hour while it's closed. Install the new app file once.",
     "A new device shows small copies of your pictures first, while the full ones download from Google Drive.",
-    "Shorter pauses while saving big workspaces.",
   ]],
   ["b248", [
     "New board icons: eye, colored eye, red eye, wilo eye and fire. Two-word names win over one word.",
@@ -42651,7 +42720,6 @@ const PATCH_NOTES = [
     "Press [?] to change the key for any tool. Line, arrow, shape, document and others can have one too.",
     "Search: show only boards, lists, pictures or any other kind, or only what's on this board.",
     "Opening a copy of a workspace shows what's in it and what you'd lose before it replaces anything.",
-    "Settings \u203a Tags: color several tags at once, or all of them from a palette.",
     "Select several pictures to edit their caption, artist, source and tags together.",
     "Settings \u203a Cloud sync: limit the space Drive files use on this device.",
   ]],
