@@ -2255,7 +2255,7 @@ body.narrow-nav #welcomeBar{top:calc(var(--topbar-h) + 82px);}   /* clear of the
   box-shadow:0 2px 8px rgba(0,0,0,.3);
 }
 .card{transition:transform .15s ease, opacity .15s ease;}
-.card.dragging{transition:opacity .15s ease;}   /* position must not lag the pointer */
+.card.dragging{transition:opacity .15s ease, transform .1s ease-out, box-shadow .1s ease-out;}   /* the lift is eased; left and top never are, so the card stays under the pointer */
 .card .rsz{
   position:absolute; right:0; bottom:0; width:16px; height:16px; cursor:nwse-resize;
   opacity:0; pointer-events:none;
@@ -2817,6 +2817,16 @@ body.focus-mode #sharedNotice, #drawerFab.hidden ~ #sharedNotice{display:none;}
   padding:0 6px; flex:none;
 }
 #drawerBadge.hidden{display:none;}
+#drawerFind{position:relative; display:flex; align-items:center; flex:none; margin:12px 16px 0;}
+#drawerFind[hidden]{display:none;}
+#drawerFind input{width:100%; min-height:38px; padding:7px 36px 7px 38px;}
+#drawerFind .pxel{position:absolute; left:10px; pointer-events:none;}
+#drawerFindClear{position:absolute; right:5px; width:28px; height:28px; border-radius:6px; color:var(--text-dim);}
+#drawerFindClear:hover{background:var(--surface); color:var(--text);}
+#drawerFindClear[hidden]{display:none;}
+#drawerNone{padding:14px 16px 0; font-size:13px; color:var(--text-dim); overflow-wrap:anywhere;}
+#drawerNone[hidden], #drawerList > .d-out{display:none;}
+@media (pointer:coarse){ #drawerFind input{font-size:16px; min-height:44px;} #drawerFindClear{width:36px; height:36px;} }   /* under 16px, iPhones zoom in on the box */
 #drawerList{
   flex:1; overflow-y:auto; padding:14px 16px 18px; display:flex; flex-direction:column;
   gap:12px; touch-action:pan-y;
@@ -2939,8 +2949,16 @@ body.focus-mode .board-about{display:none;} body.drawing .board-about, body.line
 .card.type-heading > .h-ic{font-family:var(--font-serif); font-size:calc(27px * var(--fscale, 1) * var(--hs, 1));}
 .card.type-heading.has-hic .h-text, .card.type-heading.has-hic .note-edit{padding-left:1.8em;}
 .cc-heading.has-hic, .dp-heading.has-hic, .ditem.dk-heading.has-hic .note-edit{position:relative; padding-left:1.9em;}
-#hicPop{position:fixed; z-index:180; display:none; flex-direction:column; gap:8px; width:min(330px, calc(100vw - 16px)); padding:10px; background:var(--surface-hi); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,.3);}
+#hicPop{position:fixed; z-index:9100; display:none; flex-direction:column; gap:8px; width:min(330px, calc(100vw - 16px)); padding:10px; background:var(--surface-hi); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,.3);}
 #hicPop.open{display:flex;}
+/* P-110: a tag's icon, in front of its name */
+.tg-ic{display:inline-block; font-style:normal; line-height:1; margin-right:.35em; vertical-align:-.15em; flex:none; background:none !important; width:auto !important; height:auto !important;}
+.tg-ic img{display:block; width:1.25em; height:1.25em; object-fit:contain;}
+:root[data-theme="dark"] .tg-ic img{filter:drop-shadow(0 0 1px rgba(255,255,255,.7));}   /* near-black drawings on a dark theme */
+.tg-newrow{display:flex; gap:6px; align-items:center;} .tg-newrow input{flex:1 1 0; min-width:0 !important; margin-left:0 !important; margin-right:0 !important;}
+.tg-newic{flex:none; min-width:42px; min-height:30px; padding:4px 8px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--text-dim); font-size:12.5px;}
+.tg-newic .tg-ic{margin:0; font-size:15px;}
+.toppanel .tg-newrow{margin:0 10px;} #tagMgrNew{width:100%;} .btnrow .tg-newrow{flex:1; min-width:200px;}
 #hicPop .hic-bar{display:flex; gap:6px;} #hicPop .hic-bar button{flex:none; padding:5px 10px; border-radius:6px; font-size:12.5px; background:var(--surface); border:1px solid var(--border); color:var(--text);}
 #hicPop .emoji-grid{max-height:min(320px, 48vh); overflow-y:auto; padding:6px; align-content:start;}
 #hicPop .emoji-grid button{position:relative; height:40px; padding:0;}
@@ -3317,6 +3335,20 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
   background:var(--canvas); touch-action:none; user-select:none; -webkit-user-select:none; cursor:grab;
 }
 .gcell img{width:100%; height:100%; object-fit:cover; pointer-events:none; display:block;}
+/* P-126: an album as a wall (every picture whole) or as one picture at a time */
+.card.type-grid.album-wall .gridcells{display:block; column-width:calc(120px * var(--gs, 1)); column-gap:calc(8px * var(--gs, 1));}
+.album-wall .gcell{break-inside:avoid; aspect-ratio:var(--ar, 1); margin-bottom:calc(8px * var(--gs, 1));}
+.album-wall .gcell.g-board{aspect-ratio:auto; padding-top:4px;}
+.card.type-grid.album-one{display:flex; flex-direction:column; min-height:120px;}
+.card.type-grid.album-one .chead{flex:none; font-size:15px; padding:8px 14px 7px;}
+.card.type-grid.album-one .chead.is-blank{display:none;}
+.album-one .g-gridrsz{display:none;}
+.g-one{flex:1 1 auto; min-height:60px; position:relative; overflow:hidden; border-radius:inherit; background:var(--canvas);}
+.g-one > img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none; display:block;}
+.g-one > .ghint{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:12px;}
+.g-next{position:absolute; right:26px; bottom:8px; z-index:2; width:30px; height:30px; padding:0; display:flex; align-items:center; justify-content:center; border-radius:8px;
+  border:1px solid var(--border); background:var(--surface-hi); color:var(--text); cursor:pointer; opacity:0; transition:opacity .2s;}
+.card.type-grid:hover .g-next, .card.type-grid.selected .g-next, .g-next:focus-visible{opacity:1;}
 /* boards inside an album: app-folder tiles */
 .gcell.g-board{
   /* the tile is square; the name sits under it, so the CELL must size to its
@@ -3513,15 +3545,19 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
 #mpVid{display:block; width:100%; max-height:200px; background:#000;}
 .mus-now{padding:11px 13px 3px; min-width:0;}
 .mus-now b, .mus-now span{display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-.mus-now b{font-size:14.5px;} .mus-now span{font-size:12.5px; color:var(--text-dim); margin-top:2px;}
+.mus-now b, .sc-words b{font-family:"Gaegu", system-ui, sans-serif; font-size:19px; font-size-adjust:none; font-weight:700; line-height:1.15; letter-spacing:0;}
+.mus-art{width:64px; height:64px; flex:none; border-radius:4px; display:grid; place-items:center; background:color-mix(in srgb, var(--text) 8%, transparent);} .mus-now span{font-size:12.5px; color:var(--text-dim); margin-top:2px;}
 .mus-time{display:flex; align-items:center; gap:8px; padding:5px 13px 0; font-size:11.5px; color:var(--text-dim); font-variant-numeric:tabular-nums;}
 .mus-time input{flex:1; min-width:0;} .mus-time progress{flex:1; min-width:0; height:4px; accent-color:var(--accent);}
 #mp input[type=range]{accent-color:var(--accent); padding:0; border:none; background:none; margin:0; min-width:0; height:20px;}
 .mus-keys{display:flex; align-items:center; justify-content:center; gap:8px; padding:5px 13px 9px;}
-.mus-keys button{width:40px; height:38px; border-radius:10px; display:grid; place-items:center;}
-.mus-keys button:hover{background:color-mix(in srgb, var(--text) 8%, transparent);}
-.mus-keys button:disabled{opacity:.35; pointer-events:none;}
-.mus-keys .mus-play{width:48px; height:42px; background:color-mix(in srgb, var(--accent) 20%, transparent);}
+/* the same buttons on the window, the cards and the small player */
+.mus-keys button{position:relative; width:38px; height:38px; border-radius:10px; display:grid; place-items:center;}
+.mus-keys button:hover{background:color-mix(in srgb, var(--text) 12%, transparent);}
+.mus-keys button:disabled{pointer-events:none;} .mus-keys button:disabled > *{opacity:.35;}
+.mus-keys button.on{background:color-mix(in srgb, var(--accent) 26%, transparent);}
+.mus-keys .mus-play{width:44px; height:44px; border-radius:50%; background:color-mix(in srgb, var(--text) 12%, transparent);} .mus-keys .mus-play:hover{background:color-mix(in srgb, var(--text) 20%, transparent);}
+:is(.mus-keys, .sc-keys, #mpBar) button.one::after{content:"1"; position:absolute; right:2px; bottom:-1px; font:700 13px/1 "Gaegu", system-ui, sans-serif;}
 .mus-keys .mus-back .pxel{transform:scaleX(-1);}
 .mus-keys .pxel, #btnMusic .pxicon{display:grid; place-items:center;}
 .mus-opts{display:flex; align-items:center; gap:6px; padding:0 13px 11px; font-size:12.5px; color:var(--text-dim);}
@@ -3539,11 +3575,17 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
 .mus-row em{font-style:normal; font-size:11px; color:var(--text-dim);}
 .mus-row:hover{background:color-mix(in srgb, var(--text) 7%, transparent);}
 .mus-row.on{color:var(--accent); background:color-mix(in srgb, var(--accent) 16%, transparent); font-weight:700;}
+#mpFind{flex-wrap:wrap;} #mpFind #mpQ{flex:1 0 100%;} #mpFind .mus-btn{flex:1;}
+.mus-line{display:flex; align-items:center; border-radius:8px;} .mus-line:hover{background:color-mix(in srgb, var(--text) 7%, transparent);} .mus-line:has(.mus-row.on){background:color-mix(in srgb, var(--accent) 16%, transparent);} .mus-line .mus-row{background:none;} .mus-line .mus-row{flex:1; min-width:0; width:auto;}
+.mus-line .mus-ib{width:27px; height:27px; opacity:0;} .mus-line:is(:hover, :focus-within) .mus-ib{opacity:1;} @media (hover:none){ .mus-line .mus-ib{opacity:.8;} }
+#mp.dropping{outline:3px dashed var(--accent); outline-offset:-3px;}
+.mus-match{max-height:min(46vh, 420px); overflow-y:auto; margin-top:10px; text-align:left; font-size:13.5px;}
+#askBody .mus-match label, .mus-match > div{display:flex; flex-direction:row; align-items:center; text-align:left; font-size:13.5px; color:var(--text); gap:9px; padding:5px 4px; border-top:1px solid var(--border);} .mus-match i{width:17px; flex:none;} .mus-match .mus-heads{border:0; font-weight:700;} .mus-heads svg{width:21px; height:21px; margin-right:7px; vertical-align:middle; fill:currentColor;} .mus-match span{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;} .mus-match a{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:system-ui, sans-serif; color:inherit;} .mus-match em{flex:1; font-style:normal; color:var(--text-dim);}
 .mus-none{padding:12px 13px 16px; color:var(--text-dim); font-size:13.5px; line-height:1.45;}
 .mus-btn{padding:7px 12px; border-radius:9px; font-size:13.5px; font-weight:600; white-space:nowrap; background:color-mix(in srgb, var(--text) 8%, transparent);}
 .mus-btn:hover{background:color-mix(in srgb, var(--text) 14%, transparent);}
 .mus-btn.main{background:var(--accent); color:var(--canvas);} .mus-btn.main:hover{filter:brightness(1.06);}
-#mp.mini #mpFind, #mp.mini #mpList, #mp.mini .mus-opts, #mp.mini .sp-foot{display:none;}
+#mp.mini .mus-turn, #mp.mini #mpFind, #mp.mini #mpList, #mp.mini .mus-opts, #mp.mini .sp-foot{display:none;}
 /* Spotify's names and pictures: plain system font, artwork untouched (its design rules) */
 .sp-top{display:flex; gap:11px; padding:12px 13px 0; align-items:center; font-family:system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif;}
 .sp-top img{width:64px; height:64px; object-fit:contain; border-radius:4px; flex:none;}
@@ -3565,14 +3607,14 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
 .sc-words{min-width:0; padding-right:28px;}
 .sc-words b, .sc-words span{display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 .sc-by .sc-mini{width:14px; height:14px; margin-right:5px; border-radius:2px; object-fit:contain; vertical-align:-3px; display:inline-block;}
-.sc-words b{font-size:15px; line-height:1.3;} .sc-words span{font-size:12.5px; color:var(--text-dim); line-height:1.35;}
+.sc-words span{font-size:12.5px; color:var(--text-dim); line-height:1.35;}
 .sc-logo{position:absolute; right:10px; top:10px; width:22px; height:22px; z-index:1;} .sc-logo svg{width:22px; height:22px; display:block; fill:var(--text);}
 .sc-keys{display:flex; align-items:center; justify-content:flex-end; gap:3px;}
-.sc-keys button{width:32px; height:32px; flex:none; border-radius:9px; display:grid; place-items:center;}
+.sc-keys button{position:relative; width:32px; height:32px; flex:none; border-radius:9px; display:grid; place-items:center;}
 .sc-keys button:hover{background:color-mix(in srgb, var(--text) 9%, transparent);}
-.sc-keys button.on{background:color-mix(in srgb, var(--accent) 22%, transparent);}
+.sc-keys button.on{background:color-mix(in srgb, var(--accent) 26%, transparent);}
 .sc-keys button:disabled{opacity:.3; pointer-events:none;}
-.sc-keys .sc-play{width:38px; height:36px; background:color-mix(in srgb, var(--accent) 20%, transparent);}
+.sc-keys .sc-play{width:38px; height:38px; border-radius:50%; background:color-mix(in srgb, var(--text) 12%, transparent);} .sc-keys .sc-play:hover{background:color-mix(in srgb, var(--text) 20%, transparent);}
 .sc-keys .sc-prev .pxel{transform:scaleX(-1);}
 .sc-bar{height:3px; border-radius:2px; background:color-mix(in srgb, var(--text) 14%, transparent); overflow:hidden; display:none;} .sc-bar i{display:block; height:100%; width:0; background:var(--accent);}
 .sp-card.now .sc-bar{display:block;}
@@ -3586,7 +3628,7 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
 .sp-card.tall .sc-logo{top:auto; bottom:auto; position:static; align-self:auto; flex:none;} .sp-card.tall .sc-words{padding:0; flex:1;}
 .sc-line{display:flex; gap:8px; align-items:flex-start; min-width:0;}
 @container (max-height:84px){ .sc-kind{display:none !important;} }
-@container (max-width:185px){ .sc-keys .sc-prev{display:none;} }
+@container (max-width:200px){ .sc-keys .sc-rep{display:none;} } @container (max-width:185px){ .sc-keys .sc-prev{display:none;} }
 /* the tiny player, floating under the board's name. Faded until it's pointed at,
    except the cover. */
 #mpBar{position:absolute; left:50%; top:100%; display:none; align-items:center; gap:2px; height:34px; padding:0 6px; border-radius:10px; color:var(--text); background:color-mix(in srgb, var(--canvas) 72%, transparent); font-family:"Gaegu", system-ui, sans-serif; font-size:17px; font-size-adjust:none; letter-spacing:0; font-weight:700; cursor:pointer; visibility:visible; transition:background .15s;}
@@ -3604,7 +3646,6 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
 #mpBar #mpBarPlay{width:30px; height:30px; margin:0 2px; border-radius:50%; background:color-mix(in srgb, var(--text) 12%, transparent);} #mpBar #mpBarPlay:hover{background:color-mix(in srgb, var(--text) 20%, transparent);}
 #mpBarPrev .pxel{transform:scaleX(-1);}
 #mpBar button.on{background:color-mix(in srgb, var(--accent) 26%, transparent);}
-#mpBarRepeat.one::after{content:"1"; position:absolute; right:2px; bottom:-1px; font-size:13px; line-height:1;}
 #mpBar a{flex:none; line-height:0; margin-left:5px;} #mpBar svg{width:21px; height:21px; fill:var(--text);}
 #mpBar.slim :is(#mpBarShuffle, #mpBarRepeat), #mpBar.tiny #mpBarPrev{display:none;}
 /* the list of playlists, albums and songs */
@@ -4498,7 +4539,8 @@ select.cp-pill{appearance:none; padding-right:22px;
 
 @media (prefers-reduced-motion:reduce){
   #drawer{transition:none;}
-  .card.dragging{transform:none; box-shadow:0 0 0 1px var(--accent);}
+  .card.dragging{transform:none; box-shadow:0 0 0 1px var(--accent); transition:none;}
+  .card.lifted, .colchild.lifted, .gcell.lifted{scale:none; transition:none;}
 }
 @media (max-width:700px){
   #drawer{position:absolute; right:0; top:0; bottom:0;}
@@ -6278,7 +6320,7 @@ img.pic-waiting:not([src]){visibility:hidden;}
     </div>
   </div>
 
-  <button id="drawerFab" title="Unsorted — drop things here">
+  <button id="drawerFab" title="Unsorted">
     <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 13l2.2-7A1.4 1.4 0 0 1 7.5 5h9a1.4 1.4 0 0 1 1.3 1l2.2 7 M4 13v5a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 18v-5 M4 13h4.5l1.2 2.2h4.6L15.5 13H20"/></svg>
     <span id="fabBadge" class="hidden">0</span>
   </button>
@@ -6288,6 +6330,12 @@ img.pic-waiting:not([src]){visibility:hidden;}
       <span id="drawerBadge" class="hidden">0</span>
       <button id="drawerClose" title="Close">✕</button>
     </div>
+    <div id="drawerFind" role="search" hidden>
+      <i class="pxel" data-pxkey="search" data-pxsize="18"></i>
+      <input type="text" id="drawerFindInput" placeholder="Search Unsorted" aria-label="Search Unsorted" autocomplete="off" spellcheck="false">
+      <button type="button" id="drawerFindClear" title="Clear" aria-label="Clear search" hidden>✕</button>
+    </div>
+    <div id="drawerNone" role="status" hidden></div>
     <div id="drawerList"></div>
   </div>
 </div>
@@ -6594,11 +6642,11 @@ img.pic-waiting:not([src]){visibility:hidden;}
   </div>
   <div class="mus-page" id="mpMine">
     <video id="mpVid" playsinline preload="metadata" hidden></video>
-    <div class="mus-now"><b id="mpName">Nothing playing</b><span id="mpSub"></span></div>
+    <div class="sp-top"><span class="mus-art" id="mpArt"><i class="pxel" data-pxkey="placeholder" data-pxsize="32"></i></span><div class="mus-now"><b id="mpName">Nothing playing</b><span id="mpSub"></span></div></div>
     <div class="mus-time"><span id="mpAt">0:00</span><input type="range" id="mpSeek" min="0" max="1000" value="0" aria-label="Position" disabled><span id="mpLen">0:00</span></div>
-    <div class="mus-keys"><button type="button" class="mus-back" id="mpPrev" title="Previous" aria-label="Previous"><i class="pxel" data-pxkey="skip" data-pxsize="20"></i></button><button type="button" class="mus-play" id="mpPlay" title="Play" aria-label="Play"><i class="pxel" data-pxkey="play" data-pxsize="22"></i></button><button type="button" id="mpNext" title="Next" aria-label="Next"><i class="pxel" data-pxkey="skip" data-pxsize="20"></i></button></div>
-    <div class="mus-opts"><button type="button" class="mus-chip" id="mpShuffle" aria-pressed="false">Shuffle</button><button type="button" class="mus-chip" id="mpRepeat" aria-pressed="false">Repeat</button><button type="button" class="mus-chip" id="mpPip" hidden>Pop out</button><label>Volume<input type="range" id="mpVol" min="0" max="100" value="100"></label></div>
-    <div id="mpFind"><input type="search" id="mpQ" placeholder="Search" aria-label="Search my files" autocomplete="off"><button type="button" class="mus-btn" id="mpAdd">Add folder</button><input type="file" id="mpFiles" accept="audio/*,video/*" multiple hidden></div>
+    <div class="mus-keys"><button type="button" class="mus-back" id="mpPrev" title="Previous" aria-label="Previous"><i class="pxel" data-pxkey="skip" data-pxtone="current" data-pxsize="20"></i></button><button type="button" class="mus-play" id="mpPlay" title="Play" aria-label="Play"><i class="pxel" data-pxkey="play" data-pxtone="current" data-pxsize="22"></i></button><button type="button" id="mpNext" title="Next" aria-label="Next"><i class="pxel" data-pxkey="skip" data-pxtone="current" data-pxsize="20"></i></button><button type="button" class="mus-turn" id="mpShuffle" title="Shuffle" aria-label="Shuffle" aria-pressed="false"><i class="pxel" data-pxkey="shuffleArrows" data-pxtone="current" data-pxsize="19"></i></button><button type="button" class="mus-turn" id="mpRepeat" title="Repeat" aria-label="Repeat" aria-pressed="false"><i class="pxel" data-pxkey="shuffle" data-pxtone="current" data-pxsize="19"></i></button></div>
+    <div class="mus-opts"><label>Volume<input type="range" id="mpVol" min="0" max="100" value="100"></label><button type="button" class="mus-chip" id="mpPip" hidden>Pop out</button><button type="button" class="mus-chip" id="mpSaveAs" hidden>Save as</button></div>
+    <div id="mpFind"><input type="search" id="mpQ" placeholder="Search" aria-label="Search my files" autocomplete="off"><button type="button" class="mus-btn" id="mpAddSongs">Add songs</button><button type="button" class="mus-btn" id="mpAdd">Add folder</button><input type="file" id="mpFiles" accept="audio/*,video/*" multiple hidden></div>
     <div id="mpList"></div>
   </div>
   <div class="mus-page" id="mpSpotify" hidden>
@@ -6612,12 +6660,12 @@ img.pic-waiting:not([src]){visibility:hidden;}
       <button type="button" class="mus-btn main" id="spConnect">Connect Spotify</button>
     </div>
     <div id="spOn" hidden>
-      <div class="sp-top"><img id="spArt" alt="" hidden><div class="mus-now"><b id="spName"></b><span id="spSub"></span><span id="spWhere"></span></div></div>
+      <div class="sp-top"><img id="spArt" alt="" hidden><span class="mus-art" id="spNoArt"><i class="pxel" data-pxkey="placeholder" data-pxsize="32"></i></span><div class="mus-now"><b id="spName"></b><span id="spSub"></span><span id="spWhere"></span></div></div>
       <div class="mus-time"><span id="spAt">0:00</span><progress id="spBar" max="1" value="0" aria-label="Position"></progress><span id="spLen">0:00</span></div>
-      <div class="mus-keys"><button type="button" class="mus-back" id="spPrev" title="Previous" aria-label="Previous"><i class="pxel" data-pxkey="skip" data-pxsize="20"></i></button><button type="button" class="mus-play" id="spPlay" title="Play" aria-label="Play"><i class="pxel" data-pxkey="play" data-pxsize="22"></i></button><button type="button" id="spNext" title="Next" aria-label="Next"><i class="pxel" data-pxkey="skip" data-pxsize="20"></i></button></div>
+      <div class="mus-keys"><button type="button" class="mus-back" id="spPrev" title="Previous" aria-label="Previous"><i class="pxel" data-pxkey="skip" data-pxtone="current" data-pxsize="20"></i></button><button type="button" class="mus-play" id="spPlay" title="Play" aria-label="Play"><i class="pxel" data-pxkey="play" data-pxtone="current" data-pxsize="22"></i></button><button type="button" id="spNext" title="Next" aria-label="Next"><i class="pxel" data-pxkey="skip" data-pxtone="current" data-pxsize="20"></i></button><button type="button" class="mus-turn" id="spShuffle" title="Shuffle" aria-label="Shuffle" aria-pressed="false"><i class="pxel" data-pxkey="shuffleArrows" data-pxtone="current" data-pxsize="19"></i></button><button type="button" class="mus-turn" id="spRepeat" title="Repeat" aria-label="Repeat" aria-pressed="false"><i class="pxel" data-pxkey="shuffle" data-pxtone="current" data-pxsize="19"></i></button></div>
       <div class="mus-opts"><label id="spVolRow">Volume<input type="range" id="spVol" min="0" max="100" value="50"></label></div>
       <div id="spWarn" role="status" hidden></div>
-      <div id="spTools"><button type="button" class="mus-chip" id="spTag">Tag song</button><button type="button" class="mus-chip" id="spAdd">Add to board</button><button type="button" class="mus-chip" id="spShuffle" aria-pressed="false">Shuffle</button></div>
+      <div id="spTools"><button type="button" class="mus-chip" id="spTag">Tag song</button><button type="button" class="mus-chip" id="spAdd">Add to board</button></div>
       <div class="sp-foot"><a class="sp-brand" id="spOpen" href="https://open.spotify.com/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>Open Spotify</a><button type="button" class="mus-chip" id="spOff">Disconnect</button></div>
       <div id="spLists">
         <div id="spFind"><input type="search" id="spQ" placeholder="Search" aria-label="Search playlists, albums and songs" autocomplete="off"><select id="spSort" aria-label="Sort"><option value="">Spotify order</option><option value="name">Name</option><option value="tag">Tag</option></select></div>
@@ -7318,7 +7366,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b269";
+window.BUILD = "b270";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -7738,6 +7786,14 @@ function tagsOnly(a, b){
     tags = true;
   }
   return tags;
+}
+/* only its spot changed (a move, or coming to the front): the drawn card is moved, not built again */
+const PLACE_FIELDS = new Set(["x", "y", "z", "updatedAt"]);
+function placeOnly(a, b){
+  if (!a || !b || a === b || a.id !== b.id || b.type === "line") return false;
+  for (const k in a) if (a[k] !== b[k] && !PLACE_FIELDS.has(k)) return false;
+  for (const k in b) if (!(k in a)) return false;
+  return true;
 }
 const drawStamps = new WeakMap();
 function drawStamp(c){ return c ? drawStamps.get(c) ?? (c.updatedAt || 0) : 0; }
@@ -9722,9 +9778,10 @@ function drawView(){
         ? (c === shown ? "" : "L" + shown.updatedAt + "|") + (shown.childIds || []).map(k => k + ":" + drawStamp(card(k)) + (card(k)?.linkTo ? ":" + (card(card(k).linkTo)?.updatedAt || 0) : "")).join("|") :
       c.type === "widget" && c.widget === "calendar" ? calSignature(id) :
       c.type === "todo" && c.linkTo ? "L" + (card(c.linkTo)?.updatedAt ?? "gone") : null;
-    const tagged = !!hit && tagsOnly(hit.ref, c);
-    if (hit && hit.el && (hit.ref === c || tagged || id === editingId) && hit.dependency === dependency){
-      el = hit.el; if (tagged) hit.ref = c;
+    const tagged = !!hit && tagsOnly(hit.ref, c), placed = !!hit && !tagged && placeOnly(hit.ref, c);
+    if (hit && hit.el && (hit.ref === c || tagged || placed || id === editingId) && hit.dependency === dependency){
+      el = hit.el; if (tagged || placed) hit.ref = c;
+      if (placed){ el.style.left = c.x + "px"; el.style.top = c.y + "px"; el.style.zIndex = c.z; }
       syncCardTags(c, el);
       el.classList.remove("dragging", "drag-src", "droptarget", "new-card");
       el.classList.toggle("selected", selection.has(id));
@@ -9893,9 +9950,9 @@ function tagMarkPoint(m){
   const row = m.closest(".lchips"), l = state.labels?.[m.dataset.tag]; if (!row || !l) return;
   if (!m.querySelector(".rb-x")){ const x = pxEl("ribbonX", 26, safeCssColor(l.color) || "#8A8F98"); x.classList.add("rb-x"); m.prepend(x); }
   let tip = row.querySelector(".lchip-tip"); if (!tip){ tip = document.createElement("span"); tip.className = "lchip-tip"; row.appendChild(tip); }
-  if (tip.dataset.tag === l.id && tip.textContent === l.name) return;
+  const says = l.id + "|" + l.name + "|" + (tagIcon(l) || ""); if (tip.dataset.says === says) return;
   const n = row.querySelectorAll(".lchip").length, left = !!row.closest(".btline"), x = +m.style.getPropertyValue("--x");
-  tip.dataset.tag = l.id; tip.textContent = l.name; tip.classList.add("on");
+  tip.dataset.tag = l.id; tip.dataset.says = says; tip.replaceChildren(...tagIconEls(l), l.name); tip.classList.add("on");
   tip.style.top = Math.ceil(n / TAG_ROW) * 19 + 6 + "px"; tip.style.left = left ? "auto" : x * 16 - 2 + "px"; tip.style.right = left ? x * 16 - 4 + "px" : "auto";
 }
 const cardTagList = c => (TAGGABLE.has(c?.type) && c.labelIds || []).map(id => state.labels?.[id]).filter(Boolean);
@@ -12087,7 +12144,7 @@ function gridDropIndex(gridEl, clientX, clientY, skipId){
 }
 function containerInsert(colEl, ids, ev, skipId){
   const cont = albumOf(card(colEl.dataset.id));
-  const idx = colEl.classList.contains("type-grid")
+  const idx = colEl.classList.contains("album-one") ? cont.childIds.length : colEl.classList.contains("type-grid")
     ? gridDropIndex(colEl, ev.clientX, ev.clientY, skipId)
     : columnDropIndex(colEl, ev.clientY, skipId,
         colEl.querySelector(".colchildren.pairs") ? ev.clientX : null);
@@ -12477,7 +12534,7 @@ function makeShortcut(src){
   const o = card(linkHome(src.id)), size = {w:src.w || 260, h:src.h || 200, x:src.x || 0, y:src.y || 0, z:src.z || 0};
   if (LINK_POINTS.has(o.type) && src.linkTo && o === src) return null;   /* what it pointed to is gone */
   if (o.type === "todo") state.cards[id] = {id, type:"todo", linkTo:o.id, title:o.title || "List", items:[], listMode:o.listMode || "check", ...size, createdAt:t, updatedAt:t};
-  else if (isContainer(o)) state.cards[id] = {id, type:o.type, linkTo:o.id, title:o.title || "", childIds:[], ...size, ...(src.gscale ? {gscale:src.gscale} : {}), createdAt:t, updatedAt:t};
+  else if (isContainer(o)) state.cards[id] = {id, type:o.type, linkTo:o.id, title:o.title || "", childIds:[], ...size, ...(src.gscale ? {gscale:src.gscale} : {}), ...(src.albumView ? {albumView:src.albumView} : {}), createdAt:t, updatedAt:t};
   else {
     const own = {}; for (const k of ["freeResize", "fontScale", "gscale", "autoH"]) if (src[k] !== undefined) own[k] = src[k];
     state.cards[id] = {id, type:o.type, ...size, ...own, ...linkContent(cloneCardShallow(o)), linkTo:o.id, createdAt:t, updatedAt:t};
@@ -12529,6 +12586,9 @@ function buildGrid(c, el){
     head.classList.remove("is-blank");
     const lk = document.createElement("span"); lk.className = "todo-linkmark album-linkmark"; lk.textContent = "\u2197"; lk.title = "Shortcut to an album: changes here change the album everywhere"; el.appendChild(lk);
   }
+  const look = albumViewOf(host);
+  el.classList.add("album-" + look);
+  if (look === "one"){ el.classList.toggle("is-smart", !!c.smart); el.append(head, albumOneFrame(host.id)); return; }
   const fixed = host !== c && shareReadOnly(findCardBoard(c.id));
   const cells = document.createElement("div"); cells.className = "gridcells";
   const smart = !!c.smart;
@@ -12559,7 +12619,9 @@ function buildGrid(c, el){
     } else {
       const img = document.createElement("img"); img._pic = k.dataUrl; lazySrc(img, k.dataUrl); img.alt = k.caption || "";
       cell.appendChild(img);
+      if (look === "wall" && k.naturalW > 0 && k.naturalH > 0) cell.style.setProperty("--ar", clamp(k.naturalW / k.naturalH, .3, 4));
     }
+    if (look === "wall" && k.type === "link") cell.style.setProperty("--ar", 16 / 9);
     /* a board's name belongs to the album when dragging: only the square lifts the board out */
     if (!smart && !fixed) cell.addEventListener("pointerdown", e => { if (k.type === "board" && !e.target.closest(".g-tile")) return; startChildDrag(e, cell, c.id, kid); });
     cell.addEventListener("dblclick", e => {
@@ -12603,6 +12665,100 @@ function buildGrid(c, el){
   }
   el.append(head, cells);
 }
+/* ---- P-126: album views ----
+   Each album, and each shortcut to it, has its own view: the grid, a wall with
+   every picture whole, or one picture that changes by itself. */
+const ALBUM_VIEWS = {grid:"Grid", wall:"Wall", one:"One picture"};
+const albumViewOf = c => ALBUM_VIEWS[c?.albumView] ? c.albumView : "grid";
+function setAlbumView(id, look){
+  const c = card(id), was = albumViewOf(c); if (!c || look === was) return;
+  const patch = {albumView:look};
+  /* one picture needs a frame with some height; the others are as tall as what's in them */
+  patch.h = look === "one" ? Math.max(220, Math.round((c.w || 320) * .66)) : 110;
+  pushUndo(); albumFree.delete(id); patchCard(id, patch); markDirty(); renderBoard();
+}
+/* The picture stays 40 minutes to 2 hours. When it changes and which comes next
+   are worked out from the clock, so nothing is saved, a refresh keeps the same
+   picture, and every device shows the same one. The changes sit 80 minutes
+   apart, each moved up to 20 minutes either way. */
+const ONE_STEP = 80 * 60000, ONE_SWAY = 20 * 60000, ONE_FADE = 4000;
+function oneHash(t){ let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ h >>> 16) >>> 0; }
+const oneStart = (seed, k) => k * ONE_STEP + Math.round((oneHash(seed + "@" + k) / 4294967295 * 2 - 1) * ONE_SWAY);
+function oneSlot(seed, t){ const k = Math.floor(t / ONE_STEP); return t < oneStart(seed, k) ? k - 1 : t >= oneStart(seed, k + 1) ? k + 1 : k; }
+function onePick(seed, k, ids){
+  if (ids.length < 3) return ids.length ? [...ids].sort()[((k % ids.length) + ids.length) % ids.length] : null;
+  const best = (n, skip) => { let id = null, top = -1; for (const x of ids) if (!skip.includes(x)){ const h = oneHash(seed + "#" + n + "#" + x); if (h > top){ top = h; id = x; } } return id; };
+  /* never the same twice in a row: each run of 8 starts fresh, and its last one keeps clear of the next run's first */
+  const from = Math.floor(k / 8) * 8; let id = best(from, []);
+  for (let n = from + 1; n <= k; n++) id = best(n, n === from + 7 ? [id, best(from + 8, [])] : [id]);
+  return id;
+}
+const oneChosen = new Map();   /* host id -> {k, id}: "Next picture", until the next change */
+function albumOneWant(hostId){
+  const ids = albumItemIds(albumOf(card(hostId))).filter(id => card(id).type === "image" && card(id).dataUrl), k = oneSlot(hostId, Date.now() + (window.__albumClock || 0)), own = oneChosen.get(hostId);
+  return own && own.k === k && ids.includes(own.id) ? own.id : onePick(hostId, k, ids);
+}
+function albumOneNext(hostId, frame){
+  const ids = albumItemIds(albumOf(card(hostId))).filter(id => card(id).type === "image" && card(id).dataUrl && id !== frame._shown); if (!ids.length || frame._busy) return;
+  oneChosen.set(hostId, {k:oneSlot(hostId, Date.now() + (window.__albumClock || 0)), id:ids[Math.floor(Math.random() * ids.length)]});
+  albumOneShow(hostId, frame);
+}
+/* the frame is kept when its album is drawn again, so the picture never blinks and a fade carries on */
+function albumOneFrame(hostId){
+  const all = view.oneFrames ||= new Map();
+  for (const id of all.keys()) if (!card(id)) all.delete(id);
+  let f = all.get(hostId);
+  if (!f){
+    f = document.createElement("div"); f.className = "g-one"; f.title = "Double-click to view full screen";
+    f.addEventListener("dblclick", e => { e.stopPropagation(); if (f._shown) openAlbumGallery(hostId, f._shown); });
+    const b = document.createElement("button"); b.type = "button"; b.className = "g-next"; b.title = "Next picture"; b.setAttribute("aria-label", "Next picture"); b.appendChild(pxEl("shuffle", 16));
+    b.addEventListener("pointerdown", e => e.stopPropagation());
+    b.addEventListener("dblclick", e => e.stopPropagation());
+    b.addEventListener("click", e => { e.stopPropagation(); albumOneNext(hostId, f); });
+    f.appendChild(b); all.set(hostId, f);
+  }
+  albumOneShow(hostId, f);
+  return f;
+}
+async function albumOneShow(hostId, f){
+  const id = albumOneWant(hostId), c = id && card(id);
+  f.querySelector(".g-next").hidden = albumItemIds(albumOf(card(hostId))).filter(x => card(x).type === "image").length < 2;
+  f.querySelector(".ghint")?.remove();
+  if (!c){
+    f._shown = null; f._src = null; for (const i of f.querySelectorAll("img")) i.remove();
+    const h = document.createElement("div"); h.className = "ghint"; h.textContent = "Drag photos here to show one at a time."; f.prepend(h); return;
+  }
+  if (f._busy || f._shown === id && f._src === c.dataUrl) return;
+  const same = f._shown === id, img = document.createElement("img"); img.alt = c.caption || "";
+  if (!f.querySelector("img")){ f._shown = id; f._src = c.dataUrl; picSrc(img, c.dataUrl); f.prepend(img); return; }
+  if (same){ f._src = c.dataUrl; if (isAssetToken(c.dataUrl) || f.querySelector("img").src === c.dataUrl) return; }
+  f._busy = true;
+  try {
+    /* ready before it starts to show: a slow fade in, never a blank or a flash */
+    img.src = isAssetToken(c.dataUrl) ? await storedPicture(c.dataUrl) : c.dataUrl;
+    await img.decode();
+    const old = [...f.querySelectorAll("img")];
+    f._shown = id; f._src = c.dataUrl;
+    f.insertBefore(img, f.querySelector(".g-next"));
+    await oneFade(img, 0, 1);
+    await Promise.all(old.map(o => oneFade(o, 1, 0)));   /* only seen through a picture with clear parts */
+    for (const o of old) o.remove();
+  } catch (_) { img.remove(); }
+  f._busy = false;
+}
+/* animate() goes on when the album is drawn again mid-fade; a CSS transition would jump to its end */
+function oneFade(img, from, to){
+  img.style.opacity = to;
+  return img.animate([{opacity:from}, {opacity:to}], {duration:window.__oneFade ?? ONE_FADE, easing:"ease-in-out"}).finished.catch(() => {});
+}
+function albumOneTick(){
+  if (document.hidden || drag) return;
+  for (const v of VIEWS) for (const [id, f] of v.oneFrames || []){
+    const el = f.isConnected && f.closest(".card"); if (!el || el.classList.contains("culled") || !card(id)) continue;
+    albumOneShow(id, f);
+  }
+}
+setInterval(albumOneTick, 20000);
 /* Where a dragged child would land. In the default stack this is a pure
    vertical test. In the two-up layout that is not enough — two cells share a
    row, so a drop on the right-hand cell has to count as one place further on
@@ -13299,20 +13455,48 @@ function syncDrawerNow(){
     if (row && !focusAddTodo) focusAddTodo = {key:"tray:" + row.closest(".ditem").dataset.card, edit:row.dataset.item};
     d.replaceWith(drawerItem(d.dataset.id));
   }
+  drawerFilter();
 }
 addEventListener("pointerdown", e => { if (e.target.closest?.("#drawerList")) drawerHeld = true; }, true);
 for (const ev of ["pointerup", "pointercancel"]) addEventListener(ev, () => { if (drawerHeld) setTimeout(() => { drawerHeld = false; syncDrawer(); }, 0); }, true);
 { const drawBoard = renderBoard; renderBoard = function(){ const r = drawBoard.apply(this, arguments); try { syncDrawer(); } catch (e){ console.warn("Unsorted:", e); } return r; }; }
+/* Search in Unsorted: hides the rows that don't match and leaves the rest as
+   they are, so nothing is redrawn while typing. A column matches on what's in it. */
+function drawerText(c, d = 0){
+  const L = c.linkTo ? card(c.linkTo) : null, A = albumOf(c) || c;
+  return [cardSearchText(c), L && cardSearchText(L), A !== c && cardSearchText(A), ...(d < 4 ? (A.childIds || []).map(card).filter(Boolean).map(k => drawerText(k, d + 1)) : [])].filter(Boolean).join(" ");
+}
+function drawerFilter(){
+  const raw = $("#drawerFindInput").value.trim(), words = raw.toLowerCase().split(/\s+/).filter(Boolean), rows = $("#drawerList").querySelectorAll(":scope > .ditem");
+  let shown = 0;
+  for (const d of rows){
+    const c = card(d.dataset.id), text = words.length && c ? drawerText(c) : "", hit = words.every(w => text.includes(w));
+    d.classList.toggle("d-out", !hit); if (hit) shown++;
+  }
+  $("#drawerFind").hidden = !rows.length; $("#drawerFindClear").hidden = !$("#drawerFindInput").value;
+  const none = $("#drawerNone"), say = rows.length && !shown ? "Nothing matches \u201c" + raw + "\u201d." : "";
+  none.hidden = !say; if (none.textContent !== say) none.textContent = say;
+}
+function drawerFindReset(){ if ($("#drawerFindInput").value){ $("#drawerFindInput").value = ""; drawerFilter(); } }
+$("#drawerFindInput").addEventListener("input", () => { drawerFilter(); $("#drawerList").scrollTop = 0; });
+$("#drawerFindInput").addEventListener("keydown", e => {
+  e.stopPropagation();
+  if (e.key === "Escape" && !e.isComposing) e.target.value ? drawerFindReset() : e.target.blur();
+});
+$("#drawerFindClear").addEventListener("click", () => { drawerFindReset(); $("#drawerFindInput").focus(); });
 let drawerHostId = null;
 function renderDrawer(){
   const b = unsortedHost(), list = $("#drawerList"), badge = $("#drawerBadge");
-  if (!b){ list.innerHTML = ""; return; }
+  if (!b){ list.innerHTML = ""; drawerFilter(); return; }
   if (!b.unsortedIds) b.unsortedIds = [];
   const n = b.unsortedIds.length, ids = drawerOrder(b);
   badge.textContent = n; badge.classList.toggle("hidden", n === 0);
   $("#fabBadge").textContent = n; $("#fabBadge").classList.toggle("hidden", n === 0);
   const busy = drawerHeld || (document.activeElement?.isContentEditable && list.contains(document.activeElement));
   if (busy && ids.length && ids.join() === [...list.children].map(d => d.dataset.id).join()) return syncDrawer();
+  /* another board starts with the search empty, and something just added is never hidden by it */
+  const had = new Set([...list.children].map(d => d.dataset.id));
+  if (drawerHostId !== b.id || ids.some(id => !had.has(id))) $("#drawerFindInput").value = "";
   const top = drawerHostId === b.id ? list.scrollTop : 0; drawerHostId = b.id;
   drawerDraw(() => {
     drawerSaveTyping(list); list.innerHTML = "";
@@ -13322,8 +13506,9 @@ function renderDrawer(){
       list.appendChild(e); return;
     }
     for (const id of ids) list.appendChild(drawerItem(id));
-    list.scrollTop = top;
+    drawerFilter(); list.scrollTop = top;
   });
+  if (!n) drawerFilter();
 }
 /* ---- dragging OUT of the tray ------------------------------------------
    The tray listed its contents but you could not get anything out of it by
@@ -14251,7 +14436,7 @@ function keepLinked(ids){
 /* two cards trade places: board or holder, position, size, arrows and lines */
 function swapCards(a, b){
   const ca = card(a), cb = card(b), flip = id => id === a ? b : id === b ? a : id, t = now();
-  const own = ["x", "y", "w", "h", "z", "pinned", "freeResize", "fontScale", "gscale", "autoH", "collapsed", "squish", "fullH", "trashPrivate", "binnedAt"];
+  const own = ["x", "y", "w", "h", "z", "pinned", "freeResize", "fontScale", "gscale", "autoH", "collapsed", "squish", "fullH", "albumView", "trashPrivate", "binnedAt"];
   const seat = (c, from) => { const n = {...c, updatedAt:t}; for (const k of own) if (from[k] === undefined) delete n[k]; else n[k] = from[k]; return n; };
   state.cards[a] = seat(ca, cb); state.cards[b] = seat(cb, ca);
   const has = l => l?.includes(a) || l?.includes(b);
@@ -14399,7 +14584,7 @@ const RSZ_CORNERS = ["ne", "nw", "sw"], RSZ_SIDES = ["n", "e", "s", "w"];
 function resizeDirs(c){
   if (!c || c.pinned || c.type === "line" || c.type === "board" || shareReadOnly()) return [];
   if (c.type === "todo" || c.type === "column") return ["e", "w"];
-  if (c.type === "grid") return albumFree.has(c.id) ? ["e", "w"] : [];
+  if (c.type === "grid") return albumViewOf(c) === "one" ? [...RSZ_SIDES, ...RSZ_CORNERS] : albumFree.has(c.id) ? ["e", "w"] : [];
   if (c.type === "heading" || c.type === "image" && !c.freeResize || !c.freeResize && linkKeepsShape(c) || c.type === "widget" && WIDGET_SCALED.has(c.widget)) return RSZ_CORNERS;
   return [...RSZ_SIDES, ...RSZ_CORNERS];
 }
@@ -15596,33 +15781,41 @@ function setHeadIcon(id, ref){
   pushUndo(); patchCard(id, {icon:ref || undefined, w:Math.max(80, c.w + (ref && !was ? room : !ref && was ? -room : 0))});
   markDirty(); renderAll();
 }
-let hicFor = null;   /* {id, back}: back = go on typing afterwards */
-function closeHeadIcons(){ const was = hicFor; hicFor = null; $("#hicPop")?.classList.remove("open"); return was; }
+let hicFor = null;   /* what the open picker is choosing for */
+function closeIconPop(){ const was = hicFor; hicFor = null; $("#hicPop")?.classList.remove("open"); return was; }
+/* back = go on typing afterwards */
 function openHeadIcons(id, x, y, back = false){
   const c = card(id); if (!c || c.pinned || shareReadOnly()) return;
+  openIconPop({label:"Heading icon", x, y, now:headIcon(c), pick:ref => { if (!card(id)) return; setHeadIcon(id, ref); if (back) enterEdit(card(id)); }});
+}
+/* the drawings to pick from, for headings and tags; tags can take an emoji too, also one typed or pasted in the search box */
+function openIconPop({label, x, y, now, pick, emoji = false}){
   let pop = $("#hicPop");
   if (!pop){
-    pop = document.createElement("div"); pop.id = "hicPop"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", "Heading icon");
-    pop.innerHTML = '<div class="hic-bar"><input class="sym-search" placeholder="Search icons" aria-label="Search icons"><button type="button">No icon</button></div><div class="emoji-grid"></div>';
+    pop = document.createElement("div"); pop.id = "hicPop"; pop.setAttribute("role", "dialog");
+    pop.innerHTML = '<div class="hic-bar"><input class="sym-search"><button type="button">No icon</button></div><div class="emoji-grid"></div>';
     document.body.appendChild(pop);
-    document.addEventListener("pointerdown", e => { if (hicFor && !pop.contains(e.target)) closeHeadIcons(); }, true);
-    pop.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Escape") closeHeadIcons(); });
+    document.addEventListener("pointerdown", e => { if (hicFor && !pop.contains(e.target)) closeIconPop(); }, true);
+    pop.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Escape") closeIconPop(); });
   }
   const q = pop.querySelector("input"), grid = pop.querySelector(".emoji-grid"), none = pop.querySelector(".hic-bar button");
-  const pick = ref => { const f = closeHeadIcons(); if (!f || !card(f.id)) return; setHeadIcon(f.id, ref); if (f.back) enterEdit(card(f.id)); };
+  pop.setAttribute("aria-label", label); q.placeholder = emoji ? "Search, or type an emoji" : "Search icons"; q.setAttribute("aria-label", q.placeholder);
+  const choose = ref => { if (closeIconPop()) pick(ref); };
+  const typed = () => { if (!emoji || !EMOJI_RE.test(q.value)) return null; const all = typeof Intl.Segmenter === "function" ? [...new Intl.Segmenter().segment(q.value)].map(x => x.segment) : [q.value.trim()]; return all.find(g => tagIcon({icon:g})) || null; };
   const fill = () => {
     grid.innerHTML = "";
-    for (const [name, all] of iconGroups(q.value)){
-      const list = all.filter(e => isPxRef(e.ref)); if (!list.length) continue;
+    const own = typed(), groups = own ? [["Your emoji", [{ref:own, name:own}]]] : iconGroups(q.value);
+    for (const [name, all] of groups){
+      const list = all.filter(e => isPxRef(e.ref) || emoji && !isIconRef(e.ref)); if (!list.length) continue;
       const h = document.createElement("div"); h.className = "bd-group"; h.textContent = name; grid.appendChild(h);
       for (const e of list){
         const b = document.createElement("button"); b.type = "button"; b.dataset.pick = e.ref; b.title = e.name; b.setAttribute("aria-label", e.name);
-        b.classList.toggle("sel", e.ref === c.icon); b.appendChild(headIconEl(e.ref)); b.addEventListener("click", () => pick(e.ref)); grid.appendChild(b);
+        b.classList.toggle("sel", e.ref === now); b.append(isPxRef(e.ref) ? headIconEl(e.ref) : e.ref); b.addEventListener("click", () => choose(e.ref)); grid.appendChild(b);
       }
     }
     if (!grid.childElementCount){ const n = document.createElement("div"); n.className = "bd-nosym"; n.textContent = "Nothing matches \u201C" + q.value.trim() + "\u201D."; grid.appendChild(n); }
   };
-  hicFor = {id, back}; q.value = ""; q.oninput = fill; none.hidden = !headIcon(c); none.onclick = () => pick(null);
+  hicFor = {pick}; q.value = ""; q.oninput = fill; q.onkeydown = e => { if (e.key === "Enter" && typed()) choose(typed()); }; none.hidden = !now; none.onclick = () => choose(null);
   fill(); pop.classList.add("open"); grid.scrollTop = 0;
   const z = uiz(), r = pop.getBoundingClientRect();
   pop.style.left = clamp(x / z, 8, Math.max(8, (innerWidth - r.width) / z - 8)) + "px";
@@ -15791,12 +15984,12 @@ let bdTags = [], bdNewTags = [];   /* tag ids, and names typed here that don't e
 function bdRenderTags(){
   const box = $("#bdTagChips"); if (!box) return;
   box.innerHTML = "";
-  const chip = (name, color, onRemove) => {
-    const ch = document.createElement("span"); ch.className = "bd-tagchip"; ch.append(pxEl("ribbon", 14, color), name);
+  const chip = (name, color, onRemove, l) => {
+    const ch = document.createElement("span"); ch.className = "bd-tagchip"; ch.append(pxEl("ribbon", 14, color), ...tagIconEls(l), name);
     const x = document.createElement("button"); x.type = "button"; x.textContent = "\u2715"; x.title = "Remove"; x.addEventListener("click", onRemove);
     ch.appendChild(x); box.appendChild(ch);
   };
-  for (const id of bdTags){ const l = state.labels[id]; if (l) chip(l.name, l.color, () => { bdTags = bdTags.filter(t => t !== id); bdRenderTags(); }); }
+  for (const id of bdTags){ const l = state.labels[id]; if (l) chip(l.name, l.color, () => { bdTags = bdTags.filter(t => t !== id); bdRenderTags(); }, l); }
   for (const n of bdNewTags) chip(n, "var(--text-dim)", () => { bdNewTags = bdNewTags.filter(t => t !== n); bdRenderTags(); });
   const dl = $("#bdTagList"); dl.innerHTML = "";
   for (const l of Object.values(state.labels || {})){ const o = document.createElement("option"); o.value = l.name; dl.appendChild(o); }
@@ -17731,6 +17924,58 @@ $("#entOk").addEventListener("click", () => {
   markDirty(); renderAll();
 });
 
+/* ---- P-110: tag icons -----------------------------------------------------
+   label.icon is one of the user's drawings ("px:<key>") or an emoji. It shows
+   beside the tag's name; ribbons on cards stay plain, so choosing one redraws
+   no card. Each drawing is one shared image, ready at once, so lists that are
+   drawn again on every click don't flicker. The drawings that take a color take
+   the tag's. */
+const EMOJI_RE = /\p{Extended_Pictographic}|\p{Regional_Indicator}|[0-9#*]\uFE0F?\u20E3/u;
+function tagIcon(l){
+  const v = l?.icon; if (typeof v !== "string" || !v) return null;
+  return isPxRef(v) ? (iconExists(v) ? v : null) : v.length <= 24 && !/[\p{L}<>&]/u.test(v) && EMOJI_RE.test(v) ? v : null;
+}
+const tagIconCache = new Map();
+function tagIconUrl(key, color){
+  if (!pxIconData[key]) return "";
+  const page = cssRgb3("var(--surface-hi)"), hex = "#" + (BOARD_ART_FOLLOWS[key] ? cssRgb3(color) : page).map(v => Math.round(v).toString(16).padStart(2, "0")).join(""), ck = [key, hex, page, pxIconColor("var(--text)"), pxIconColor("var(--accent)")].join("|");
+  if (!tagIconCache.has(ck)){
+    if (tagIconCache.size > 400) tagIconCache.clear();
+    if (pxBoardArt(key)){ const cv = document.createElement("canvas"); boardArtDraw(cv, key, hex, 48, pxToneFor(page) !== "light"); tagIconCache.set(ck, cv.toDataURL()); }
+    else tagIconCache.set(ck, /src="([^"]+)"/.exec(pxThemeImg(key))?.[1] || "");
+  }
+  return tagIconCache.get(ck);
+}
+function tagIconPaint(el){
+  const url = tagIconUrl(el.dataset.key, el.dataset.color), im = el.firstChild; if (url && im.getAttribute("src") !== url) im.src = url;
+}
+function tagIconsAgain(){ for (const el of document.querySelectorAll(".tg-ic[data-key]")) tagIconPaint(el); }
+function iconMark(ref, color){
+  const el = document.createElement("i"); el.className = "tg-ic"; el.setAttribute("aria-hidden", "true");
+  if (!isPxRef(ref)){ el.textContent = ref; return el; }
+  el.dataset.key = ref.slice(3); el.dataset.color = safeCssColor(color) || "#8A8F98";
+  const im = document.createElement("img"); im.alt = ""; im.decoding = "sync"; im.draggable = false; el.appendChild(im);
+  tagIconPaint(el); if (!im.src) pxIconsSoon();
+  return el;
+}
+/* what goes in front of a tag's name: nothing, or its icon */
+const tagIconEls = l => { const v = tagIcon(l); return v ? [iconMark(v, l.color)] : []; };
+function pickTagIcon(lid, x, y){
+  const l = state.labels?.[lid]; if (!l) return;
+  openIconPop({label:"Tag icon", x, y, emoji:true, now:tagIcon(l), pick:ref => setTagProps(lid, {icon:ref || undefined})});
+}
+/* the button beside a "new tag" box: an icon for the tag about to be made */
+let newTagIcon = null;
+function takeNewTagIcon(){ const v = newTagIcon; newTagIcon = null; newTagIconPaint(); return v; }
+function newTagIconPaint(){ for (const b of document.querySelectorAll(".tg-newic")) b.replaceChildren(newTagIcon ? iconMark(newTagIcon) : "Icon"); }
+function newTagIconButton(sel){
+  const inp = $(sel), row = document.createElement("div"), b = document.createElement("button");
+  row.className = "tg-newrow"; b.type = "button"; b.className = "tg-newic"; b.title = "Icon for the new tag"; b.setAttribute("aria-label", b.title); b.textContent = "Icon";
+  b.addEventListener("click", e => { e.stopPropagation(); const r = b.getBoundingClientRect(); openIconPop({label:"Tag icon", x:r.left, y:r.bottom + 6, emoji:true, now:newTagIcon, pick:ref => { newTagIcon = ref; newTagIconPaint(); inp.focus(); }}); });
+  inp.replaceWith(row); row.append(b, inp);
+}
+for (const sel of ["#labelNew", "#labelCreate", "#mpTagNew", "#tagMgrNew"]) newTagIconButton(sel);
+
 /* ---- tags (stored as state.labels / card.labelIds, the names they had before b118) ----
    One tag per name: adding a name that exists reuses it. */
 const TAGGABLE = new Set(["note","image","link","todo","card","board","block","file","table","column","grid","heading","sheet","sketch","doc","palette"]);
@@ -17739,13 +17984,13 @@ function findTagByName(name){
   return Object.values(state.labels || {}).find(l => (l.name || "").trim().toLowerCase() === n) || null;
 }
 function tagCount(lid){ return labelUseCount(lid); }
-function addLabel(name){
+function addLabel(name, icon){
   const hit = findTagByName(name); if (hit) return hit.id;
   const id = uid("l");
   /* b231: a new tag gets a random vivid color, one no tag uses yet while any are left */
   const used = new Set(Object.values(state.labels || {}).map(l => String(l.color || "").toUpperCase()));
   const free = TAG_VIVID.filter(c => !used.has(c)), from = free.length ? free : TAG_VIVID;
-  state.labels[id] = { id, name, color: from[Math.floor(Math.random() * from.length)] };
+  state.labels[id] = { id, name, color: from[Math.floor(Math.random() * from.length)], ...(icon ? {icon} : {}) };
   markDirty();
   return id;
 }
@@ -17777,7 +18022,7 @@ function renderLabelPop(){
 function tagChip(l, {pick, menu, mark = "", title = "", inside = false} = {}){
   const b = document.createElement("button"); b.type = "button"; b.className = "tchip" + (mark ? " on" : ""); b.dataset.tag = l.id; b.title = title || (l.parentId ? tagPath(l) : "");
   const color = safeCssColor(l.color) || "#8A8F98"; b.style.setProperty("--dot", color);
-  const n = document.createElement("span"); n.className = "tchip-n"; n.textContent = l.name; b.append(pxEl("ribbon", 16, color), n);
+  const n = document.createElement("span"); n.className = "tchip-n"; n.textContent = l.name; b.append(pxEl("ribbon", 16, color), ...tagIconEls(l), n);
   const up = inside && state.labels[l.parentId]; if (up){ const s = document.createElement("small"); s.textContent = "in " + up.name; b.appendChild(s); }
   if (mark){ const k = document.createElement("span"); k.className = "tchip-k"; k.textContent = mark === "mixed" ? "\u2013" : "\u2713"; b.appendChild(k); }
   b.addEventListener("click", e => { e.stopPropagation(); pick(l); });
@@ -17819,7 +18064,7 @@ $("#labelNew").addEventListener("keydown", e => {
   if (e.key === "Escape"){ $("#labelPop").classList.remove("open"); return; }
   if (e.key === "Enter" && e.target.value.trim()){
     pushUndo();
-    const id = addLabel(e.target.value.trim());
+    const id = addLabel(e.target.value.trim(), takeNewTagIcon());
     e.target.value = "";
     for (const cid of selection){
       const cc = card(cid); if (!cc) continue;
@@ -18564,7 +18809,7 @@ document.addEventListener("pointerdown", e => {
 document.addEventListener("pointerdown", e => {
   if (!$("#colorPop").contains(e.target) && e.target !== $("#rcColor") && !$("#rcColor").contains(e.target))
     $("#colorPop").classList.remove("open");
-  if (!$("#labelPop").contains(e.target) && !e.target.closest?.("#rcLabels, #btnLabels"))
+  if (!$("#labelPop").contains(e.target) && !$("#hicPop")?.contains(e.target) && !e.target.closest?.("#rcLabels, #btnLabels"))
     $("#labelPop").classList.remove("open");
 }, true);
 
@@ -18686,7 +18931,7 @@ function goToCard(id){
   if (bid !== currentBoardId) openBoard(bid);
   const b = board(bid);
   if (b.cardIds.includes(id)){ setSelection([id]); centerOnCard(card(id)); return; }
-  if (b.unsortedIds.includes(id)){ $("#drawer").classList.remove("collapsed"); $("#drawerFab").classList.add("hidden"); renderDrawer(); return; }
+  if (b.unsortedIds.includes(id)){ $("#drawer").classList.remove("collapsed"); $("#drawerFab").classList.add("hidden"); drawerFindReset(); renderDrawer(); return; }
   const holder = findCardContainer(id);
   if (holder && b.cardIds.includes(holder.id)){ setSelection([holder.id]); centerOnCard(holder); }
 }
@@ -18871,6 +19116,7 @@ function openCtx(x, y, c, host = null){
   const album = c.type === "grid" ? albumOf(c) : null;
   if (album){
     add("View full screen", () => openAlbumGallery(c.id));
+    if (!shareReadOnly() && !c.pinned) sub("View", it => { for (const [k, name] of Object.entries(ALBUM_VIEWS)) it((albumViewOf(c) === k ? "\u2713 " : "\u2003") + name, () => setAlbumView(c.id, k)); });
     add("Create shortcut", () => createShortcuts([c.id], host));
     if (album !== c) add("Go to the original album", () => goToCard(album.id));
   }
@@ -18941,6 +19187,7 @@ function openCtx(x, y, c, host = null){
     const ids = selection.has(c.id) && selection.size > 1 ? [...selection] : [c.id];
     add(ids.length === 1 && libHolds(c) ? "In Library" : "Save to Library", () => saveCardsToLibrary(ids));
   }
+  if (c.type === "file" && mpIsVideo(c.fileName || "") && cardCanOpen(c)) add("Save as .mp3 or .mp4\u2026", () => mpSaveAs(mpCardTrack(c)));
   if (spCardRef(c)){
     const shape = z => { pushUndo(); patchCard(c.id, {w:z.w, h:z.h}); markDirty(); renderBoard(); };
     if (!host && !c.pinned) spIsTall(c) ? add("Wide", () => shape(SP_WIDE)) : add("Tall", () => shape(SP_TALL));
@@ -19963,7 +20210,7 @@ for (const cb of document.querySelectorAll("#tagSuggestPrefs input[data-k]")) cb
   markDirty(); refreshTagSuggest();
 });
 {
-  const addNew = () => { const v = $("#tagMgrNew").value.trim(); if (!v) return; pushUndo(); addLabel(v); $("#tagMgrNew").value = ""; afterTagChange(); };
+  const addNew = () => { const v = $("#tagMgrNew").value.trim(); if (!v) return; pushUndo(); addLabel(v, takeNewTagIcon()); $("#tagMgrNew").value = ""; afterTagChange(); };
   $("#tagMgrAdd").addEventListener("click", addNew);
   $("#tagMgrNew").addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") addNew(); });
 }
@@ -21958,7 +22205,8 @@ function startCardDrag(e, cardEl){
     for (const el of worldEl.querySelectorAll(".stick-target")) el.classList.remove("stick-target");
     const stuck = drag.blockSnap ? [drag.id, drag.blockSnap.target] : null;
     const from = [...drag.els].map(([mid, el]) => [mid, parseFloat(el.style.left), parseFloat(el.style.top)]);
-    drag = null; shareHere(null); markDirty(); renderAll();
+    const moved = !colEl && draggedIds.every(mid => cur().cardIds.includes(mid));
+    drag = null; shareHere(null); markDirty(); moved ? renderBoard() : renderAll();   /* a plain move changes nothing outside the board */
     settleCards(from);
     if (stuck) stickPulse(stuck);
   };
@@ -22070,7 +22318,7 @@ function startResize(e, cardEl){
     if (c.type === "image" && (!c.freeResize || ev.shiftKey)) h = w / natRatio + capH;
     /* an album scales as a whole (its board icons grow with it) unless it was
        double-clicked into arrange mode, where only the grid's box changes */
-    if (c.type === "grid" && !albumFree.has(id)){
+    if (c.type === "grid" && !albumFree.has(id) && albumViewOf(c) !== "one"){
       const g = clamp((c.gscale || 1) * w / w0, .5, 4); cardEl.style.setProperty("--gs", g); cardEl._gscale = g;
       h = Math.max(60, h0 * w / w0);
     }
@@ -22326,7 +22574,7 @@ function boardDblClick(e){
     editTitleInline(c, el, "title", v => patchCard(c.id, { title: v || "Block" }));
     return;
   }
-  if (c.type === "grid" && !c.locked && !c.pinned){
+  if (c.type === "grid" && albumViewOf(c) !== "one" && !c.locked && !c.pinned){
     e.stopPropagation();
     /* a board's name: the first click selected the album and may have redrawn it, so look by position */
     const inBox = q => { const b = q.getBoundingClientRect(); return e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top - 2 && e.clientY <= b.bottom + 2; };
@@ -24282,7 +24530,7 @@ function pasteTargetNote(worldPt){
 /* ---------------- unsorted drawer ---------------- */
 $("#drawerFab").addEventListener("click", () => { $("#drawer").classList.remove("collapsed"); $("#drawerFab").classList.add("hidden"); });
 $("#emptyHintOpen").addEventListener("click", () => $("#drawerFab").click());
-$("#drawerClose").addEventListener("click", () => { $("#drawer").classList.add("collapsed"); $("#drawerFab").classList.remove("hidden"); });
+$("#drawerClose").addEventListener("click", () => { $("#drawer").classList.add("collapsed"); $("#drawerFab").classList.remove("hidden"); drawerFindReset(); });
 /* ---------------- tag & label browsers (topbar) ---------------- */
 /* ---------------- favourites -------------------------------------------
    A star on anything worth keeping, and a tab that lists them. The point is
@@ -24367,7 +24615,7 @@ function applyTagFilter(){
   const here = tagged.filter(c => findCardBoard(c.id) === currentBoardId).length, all = tagged.filter(c => !isShortcutCard(c)).length;
   bar.innerHTML = "";
   const dot = document.createElement("b"); dot.style.background = l.color;
-  const t = document.createElement("span"); t.textContent = l.name + " \u00b7 " + here + " on this board" + (all > here ? ", " + all + " in all" : "");
+  const t = document.createElement("span"); t.append(...tagIconEls(l), l.name + " \u00b7 " + here + " on this board" + (all > here ? ", " + all + " in all" : ""));
   const list = document.createElement("button"); list.textContent = "See all"; list.addEventListener("click", () => { $("#labelPanel").classList.add("open"); renderTagMatches(l.id); });
   const smartBtn = document.createElement("button"); smartBtn.textContent = "Smart album"; smartBtn.title = "An album that fills itself with what has this tag";
   smartBtn.addEventListener("click", () => makeSmartAlbum([l.id]));
@@ -24382,7 +24630,7 @@ function renderTagMatches(lid){
   back.textContent = "\u2039 All tags"; back.addEventListener("click", () => renderLabelBrowse());
   box.appendChild(back);
   const head = document.createElement("div"); head.className = "shead"; head.innerHTML = "<b class='tag-dot'></b>";
-  head.querySelector("b").style.background = l.color; head.append(l.name);
+  head.querySelector("b").style.background = l.color; head.append(...tagIconEls(l), l.name);
   box.appendChild(head);
   const fam = tagFamily(lid);
   const boards = Object.values(state.cards).filter(c => c.type === "board" && !c.shortcut && cardAllTags(c).some(t => fam.has(t)));
@@ -24427,7 +24675,7 @@ function renderLabelBrowse(){
     const dot = document.createElement("button"); dot.className = "lmdot"; dot.title = "Change color";
     dot.appendChild(pxEl("ribbon", 20, safeCssColor(l.color) || "accent"));
     const main = document.createElement("button"); main.className = "smain lmmain"; main.title = "Show everything with this tag";
-    const t = document.createElement("div"); t.className = "stitle"; t.textContent = l.name;
+    const t = document.createElement("div"); t.className = "stitle"; t.append(...tagIconEls(l), l.name);
     const n = labelUseCount(l.id);
     const p = document.createElement("div"); p.className = "spath";
     p.textContent = n; p.title = n + (n === 1 ? " card" : " cards");
@@ -24435,6 +24683,7 @@ function renderLabelBrowse(){
     const ed = document.createElement("button"); ed.className = "lmbtn"; ed.textContent = "✎"; ed.title = "Rename";
     const rm = document.createElement("button"); rm.className = "lmbtn"; rm.appendChild(pxEl("ribbonX", 20)); rm.title = "Delete tag"; rm.setAttribute("aria-label", "Delete tag");
     row.append(dot, main, ed, rm); wrap.appendChild(row);
+    row.addEventListener("contextmenu", e => { e.preventDefault(); e.stopPropagation(); openTagChipMenu(e.clientX, e.clientY, l.id); });
     main.addEventListener("click", () => { setTagFilter(l.id); renderTagMatches(l.id); });
     dot.addEventListener("click", () => openColorPicker({current:l.color, onPick:v => {
       if (!v || isGradient(v)) return;
@@ -24474,7 +24723,7 @@ function renderLabelBrowse(){
 $("#labelCreate").addEventListener("keydown", e => {
   e.stopPropagation();
   if (e.key === "Enter" && e.target.value.trim()){
-    addLabel(e.target.value.trim());
+    addLabel(e.target.value.trim(), takeNewTagIcon());
     e.target.value = "";
     renderLabelBrowse();
   }
@@ -24519,6 +24768,7 @@ function afterTagChange(){
   if ($("#labelPanel")?.classList.contains("open")) renderLabelBrowse();
   if ($("#tagSide")?.classList.contains("open")) renderTagSide($("#tagSideInput")?.value || "");
   renderTagManager(); renderLibrary();
+  if ($("#photos").classList.contains("open")){ phRenderNav(); phRenderChips(); }      /* names and icons only: the pictures stay as they are */
 }
 function setTagProps(lid, patch){
   const l = state.labels?.[lid]; if (!l) return;
@@ -24607,6 +24857,7 @@ function openTagChipMenu(x, y, lid, cid){
   const sep = document.createElement("div"); sep.style.cssText = "height:1px;background:var(--border);margin:4px 6px;"; ctx.appendChild(sep);
   const add = (label, fn) => { const b = document.createElement("button"); ctxLabel(b, label); b.addEventListener("click", () => { closeCtx(); fn(); }); ctx.appendChild(b); };
   add("Rename", () => renameTag(lid));
+  add("Icon\u2026", () => pickTagIcon(lid, x, y));
   add("Tag options…", () => openTagOptions(lid));
   add("Smart album of this tag\u2026", () => makeSmartAlbum([lid]));
   if (cid && card(cid)) add("Remove from this card", () => setCardTag(selection.has(cid) && selection.size > 1 ? [...selection] : [cid], lid, false));
@@ -24713,7 +24964,7 @@ function renderTagManager(){
     grip.addEventListener("pointerdown", e => tagMgrDrag(e, l.id));
     const dot = document.createElement("button"); dot.type = "button"; dot.className = "tm-dot"; dot.appendChild(pxEl("ribbon", 20, safeCssColor(l.color) || "#8A8F98")); dot.title = "Color"; dot.setAttribute("aria-label", "Color");
     dot.addEventListener("click", e => { const r = dot.getBoundingClientRect(); ctx.innerHTML = ""; tagColorRows(ctx, l.id, closeCtx); ctx.classList.add("open"); const z = uiz(), cr = ctx.getBoundingClientRect(); ctx.style.left = clamp(r.right / z + 6, 4, innerWidth / z - cr.width / z - 4) + "px"; ctx.style.top = clamp(r.top / z, 4, innerHeight / z - cr.height / z - 4) + "px"; e.stopPropagation(); });
-    const name = document.createElement("span"); name.className = "tm-name"; name.textContent = l.name; name.title = "Click to rename";
+    const name = document.createElement("span"); name.className = "tm-name"; name.append(...tagIconEls(l), l.name); name.title = "Click to rename";
     name.addEventListener("click", () => {
       const inp = document.createElement("input"); inp.value = l.name; name.textContent = ""; name.appendChild(inp); inp.focus(); inp.select();
       let done = false;
@@ -24761,6 +25012,10 @@ function renderTagManager(){
         inp.addEventListener("blur", commit);
         lab.appendChild(inp); o.appendChild(lab);
       }
+      {
+        const b = document.createElement("button"); b.type = "button"; b.className = "tm-btn tm-icon"; b.style.alignSelf = "flex-start"; b.append(...tagIconEls(l), "Icon\u2026");
+        b.addEventListener("click", () => { const r = b.getBoundingClientRect(); pickTagIcon(l.id, r.left, r.bottom + 6); }); o.appendChild(b);
+      }
       sw("Show on cards", "hidden", true);
       sw("Color the card's border", "border");
       sw("Pin to top of list", "pinned");
@@ -24790,7 +25045,7 @@ function renderTagColors(){
   const chips = bzEl("div", "tcp-tags");
   for (const l of tags){
     const b = bzEl("button", "tcp-tag"); b.type = "button"; b.dataset.id = l.id; b.style.setProperty("--dot", safeCssColor(l.color) || "#8A8F98");
-    b.setAttribute("aria-pressed", String(tagColorPick.has(l.id))); b.append(bzEl("i"), bzEl("span", "", l.name));
+    b.setAttribute("aria-pressed", String(tagColorPick.has(l.id))); b.append(bzEl("i"), ...tagIconEls(l), bzEl("span", "", l.name));
     b.addEventListener("click", () => { tagColorPick.has(l.id) ? tagColorPick.delete(l.id) : tagColorPick.add(l.id); renderTagColors(); });
     chips.appendChild(b);
   }
@@ -25009,7 +25264,7 @@ function refreshTagSuggest(){
   for (const {lid, why} of list){
     const l = state.labels[lid];
     const b = document.createElement("span"); b.className = "ts-chip"; b.title = "Add " + l.name + " (" + SUGGEST_WHY[why] + ")";
-    const add = document.createElement("button"); add.type = "button"; add.textContent = "+ " + l.name;
+    const add = document.createElement("button"); add.type = "button"; add.append("+ ", ...tagIconEls(l), l.name);
     add.addEventListener("click", e => { e.stopPropagation(); setCardTag([c.id], lid, true); refreshTagSuggest(); });
     const no = document.createElement("button"); no.type = "button"; no.className = "ts-no"; no.textContent = "×"; no.title = "Not this one";
     no.addEventListener("click", e => { e.stopPropagation(); const cc = card(c.id); if (!cc) return; putTags(cc, {tagSkip:[...new Set([...(cc.tagSkip || []), lid])]}); markDirty(); refreshTagSuggest(); });
@@ -25064,7 +25319,7 @@ async function editSmartRule(rule = {}){
       const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = r.tags.includes(l.id);
       cb.addEventListener("change", () => { r.tags = cb.checked ? [...r.tags, l.id] : r.tags.filter(x => x !== l.id); });
       const d = document.createElement("span"); d.className = "ldot"; d.style.cssText = "width:10px;height:10px;border-radius:50%;display:inline-block;background:" + (safeCssColor(l.color) || "#8A8F98");
-      const t = document.createElement("span"); t.textContent = l.name;
+      const t = document.createElement("span"); t.append(...tagIconEls(l), l.name);
       lab.append(cb, d, t); list.appendChild(lab);
     }
     if (!list.children.length){ const n = document.createElement("div"); n.className = "meta"; n.textContent = "No tags yet: make one first."; list.appendChild(n); }
@@ -26282,12 +26537,12 @@ function phRenderTagSwitches(items){
   const used = phWithParents(new Set(items.flatMap(it => it.tags))), ids = [...used]
     .sort((a, b) => tagPath(state.labels[a]).localeCompare(tagPath(state.labels[b])));
   $("#phTagHead").hidden = wrap.hidden = !ids.length;
-  const key = ids.map(t => t + ":" + phTagOn(t) + ":" + tagPath(state.labels[t]) + ":" + (state.labels[t].color || "")).join("|");
+  const key = ids.map(t => t + ":" + phTagOn(t) + ":" + tagPath(state.labels[t]) + ":" + (state.labels[t].color || "") + ":" + (tagIcon(state.labels[t]) || "")).join("|");
   if (wrap.dataset.key === key) return;
   wrap.dataset.key = key; wrap.innerHTML = "";
   for (const t of ids){
     const lab = document.createElement("label"); lab.className = "ph-tg";
-    const name = document.createElement("span"); name.textContent = state.labels[t].name; lab.title = state.labels[t].parentId ? tagPath(state.labels[t]) : "";
+    const name = document.createElement("span"); name.append(...tagIconEls(state.labels[t]), state.labels[t].name); lab.title = state.labels[t].parentId ? tagPath(state.labels[t]) : "";
     const inp = document.createElement("input"); inp.type = "checkbox"; inp.checked = phTagOn(t); inp.dataset.tag = t;
     /* b231: the switch wears the tag's own color (no color: the accent) */
     const color = safeCssColor(state.labels[t].color);
@@ -26505,7 +26760,7 @@ function phBlockEl(b){
   const el = document.createElement("div");
   if (b.type === "h"){
     el.className = "ph-h"; el.style.cssText = `top:${b.top}px;height:${b.h}px;`;
-    const l = document.createElement("b"); l.textContent = b.label;
+    const l = document.createElement("b"); if (PH.sort === "tag") l.append(...tagIconEls(state.labels?.[b.key])); l.append(b.label);
     const n = document.createElement("span"); n.textContent = b.n + (b.n === 1 ? " item" : " items");
     el.append(l, n);
   } else {
@@ -26577,7 +26832,7 @@ function phScrubUpdate(){
   s.addEventListener("pointerup", end); s.addEventListener("pointercancel", end);
 }
 /* Boards, Tags and Albums: a cover for each, newest picture first */
-function phCoverEl(title, sub, it, color, onClick){
+function phCoverEl(title, sub, it, color, onClick, tag){
   const b = document.createElement("button"); b.type = "button"; b.className = "ph-cover";
   const box = document.createElement("div"); box.className = "pc-img";
   if (it?.src){
@@ -26587,7 +26842,7 @@ function phCoverEl(title, sub, it, color, onClick){
   } else box.appendChild(pxEl("photos", 32));
   const t = document.createElement("b");
   if (color){ const i = document.createElement("i"); i.style.background = color; t.appendChild(i); }
-  t.appendChild(document.createTextNode(title));
+  t.append(...tagIconEls(tag), title);
   const s = document.createElement("span"); s.textContent = sub;
   b.append(box, t, s); b.addEventListener("click", onClick);
   return b;
@@ -26603,7 +26858,7 @@ function phRenderCovers(){
   } else if (PH.view === "tags"){
     for (const {l} of tagsInOrder()){
       const fam = tagFamily(l.id), its = all.filter(it => it.tags.some(t => fam.has(t))); if (!its.length) continue;
-      host.appendChild(phCoverEl(l.name, n(its.length), its.find(x => x.src), safeCssColor(l.color) || "#8A8F98", () => { if (!PH.tags.includes(l.id)) PH.tags = [...PH.tags, l.id]; phSetView("all"); }));
+      host.appendChild(phCoverEl(l.name, n(its.length), its.find(x => x.src), safeCssColor(l.color) || "#8A8F98", () => { if (!PH.tags.includes(l.id)) PH.tags = [...PH.tags, l.id]; phSetView("all"); }, l));
     }
   } else if (PH.view === "albums"){
     const ix = cardIndex();
@@ -26621,14 +26876,14 @@ function phRenderCovers(){
 }
 function phRenderChips(){
   const host = $("#phChips"); host.innerHTML = "";
-  const chip = (label, color, drop) => {
+  const chip = (label, color, drop, l) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "ph-chip on";
     if (color){ const i = document.createElement("i"); i.style.background = color; b.appendChild(i); }
-    const t = document.createElement("b"); t.textContent = label + " ✕"; b.appendChild(t);
+    const t = document.createElement("b"); t.append(...tagIconEls(l), label + " ✕"); b.appendChild(t);
     b.addEventListener("click", () => { drop(); phRefresh(); }); host.appendChild(b);
   };
   if (PH.board) chip(board(PH.board)?.title || "Board", null, () => { PH.board = null; });
-  for (const lid of PH.tags){ const l = state.labels?.[lid]; if (l) chip(l.name, safeCssColor(l.color) || "#8A8F98", () => { PH.tags = PH.tags.filter(x => x !== lid); }); }
+  for (const lid of PH.tags){ const l = state.labels?.[lid]; if (l) chip(l.name, safeCssColor(l.color) || "#8A8F98", () => { PH.tags = PH.tags.filter(x => x !== lid); }, l); }
 }
 function phRenderNav(){
   const prefs = phPrefs(), all = phCollect().filter(it => phMatches(it, prefs));
@@ -26815,7 +27070,7 @@ function phTagMenuFill(){
     const row = document.createElement("label"); row.className = "ph-tg pt-row"; if (!n) row.classList.add("pt-none");
     row.style.paddingLeft = (10 + depth * 14) + "px";
     const d = document.createElement("span"); d.className = "ctx-dot"; d.style.background = safeCssColor(l.color) || "#8A8F98";
-    const t = document.createElement("span"); t.className = "ctx-t"; t.textContent = l.name;
+    const t = document.createElement("span"); t.className = "ctx-t"; t.append(...tagIconEls(l), l.name);
     const k = document.createElement("span"); k.className = "pt-n"; k.textContent = String(n);
     const inp = document.createElement("input"); inp.type = "checkbox"; inp.checked = PH.tags.includes(l.id);
     inp.addEventListener("change", () => {
@@ -27274,7 +27529,7 @@ if (pcfSupported()) setTimeout(pcfFolders, 1500);   /* "Where?" reads the list w
    device it's playing.
    A web page can't control sound from other programs or other tabs. */
 const MP_KEY = "musicfolders", MP_MAX = 4000;
-const MP = {folders:null, tracks:[], cur:null, order:[], ext:null, extName:"", url:"", q:"", seq:0, fails:0, scanned:false};
+const MP = {kept:null, lists:[], from:"", folders:null, tracks:[], cur:null, order:[], ext:null, extName:"", url:"", q:"", seq:0, fails:0, scanned:false};
 const mpVid = $("#mpVid");
 const mpOpen = () => $("#mp").classList.contains("open");
 const mpTab = () => SAFE_STORE.get("cb_mpTab") === "spotify" ? "spotify" : "mine";
@@ -27285,13 +27540,18 @@ const mpEl = () => MP.ext || (MP.cur ? mpVid : null);
 const mpPlaying = () => { const el = mpEl(); return !!el && !el.paused && !el.ended; };
 function mpKey(btn, playing){
   const want = playing ? "pause" : "play", i = btn.querySelector(".pxel"); btn.title = playing ? "Pause" : "Play"; btn.setAttribute("aria-label", btn.title);
-  if (i.dataset.pxkey !== want) i.replaceWith(pxEl(want, 22));
+  if (i.dataset.pxkey !== want) i.replaceWith(pxEl(want, 22, "current"));
+}
+/* off, the whole list, or this song only */
+function mpRepeatMark(b, how){
+  const on = how !== "off"; b.classList.toggle("on", on); b.classList.toggle("one", how === "track"); b.setAttribute("aria-pressed", on);
+  b.title = how === "track" ? "Repeat: this song" : on ? "Repeat: on" : "Repeat"; b.setAttribute("aria-label", b.title);
 }
 
 /* the list */
 async function mpFolders(){ if (!MP.folders){ try { MP.folders = await idbGetRaw(MP_KEY) || []; } catch (_) { MP.folders = []; } } return MP.folders; }
 async function mpScan(ask){
-  const seq = ++MP.seq, picked = MP.tracks.filter(t => t.file), found = []; let left = MP_MAX;
+  await mpKeptRead(); const seq = ++MP.seq, picked = MP.tracks.filter(t => t.file), found = []; let left = MP_MAX;
   for (const f of await mpFolders()){
     f.blocked = !await pcfAllowed(f.handle, ask === f.id); f.gone = false; if (f.blocked) continue;
     const walk = async (dir, path) => {
@@ -27306,29 +27566,72 @@ async function mpScan(ask){
     if (seq !== MP.seq) return;
   }
   if (seq !== MP.seq) return;
-  MP.tracks = [...found, ...picked]; MP.scanned = true; MP.order = []; mpPaintList();
+  MP.tracks = [...mpKeptTracks(), ...found, ...picked]; MP.scanned = true; MP.order = []; mpPaintList();
 }
+/* Songs and videos dropped or added here: copies kept on this device, in the
+   browser's storage. Never in boards, backups or Drive. MP.lists are playlists
+   made from a Spotify one: only the keys of files that are here. */
+const MP_KEPT = "musickept", MP_LISTS = "musiclists", mpKeptKey = id => "musicsong:" + id;
+async function mpKeptRead(){
+  try { MP.kept = await idbGetRaw(MP_KEPT) || []; MP.lists = await idbGetRaw(MP_LISTS) || []; } catch (_) { MP.kept = MP.kept || []; }
+}
+const mpKeptTracks = () => (MP.kept || []).map(k => ({key:"kept:" + k.id, name:k.name, sub:"", kept:k.id, handle:{getFile:async () => { const b = await idbGetRaw(mpKeptKey(k.id)); if (!(b instanceof Blob)) throw new Error("gone"); return b; }}}));
+function mpKeptShow(){ MP.tracks = [...mpKeptTracks(), ...MP.tracks.filter(t => !t.kept)]; MP.order = []; mpPaintList(); }
+async function mpKeep(files){
+  const good = [...files].filter(f => mpPlays(f.name) || /^(audio|video)\//.test(f.type)); if (!good.length){ toast("Only sound and video files can go here."); return 0; }
+  await mpKeptRead(); const news = good.filter(f => !MP.kept.some(k => k.name === f.name && k.size === f.size)); let n = 0;
+  if (news.length && !await storagePreflight(news.reduce((a, f) => a + f.size, 0), news.length === 1 ? news[0].name : news.length + " files")) return 0;
+  for (const f of news){
+    const id = uid("song");
+    try { await idbSet(mpKeptKey(id), new Blob([f], {type:f.type})); await mpKeptRead(); await idbSet(MP_KEPT, [...MP.kept, {id, name:f.name, size:f.size}]); await mpKeptRead(); n++; }
+    catch (_) { idbDel(mpKeptKey(id)).catch(() => {}); toast("Couldn\u2019t save \u201c" + f.name + "\u201d on this device."); break; }
+  }
+  mpKeptShow(); if (n || !news.length) toast(n ? n + (n === 1 ? " song" : " songs") + " saved on this device." : "Already here.");
+  return n;
+}
+async function mpUnkeep(id){
+  await mpKeptRead(); const k = MP.kept.find(x => x.id === id), blob = await idbGetRaw(mpKeptKey(id)).catch(() => null); if (!k) return;
+  await idbSet(MP_KEPT, MP.kept.filter(x => x.id !== id)); await idbDel(mpKeptKey(id)); await mpKeptRead();
+  if (MP.cur?.kept === id && mpVid.paused){ MP.cur = null; mpVid.removeAttribute("src"); mpVid.load(); } mpKeptShow(); mpPaint();
+  toast("Removed \u201c" + mpTitle(k.name) + "\u201d.", 8000, blob && {label:"Undo", fn:async () => { await idbSet(mpKeptKey(id), blob); await mpKeptRead(); await idbSet(MP_KEPT, [...MP.kept, k]); await mpKeptRead(); mpKeptShow(); }});
+}
+async function mpListsKeep(lists){ MP.lists = lists; await idbSet(MP_LISTS, lists).catch(() => toast("Couldn\u2019t save the playlist on this device.")); mpPaintList(); }
+const mpOfList = id => { const l = MP.lists.find(x => x.id === id), at = new Map(MP.tracks.map(t => [t.key, t])); return l ? l.keys.map(k => at.get(k)).filter(Boolean) : null; };
+const mpQueue = () => mpOfList(MP.from) || MP.tracks;
 const mpShown = () => { const q = MP.q.toLowerCase(); return q ? MP.tracks.filter(t => (t.name + " " + t.sub).toLowerCase().includes(q)) : MP.tracks; };
 const mpTitle = name => String(name || "").replace(/\.[^.]+$/, "");
 function mpPaintList(){
   const box = $("#mpList"), top = box.scrollTop, frag = document.createDocumentFragment(); if (!mpOpen()) return;
   const shown = mpShown();
   const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (tag === "button") e.type = "button"; return e; };
-  const row = t => { const b = mk("button", "mus-row" + (MP.cur?.key === t.key ? " on" : "")); b.dataset.key = t.key; b.title = t.name; b.append(mk("span", "", mpTitle(t.name))); if (mpIsVideo(t.name)) b.append(mk("em", "", "video")); b.addEventListener("click", () => mpPlayTrack(t)); return b; };
-  for (const f of MP.folders || []){
-    const h = mk("div", "mus-fold"), x = mk("button", "mus-chip", "Remove"); h.append(mk("span", "", f.name));
-    if (f.blocked){ const a = mk("button", "mus-chip on", "Allow"); a.addEventListener("click", () => mpScan(f.id)); h.append(a); }
-    else if (f.gone) h.append(mk("em", "", "Not found"));
-    x.setAttribute("aria-label", "Remove " + f.name); x.addEventListener("click", () => mpDropFolder(f)); h.append(x); frag.append(h, ...shown.filter(t => t.fid === f.id).map(row));
+  const small = (title, art, fn) => { const b = mk("button", "mus-ib", art ? null : "\u00d7"); if (art) b.append(pxEl(art, 17, "current")); b.title = title; b.setAttribute("aria-label", title); b.addEventListener("click", () => fn()); return b; };
+  const row = (t, from = "") => {
+    const line = mk("div", "mus-line"), b = mk("button", "mus-row" + (MP.cur?.key === t.key ? " on" : "")); b.dataset.key = t.key; b.title = t.name; b.append(mk("span", "", mpTitle(t.name))); if (mpIsVideo(t.name)) b.append(mk("em", "", "video"));
+    b.addEventListener("click", () => mpPlayTrack(t, from)); line.append(b);
+    if (mpIsVideo(t.name)) line.append(small("Save \u201c" + mpTitle(t.name) + "\u201d as .mp3 or .mp4", "bringIn", () => mpSaveAs(t)));
+    if (t.kept && !from) line.append(small("Remove \u201c" + mpTitle(t.name) + "\u201d", "", () => mpUnkeep(t.kept)));
+    return line;
+  };
+  const group = (name, list, off, more = []) => { const h = mk("div", "mus-fold"); h.append(mk("span", "", name), ...more); if (spOnline() && list.length){ const s = mk("button", "mus-chip", "To Spotify"); s.title = "Make a Spotify playlist from these songs"; s.addEventListener("click", () => spFromFiles(name, list)); h.append(s); } if (off) h.append(off); return h; };
+  const kept = shown.filter(t => t.kept); if (kept.length) frag.append(group("Added songs", kept), ...kept.map(t => row(t)));
+  for (const l of MP.lists){
+    const list = (mpOfList(l.id) || []).filter(t => shown.includes(t)), x = mk("button", "mus-chip", "Remove"); if (MP.q && !list.length) continue;
+    x.setAttribute("aria-label", "Remove " + l.name); x.addEventListener("click", () => { const all = MP.lists; mpListsKeep(all.filter(y => y.id !== l.id)); toast("Playlist removed. The files stay.", 8000, {label:"Undo", fn:() => mpListsKeep(all)}); });
+    frag.append(group(l.name, [], x), ...list.map(t => row(t, l.id)));
   }
-  const loose = shown.filter(t => t.file); if (loose.length) frag.append(...loose.map(row));
+  for (const f of MP.folders || []){
+    const x = mk("button", "mus-chip", "Remove"), more = [], list = shown.filter(t => t.fid === f.id);
+    if (f.blocked){ const a = mk("button", "mus-chip on", "Allow"); a.addEventListener("click", () => mpScan(f.id)); more.push(a); }
+    else if (f.gone) more.push(mk("em", "", "Not found"));
+    x.setAttribute("aria-label", "Remove " + f.name); x.addEventListener("click", () => mpDropFolder(f)); frag.append(group(f.name, list, x, more), ...list.map(t => row(t)));
+  }
+  const loose = shown.filter(t => t.file); if (loose.length) frag.append(group("From boards", loose), ...loose.map(t => row(t)));
   if (!MP.scanned) frag.append(mk("div", "mus-none", "Loading\u2026"));
   else if (!shown.length && MP.q) frag.append(mk("div", "mus-none", "Nothing found."));
-  else if (!MP.tracks.length && !MP.folders.length) frag.append(mk("div", "mus-none", pcfSupported() ? "Add a folder with music or videos." : "Added files stay until CORKBORK is closed."));
+  else if (!MP.tracks.length && !MP.folders.length) frag.append(mk("div", "mus-none", "Drop songs or videos here."));
   box.replaceChildren(frag); box.scrollTop = top;
 }
 async function mpAdd(){
-  if (!pcfSupported()){ $("#mpFiles").click(); return; }
   let handle; try { handle = await window.showDirectoryPicker({id:"corkbork-music", mode:"read", startIn:"music"}); } catch (e){ if (e?.name !== "AbortError") toast("Couldn\u2019t open that folder."); return; }
   const list = await mpFolders();
   for (const f of list) if (await f.handle.isSameEntry?.(handle).catch(() => false)) return mpScan(f.id);
@@ -27339,7 +27642,8 @@ const mpKeepFolders = () => idbSet(MP_KEY, MP.folders.map(({id, name, handle}) =
 async function mpDropFolder(f){ MP.folders = MP.folders.filter(x => x.id !== f.id); MP.tracks = MP.tracks.filter(t => t.fid !== f.id); MP.order = []; await mpKeepFolders(); mpPaintList(); mpPaint(); }
 
 /* playing */
-async function mpPlayTrack(t){
+async function mpPlayTrack(t, from = ""){
+  if (MP.from !== from){ MP.from = from; MP.order = []; }
   const turn = MP.turn = (MP.turn || 0) + 1;
   let file; try { file = t.file || await t.handle.getFile(); } catch (_) { toast("Couldn\u2019t open \u201c" + t.name + "\u201d."); return; }
   if (turn !== MP.turn) return;
@@ -27358,18 +27662,139 @@ async function mpPlayCard(c){
   const t = {key, name, sub:"", file:blob}; MP.tracks = [...MP.tracks.filter(x => x.key !== key), t]; MP.order = []; mpPaintList();
   if (turn === MP.turn) mpPlayTrack(t);
 }
+/* ---- saving a video as .mp3 or .mp4 ----
+   Made on this device; nothing is sent anywhere. The converter (media/) is
+   loaded the first time it's needed. */
+async function mpTools(mp3){
+  await loadExternalScript("The converter", "media/mediabunny.js", () => !!window.Mediabunny?.Conversion);
+  if (mp3 && !await Mediabunny.canEncodeAudio("mp3")){ await loadExternalScript("The .mp3 maker", "media/mp3-encoder.js", () => !!window.MediabunnyMp3Encoder); MediabunnyMp3Encoder.registerMp3Encoder(); }
+  return Mediabunny;
+}
+async function mpConvert(blob, kind, onStep, hold = {}){
+  const M = await mpTools(kind === "mp3"), input = new M.Input({formats:M.ALL_FORMATS, source:new M.BlobSource(blob)}), target = new M.BufferTarget();
+  const sound = await input.getPrimaryAudioTrack(), video = await input.getPrimaryVideoTrack();
+  if (kind === "mp3" && !sound) throw new Error("This video has no sound.");
+  if (kind === "mp4" && !video) throw new Error("This file has no picture.");
+  /* the kinds every player knows, where this browser can make them */
+  const avc = kind === "mp4" && await M.canEncodeVideo("avc"), aac = kind === "mp4" && await M.canEncodeAudio("aac");
+  const job = await M.Conversion.init({input, output:new M.Output({format:kind === "mp3" ? new M.Mp3OutputFormat() : new M.Mp4OutputFormat(), target}), showWarnings:false,
+    ...(kind === "mp3" ? {video:{discard:true}, audio:{codec:"mp3", bitrate:192000, numberOfChannels:2, sampleRate:44100}} : {video:avc ? {codec:"avc"} : {}, audio:aac ? {codec:"aac"} : {}})});
+  if (!job.isValid || job.discardedTracks.some(d => d.track === (kind === "mp3" ? sound : video) || kind === "mp4" && d.track === sound)) throw new Error("This browser can\u2019t read this kind of video.");
+  job.onProgress = onStep; hold.stop = () => { hold.stopped = true; job.cancel(); };
+  await job.execute(); return new Blob([target.buffer], {type:kind === "mp3" ? "audio/mpeg" : "video/mp4"});
+}
+async function mpSaveAs(t){
+  const name = mpTitle(t.name), kind = await askOpen({title:"Save \u201c" + name + "\u201d as", buttons:[{label:"Cancel", value:null}, {label:".mp4 video", value:"mp4"}, {label:".mp3 sound", value:"mp3", primary:true}]});
+  if (!kind) return; if (MP.making){ toast("Another video is being saved."); return; }
+  const hold = MP.making = {}, file = name + "." + kind; let shown = -1;
+  try {
+    const blob = t.file || await t.handle.getFile();
+    if (kind === "mp4" && fileExt(t.name) === "mp4"){ downloadBlob(blob, t.name); return; }
+    const step = n => { const p = Math.floor(n * 100); if (hold.stopped || p === shown) return; shown = p; toast("Saving " + file + " " + p + "%", 600000, {label:"Stop", fn:() => { hold.stopped = true; hold.stop?.(); }}); };
+    step(0); const out = await mpConvert(blob, kind, step, hold); if (hold.stopped) throw new Error("stopped");
+    downloadBlob(out, file); toast("Saved " + file + ".");
+  } catch (e){ toast(hold.stopped ? "Stopped." : "Couldn\u2019t save " + file + ": " + (e?.message || "unknown error"), 7000); }
+  finally { MP.making = null; }
+}
+const mpCardTrack = c => ({name:c.fileName || "video", handle:{getFile:() => cardSourceBlob(c)}});
+
+/* ---- the same songs on this device and on Spotify ----
+   Spotify gives out no sound files and takes none, so songs are matched by
+   name and artist. */
+const mpPlain = t => String(t || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " and ").replace(/['\u2019]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+/* "(Official Video)", "[HD]", "feat. X", "- 2011 Remaster" aren't part of the name */
+const mpSongName = t => mpPlain(String(t || "").replace(/[([][^)\]]*(official|video|audio|lyric|remaster|visuali[sz]er|feat|ft\.|hd|hq|4k|explicit)[^)\]]*[)\]]/gi, " ").replace(/\s(feat\.?|ft\.?|featuring)\s.*$/i, "").replace(/\s-\s[^-]*(remaster|version|edit|mono|stereo)[^-]*$/i, ""));
+function mpNameParts(name){
+  const t = mpTitle(name).replace(/_/g, " ").replace(/^\s*\d{1,3}[\s.)-]+(?=\S)/, ""), at = t.split(/\s+[-\u2013\u2014]\s+/);
+  return at.length > 1 ? {artist:at[0], title:at.slice(1).join(" - ")} : {artist:"", title:t};
+}
+async function mpSongOf(t){
+  if (t.song) return t.song; const guess = mpNameParts(t.name);
+  try { const M = await mpTools(), tags = await new M.Input({formats:M.ALL_FORMATS, source:new M.BlobSource(t.file || await t.handle.getFile())}).getMetadataTags(); if (tags?.title) return t.song = {title:tags.title, artist:tags.artist || guess.artist}; } catch (_) {}
+  return guess;
+}
+/* 0 no, 1 maybe, 2 yes */
+function mpSame(mine, item){
+  const a = mpSongName(mine.title), b = mpSongName(item?.name); if (!a || !b) return 0;
+  const who = mpPlain(mine.artist), names = (item.artists || []).map(x => mpPlain(x.name)).filter(Boolean), artist = who ? names.some(n => (" " + who + " ").includes(" " + n + " ") || (" " + n + " ").includes(" " + who + " ")) : null;
+  if (a === b) return artist ? 2 : 1;
+  return artist && (" " + a + " ").includes(" " + b + " ") ? 1 : 0;
+}
+/* the column names over a list of matches, with Spotify's logo by its side */
+function spMatchBox(filesFirst){
+  const box = document.createElement("div"), head = document.createElement("div"), mine = document.createElement("span"), its = document.createElement("span"); box.className = "mus-match"; head.className = "mus-heads";
+  mine.textContent = "My files"; const logo = $("#spOpen svg").cloneNode(true); its.append(logo, "Spotify"); if (filesFirst) head.append(document.createElement("i"), mine, its); else head.append(its, mine);
+  box.appendChild(head); return box;
+}
+async function spFromFiles(name, tracks){
+  const MAX = 200, list = tracks.slice(0, MAX); if (SP.moving) return;
+  if (!(spStore().scope || "").includes("playlist-modify-private")){
+    const ok = await askOpen({title:"Allow playlists", build(body){ const m = document.createElement("div"); m.id = "askMsg"; m.textContent = "Spotify has to let CORKBORK make playlists. You only do this once."; body.appendChild(m); return {}; }, buttons:[{label:"Cancel", value:null}, {label:"Allow on Spotify", value:"yes", primary:true}]});
+    if (ok) spConnect(false, " playlist-modify-private", () => spFromFiles(name, tracks)); return;
+  }
+  const hold = SP.moving = {}, found = [];
+  try {
+    for (const [i, t] of list.entries()){
+      if (hold.stopped){ toast("Stopped."); return; }
+      toast("Finding songs on Spotify " + (i + 1) + " / " + list.length, 60000, {label:"Stop", fn:() => { hold.stopped = true; }});
+      const mine = await mpSongOf(t), items = (await spCall("GET", "https://api.spotify.com/v1/search?" + new URLSearchParams({type:"track", limit:"10", q:[mpSongName(mine.title), mine.artist].filter(Boolean).join(" ")})))?.tracks?.items || [];
+      const best = items.map(x => ({x, s:mpSame(mine, x)})).sort((a, b) => b.s - a.s)[0]; found.push({t, item:best?.s ? best.x : null, sure:best?.s === 2});
+    }
+  } catch (e){ toast(spWords(e), 7000); return; }
+  finally { SP.moving = null; }
+  $("#toast").style.display = "none"; const hits = found.filter(f => f.item), title = name === "Added songs" ? "CORKBORK" : name;
+  const uris = await askOpen({title:hits.length + " of " + list.length + " songs are on Spotify", wide:true, build(body){
+    const box = spMatchBox(true); if (tracks.length > MAX){ const m = document.createElement("div"); m.id = "askMsg"; m.textContent = "Only the first " + MAX + " songs were looked up."; body.appendChild(m); }
+    for (const f of found){
+      const l = document.createElement(f.item ? "label" : "div"), s = document.createElement("span"); s.textContent = s.title = mpTitle(f.t.name);
+      if (f.item){ const c = document.createElement("input"), a = document.createElement("a"); c.type = "checkbox"; c.checked = f.sure; c.value = f.item.uri; a.textContent = a.title = f.item.name + " \u00b7 " + (f.item.artists || []).map(x => x.name).join(", "); a.href = spLinkOf(f.item.uri); a.target = "_blank"; a.rel = "noopener"; l.append(c, s, a); }
+      else { const no = document.createElement("em"); no.textContent = "Not found"; l.append(document.createElement("i"), s, no); }
+      box.appendChild(l);
+    }
+    body.appendChild(box); return {box};
+  }, buttons:hits.length ? [{label:"Cancel", value:null}, {label:"Make Spotify playlist", value:a => [...a.box.querySelectorAll("input:checked")].map(c => c.value), primary:true}] : [{label:"Close", value:null, primary:true}]});
+  if (!uris) return; if (!uris.length){ toast("No songs were ticked."); return; }
+  try {
+    const all = [...new Set(uris)], made = await spCall("POST", "https://api.spotify.com/v1/me/playlists", {name:title, public:false});
+    for (let i = 0; i < all.length; i += 100) await spCall("POST", "https://api.spotify.com/v1/playlists/" + made.id + "/items", {uris:all.slice(i, i + 100)});
+    spLoadLists(true); toast("Playlist \u201c" + title + "\u201d is on Spotify, " + all.length + (all.length === 1 ? " song." : " songs."), 9000, {label:"Open", fn:() => window.open(spLinkOf(made.uri || "spotify:playlist:" + made.id), "_blank", "noopener")});
+  } catch (e){ toast("Couldn\u2019t make the playlist. " + spWords(e), 9000); }
+}
+/* a Spotify playlist, made again from the files on this device */
+async function spToFiles(uri, name){
+  if (SP.moving) return; SP.moving = {}; const songs = [];
+  try {
+    if (!MP.scanned) await mpScan();
+    let url = "https://api.spotify.com/v1/playlists/" + uri.split(":")[2] + "/items?limit=50";
+    for (let i = 0; url && i < 20; i++){ const j = await spCall("GET", url); for (const x of j?.items || []){ const it = x?.item || x?.track; if (it?.name && it.type !== "episode") songs.push(it); } url = /^https:\/\/api\.spotify\.com\//.test(j?.next || "") ? j.next : ""; }
+    const files = MP.tracks.filter(t => !t.file).slice(0, 1000);   /* names inside the files count too; beyond this many, only file names */
+    for (const [i, t] of files.entries()){ if (i % 10 === 0) toast("Reading your files " + (i + 1) + " / " + files.length, 60000); await mpSongOf(t); }
+    $("#toast").style.display = "none";
+  } catch (e){ toast(e.status === 403 || e.status === 404 ? "Spotify doesn\u2019t let apps read this playlist." : spWords(e), 7000); return; }
+  finally { SP.moving = null; }
+  const mine = MP.tracks.filter(t => !t.file).map(t => { const g = mpNameParts(t.name); return {t, a:g, b:{title:g.title, artist:g.artist || t.sub}, c:{title:g.artist, artist:g.title}, d:t.song}; });
+  const hits = songs.map(it => { let best = null, top = 0; for (const m of mine){ const n = Math.max(mpSame(m.a, it), mpSame(m.b, it), m.a.artist ? mpSame(m.c, it) : 0, m.d ? mpSame(m.d, it) : 0); if (n > top){ top = n; best = m.t; } if (top === 2) break; } return {it, t:best}; });
+  const have = hits.filter(h => h.t);
+  const go = await askOpen({title:have.length + " of " + songs.length + " songs are in your files", wide:true, build(body){
+    const box = spMatchBox(false);
+    for (const h of hits){ const d = document.createElement("div"), a = document.createElement("a"), s = document.createElement(h.t ? "span" : "em"); a.textContent = a.title = h.it.name + " \u00b7 " + (h.it.artists || []).map(x => x.name).join(", "); a.href = spLinkOf(h.it.uri); a.target = "_blank"; a.rel = "noopener"; s.textContent = h.t ? mpTitle(h.t.name) : "Not in your files"; d.append(a, s); box.appendChild(d); }
+    body.appendChild(box); return {};
+  }, buttons:have.length ? [{label:"Cancel", value:null}, {label:"Make playlist", value:"yes", primary:true}] : [{label:"Close", value:null, primary:true}]});
+  if (!go) return; const old = MP.lists.find(l => l.uri === uri), l = {id:old?.id || uid("list"), name, uri, keys:[...new Set(have.map(h => h.t.key))]};
+  await mpListsKeep(old ? MP.lists.map(x => x.id === l.id ? l : x) : [...MP.lists, l]); mpShow("mine");
+}
 function mpMark(){ for (const b of $("#mpList").querySelectorAll(".mus-row")) b.classList.toggle("on", b.dataset.key === MP.cur?.key); }
 function mpStep(d){
-  if (!MP.cur || !MP.tracks.length) return false;
+  const all = mpQueue(); if (!MP.cur || !all.length) return false;
   if (d < 0 && mpVid.currentTime > 4){ mpVid.currentTime = 0; return true; }
-  let list = MP.tracks;
+  let list = all;
   if (SAFE_STORE.get("cb_mpShuffle") === "1"){
-    if (MP.order.length !== MP.tracks.length){ MP.order = MP.tracks.filter(t => t.key !== MP.cur.key); for (let i = MP.order.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [MP.order[i], MP.order[j]] = [MP.order[j], MP.order[i]]; } if (MP.order.length < MP.tracks.length) MP.order.unshift(MP.cur); }
+    if (MP.order.length !== all.length){ MP.order = all.filter(t => t.key !== MP.cur.key); for (let i = MP.order.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [MP.order[i], MP.order[j]] = [MP.order[j], MP.order[i]]; } if (MP.order.length < all.length) MP.order.unshift(MP.cur); }
     list = MP.order;
   }
   const i = list.findIndex(t => t.key === MP.cur.key), n = i + d;
   if ((n < 0 || n >= list.length) && SAFE_STORE.get("cb_mpRepeat") !== "1") return false;
-  mpPlayTrack(list[(n + list.length) % list.length]); return true;
+  mpPlayTrack(list[(n + list.length) % list.length], MP.from); return true;
 }
 function mpToggle(){ const el = mpEl(); if (!el){ const t = mpShown()[0]; if (t) mpPlayTrack(t); return; } el.paused ? el.play().catch(() => {}) : el.pause(); }
 
@@ -27418,7 +27843,8 @@ function mpPaint(){
   $("#mpPip").hidden = mpVid.hidden || !document.pictureInPictureEnabled;
   mpKey($("#mpPlay"), on); $("#mpPrev").disabled = $("#mpNext").disabled = !!MP.ext || !MP.cur;
   $("#mpVol").value = Math.round((el || mpVid).volume * 100);
-  for (const [id, k] of [["#mpShuffle", "cb_mpShuffle"], ["#mpRepeat", "cb_mpRepeat"]]){ const y = SAFE_STORE.get(k) === "1"; $(id).classList.toggle("on", y); $(id).setAttribute("aria-pressed", y); }
+  const sh = SAFE_STORE.get("cb_mpShuffle") === "1"; $("#mpShuffle").classList.toggle("on", sh); $("#mpShuffle").setAttribute("aria-pressed", sh); mpRepeatMark($("#mpRepeat"), SAFE_STORE.get("cb_mpRepeat") === "1" ? "context" : "off");
+  $("#mpArt").hidden = !mpVid.hidden; $("#mpSaveAs").hidden = mpVid.hidden;
   mpClock(); mpMediaKeys(el, on); mpBarPaint();
 }
 /* the keyboard's media keys and the system's own media panel */
@@ -27472,8 +27898,15 @@ for (const [id, k] of [["#mpShuffle", "cb_mpShuffle"], ["#mpRepeat", "cb_mpRepea
 $("#mpPip").addEventListener("click", () => (document.pictureInPictureElement ? document.exitPictureInPicture() : mpVid.requestPictureInPicture()).catch(() => toast("Couldn\u2019t pop the video out.")));
 $("#mpQ").addEventListener("input", e => { MP.q = e.target.value.trim(); mpPaintList(); });
 $("#mpAdd").addEventListener("click", mpAdd);
-$("#mpFiles").addEventListener("change", e => { const add = [...e.target.files].filter(f => mpPlays(f.name) || /^(audio|video)\//.test(f.type)).map(f => ({key:uid("mt"), name:f.name, sub:"", file:f})); e.target.value = ""; MP.tracks = [...MP.tracks, ...add]; MP.order = []; mpPaintList(); });
-if (!pcfSupported()) $("#mpAdd").textContent = "Add files";
+$("#mpAddSongs").addEventListener("click", () => $("#mpFiles").click());
+$("#mpFiles").addEventListener("change", e => { const files = [...e.target.files]; e.target.value = ""; mpKeep(files); });
+$("#mpAdd").hidden = !pcfSupported();
+$("#mpSaveAs").addEventListener("click", () => { if (MP.cur) mpSaveAs(MP.cur); });
+{ const box = $("#mp"), files = e => [...(e.dataTransfer?.types || [])].includes("Files");
+  box.addEventListener("dragover", e => { if (!files(e)) return; e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = "copy"; box.classList.add("dropping"); });
+  box.addEventListener("dragleave", e => { if (!box.contains(e.relatedTarget)) box.classList.remove("dropping"); });
+  box.addEventListener("drop", e => { if (!files(e)) return; e.preventDefault(); e.stopPropagation(); box.classList.remove("dropping"); const list = [...e.dataTransfer.files]; mpShow("mine"); mpKeep(list); });
+}
 setTimeout(() => { const v = parseFloat(SAFE_STORE.get("cb_mpVol")); if (v >= 0 && v <= 1) mpVid.volume = v; });   /* the store is set up further down */
 
 /* ---- Spotify ----
@@ -27488,8 +27921,8 @@ const spOnline = () => !!spStore().refresh;
 const spBackUrl = () => new URL("spotify.html", location.origin + location.pathname).href;
 const spB64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const spRandom = () => spB64(crypto.getRandomValues(new Uint8Array(48)));
-async function spConnect(pasted = false){
-  const said = $("#spId").value, id = /(?:^|[^0-9a-z])([0-9a-f]{32})(?![0-9a-z])/i.exec(said)?.[1] || said.trim();   /* text around it is fine */
+async function spConnect(pasted = false, more = "", then = null){
+  const said = more ? spStore().id || "" : $("#spId").value, id = /(?:^|[^0-9a-z])([0-9a-f]{32})(?![0-9a-z])/i.exec(said)?.[1] || said.trim();   /* text around it is fine */
   if (pasted === true && !/^[0-9a-f]{32}$/i.test(id)) return;
   if (location.protocol === "file:"){ toast("Spotify needs CORKBORK opened from its web address."); return; }
   if (!/^[0-9a-f]{32}$/i.test(id)){ toast("That isn\u2019t a Client ID. It has 32 letters and numbers."); $("#spId").focus(); return; }
@@ -27500,8 +27933,9 @@ async function spConnect(pasted = false){
   $("#spId").value = id;
   const verifier = spRandom(), state = spRandom();
   const challenge = spB64(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
-  SP.login = {id, verifier, state};
-  win.location.href = "https://accounts.spotify.com/authorize?" + new URLSearchParams({client_id:id, response_type:"code", redirect_uri:spBackUrl(), scope:SP_ASK, state, code_challenge_method:"S256", code_challenge:challenge});
+  const scope = SP_ASK + (more || (/playlist-modify-private/.test(spStore().scope || "") ? " playlist-modify-private" : ""));
+  SP.login = {id, verifier, state, then, scope};
+  win.location.href = "https://accounts.spotify.com/authorize?" + new URLSearchParams({client_id:id, response_type:"code", redirect_uri:spBackUrl(), scope, state, code_challenge_method:"S256", code_challenge:challenge});
 }
 async function spArrived(d){
   const L = SP.login; if (!L || !d || d.state !== L.state) return;   /* another tab's sign-in, or not ours */
@@ -27509,7 +27943,8 @@ async function spArrived(d){
   if (!d.code){ toast(d.error === "access_denied" ? "Spotify wasn\u2019t connected." : "Spotify wasn\u2019t connected: " + (d.error || "no answer")); return; }
   try { await spTokens({grant_type:"authorization_code", code:d.code, redirect_uri:spBackUrl(), client_id:L.id, code_verifier:L.verifier}, L.id); }
   catch (e){ toast("Spotify wasn\u2019t connected: " + e.message, 7000); return; }
-  SP.warn = ""; spPaint(); spPoll(); spLoadLists(); toast("Spotify connected.");
+  if (!spStore().scope) spSave({...spStore(), scope:L.scope});   /* left out when it's exactly what was asked for */
+  SP.warn = ""; spPaint(); spPoll(); spLoadLists(); toast("Spotify connected."); L.then?.();
 }
 if (typeof BroadcastChannel !== "undefined") new BroadcastChannel("corkbork-spotify").onmessage = e => spArrived(e.data);
 async function spTokens(body, id){
@@ -27517,7 +27952,7 @@ async function spTokens(body, id){
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.access_token) throw Object.assign(new Error(j.error_description || j.error || "error " + r.status), {code:j.error});
   if (body.refresh_token && spStore().refresh !== body.refresh_token) return;   /* disconnected meanwhile */
-  spSave({...(spStore().id === id && body.refresh_token ? spStore() : {}), id, access:j.access_token, refresh:j.refresh_token || spStore().refresh, until:Date.now() + (j.expires_in || 3600) * 1000});
+  spSave({...(spStore().id === id && body.refresh_token ? spStore() : {}), id, access:j.access_token, refresh:j.refresh_token || spStore().refresh, ...(j.scope ? {scope:j.scope} : {}), until:Date.now() + (j.expires_in || 3600) * 1000});
 }
 /* one tab renews at a time: a renewal can retire the pass the other tab holds */
 async function spPass(stale){
@@ -27539,7 +27974,7 @@ async function spCall(method, path = "", body = null, again = false){
   if (r.status === 401 && !again) return spCall(method, path, body, pass);
   const text = await r.text(); let j = null; try { j = text ? JSON.parse(text) : null; } catch (_) {}
   if (r.status === 429) SP.waitUntil = Date.now() + ((j?.error?.reason || j?.reason) === "QUOTA_EXCEEDED" ? 3600 : Number(r.headers.get("Retry-After")) || 30) * 1000;
-  if (method !== "GET" && (r.ok || j?.error?.reason === "PREMIUM_REQUIRED")) spPremium(r.ok);
+  if (method !== "GET" && !path.startsWith("https:") && (r.ok || j?.error?.reason === "PREMIUM_REQUIRED")) spPremium(r.ok);
   if (!r.ok) throw Object.assign(new Error(j?.error?.message || "error " + r.status), {status:r.status, reason:j?.error?.reason || ""});
   return j;
 }
@@ -27597,12 +28032,12 @@ function spPaint(){
   $("#spSub").textContent = $("#spSub").title = it ? it.show?.name || (it.artists || []).map(a => a.name).join(", ") : "";
   $("#spWhere").textContent = n?.device?.name || "";
   const pics = (it?.album?.images || it?.images || []).slice().sort((a, b) => (a.width || 0) - (b.width || 0)), pic = (pics.find(p => (p.width || 0) >= 128) || pics.at(-1))?.url || "", art = $("#spArt");
-  art.hidden = !/^https:\/\//.test(pic); if (!art.hidden && art.src !== pic) art.src = pic;
+  art.hidden = !/^https:\/\//.test(pic); $("#spNoArt").hidden = !art.hidden; if (!art.hidden && art.src !== pic) art.src = pic;
   const link = it?.external_urls?.spotify || ""; $("#spOpen").href = /^https:\/\/open\.spotify\.com\//.test(link) ? link : "https://open.spotify.com/";
   mpKey($("#spPlay"), !!n?.is_playing);
   $("#spPlay").disabled = !!(n?.is_playing ? no.pausing : no.resuming && n?.device); $("#spPrev").disabled = !it || !!no.skipping_prev; $("#spNext").disabled = !it || !!no.skipping_next;
   $("#spVolRow").hidden = !n?.device?.supports_volume; if (!$("#spVol").dataset.held && n?.device) $("#spVol").value = n.device.volume_percent ?? 50;
-  const sh = !!n?.shuffle_state; $("#spShuffle").classList.toggle("on", sh); $("#spShuffle").setAttribute("aria-pressed", sh); $("#spShuffle").disabled = !n?.device || !!no.toggling_shuffle;
+  const sh = !!n?.shuffle_state; $("#spShuffle").classList.toggle("on", sh); $("#spShuffle").setAttribute("aria-pressed", sh); $("#spShuffle").disabled = !n?.device || !!no.toggling_shuffle; $("#spRepeat").disabled = !n?.device || !!(no.toggling_repeat_context && no.toggling_repeat_track); mpRepeatMark($("#spRepeat"), n?.repeat_state || "off");
   $("#spTag").hidden = $("#spAdd").hidden = !spRef(link);
   $("#spWhere").textContent = [n?.device?.name, s.premium === true ? "Premium" : s.premium === false ? "No Premium" : ""].filter(Boolean).join(" \u00b7 ");
   $("#spWarn").hidden = !SP.warn; $("#spWarn").textContent = SP.warn;
@@ -27613,7 +28048,7 @@ function spClock(){
   $("#spBar").value = it?.duration_ms ? ms / it.duration_ms : 0;
 }
 setInterval(() => { if (document.hidden || !state) return; if (SP.now?.is_playing && mpOpen() && mpTab() === "spotify") spClock(); if (SP.now) spMarkCards(); }, 500);
-$("#spConnect").addEventListener("click", spConnect);
+$("#spConnect").addEventListener("click", () => spConnect());
 $("#spId").addEventListener("keydown", e => { if (e.key === "Enter") spConnect(); });
 $("#spId").addEventListener("paste", () => setTimeout(spConnect, 0, true));
 async function spCopyBack(){ const box = $("#spBack"); try { await navigator.clipboard.writeText(box.value); toast("Copied."); } catch (_) { box.focus(); box.select(); } }
@@ -27687,13 +28122,14 @@ function buildMusicCard(el, c){
   const b = document.createElement("b"), by = document.createElement("span"), kind = document.createElement("span"); by.className = "sc-by"; kind.className = "sc-kind"; kind.textContent = SP_KIND[ref.kind]; words.append(b, by, kind);
   logo.className = "sc-logo"; logo.href = ref.link; logo.target = "_blank"; logo.rel = "noopener"; logo.title = "Open in Spotify"; logo.innerHTML = '<svg viewBox="0 0 24 24" aria-label="Spotify"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>'; logo.addEventListener("pointerdown", e => e.stopPropagation());
   const key = (cls, art, size, title, fn) => {
-    const k = document.createElement("button"); k.type = "button"; k.className = cls; k.title = title; k.setAttribute("aria-label", title); k.appendChild(pxEl(art, size));
+    const k = document.createElement("button"); k.type = "button"; k.className = cls; k.title = title; k.setAttribute("aria-label", title); k.appendChild(pxEl(art, size, "current"));
     for (const ev of ["pointerdown", "dblclick"]) k.addEventListener(ev, e => e.stopPropagation()); k.addEventListener("click", e => { e.stopPropagation(); fn(); }); keys.appendChild(k);
   };
   key("sc-prev", "skip", 18, "Previous", () => spDo("previous"));
   key("sc-play", "play", 22, "Play", () => spIsNow(ref.uri) && SP.now?.is_playing ? spDo("pause") : spIsNow(ref.uri) ? spDo("play") : spPlay(ref));
   key("sc-next", "skip", 18, "Next", () => spDo("next"));
   if (many) key("sc-shuf", "shuffleArrows", 19, "Shuffle", () => spShuffleCard(ref));
+  if (many) key("sc-rep", "shuffle", 19, "Repeat", spNextRepeat);
   const join = document.createElement("button"); join.type = "button"; join.className = "sc-join"; join.textContent = "Connect Spotify";
   for (const ev of ["pointerdown", "dblclick"]) join.addEventListener(ev, e => e.stopPropagation()); join.addEventListener("click", e => { e.stopPropagation(); mpShow("spotify"); }); keys.appendChild(join);
   if (tall){ const line = document.createElement("div"); line.className = "sc-line"; line.append(words, logo); main.append(line, bar, keys); box.append(spNoArt(), main); }
@@ -27704,13 +28140,13 @@ function buildMusicCard(el, c){
 /* is this the album, playlist or song being played? */
 function spIsNow(uri){ const n = SP.now; return !!n && (n.context?.uri === uri || n.item?.uri === uri || !n.context && n.item?.album?.uri === uri); }
 function spMarkCard(box){
-  const uri = box.dataset.uri, now = spIsNow(uri), on = now && !!SP.now.is_playing, off = !spOnline(), sig = [off, now, on, SP.waiting === uri, now && SP.now.shuffle_state, now && SP.now.item?.uri].join();
+  const uri = box.dataset.uri, now = spIsNow(uri), on = now && !!SP.now.is_playing, off = !spOnline(), sig = [off, now, on, SP.waiting === uri, now && SP.now.shuffle_state, now && SP.now.repeat_state, now && SP.now.item?.uri].join();
   if (now){ const it = SP.now.item; box.querySelector(".sc-bar i").style.width = it?.duration_ms ? spWhen() / it.duration_ms * 100 + "%" : "0"; }
   if (box.dataset.sig === sig) return; box.dataset.sig = sig;
   if (uri.startsWith("spotify:playlist:")) spWordsOn(box, card(box.closest("[data-id]")?.dataset.id));
   box.classList.toggle("off", off); box.classList.toggle("now", now); box.classList.toggle("wait", SP.waiting === uri); mpKey(box.querySelector(".sc-play"), on);
-  for (const k of box.querySelectorAll(".sc-prev, .sc-next")) k.disabled = !now;
-  box.querySelector(".sc-shuf")?.classList.toggle("on", now && !!SP.now.shuffle_state);
+  for (const k of box.querySelectorAll(".sc-prev, .sc-next, .sc-rep")) k.disabled = !now;
+  box.querySelector(".sc-shuf")?.classList.toggle("on", now && !!SP.now.shuffle_state); const rep = box.querySelector(".sc-rep"); if (rep) mpRepeatMark(rep, now && SP.now.repeat_state || "off");
 }
 function spMarkCards(){ for (const box of document.querySelectorAll(".sp-card")) spMarkCard(box); }
 /* A device to play on: what's playing now, then the installed app, then a
@@ -27777,8 +28213,8 @@ function mpBarPaint(){
   const art = $("#mpBarArt"); art.hidden = !w.pic; if (w.pic && art.getAttribute("src") !== w.pic) art.src = w.pic;
   const play = $("#mpBarPlay"), want = w.on ? "pause" : "play"; play.title = w.on ? "Pause" : "Play"; play.setAttribute("aria-label", play.title); if (play.firstChild.dataset.pxkey !== want) play.replaceChildren(pxEl(want, 16, "current"));
   $("#mpBarNext").disabled = !w.next; $("#mpBarPrev").disabled = !w.prev;
-  const sh = $("#mpBarShuffle"), rp = $("#mpBarRepeat"), again = w.repeat !== "off"; sh.disabled = !w.canShuffle; sh.classList.toggle("on", w.shuffle); sh.setAttribute("aria-pressed", w.shuffle);
-  rp.disabled = !w.canRepeat; rp.classList.toggle("on", again); rp.classList.toggle("one", w.repeat === "track"); rp.setAttribute("aria-pressed", again); rp.title = w.repeat === "track" ? "Repeat: this song" : again ? "Repeat: on" : "Repeat"; rp.setAttribute("aria-label", rp.title);
+  const sh = $("#mpBarShuffle"), rp = $("#mpBarRepeat"); sh.disabled = !w.canShuffle; sh.classList.toggle("on", w.shuffle); sh.setAttribute("aria-pressed", w.shuffle);
+  rp.disabled = !w.canRepeat; mpRepeatMark(rp, w.repeat);
   const lg = $("#mpBarLogo"); lg.hidden = !!w.own; if (!w.own) lg.href = /^https:\/\/open\.spotify\.com\//.test(w.link || "") ? w.link : "https://open.spotify.com/";
   mpBarWords(); if (!was) mpBarFit();
 }
@@ -27886,12 +28322,12 @@ function spRowsPaint(){
     go.append(art, words); go.addEventListener("click", () => spPlay(ref));
     const small = (title, art2, fn) => { const k = document.createElement("button"); k.type = "button"; k.className = "mus-ib"; k.title = title; k.setAttribute("aria-label", title + ": " + x.name); typeof art2 === "string" ? k.textContent = art2 : k.appendChild(art2); k.addEventListener("click", () => fn(k)); return k; };
     const marks = document.createElement("span"); marks.className = "sl-tags"; for (const id of x.tags.slice(0, 4)){ const r = pxEl("ribbon", 16, safeCssColor(state.labels[id].color) || "#8A8F98"); r.title = state.labels[id].name; marks.appendChild(r); }
-    d.append(go, marks, small("Tags", pxEl("tags", 18), k => spTagPop(k, x.uri)), had ? small("Go to its board", pxEl("board", 18), () => goToCard(spCardsOf(x.uri)[0])) : small("Add to board", "+", () => spToBoard(x.uri)));
+    d.append(go, marks, ...(x.kind === "playlist" ? [small("Find in my files", pxEl("bringIn", 18), () => spToFiles(x.uri, x.name))] : []), small("Tags", pxEl("tags", 18), k => spTagPop(k, x.uri)), had ? small("Go to its board", pxEl("board", 18), () => goToCard(spCardsOf(x.uri)[0])) : small("Add to board", "+", () => spToBoard(x.uri)));
     return d;
   };
   if (sort === "tag"){
-    const group = (name, list) => { if (!list.length) return; const h = document.createElement("h4"); h.textContent = name; frag.append(h, ...list.map(row)); };
-    for (const {l} of tagsInOrder()) if (!SP.tag || SP.tag === l.id) group(l.name, show.filter(x => x.tags.includes(l.id))); group("No tag", show.filter(x => !x.tags.length));
+    const group = (name, list, l) => { if (!list.length) return; const h = document.createElement("h4"); h.append(...tagIconEls(l), name); frag.append(h, ...list.map(row)); };
+    for (const {l} of tagsInOrder()) if (!SP.tag || SP.tag === l.id) group(l.name, show.filter(x => x.tags.includes(l.id)), l); group("No tag", show.filter(x => !x.tags.length));
   } else frag.append(...show.map(row));
   if (!show.length){ const m = document.createElement("div"); m.className = "mus-none"; m.textContent = SP.loading ? "Loading\u2026" : SP.kind === "track" && !q && !SP.tag ? "No songs yet. Play one and press Tag song." : "Nothing found."; frag.append(m); }
   box.replaceChildren(frag); box.scrollTop = top; pxIconsSoon();
@@ -27916,12 +28352,13 @@ function spTagFill(){
 $("#mpTagNew").addEventListener("input", spTagFill);
 $("#mpTagPop").addEventListener("keydown", e => {
   if (e.key === "Escape"){ $("#mpTagPop").classList.remove("open"); e.preventDefault(); }
-  if (e.key === "Enter" && e.target.id === "mpTagNew" && e.target.value.trim()){ const id = addLabel(e.target.value.trim()); e.target.value = ""; if (id) spSetTag(spTagFor, id, true); spTagFill(); }
+  if (e.key === "Enter" && e.target.id === "mpTagNew" && e.target.value.trim()){ const id = addLabel(e.target.value.trim(), takeNewTagIcon()); e.target.value = ""; if (id) spSetTag(spTagFor, id, true); spTagFill(); }
   e.stopPropagation();
 });
-document.addEventListener("pointerdown", e => { if (!e.target.closest?.("#mpTagPop, [title=Tags], #spTag")) $("#mpTagPop").classList.remove("open"); }, true);
+document.addEventListener("pointerdown", e => { if (!e.target.closest?.("#mpTagPop, #hicPop, [title=Tags], #spTag")) $("#mpTagPop").classList.remove("open"); }, true);
 $("#spTag").addEventListener("click", e => { const uri = SP.now?.item?.uri; if (uri) spTagPop(e.currentTarget, uri); });
 $("#spAdd").addEventListener("click", () => { const uri = SP.now?.item?.uri; if (uri && spRef(spLinkOf(uri))) spToBoard(uri); });
+$("#spRepeat").addEventListener("click", spNextRepeat);
 $("#spShuffle").addEventListener("click", () => spSetShuffle(!SP.now?.shuffle_state));
 $("#spQ").addEventListener("input", e => { SP.q = e.target.value.trim(); spRowsPaint(); });
 $("#spSort").addEventListener("change", e => { SAFE_STORE.set("cb_spSort", e.target.value); spRowsPaint(); });
@@ -28373,6 +28810,7 @@ function searchSection(out, key, label, list, opts = {}){
   h.setAttribute("aria-expanded", String(!folded)); h.dataset.section = key;
   const chev = document.createElement("span"); chev.className = "schev"; chev.textContent = "\u203a"; h.appendChild(chev);
   if (opts.dot){ const d = document.createElement("span"); d.className = "sdot"; d.style.background = opts.dot; h.appendChild(d); }
+  if (opts.icon) h.append(...opts.icon);
   h.appendChild(document.createTextNode(label));
   if (opts.sub){ const u = document.createElement("small"); u.className = "ssub"; u.textContent = opts.sub; h.appendChild(u); }
   const n = document.createElement("span"); n.className = "scount"; n.textContent = list.length; h.appendChild(n);
@@ -28479,7 +28917,7 @@ function renderTagSide(q){
     const tagMatch = !q || l.name.toLowerCase().includes(q);
     const fam = tagFamily(l.id);
     const list = items.filter(it => it.labels.some(t => fam.has(t)) && (tagMatch || it.name.toLowerCase().includes(q)));
-    searchSection(out, "tag:" + l.id, l.name, sortSearchItems(list), {sub:state.labels[l.parentId] ? "in " + state.labels[l.parentId].name : "",dot:safeCssColor(l.color) || ACCENTS[0], redraw:() => renderTagSide($("#tagSideInput").value)});
+    searchSection(out, "tag:" + l.id, l.name, sortSearchItems(list), {sub:state.labels[l.parentId] ? "in " + state.labels[l.parentId].name : "",dot:safeCssColor(l.color) || ACCENTS[0], icon:tagIconEls(l), redraw:() => renderTagSide($("#tagSideInput").value)});
   }
   if (!out.children.length){
     const n = document.createElement("div"); n.className = "snone";
@@ -30582,7 +31020,7 @@ function pxThemeImg(key){
 }
 function pxIconsApply(force){
   if (!Object.keys(pxIconData).length) return;
-  ribbonsAgain(); binsPaint();
+  ribbonsAgain(); binsPaint(); tagIconsAgain();
   const text = pxIconColor("var(--text)"), acc = pxIconColor("var(--accent)");
   const scale = (devicePixelRatio || 1) * uiz();
   const hosts = PX_SLOTS.flatMap(([sel, key, size]) => [...document.querySelectorAll(sel)].map(el => ({el, key, size})))
@@ -34794,7 +35232,7 @@ function importBoardData(data, {fresh = false} = {}){
   const bMap = {}, cMap = {}, lMap = {};
   for (const id of Object.keys(ws.boards)) bMap[id] = uid("b");
   for (const id of Object.keys(ws.cards)) cMap[id] = uid("c");
-  for (const [id, l] of Object.entries(ws.labels)){ const name = String(l?.name || "").trim().slice(0, 80); if (!name) continue; const hit = findTagByName(name); if (hit) lMap[id] = hit.id; else { const nid = uid("l"); state.labels[nid] = {id:nid, name, color:safeCssColor(l.color) || ACCENTS[0]}; lMap[id] = nid; } }
+  for (const [id, l] of Object.entries(ws.labels)){ const name = String(l?.name || "").trim().slice(0, 80); if (!name) continue; const hit = findTagByName(name); if (hit) lMap[id] = hit.id; else { const nid = uid("l"); state.labels[nid] = {id:nid, name, color:safeCssColor(l.color) || ACCENTS[0], ...(tagIcon(l) ? {icon:l.icon} : {})}; lMap[id] = nid; } }
   const t = now(), mapC = list => (list || []).map(id => cMap[id]).filter(Boolean);
   for (const [id, b] of Object.entries(ws.boards)){
     state.boards[bMap[id]] = {...b, id:bMap[id], parentId:id === data.root ? currentBoardId : bMap[b.parentId] || currentBoardId,
@@ -46816,33 +47254,17 @@ addEventListener("keydown", e => {
 }, true);
 
 const PATCH_NOTES = [
-  ["b269", [
-    "Bring back one deleted board: Settings › Sync & backups.",
-    "Boards with 20 or more things always go to the Recycle Bin.",
-    "Recycle Bin can empty itself after 14 days. Off by default.",
-    "Shortcuts for notes, lists, columns, files and other cards. Paste as shortcut: Ctrl+Shift+V.",
-    "Dragging from Search makes shortcuts instead of copies.",
-    "About notes on boards. Right-click an empty spot.",
-    "Flip a board's icon in Edit board.",
-    "Headings can have a drawn icon.",
-    "Small player under the board's name: back, play, skip, shuffle, repeat.",
-    "Music is now called MP3. Playlist cards show the song that's playing.",
-    ".mp3 and .mp4 files play in the app.",
-    "Share and export is under Upload. Computer files is under the gear.",
-    "Scroll or drag the zoom % to zoom.",
-    "Bug archive.",
-    "Fixed: timeline, properties and relations blocks.",
-    "Fixed: bug popup moving by itself.",
-    "Fixed: pasting large pictures between windows.",
-    "Fixed: Catalog crashing the app.",
-  ]],
-  ["b268", [
-    "Fixed: cutting a board deleted what was inside.",
-    "Pictures keep their shape when resized.",
-    "Google Docs, Sheets, Slides and Drive links show the document.",
-    "Reddit, Instagram and ArtStation cards show the whole picture. Second corner handle resizes freely.",
-    "Download image on link cards.",
-    "Photos: tag switches include nested tags and work in the Library.",
+  ["b270", [
+    "MP3: drop in songs and videos to keep them on this device.",
+    "MP3: save a video as .mp3 or .mp4.",
+    "MP3: make a Spotify playlist from your songs, or a playlist here from a Spotify one.",
+    "Same music buttons everywhere. Repeat for Spotify.",
+    "Album views: Grid, Wall, One picture. Right-click an album.",
+    "One picture changes every 40 minutes to 2 hours.",
+    "Tags can have an icon or emoji.",
+    "Search in Unsorted.",
+    "Cards lift, drop and settle more smoothly. Pictures and embeds don't reload.",
+    "New home page picture and tools.",
   ]],
 ];
 function renderPatchNotes(){
