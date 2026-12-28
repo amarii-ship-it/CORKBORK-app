@@ -1853,6 +1853,28 @@ details[open] > summary .se-chev{transform:rotate(-135deg); margin-top:4px;}
 .stk.shiny{box-shadow:0 0 0 2.5px #fff, 0 0 10px 2px rgba(242,210,122,.75);}
 .stk.shiny::after{content:""; position:absolute; inset:0; border-radius:50%; background:linear-gradient(115deg, transparent 30%, rgba(255,255,255,.55) 45%, transparent 60%); background-size:250% 100%; animation:stkShine 2.6s linear infinite;}
 @keyframes stkShine{from{background-position:120% 0;} to{background-position:-130% 0;}}
+.dn-aw{display:grid; grid-template-columns:repeat(auto-fill, minmax(190px,1fr)); gap:8px;}
+.dn-aw > div{display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:12px; background:color-mix(in srgb, var(--text) 4%, transparent);}
+.dn-aw .stk{width:34px; flex:none;}
+.dn-aw p{margin:0; min-width:0; font-size:12px; line-height:1.35; color:var(--text-dim);}
+.dn-aw p b{display:block; font-size:13px; color:var(--text);}
+.dn-aw .todo p b{color:var(--text-dim);}
+.stk img{width:62%; height:62%; object-fit:contain; image-rendering:pixelated;}
+#bigDone{position:fixed; inset:0; z-index:535; pointer-events:none; overflow:hidden; display:flex; align-items:center; justify-content:center; animation:bigDoneOut .5s ease 4.2s forwards;}
+#bigDone .bd-card{max-width:min(460px,86vw); padding:26px 40px 24px; border-radius:26px; background:var(--surface); color:var(--text); text-align:center; box-shadow:0 18px 60px rgba(0,0,0,.35); animation:bigDoneIn .5s cubic-bezier(.2,1.5,.4,1) both;}
+#bigDone small{display:block; font-size:13px; color:var(--text-dim);}
+#bigDone b{display:block; margin:4px 0 6px; font-family:var(--font-serif); font-size:32px; line-height:1.15; color:var(--accent); overflow-wrap:anywhere;}
+#bigDone i{position:absolute; top:-24px; border-radius:3px; animation:bigDoneFall var(--t) cubic-bezier(.3,.2,.6,1) var(--w) both;}
+@keyframes bigDoneIn{from{transform:scale(.5); opacity:0;}}
+@keyframes bigDoneOut{to{opacity:0;}}
+@keyframes bigDoneFall{from{transform:translate(0,0) rotate(0);} to{transform:translate(var(--dx),108vh) rotate(var(--r));}}
+@media (prefers-reduced-motion:reduce){ #bigDone i{display:none;} #bigDone .bd-card{animation:none;} }
+.vault-say{font-size:13.5px; line-height:1.5; color:var(--text-dim);}
+.vault-code{margin:14px 0 10px; padding:14px; border-radius:12px; background:color-mix(in srgb, var(--text) 5%, transparent); text-align:center; user-select:text;}
+.vault-code b{font:600 17px/1.5 ui-monospace, Consolas, monospace; letter-spacing:.04em; overflow-wrap:anywhere;}
+.vault-ck{display:flex !important; flex-direction:row !important; align-items:center; justify-content:flex-start; gap:8px; margin-top:12px; font-size:13.5px;}
+#vaultCodeIn{width:100%; margin-top:12px; font:15px ui-monospace, Consolas, monospace; text-transform:uppercase;}
+#vaultBox{display:flex; flex-direction:column; gap:5px; margin-top:4px;}
 .stk.none{background:color-mix(in srgb, var(--text) 5%, transparent); box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--text) 12%, transparent); color:color-mix(in srgb, var(--text) 25%, transparent); font-weight:800; font-size:13px;}
 .stk b{position:absolute; right:-4px; bottom:-4px; font-size:10px; background:var(--text); color:var(--surface); border-radius:8px; padding:0 5px; line-height:15px;}
 /* the pack reveal */
@@ -6406,6 +6428,7 @@ img.pic-waiting:not([src]){visibility:hidden;}
           <button class="tutorial-card" id="tutorialKeys"><b>Keyboard shortcuts</b><span>Press ?</span></button>
           <button class="tutorial-card" id="bugOpen"><b>Bug list</b><span>Note anything broken. It stays open after you close Settings.</span></button>
         </div>
+        <div class="set-card"><label class="set-row"><div class="set-t"><b>Sound for big finishes</b><span>Now and then, when you finish a list of 15 or more.</span></div><input type="checkbox" id="bigSoundToggle"></label></div>
         <div class="set-card" id="tipsCard"><label class="set-row"><div class="set-t"><b>Tips when you hover over a tool</b><span>Each one goes away once you use the tool.</span></div><input type="checkbox" id="tipsToggle"></label></div>
       </div>
 
@@ -6495,6 +6518,8 @@ img.pic-waiting:not([src]){visibility:hidden;}
           <div class="meta"><span id="driveCacheUse"></span> Past the limit, the files opened longest ago are removed from this device. They stay in Drive.</div>
           <div class="btnrow"><button type="button" id="driveCacheClear">Remove Drive files from this device</button></div>
           <div class="btnrow"><button id="syncNow">Sync now</button><button id="syncOff">Disconnect</button></div>
+          <div id="vaultBox"><div class="meta"><b>Private boards</b></div><div class="meta" id="vaultSay"></div>
+          <div class="btnrow"><button type="button" id="vaultMain">Sync private boards, encrypted</button><button type="button" id="vaultStop" hidden>Stop syncing them</button></div></div>
         </div>
         <div class="meta">Your boards and files sync to a <b>CORKBORK</b> folder in your Google Drive.
           <a href="privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="terms.html" target="_blank" rel="noopener">Terms</a></div>
@@ -6604,7 +6629,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b247";
+window.BUILD = "b248";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -13636,11 +13661,16 @@ const BOARD_ART = {
   redTree:["Tree", "tree trees autumn oak maple wood woods wooden woodland bark timber lumber cabin orchard"],
   pineTree:["Simple tree", "pine pines fir spruce evergreen forest forests christmas xmas winter snow snowy camp camping hike hikes hiking trail trails mountain mountains outdoor outdoors wilderness"],
   loveHeart:["Heart", "heart hearts love loves loved loving crush valentine valentines date dates dating relationship relationships romance romantic wedding weddings family friend friends friendship favorite favorites health wellness selfcare"],
-  eye:["White eye", "eye eyes vision visual visuals see look looks watch watching watchlist view views observe observation research reference references ref refs inspiration inspo moodboard film films movie movies"],
-  goldEye:["Gold eye", "gold golden monster monsters dragon dragons creature creatures beast beasts demon demons villain villains horror spooky halloween mystery mysteries secret secrets cat cats kitten owl owls snake snakes reptile reptiles lizard"],
+  eye:["Eye", "eye eyes vision visual visuals see look looks watch watching watchlist view views observe observation research reference references ref refs inspiration inspo moodboard film films movie movies"],
+  coloredEye:["Colored eye", ""],
+  redEye:["Red eye", ""],
+  goldEye:["Wilo eye", "gold golden monster monsters dragon dragons creature creatures beast beasts demon demons villain villains horror spooky halloween mystery mysteries secret secrets cat cats kitten owl owls snake snakes reptile reptiles lizard"],
   dog:["Dog", "dog dogs doggo puppy puppies pup pups pet pets hound hounds canine animal animals wolf wolves fox foxes vet"],
-  magicFire:["Magic fire", "fire fires flame flames blaze burn burning magic magical spell spells spellbook wizard wizards witch witches sorcerer sorcery warlock mage mages arcane fantasy dnd campaign campaigns rpg dungeon dungeons potion potions ritual rituals enchanted alchemy mythology wildfire wildfires wilo wilofire willofire eautiphen malachite"]
+  fire:["Fire", "fire fires flame flames blaze burn burning wildfire wildfires"],
+  magicFire:["Magic fire", "magic magical spell spells spellbook wizard wizards witch witches sorcerer sorcery warlock mage mages arcane fantasy dnd campaign campaigns rpg dungeon dungeons potion potions ritual rituals enchanted alchemy mythology wilo wilofire eautiphen malachite"]
 };
+/* two words side by side beat any single word: "Red eye" isn't the plain eye */
+const ICON_PHRASES = {"red eye":"redEye", "colored eye":"coloredEye", "color eye":"coloredEye", "wilo eye":"goldEye", "wilo fire":"magicFire", "magic fire":"magicFire"};
 /* the older drawings and two plain shapes that a title can also pick */
 const ICON_WORDS = {
   "px:home":"home homes house apartment household room rooms bedroom kitchen",
@@ -13654,11 +13684,13 @@ const ICON_WORDS = {
   "ic:check":"done complete completed finished"
 };
 const iconWordMap = new Map();
-for (const [k, [, words]] of Object.entries(BOARD_ART)) for (const w of words.split(" ")) iconWordMap.set(w, "px:" + k);
+for (const [k, [, words]] of Object.entries(BOARD_ART)) for (const w of words.split(" ")) if (w) iconWordMap.set(w, "px:" + k);
 for (const [ref, words] of Object.entries(ICON_WORDS)) for (const w of words.split(" ")) iconWordMap.set(w, ref);
 /* the icon a title asks for, or null */
 function iconFromTitle(title){
-  for (const w of String(title || "").toLowerCase().replace(/\bto[ -]dos?\b/g, "todo").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").match(/[a-z]+/g) || []) if (iconWordMap.has(w)) return iconWordMap.get(w);
+  const ws = String(title || "").toLowerCase().replace(/\bto[ -]dos?\b/g, "todo").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").match(/[a-z]+/g) || [];
+  for (let i = 1; i < ws.length; i++){ const k = ICON_PHRASES[ws[i - 1].replace(/^colour(ed)?$/, "color$1") + " " + ws[i].replace(/^eyes$/, "eye")]; if (k) return "px:" + k; }
+  for (const w of ws) if (iconWordMap.has(w)) return iconWordMap.get(w);
   return null;
 }
 /* no word fits: the name's first letter or number. A name with neither gets the circle */
@@ -14111,7 +14143,7 @@ $("#linkOk").addEventListener("click", () => {
 function enterEdit(c, at){
   const el = worldEl.querySelector(`.card[data-id="${c.id}"]`);
   if (!el) return;
-  if (c.locked){ toast("This board is private on another device. Open it there."); return; }
+  if (c.locked){ toast(VAULT.locked ? "This board is private. Your recovery code opens it here." : "This board is private on another device. Open it there.", 6000, VAULT.locked ? {label:"Enter code", fn:enterRecoveryCode} : null); return; }
   if (c.pinned){ toast("Locked in place. Right-click (or long-press) it and choose Unlock to change it."); return; }
   if (c.type !== "board" && shareReadOnly()){ toast("This shared board is view-only."); return; }
   if (c.type === "note" || c.type === "heading") editNote(c, el, at);
@@ -16586,7 +16618,7 @@ async function downloadStoredImage(c){
    link typed into Edit metadata), else its Google Drive copy. */
 function imageAddress(c){
   if (c?.sourceUrl) return c.sourceUrl;
-  if (c?.driveRef?.id) return "https://drive.google.com/file/d/" + c.driveRef.id + "/view";
+  if (c?.driveRef?.id && !c.driveRef.sealed) return "https://drive.google.com/file/d/" + c.driveRef.id + "/view";
   return "";
 }
 async function copyImageAddress(c){
@@ -24599,7 +24631,7 @@ async function saveCardsToLibrary(ids){
     let own = c.dataUrl; if (isAssetToken(own)) try { own = await storedPicture(own); } catch (_) { failed++; continue; }
     const srcKey = typeof own === "string" && own.startsWith("data:") ? thumbKey(own) : undefined;
     try {
-      if (c.driveRef?.id){
+      if (c.driveRef?.id && !c.driveRef.sealed){
         /* already in Drive: the Library points at that file, nothing uploads */
         const blob = c.dataUrl ? await dataUrlToBlob(c.dataUrl) : null;
         const t = blob ? await libThumbnail(blob, c.type === "image" ? "image" : "video") : null;
@@ -26227,7 +26259,59 @@ function archiveNestedIds(c, out, seen){
   seen.add(c.id); out.push(c.id);
   for (const id of [...(c.childIds || []), ...(c.attachedIds || [])]) archiveNestedIds(card(id), out, seen);
 }
+/* What this app wrote under Boards, with a checksum for each file, so that an update can later clear
+   away a file under an old name. Anything not on the list, or changed since, is never touched. */
+const ARCHIVE_WRITTEN = "ARCHIVE-WRITTEN.json";
+async function archiveSum(v){ const bytes = v instanceof Blob ? await v.arrayBuffer() : new TextEncoder().encode(String(v));
+  return [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map(b => b.toString(16).padStart(2, "0")).join(""); }
+async function archiveWriteListed(dir, name, value, path, stats, id){
+  await archiveWrite(dir, name, value);
+  stats.wrote[path + "/" + archiveSafeFileName(name, "file")] = {id, size:value instanceof Blob ? value.size : new TextEncoder().encode(value).length, sha:await archiveSum(value)};
+}
+async function archiveListBefore(root, handle){
+  try {
+    const old = JSON.parse(await archiveReadText(root, ARCHIVE_WRITTEN));
+    if (old.root !== state.rootBoardId || old.by !== await folderWriterId() || await folderHeldBack(handle, state)) return {};
+    return old.files && typeof old.files === "object" ? old.files : {};
+  } catch (_) { return {}; }
+}
+/* runs last, after the new copy has read back correctly */
+async function archiveTidy(boardsDir, before, stats){
+  const out = {removed:0, kept:[], files:{...stats.wrote}}, now = stats.wrote;
+  const live = new Set([...Object.keys(state.cards), ...Object.keys(state.boards)].map(archiveId));
+  const again = new Set(Object.values(now).map(x => x.id)), sums = new Set(Object.values(now).map(x => x.sha));
+  /* Windows and Mac treat "Grass" and "grass" as one file, so a name that differs only in case is the new copy */
+  const same = p => p.normalize("NFC").toLowerCase(), names = new Set(Object.keys(now).map(same));
+  const gone = Object.entries(before).filter(([path, x]) => !names.has(same(path)) && x && typeof x.sha === "string" && path.split("/").every(s => s && s !== "." && s !== ".."));
+  const deleted = gone.filter(([, x]) => !live.has(x.id));
+  const tooMany = deleted.length >= 20 && deleted.length > Object.keys(before).length / 2;
+  const dirs = new Set();
+  for (const [path, x] of gone){
+    const parts = path.split("/"), name = parts.pop(), deletedItem = !live.has(x.id);
+    const wait = deletedItem ? tooMany : !again.has(x.id);      /* in the Trash, or not written this time */
+    try {
+      let dir = boardsDir; for (const s of parts) dir = await dir.getDirectoryHandle(s);
+      const file = await (await dir.getFileHandle(name)).getFile();
+      if (wait || (parts.at(-1) === "Files" && !sums.has(x.sha))){ out.files[path] = x; if (tooMany && deletedItem) out.kept.push(path); continue; }
+      if (file.size !== x.size || await archiveSum(file) !== x.sha){ out.files[path] = x; out.kept.push(path + " (changed since)"); continue; }
+      await dir.removeEntry(name); out.removed++;
+      for (let i = parts.length; i; i--) dirs.add(parts.slice(0, i).join("/"));
+    } catch (err){ if (err?.name !== "NotFoundError"){ out.files[path] = x; out.kept.push(path + " (" + (err?.message || "could not be removed") + ")"); } }
+  }
+  /* folders go only once empty: without "recursive" the browser refuses to remove a folder with anything in it */
+  const base = p => p.split("/").length, fixed = new Set(["Boards", "Notes", "Images", "Files", "Links"]);
+  const used = new Set(Object.keys(now).flatMap(p => p.split("/").map((_, i, a) => same(a.slice(0, i + 1).join("/")))));
+  for (const d of [...dirs]) if (!fixed.has(d.split("/").pop())) for (const f of fixed) dirs.add(d + "/" + f);
+  for (const d of [...dirs].sort((a, b) => base(b) - base(a) || b.length - a.length)){
+    const parts = d.split("/"), name = parts.pop();
+    if (used.has(same(d)) || (fixed.has(name) && used.has(same(parts.join("/"))))) continue;
+    try { let dir = boardsDir; for (const s of parts) dir = await dir.getDirectoryHandle(s);
+      const it = (await dir.getDirectoryHandle(name)).keys(); if ((await it.next()).done) await dir.removeEntry(name); } catch (_) {}
+  }
+  return out;
+}
 async function archiveCardTo(c, dirs, stats, handle){
+  const put = (kind, name, value) => archiveWriteListed(dirs[kind.toLowerCase()], name, value, dirs.path + "/" + kind, stats, archiveId(c.id));
   try {
     if (["file","image"].includes(c.type) && c.archiveRef){
       await archiveReferenceFile(c.archiveRef, handle, false);
@@ -26235,32 +26319,33 @@ async function archiveCardTo(c, dirs, stats, handle){
     }
     if (c.type === "image" && c.dataUrl){
       const own = await storedPicture(c.dataUrl);
-      await archiveWrite(dirs.images, archiveReadableName(archiveCardTitle(c), c.id, "." + archiveDataExt(own)), await dataUrlToBlob(own));
+      await put("Images", archiveReadableName(archiveCardTitle(c), c.id, "." + archiveDataExt(own)), await dataUrlToBlob(own));
       stats.files++; return;
     }
     if (c.type === "file" && c.dataUrl){
-      await archiveWrite(dirs.files, archiveOriginalName(c.fileName || "Attachment", c.id), await dataUrlToBlob(c.dataUrl));
+      await put("Files", archiveOriginalName(c.fileName || "Attachment", c.id), await dataUrlToBlob(c.dataUrl));
       stats.files++; return;
     }
     if (c.type === "link" && c.url){
       /* Chrome blocks Windows .url shortcut creation through the folder API.
          Plain text is safer, readable everywhere, and still preserves the URL. */
-      await archiveWrite(dirs.links, archiveReadableName(archiveCardTitle(c), c.id, ".txt"), archiveText(c));
+      await put("Links", archiveReadableName(archiveCardTitle(c), c.id, ".txt"), archiveText(c));
       stats.notes++; return;
     }
     if (["note","heading","todo","block","card","table"].includes(c.type)){
       const ext = c.type === "table" ? ".csv" : ".txt";
-      await archiveWrite(dirs.notes, archiveReadableName(archiveCardTitle(c), c.id, ext), archiveText(c));
+      await put("Notes", archiveReadableName(archiveCardTitle(c), c.id, ext), archiveText(c));
       stats.notes++;
     }
   } catch (err){
     stats.errors.push((c.type || "item") + " " + archiveId(c.id) + ": " + (err?.message || "unknown error"));
   }
 }
-async function archiveBoardTo(bid, parentDir, stats, seenCards, handle){
+async function archiveBoardTo(bid, parentDir, stats, seenCards, handle, under = ""){
   const b = board(bid); if (!b) return;
-  const dir = await parentDir.getDirectoryHandle(archiveSafeName(b.title || "Untitled") + " [" + archiveId(b.id) + "]", {create:true});
-  const dirs = {
+  const name = archiveSafeName(b.title || "Untitled") + " [" + archiveId(b.id) + "]", path = under + name;
+  const dir = await parentDir.getDirectoryHandle(name, {create:true});
+  const dirs = {path,
     boards:await dir.getDirectoryHandle("Boards", {create:true}),
     notes:await dir.getDirectoryHandle("Notes", {create:true}),
     images:await dir.getDirectoryHandle("Images", {create:true}),
@@ -26273,13 +26358,13 @@ async function archiveBoardTo(bid, parentDir, stats, seenCards, handle){
     archiveNestedIds(c, ids, seenCards);
   }
   for (const id of ids){ const c = card(id); if (c) await archiveCardTo(c, dirs, stats, handle); }
-  await archiveWrite(dir, "_board.json", JSON.stringify({
+  await archiveWriteListed(dir, "_board.json", JSON.stringify({
     id:b.id, title:b.title || "Untitled", parentId:b.parentId || null,
     exportedAt:new Date().toISOString(), cards:ids
-  }, null, 2));
+  }, null, 2), path, stats, archiveId(b.id));
   stats.boards++;
   for (const child of Object.values(state.boards).filter(x => x.parentId === bid))
-    try { await archiveBoardTo(child.id, dirs.boards, stats, seenCards, handle); }
+    try { await archiveBoardTo(child.id, dirs.boards, stats, seenCards, handle, path + "/Boards/"); }
     catch (err){ stats.errors.push("board " + archiveId(child.id) + ": " + (err?.message || "unknown error")); }
 }
 function archiveIndexText(){
@@ -26297,6 +26382,8 @@ function archiveReportText(stats){
   if (stats.errors.length){
     lines.push("ITEMS THAT COULD NOT BE WRITTEN (everything else was preserved):", ...stats.errors.map(x => "- " + x));
   } else lines.push("Complete: no items were skipped.");
+  if (stats.tidy?.removed) lines.push("", stats.tidy.removed + " copies under an old name, or of deleted items, were removed.");
+  if (stats.tidy?.kept.length) lines.push("", "OLD COPIES LEFT IN PLACE:", ...stats.tidy.kept.map(x => "- Boards/" + x));
   return lines.join("\r\n") + "\r\n";
 }
 async function archiveManifest(workspaceText, stats, parsed=null){
@@ -26540,7 +26627,7 @@ async function updateArchiveFolderLocked(handle, askPermission){
     if (button){ button.disabled = true; button.textContent = "Updating archive…"; }
     const root = await archiveRootDir(handle, true);
     const boardsDir = await root.getDirectoryHandle("Boards", {create:true});
-    const stats = {boards:0, files:0, notes:0, errors:[]};
+    const stats = {boards:0, files:0, notes:0, errors:[], wrote:{}}, before = await archiveListBefore(root, handle);
     await migrateEmbeddedSourcesToArchive(handle, stats);
     if(stats.migrated){undoStack=[];redoStack=[];}
     const saved = await saveNow(); if (!saved) return false;
@@ -26552,7 +26639,7 @@ async function updateArchiveFolderLocked(handle, askPermission){
       "CORKBORK-workspace.json is the catalog: board layout, notes and links. Pictures as CORKBORK shows them live once each in Assets, and original attachments once in Stored Files. Keep the whole CORKBORK Archive folder together.\r\n" +
       "ARCHIVE-INDEX.txt lists the board structure. Each board keeps child boards in its own Boards folder, separate from Notes, Links, Images and Files.\r\n" +
       "ARCHIVE-MANIFEST.json records the exact saved revision, counts and workspace checksum.\r\n" +
-      "ARCHIVE-REPORT.txt confirms whether every item was written. CORKBORK never deletes files from this folder.\r\n" +
+      "ARCHIVE-REPORT.txt confirms whether every item was written. When you rename, move or delete something, CORKBORK removes the old copy it wrote under Boards, unless that copy was changed. It never removes a file it did not write.\r\n" +
       "While CORKBORK is open, the catalog, pictures and originals here update by themselves. The text files in Boards are rewritten by Update archive folder in Settings.\r\n" +
       "CORKBORK-workspace.previous.json is the copy before the latest one.\r\n");
     await archiveWrite(root, "ARCHIVE-INDEX.txt", archiveIndexText());
@@ -26573,6 +26660,9 @@ async function updateArchiveFolderLocked(handle, askPermission){
     }
     const verified = await verifyArchiveFolder(handle, false, false);
     if (!verified.verified){ toast("Archive was written but failed read-back verification: " + verified.verifyError, 9000); return false; }
+    stats.tidy = await archiveTidy(boardsDir, before, stats);
+    await archiveWrite(root, ARCHIVE_WRITTEN, JSON.stringify({by:await folderWriterId(), root:state.rootBoardId, files:stats.tidy.files}));
+    if (stats.tidy.removed || stats.tidy.kept.length) await archiveWrite(root, "ARCHIVE-REPORT.txt", archiveReportText(stats));
     toast(`Archive updated and verified: ${stats.boards} boards, ${stats.notes} notes, ${stats.files} files.`);
     return true;
   } catch (err){
@@ -26769,6 +26859,7 @@ $("#imgQuality").addEventListener("change", e => {
    on a canvas at a whole number of real screen pixels per art pixel, so the
    pixels stay square and sharp at any screen scaling. Originals: icons/px/. */
 const PX_ICONS = {
+  get coloredEye(){ return this.redEye; },
   /* b244: the user's drawings for boards, cropped square with a 2-pixel margin */
   water:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFUAAABVCAYAAAA49ahaAAAFhklEQVR42u2dv2scRxTHv7OcVISsgnQmihApfDJYdYoNpEgVucgJUhmEUXAb3FwgQn+E4iJugtrDIAyBgIyTwkqjIgZvoXSOXOhcmCBkdDbcGhfy4UmxP241N3u7szezO3O3DxafjXTsffR5b96bm5OBKqowIYh2d3SX0ujxFiEmQrW0vrs44ArqdIPVKr2cnwcAXfbODCoFWprqErON1RKqQ80uBZaOqX8J7PXgMghsTdcbC0vAH/UL/8FX/h/NJ7OooOawNDI0Ft+6HgCgszkHbF7QxmezpEp/EUtXzW61LC0t5cSfjo0XG3NGgNXGVPeTwYXT4bQ3yVhLW0tPB4aG8W+HGgFW29U/jGZ3dtABALj6oAcAoDWA9OtVTeVZ6gbXKFtN2yPQ3lScAs3ToDddAtCvX263njNgNdgjsMq0NA9gzI3uZ3UwtlYmUJcAoDnhhrFU1dThIBh/A3JOL1stbdK+F1zjWKsJ2NJMdckIuDJsnQZTEy09Cy4VUZKter5H1Svoe0yGylrKTf2sti4JAi3B1nJMtWPXNUHzRKas6xNqqlCjL7u2Pi/H1sJNdXmr9KKEOpm2+hcI1tLCUnuErWlge1O6UI20lGfrWcJgwLvSfkgl2GoVZWkiUC8GYhETEeX3qXbGMiD6fAm2tnZf08mHysY19dOWarBWEakvHIuSWi17WtM/Ccaimj2Ce2/nldsqHypnheUuUl4OsHnglmCr9J1/h0p8saMWrjOBIcJoqHcpBVVQCrwR1saB2inPwZQAI6A6qqqUnVAuNO1rlS5U7rjvPXkMWDvFRsFy09p9TVUsWDVtU98D1lb70V8P/qtp0S5lCSIVKlMGXJL/xa8t91O/Zgi0qP0AHn30BgCwfmeB6GeqxIgDXakP9D/pyj98sv5uXvonXyxTgFYbKhKCB5T9tywlgrdgOVRhp6Ib1BCSiKG5wHLWg0e/yusC5ECVuPmbJ+XXlvtCcNmxOVystDS1sd9GY7+d29I0oGkLlai1YQloXnxA8+KD3ul//rCN84c+XKdXUArHn8tDqaH/oV+F7VTUrEs+5q50ocpbCsa2dTXd/HCEVtEFWKUD9Mq1dKr6VNXBGkprXdBfzunEQWWNPOkSZZbG2yrZJaCYU389MbAqYfLiwffvzYIatlajxsayY+P+TFVTdQ+lfWrn89sAgCtTBrUQU10CpVPOSp0K7xmEdd4lmkO9sXMLN3ZuDXrXl0E9PSrWlIPj2mSk/1+/+TB3XqQ0+rZcQ2UufuTHK8SY9C/S1nEs1a75/+bmHtfSqATEbfXGB8FaqtMoW15LJXHhCoEeHNcypT47jDyd6WqY/sG7kdtX/SvR1iMkWitqKzt55U17rXepOt/dLq0eRt+X0VL3lYHpH2+rRBcsEbAHx7XcPwj3lZoeVe5EtUVIA5R2NvmbE42X7WjCwhGAL7KBZTecEyHmqKUOlV9PlZgadgA8W4c6AQEbx7FyVHz5vq7/2ym7f2fc8ZHZtwpYytZTl0DzYz/BzT3e3sPj7b3EMiAVbI60B4DOT36Zkv2ev5qFaouQtE5AGlhBoDxL19/NGwA1Y4s1NljB+T4O1PkUePb7W99SBb/HSg3U4EbjYFMXrqMEuPFP8KWdpmbjEHD/8a8w5cO0N3NMDcDGtwOTwHKttZH6kcg0oJM5+28RkrkbkNUZHHKALg8ebtyf8WvpnQUi8/R0sRsqDNikWjvUwx4K2pb09cuX66iKFoqN4vbLOMctk061RJPXuBED6hK/fVJlZ7GmxmtsRkPyTF5JQFsrb6IZvwigxZqaYm2SuXmsbX3tN/TRJ/sK/vWf5W+Xp5zCbuy3U8FGEE/m0VoZTEj3flgo5fXpeZxO8Lh76+OYmYb+H1ZVVFF8/A/DHC+U6r8qoQAAAABJRU5ErkJggg==",
   loveHeart:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEMAAABDCAYAAADHyrhzAAADOklEQVR42u2avWobQRDH/7eoMKQwBAUTwhUprwkOuHAdDH6KVHkJN6nS+CVS+RHUCpEyRcAhjUpXwYjIhnQuBEmjO/ZW+72zu3frGxBY59Pt7O/+Mzv7AUw2mcyqMTn7Fvhnc9+dZ7+qUgBQQKnGDOIKp93f1/gZDKWK+ZbuAmDL2uI7rzMZGBtfqthSdQUTAkEHJBiGCoLOOZ1cbZwS2/QBofLH1HaV+g3pnKIG4QqE2T7Q17ErnB78VgY6FgiXkDe+IUqndHEcq00XdbBUIGTPo0jMPm2r2q1UMC7wurt2hpPePR+/ful9v/n0OTiPxA4PG3Uw1zclgmivya7n6HCIOqQJlFeFCUTMMEptM9MNYoj4hIWu46a6JKUxXa5ILd3coTKjbqwNJRf15A4PLxi2HaQIo6xhQmVjBSGFscR97/sPbFCaqcKSUaw9lGIMk7nBKDFUJmVQwShJHaqqVwpDHFGepTJMI0rpuePZ5QzdmoYShipUSlbHAQyb4qtUIGwKEUsYulGlRHVIYZQ4T7FZUQsKk7Gqw3rfRPxBCQUY+fbiWNXhsuDMbORkUsdQgbgeSyAbWoeuEJtBgdk+xCZ3DAtIHbfoEoHs0AwUSI1rLJxLBRYisRnWAwwIPxBOypCFyw5N9xmGOuqg4tEpTEz5o4WyQ4PveJkFBK8KV/Mqu/l92R0azLCW5g8AOMdjFhA+UwqvoZVXiClvxFcIDQiSOmOJe+OwmzJkQiaZLFWj9EDqA1WEzraDp+riGYf3+AAAOFbcH55DaqHkXpCogiRMTA783X9oht14IMjmJrwjt1jhFqve/1uVbLANAFJHyRNRJmqiQ9+w6ikCAI4wx2+88gBSS2akC1IQpDBkjj1h26miBXOCeVeT2AFRg6A28tVxHsgav7DBtgNx7DzT1YOgXquNslUgAnna5wo+qT5wFascSFoQJEOr7bDb4B2OMD+4pwX1Bn+4M6fpQURThq1C2qQKYJ9Y62wgosOQARGHXR6IzGIlyywwWiBiLWIDRAQRe3Mr6V6rCUhOENETqOt85hIvsoFIrgxV53iV5AKRTRkqhcSac4wChg5KjpMAgzisMh3VnmzY9h9ZqSaxWLAD1AAAAABJRU5ErkJggg==",
@@ -26777,10 +26868,12 @@ const PX_ICONS = {
   grass:"data:image/png;base64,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",
   flower:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFEAAABRCAYAAACqj0o2AAACPklEQVR42u2cXW7EIAyEDeIizf3PtDkKfYoURRsSwMY/O35tG8HHjI1JAxECYSFS5Mn9EdXWz3em+WfoCErsUuEuNF8oERDHciEgQol6KtwF83+GjQERdo6gwjAQNQHCzkxRLKllpIJqq3AZxLcTPf/e7qglTVYAjipUSuHhcuIdKAtWXpoTuUBKq2qk43FhZ+108PSspGlHDYhcYzk/M622Y5Q4Q8wWLIXeuRNkRJjqE/Jqc5Wc6BHoW9e4sJYUXK7U4i4/cezrfrLtswzQFUTLBQiHsr8C0fo2KEcGuAp+hgIDQ/TUyeRIALV6c1TniBBnVAiITgGagugVoBmIngG6LiyWTsiLJ+VZBOhSiRbf0RRtED2qtPqSq0BZ6FhM9Nxo+wAREMPkW3wMBIiwMyBat/LK/SeUCIiAGMLKYr2z9qRCKlFy/2ZhwfJKy0X7gkAtJ3KC7FHhsYgSC+m2sPTAkHZAtg5g9rBhRQoRgaj1EaNWDi4RbNzzzkZigd1vtrUB3iqxngaTDG2UW5C0AL5SYjXyLx4tG7u40qUqD3IW4M/fAfFUSD7KAG9zYiJKV/VVopqI0qobMt/cxXCM8UNEGwPA43m9daBITPgY/H4DnRPgWwU+3bkzk7JK70ptgh1J6+9aqtoUW74mxG+WnlHXTFWVvv5qdktXRiS9amtxB68aO1IrV/XdDfTbCknBlKqoT7lwtLFYVlU5AV0XeGMA2EpryyFKRy/A1qJxQXR3inNMqg5W8l5ACISf+AdG4c6F6oK2HwAAAABJRU5ErkJggg==",
   redTree:"data:image/png;base64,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",
-  eye:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFkAAABZCAYAAABVC4ivAAADMElEQVR42u2cPU7EMBCF4yglBRIF2yIkRAklF6HnAJyGA9DvRSihREhoWyiQKCiRliqSZfwXe2Y8zr4nbbPZ/H37Mp6xHQ8DBEEQBEEQBEEQBEGFMkBQrrNh2Lvf7TxMR6CiB+/CB2RCF4e2A7KAABmQ9Wq3IGkAZCbQ9rYJqPjBd5Enn09H+9J9339/mt+j6R1iD6DNWsG2AD3fk3uuURrs/PFtvzq5ZT/3ap3suzkb6MvXdujd1SEXi2QXNmBOp1IB4Qh9Rsq9PsAhB79+fxSf9/J4I+pu+z5DxzCt3OsCrgFLDTz3D8gBzAJ5PnEsNNiAOeBywS59CowU4NzGjRM6F2wxyBSApaBTwxaBzAWYEzZ3vGZP4Tjy3svjDSno1++PatC5GYmhcrGkqGBLpXtjb4AlsoUY3JJ82nACfn77/Pfd9cWpGkfn/lm1lWF1B1EoH/YBnn+vpbzmci4JZNvFvkYuBFhT2IjtSwWXNbvoVVx9zmONi5eECU1udvehdi55TF6DuLOkSfJi7m7umwOlTv9yeuJEYrIGuByx2DXd+XS09x1r5HaxD7D0cFPr0DNyuHYGq93BNSBjpnO3GWoXpwoNDhfnVn6p3JiyDbKPRx6TX7622UNOPWYY778/Zin8kdLFMZitAVNlFSU82LKLNTducygIAXdDT/dldU48pnBxbprXZHLLmvsy7Pgc++1UEn9m97TqPOeMxUsLE/IxPok5EpTXI9UpTwZZG+BWpTQp5Fbjd9wubjEhfKq9Ua64HJvDUQK45Wx79dnF49PDMAz5A7AaG2OTEyqoGphSJ+dOUFzaNyGlrkZGSgG3bmNMrYulHtMawF03fFIFSghwqoHTkiElL6gkP6YCvdS9MZdSvydSHC58oFu8v1ESGpbCs9ej2DG/BZaELAlaKnMILQjCBXvxkAvlJL+Sbsraxz224koTyKnOacn3O6hiqQrIKXEBlyokuoBMEVpScdodrKTOCHKXGlMBmaqqig3Ha1ivQk0xshYgB993AUGQir4LbZIsew8yJrspVmpdTEAmKhZ6Bo3sApABmUWhRm6HVcshCIIgCIIgCIIg6BD1BzDF0VSKq0meAAAAAElFTkSuQmCC",
+  eye:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFQAAABUCAYAAAAcaxDBAAADvUlEQVR42u2av2sUQRTH35yTq66QYPAsQqogSAKmSaOF3B+QIqlsrk0h+AdY5Y8whY2FNja5ws7mEDGFaU4IMYioHCkMnviLg8BtYC3iyNxldnd+vLc7Z94HAuGS25397HfevNk7AIZhGIZhGIZhGIZhGIZhGIZhqkdUPYCFeiN1fU9/NBQsNFAihVg1DswbJGKVuDy3AfuDHRK5k2OZOqFFMpfnNv797iLRVSqlSIWsSqQuEft8uqisMVDVYRGLzJBkxrSoiTJlVi2yjA5BXhSRU9c2UcjsdbqZf1tZb0WXTgCA2rQms9fp5gqvajMgqGSahIbKxEgstVhyodi10iaVNnKjbJuwtpAUYl1qbBQ7pSplUiQWS6woS+bb919AXv429trS1eXopIbKRRWaVTNNMgEA7i5toa38Lis+pVxBnc4smQAAye7Au6csW6qt2Br1VI8VF/n69Rc5qFEOOi+d0yq1SKysKp2nP68AwIBMVuPOjXOvDV++Qz2H7kSVA0Ep06Z+YtZQAIAP34+t/7fVXAMAgKPRnvf5+qOhWKg3UiVUUsnsdbqQHhwC3JrLldne3K5syoeI1FOpL1ZkT+xX1lvQ63Qh2R3AjCZVn+rtzW3UralrTZyvrxqlhjT4soy6eSYRzhKryYyQpD8a1kMOQLrKK2npweFfmeOvYz84canFqn6OkcKr0DFIynTuD3agvZn9t+ioiRfBh6Aeo0kclUzbGpqxuieydvqMLKGuF5I33abh86M0he2PJydHJAl1me6+u42ymnmrdKbwVSYzWyhVA2uKxSTWHfHgE/z4hXEkiSFzWlicbZom+5t+MnyMtq75TPcYZRZtOVvNNZivr56zWUsv3QcAtOcU8iIkM2ebKT4nv/cwz4PSNqnFoCrZRek0T3Xc3aB3QtUe3WVlDSXvCxN5Mo27oRypGB/SyZC7VYZMnaevHwIAwM3r1/y2lhZiQ6UKH5lZqVAPcDGfb6qEPnl079yxs8ahy1S1U4myvU5fsVI/AFY9Kdo5hTxosa2bJpl5oiav3bcMeH8vvSilFEm1Taa+ovsmzfTxBuoqP3nQxdmmsU5R11WbaR4qU71X/ZAk1HT3VKPcPX7u1bJgiFycbY417KZpXuom1veNk1KzxIYuVLZtEcY0r1SoLrZIqk9aXfrLWGSiCDVJLRJrEmyzaueJxKqdUQg1iVUX6yO6qDmfFDnZ8v03Qk3cbrRQelvbNGLsdqIWaptkn7YGGJybwRYYhmEYhmEYhmEYhmEYhmEYhsnnD+x3KzZ5RjqqAAAAAElFTkSuQmCC",
   dog:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEcAAABHCAYAAABVsFofAAACVElEQVR42u2bS27FIAxFg5WN9O1/TS9LSQdVKhQFYvDFGLClDlqlgA/+QZxtc3FxcdGTMLuCP9t2Pv39YOgeuAMeA4JMgeHqFNADWgXzPf9+/YTA1odyE1wDlsCzKLEeTzqx4MSKX4N8z7NowBHcKdYn9yy1mNyq1ZTqQzmryU1iFdCbHiXQCL0LMwlJzHTE4Fyy2TSTdXBdiht3CLmg5d1qpdhDCH+1Zj0lm5d7ljaXNnAsWQ9i/vsYu/XF9zzo7mgAlzIoS+p5SxAQNcL9GqA2CJaOg8ym19wx7B21mJxi3MVynkMBVHcrjTpIs8baY9+VxIkZC0PqbbqWz2deBLYqApeCcyzwHgtiOavFnaeEAk3lMdAZshe1AKNpeZ8Q/n+Q63+EM3LcQW8IWSnVp3YrKzFGuqGx5wxf57TcFC8CM9bmcEotJ/a7lYPyPor/a8i9jFnerXKeQdIB3K0M7SyndwjhUqpwOEpqW+zb+MQh2SLQ5haWOkhqB3zq7TKW4xlZiSsXpBQstNXE86RuItSylSTG9KqfzNc5reNddQd7b0V7V9zEzf3aL/lbgeFaTTe3emuetnJGY5mDpD0l3q231pPSoC1pleHclZs4PmhYSk1YYLkVKvbkir63ghBZMHLfsLBnS33cVbtr8f/XKC2ZHw5HCqhHxpOAKYbTE5AkEdSAqYLTApDGqb/mTS4EjoVqFg2mGk4KUG9ITy4refcvjpAWIKXimLQpApI+Sr7GHQEKFA4XkkaWQ7bQNLuj1PyKplVPkdoFLhKWN3a6uLi4LCa/oNskeCFSPxAAAAAASUVORK5CYII=",
   pineTree:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFUAAABVCAYAAAA49ahaAAABfklEQVR42u2dMRLCMAwEk6t5CC3/fwQtD6GHio4ZhsSWddKqggp5vVISxqNsG0E4xJ45uef98fp8vtyuuwtUOQD99h2ok0ADtSA8G6i/gDoAl6Oh2cHKtcQygxWQikI9CjTrRsjdioxgVQFKNrDCMsrfYoNUCUIWsNqIGlBnGpXB1pKmrgarqgteCZae6g412p5Vtqr6Ain/IpvZoqdGgxWlj6kWG6tOlkblwn2qG9SMvTQiJ0wFqoet6lT6UflR/i5QXW72Z+WJqUD1sFVdS39mzpQ/5e9hq7qXPqaa2CosxdQ+UCtZOmItmJrR1Iq99OyaMDWbqVzxMTVMGGEppgIVqMSwODWXpGpfPTuvZfiwF2fQo4bfhE/QWQE9elKQqgNd8btcqJyhru61pQ79YmpRS6PzwFRHqNnuWzlJjak+T1e2J6kxtZGlXP1NWwDlD1SP2N1L7d+I+Bsw5UTyI5uQabo65Q9UoAKVACpQgUoAFahA9XmUdHpXFUHkiTepggcsSWS9KQAAAABJRU5ErkJggg==",
-  goldEye:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFkAAABZCAYAAABVC4ivAAADB0lEQVR42u2bTU7DMBCF7SgX6ZINSIgDcA/EOTgD50DcgwMgJLrpMkcpK0uRsR1nPD92+t6StjT5+vI84x/nIAiCIAiCIAiCIAgiygMBXSfnrvHflgTTCaj4wcfwAZnRxbnXAVlBgAzI/WrZUTQAshDo9WszUMmDH6JO3hrJuR7rQzcjLRBHAO2PCtYCdLin+LsmbbCpjijozt2rdmKHcnLq5tZAL+7sRnd1zsUq1cUasKRTuYBIRJ/Xcm8KcM7BX+/0731+03X3+j5z/8NbuTcG3AKWG3jtD1ADWARy+OJSNKwBS8CVgk19CrwW4NrBTRK6FGw1yByAtaBzw1aBLAVYErZ0XotDlqp7ewNdW5F4LsCa4oKtVe5NowHWqBZKcCn1tJcE/PP9++9vj08P3Ti69sdq7QybJ4hy9XAKcHh/L+21lHNZIK9dnBrkcoB7io3SZ7ngBmH5iTEW2Jy8lcVaLm5xc/wZbueyZ/IRJF0lzZoX8/L0ag6Uu/yrmYlTyeQe4EpkcWy6k3PXpl2dVBenAGsvN1lHzyTh2gC2dwe3gCyZLn5tlnJxDrCli3N5nHvMuQZE9ky+uHP1ktOIFcbinN8Lf5JwcQqmNWCuqoLCQ6y6OPLgFqIlBzyOnuHb6pqZOA4X15Z5JptbjjyXsc7n0ntnSv4E91hNnktm8d7GpOb9M/ej2VNUaE3Ks0HuDbBVK80K2Wr9TtrFFhvC59Yblcrl0h4OCmDL3fbdVxef3x/OufoF2B4HY18TFVwDDNXJtRsUt9btrCAPtTJCBWw9xvhWF2s9pi2Ahx74tBqUHOCtAa6XCmnzgij1MRfove4tuZT7nAg5LlKgLc5vUKJhL7zaowgqkDVBa1UOtVOUagMfd3u9hkWZpmwFUbo/E8hbk9Oa5zs0ztypQaZepOQ21kXgbEvXkDmiZSun48XKReiUllb9LH7x1AbBsuTqthk5CpCbn7uAIKiLuYvepNn23mQmp/b9ArJCGTgyaFQXgAzIIsoNcmh0IAiCIAiCIAiCIOgm9QefjB/FHdbt2AAAAABJRU5ErkJggg==",
+  fire:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAF0AAABdCAYAAADHcWrDAAAJPUlEQVR42u2dTW8bRRjH/7NJnZpADBU0zgpRFGmVREraIE4gVYK6p3wE1AvwAThw4kP0wAdouSA+Qk4NRUKCE21IKiWWIQiE/JLQQAJVatNkOKSzzI7nZWc9++LEj2Q18drN+uf//ueZZ14WGMUozkOQPP7oPSxT9vO1YLfv+GuNZnheH5TH6VdHz8hZgj5eBNg/Ni5HntsLfMqev4tHI6W7AM4Dnmo0le85DPzI8Q/LpxoZduWTPID3qt2+15TaE+HP17EeQpd9MRM52eLQQBeBq6DL4IvBvoxhV71XtBNiX0iv2o08AOBbLIev++LoWdjQjpRuUHlcxaui1t6K/D6MivfyAB5UaggqNZTaE1o7sYlhUjzJEnhQqfU9d+XgNhHfp7sCRKXzah8WxZMsgIuwedCq/8MG/GHg45Pfd4cGPHENfGzuNM07rjetYfOxWl0w2gUPf5jU7qUBHABuYp0AwBsHt3Hl4DaxAQ4AK+2txOCK7u+eS+DvlR7ivdJDAAAF6JWD24QMcDWZwK9VF/pSyHOTvYzN+Xi3voreZgu9zdYp+KWZTD6ALHcvutpTSxnJZsuJr5rUrmtwiwreG4bL0ZTLq9R+5pVeem4npRRshTXKZyWcK7232cpF7XwU3dudQf+m91bkd7o0o/2wdGmGml5zVsOp0r+bW0nFXvh45eW3w4fK14veoDqB/n59lcgUr1LyeVU4C2djpAz8/bkVGgWPcw04l5RR9Hr+edUxXfz51w/hI25jWjSLSSUVuz+3QuNeGXHCVPximc21YFc6kM2iKIWwVKZg2AB1mUb+2LiM62iO7CWvXuq5aEiLBvgw8IHfd0dKzzo+f/3yCHqSMM0oUKp85OmjODPQJ+cXMTm/OII+iiGHzvs5P72OxZPt6DRqfq7jCPoohgM6P9uLV7iodr81nfq5dAHahbvCXSE7R6vVBdpDtzDnw+bDM/Csdp90GDFz6GK1jxWhIv6NZPPXxfjEcY90AiBdgLK24x6WaRLw43nBVnV+ki4YMIWrCiMDzxruJOC9LCCrgH90FM2xXQDPojfKL79h4HNXOoMsg81A96pd9Cpm32awJ+cX+1LEoFJD42AtN5/nG1cbxY9nYSEAcKsSnMKuxGsgw4Hnl6OQVXEt2AUa6VpL4VJGnYUw4HFhiyP9qtQwL5WLwTesmSnd1fijCNtFDp6VymX2l0vnSGwo4zaKfmtaCZypW1Q5W3XNR5r1dLaqu1B5Ot9gisB1WYoIW2YhOlu5cNjFv1PFHspzAp1dwsxmbBUu8/Ckfl3uPEa583/quBf4lN/gIW+V59Ij5VVeak9E6uFZ1FFcANftZzBUtRceuI3KVQ3YVKMZUTsQ3dLEFfAH87eKDV2n8iTZgikuHHbx7MUSqEdoERSeavZyt5x8jxaXuXe58xjj//Rw4bBLCAX2Av/YpYfzKo+bLuZqL4N4uc0VUu48BgD8/cI0wfhYbKthHR3VvjQTAMH2l32vz03pquxFFc2ZTirA+Xjplw7ICSV4Xi8xZSDXgl3pVlchcCFuYp3Erb04hc73/mxOwtVVo1sYAAAv/dzCFKfwvcCne4FPKUBpzJEhF1XMVJTOw4678pmpXVfUchVTjWZoF68qGseNRlv6vIucXwudrQuiSzM0rmfJah0r7S0yyLJzW7WXLOD3DK/5aewGfhq74fRcYyu9ttQBg8++gF8rn1qlYibwNt6uA7+GZaPVhKmr5hiv9gfztxLl5LKIrT5+ndDa5nSfFdjucGEq3zZnOtI0LE5Dyr+v9rzs2jMA/yPw+6xjDV6fqGo4IZkpnV92Xlvq9OXUNqrPSvFM9Qyw+OCB26Z9qjQzTl3GqiF1Cf6d7S+JCjYr7Q4yV1EGXow/Aj8ELrVUB6oeyF5Eq2Ero3nvZHZjYzXfz9+iOosZNGQWJcu/WT1el+aatqC9h2V6HevGfSNTSRkHUTwP2m9N4yndx1O6n2qNJkk/RNWhSk3pwP+znXi1J90+Sqf2nerpllEXyaVEqrYZRpP1M5IwMSl9IM9yCf7+3ArlwdqCtwXrEj5rgNkAdar2ItsHQKwS2lgNbyW8zcy2F8LjRYskGU8mVcZfK59Sk+Lfr68Stuj3Kd1Xqlp3rAhADwMfMNTdEyld3DakXtGrPa7ij+vNCFyZ2ouqeJsFCQMpnd9Qx7ZQxap6/G52N7FOvieLlEF9SvexU90Pgc+2F0J/H+Yo3Pz0J9uPMDm/GFHzTnWrDzyzGfavTZaiSyOTNMi8yuNUIb1BVV6vALsHy9bvZwqX1TeebD/CRXJJ6d2z7QXMthfAXxE2eTvr8comNQ2S18ettQ/cI9Wli6a0kVnM1/DCLjffeImK532dj53qFi6SS1qVMtimUBXa4qg87h0MEil987f4m6PFzdPX4NE1eJRgo0/xPFyZp8+2F+C3pjE250uVGhf4IAq3GVFyWgawzVoIQL42nIIInu8sqeCzQtnk/CKCSs05cKbuu+VHiYbvPJcnoQJv7/cbEBXPp5M68Kw3q5uE6go4HzbDeJl1jlR2U8MJoQCVKZ5gAxRXpXk8AOzMqX0+SeiqmrKboNjCHkjpVw/6Gwy+wqZTu8pubuBEqXpdZ8rFldWc6WivHBXw5Feyg2IX72v8PHFdh0lUPD8FQqZ6XvGykP0tflBEFTxsWQakA550wUFiT2fpUdJ5IOLqDb5negMnfcpnPq9SvkzxJl8XgevC5SZsA5d2ZdDFVRE6xX/W+zzyAUyKN6mf3a1A5/UibNarVanc9a53A2UvEwB5rdEkYmNyHet9GY3Kez8+OsEaPMqUb3NnAZnyj+tNHNebsWo0DLhN99/FGqZUVijwky1N809EaPxg8Aflcfrx0UnMAtrV2IoXvxAxK1Kp3NWiMaedI6Z43nJs92ARvf5O2cOdshdL9Sor4SE3ZzphXUdV35Gds8tVeqlNdRO36jgMfGw02qEiVZDulL3IB2RfQlLF64pZKksRVe56WWRqnSNxu444ebdO0exYXPiqkkLcHmea98TLZCqzOOspyX64ou2Y4Jvyel3wXfyhhW4CaPPh+PfqwCeFnjbwwkBP8uFMyreFngXsXKGnGWwk6k2UAQC/IIiV8bA2I4u9BM4cdBY/YzJyJfDwZY15WpNFRyHY0zDeKnkUoxie+A+yJNrj2NKQYgAAAABJRU5ErkJggg==",
+  redEye:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFQAAABUCAYAAAAcaxDBAAADuUlEQVR42u2bPWsbQRCGZ09nVSqCiYka48pNsAs1bhJC0A9wYVdp3LrLD0jlP+E2dQhYRbo0IhhcxI0CJgkhJEG4sImC84HAoLO5FM6a82nvbj9mblfOPCAwMj7dPffuzowkAzAMwzAMwzAMwzAMwzAMwzAM4x/h+wSWmq3U9G+Gk7FgoY4SKcTK88C8QSJUiasLm3A02iORmz+XmRNaJXN1YfP6ZxOJplIpRUpiXyKzErFfLyuq6Byo9mERikyXZIZU1ESdMn2LrKNDiP8XkTPXNlHIHPT6hb/rbHSDSycAQDSryRz0+qXCfQ0DgkqmSqirTIzEUoslF4q9V+qkUkdukG0T1ghJIdZkjw1iUvIpkyKxWGJFXTLffTqB+M6PG8+t3FsNTqqrXFShRXumSiYAwJOVHbTKb1LxKeUK6nQWyQQASA5GhRe437isPPajy0ZtUnXFRtRLnZL9xqWWeNdEZ6+/ykFEecFl6dRJn3z4LGimYmNf6bz4dRcARtpyTZPYenx/6rnxmw+oNyTrRG4Hsa+lnr7/iJ64zkYXPp+dakvuttdhsbkGx5ND69ccTsYi6yemkjno9a+kPVgoLEa+cRGZTWW2WJG9Y9/Z6MKg14fkYARz/6SqRNpUW6w9sSidLg1+XMdSv9ovYWrPxJSJRDKcjJsuByCt8lvbu9f7ZX7PpJBpcsxue12xscO+6znElOk8Gu3B1vb0c8ESiddkQrEabzh7ebMFAv99pUxnbv9M4ujihfM9oboQ2wnGF2kKu1/Oz49JhJosd9tpgwJVM6+VzhS+x8ncDsqugZVMSrFlaccZTcWzr/DzN8a5xpjLPHSW59uqxf52mIyfo9U1m+XuItPlHaIyykbO7JiZtxmljacAgDZax7OcTJPlXjBmim/Jn0PMc0Kp8rIY+JJdlU71UsedBq0TKmd0k8pqWmhM0lkmUzkNlUjF+JAucrlbtjLrQFcmdlqFzcGKUiHfwJUzNVVzX5XOrEy5d8r06V6nbVoj1wPUXbh0lnqRTPmz6qFKq01irb+XXpVSzKTmq3lVMrMV3TYoqo83UIWqpC4216B/+qpy6dsWJFVbZLPM68Tp7slGWSVVp2XBaI2W59s3GnafMq2FqqQWia1Kq0uPqUqlT5lOQrNiq6TapNWkvwxFJopQldQqsSrBOlW7TCRGyxOMUJVYebE2oqua87zI/Gfjt0aoioetLsqsrJvGpWYrvdVCdZNsSsj/kTxThPYNQIZhGIZhGIZhGIZhGIZhGIZhQuQvH0Q0Pk5TTEEAAAAASUVORK5CYII=",
+  goldEye:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAF8AAABfCAYAAACOTBv1AAAEH0lEQVR42u2cMWzTQBSG37lVpaIsFQNLqmTrRJuhqmCpVBWGbKgKE2zMZcgQWFk7dEGMFUJqJyrERIcEVbCAEEJtl6piaVSWIlUsEUWVaBggxrHv7Dv7zj47/ydZSupzbP//u3fvTnaJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGnD0jhJZaLUVz2me9FjED9FwUfNHJY30YtkBiuC8Hk1gRVF9DyawIoofF5MYEUW3nYTnFGpqSsTpb5tweKMQtTbet3MhhtYnb0r3fbpwcvCpCKWpfAqopsyJEsDWBbC6xJdlwlZGcBMCL99e4mIiKrNX+7fXjwqD7VZ2dxwP7+6/0DLzeyfHLmf3/84sN4ArdXOQHRVVjY3qNzvDm1xmJuecT8vTs3S4tSs1dUQSxr127eXqNHepc87N4XHv239pm+s4n4v97u0sNUJtPt071bodXh/owi9gMUR3h/h3vTCw59yBpHtNWCyc0jvnq9KX/jOtTUiIrr+/VluDVASX1V0b+SLWNjq0GTnkIiIHr85D+yvn7YCgvMQmWCzAY6a8B/dTVb4qHTxpPkleFFXSwHBw4RXGZNUxiXTYwCTE36SiG78E56o2qxJnyAs6nmieoW/POvxI0bQpn7aEhq9f3JED+e/EhFRo32eWQ+oTJT6g99z5B1XF142b/NE5X2XaSOqlOamZ6jarFG1WQstDtLsAeMqjXUKr5QbOSaEUe53Iyujv71ZvhcMDNDZC5wolwcXmZXAqsJH9QBvIFWbNeW5SZJe4E05gcjPcsXv8qwXENqf8+Ma8d+MsdDJYaO9a6wX8LR1ogYY1cEpC9Nkol+UhlSqNtGsOGx27N3nN4vxnBk04qWgOHk/rOKRKSHrpy23nah3eOcDPJbXxkL3z9c/GA8Uv/hOWAN/40b7XPtFRonm33951hvadHC8vpe68EM5X5S/uhc9ZnosiDLA28bfU2SOzRqRtuNxfmwQ/ar1clpGqaQcXtTzxJIJQNUy1EninGwKisq3eYjS7kWPRW3alhdUa1zZXhC13KCbKOOP1/cCFZ01S8omDEjLBBnhZctpkSFJZr7an16IMw6YMEJWeB1zmbg9JXb3khmAkgzIqoYsr425x8iMMSpRr1v0xOInXZLQbYzqoJ50vqJjXLDyEXFTJWyU4Gk/wWD0ZCYnZzyDrrA79LP/OlGUp2mAsTdT4k5UbK71cxH53nVr3oJdHoyw4ukFE+lHtGqahZhh12DagFQHGG9KyqJHRInJO7dJAzJ9RDpqdmjKCFUTTBlgtfhhBviPMfGitah36sL614J4Ny36m4pAMm1Np8PxrIWVXSeXvfkwwWx7KS5Xb23HTQP+RzbSOm/u046OyE0q2Cj8Ew4rli0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAxeYPle9dCQ0RV/wAAAAASUVORK5CYII=",
   snapOff:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAZklEQVR42u2WUQ7AIAhDhfvfmR1gmkAziXGvfyZAG1uMY/wdVqyPRG9U5rtIPjtna2QBW4AABFgh9Vs4vZn8NZsMmHp1i/6ocmDBsRmILl4s8I9+SrLtvAMIQICr67NItzWuM7gED2D6DjBT6KkIAAAAAElFTkSuQmCC",
   snapSoft:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAqUlEQVR42u1XQQ6AIAzDxUf1/6f9Cq86wTQ4RlCacIGqTdc5Tenv2BiSppTtHsy1DKcEaVVeemALZ2dvgvv+hfN0/toBdMyAjA6hkPUeKwDRbWjTC8IVkM7Z1tyYxHtBCyIk0m5M2wU9sZPBcQthK7Jd507RwrnlzFGCmmI4T8TqmK5Z6bmsoNWGEjn5dPQwAvkNSgXzM+8Biax3qAB4CtCODsz7Z7TghQN3gGZ5D5SomwAAAABJRU5ErkJggg==",
   snapStrong:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAdklEQVR42u1VQQrAMAhTX7X/n/ar9ipiV7GlSJccJWKQRIn+Do6QXqJma4/pjXA8SFa5NzDDkVODtm9gFyBASsZwxVQz2GjyqcEjEfAABKSfkTbTl3lnD6nWBhBDCLj+GXmR5OwNuOYOQEB9ASMT6XqEU3YDQAdmqRwyamF8rgAAAABJRU5ErkJggg==",
@@ -26939,10 +27032,11 @@ const PX_BOARD_INK = "#2b1225";
 /* b244: the user's drawings for boards, in the board's color where they asked for it.
    redTree, feather and flower follow the board: their dark outline stays and the
    colored part becomes a lighter board color (a darker one on a light board).
+   The colored eye is the red eye with only its red part following the board.
    The flower is all one dark color, so the whole plant follows. The simple tree is
    always off-white, with a thin dark edge on light boards so it can be seen.
    Everything else is drawn as made. */
-const BOARD_ART_FOLLOWS = {redTree:176, feather:255, flower:33};
+const BOARD_ART_FOLLOWS = {coloredEye:225, redTree:176, feather:255, flower:33};
 const artCache = new Map();
 function cssRgb3(v){ return (pxIconColor(v).match(/\d+(\.\d+)?/g) || [0, 0, 0]).slice(0, 3).map(Number); }
 function boardArtData(key, tile){
@@ -26956,7 +27050,8 @@ function boardArtData(key, tile){
     for (let i = 0; i < n * 4; i += 4){
       if (d[i + 3] < 24) continue;
       const r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b);
-      const c = key === "flower" ? (r > 160 ? pale : tint) : Math.min(r, g, b) > 200 ? white : mix(ink, tint, Math.min(1, Math.max(0, (mx - 45) / (top - 45))));
+      if (key === "coloredEye" && !(r > 150 && g < 90 && b < 90)) continue;
+      const c = key === "coloredEye" ? tint : key === "flower" ? (r > 160 ? pale : tint) : Math.min(r, g, b) > 200 ? white : mix(ink, tint, Math.min(1, Math.max(0, (mx - 45) / (top - 45))));
       d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2];
     }
   } else if (key === "pineTree"){
@@ -27718,6 +27813,7 @@ syncSnapUi();   /* the bar button must show the saved state from the first paint
 $("#snapModeSel").addEventListener("change", e => setSnap(e.target.value));
 $("#panFingersSel").addEventListener("change", e => SAFE_STORE.set("cb_panFingers", e.target.value));
 $("#fingerDrawToggle").addEventListener("change", e => SAFE_STORE.set("cb_fingerDraw", e.target.checked ? "1" : "0"));
+$("#bigSoundToggle").addEventListener("change", e => { SAFE_STORE.set("cb_bigSound", e.target.checked ? "1" : "0"); if (e.target.checked) playYippee(); });
 $("#boundedPanToggle").addEventListener("change", e => {
   state.settings = Object.assign({}, state.settings, { boundedPan: e.target.checked });
   markDirty(); applyViewport();
@@ -27809,7 +27905,7 @@ function doneChanged(kind){
   markDirty();
   if ($("#doneOverlay")?.classList.contains("open")) scheduleDoneRender();
   donePullDot();
-  if (kind) donePraiseCheck();
+  if (kind){ donePraiseCheck(); awardsSoon(); }
 }
 function donePlainWords(html){ return wordCount(String(html || "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ")); }
 function doneTicksIn(html){ return (String(html || "").match(/<li[^>]*\sdata-done/g) || []).length; }
@@ -27825,7 +27921,7 @@ function doneWatch(before, after, patch){
       const where = {name:doneCardName(after) || "List"};
       if (d) doneEntryAdd("tick", d, after.id, where);
       const all = x => (x.items || []).length >= 2 && x.items.every(i => i.done);
-      if (all(after) && !all(before)) doneEntryAdd("list", 1, after.id, where);
+      if (all(after) && !all(before)){ doneEntryAdd("list", 1, after.id, where); if (after.items.length >= BIG_LIST) bigDone(after); }
     }
     const field = after.type === "doc" ? "html" : (after.type === "note" || after.type === "heading") ? "text" : null;
     if (field && field in patch && patch[field] !== before[field]){
@@ -27840,7 +27936,7 @@ function doneWatch(before, after, patch){
         delete rec.base;
         if (!prev && donePrivateEntry(rec, state, workspacePrivacy())) rec.priv = true;
         if (rec.n || prev) doneSet(id, rec);
-        if (add) donePraiseCheck();
+        if (add){ nightAdd("words", add); donePraiseCheck(); }
       }
       const t = doneTicksIn(after[field]) - doneTicksIn(before[field]);
       if (t) doneEntryAdd("tick", t, after.id, {name:doneCardName(after) || "Checklist"});
@@ -27864,7 +27960,7 @@ function doneAppFlush(){
   if (doneAppPending < 1) return;
   const secs = doneAppPending; doneAppPending = 0;
   const q = doneQuiet; doneQuiet = 0;
-  doneEntryAdd("app", secs, doneDevice());
+  nightAdd("secs", secs); doneEntryAdd("app", secs, doneDevice());
   doneQuiet = q;
 }
 setInterval(() => {
@@ -28043,11 +28139,88 @@ STK_ICONS.forEach(([name, d], i) => {
     bg:shiny ? "linear-gradient(135deg,#F2C14E,#E77F67 50%,#9B6BD3)" : STK_NIGHT[i % STK_NIGHT.length]});
 });
 STICKERS.sort((a, b) => a.id < b.id ? -1 : 1);
+/* four rare ones are only in packs opened at night (10 PM to 5 AM), four only by day */
+for (const [when, ids] of [["night", ["s52", "s73", "s74", "s72"]], ["day", ["s57", "s56", "s62", "s66"]]]) for (const s of STICKERS) if (ids.includes(s.id)) s.when = when;
 const STK_BY_ID = Object.fromEntries(STICKERS.map(s => [s.id, s]));
+function isNight(t = Date.now()){ const h = new Date(t).getHours(); return h >= 22 || h < 5; }
+
+/* ---- achievements: stickers no pack has. The art is the placeholder until the user draws it. ---- */
+const AWARDS = [
+  ["a-owl", "Night owl", "An hour in CORKBORK in one night", x => x.night.secs >= 3600],
+  ["a-nightwords", "Night writer", "500 words in one night", x => x.night.words >= 500],
+  ["a-words", "Thousand words", "1,000 words in one day", x => x.day.word >= 1000],
+  ["a-focus", "Deep focus", "3 hours of focus in one day", x => x.day.focus >= 3 * 3600],
+  ["a-day20", "Busy day", "20 things ticked in one day", x => x.day.tick >= 20],
+  ["a-big", "Big finish", "Finish a list of 15 or more", x => x.big],
+  ["a-tick100", "One hundred", "100 things ticked", x => x.all.tick >= 100],
+  ["a-tick1000", "One thousand", "1,000 things ticked", x => x.all.tick >= 1000],
+  ["a-words10k", "Ten thousand", "10,000 words written", x => x.all.word >= 10000],
+  ["a-pics", "Collector", "500 pictures added", x => x.all.picture >= 500],
+  ["a-cast", "Full cast", "10 characters made", x => x.all.character >= 10],
+  ["a-boards", "Map maker", "25 boards started", x => x.all.board >= 25]
+].map(([id, name, how, test]) => ({id, name, how, test, tier:"award"}));
+/* time and words of one night, kept per device. A night belongs to the evening it began. */
+function nightAdd(what, n){
+  if (!isNight() || !(n > 0)) return;
+  const id = "_night:" + doneDevice(), day = doneDay(Date.now() - 5 * 3600000), old = state.stickers?.[id], rec = old?.day === day ? {...old} : {id, day, secs:0, words:0};
+  rec[what] = (rec[what] || 0) + n; rec.updatedAt = now();
+  state.stickers = {...(state.stickers || {}), [id]:rec}; markDirty(); awardsSoon();
+}
+let awardTimer = 0, awardBig = false;
+function awardsSoon(){ clearTimeout(awardTimer); awardTimer = setTimeout(awardsCheck, 600); }
+function awardsCheck(){
+  if (!state || tabPaused) return [];
+  const open = AWARDS.filter(a => !state.stickers?.[a.id]); if (!open.length) return [];
+  const today = doneDay(), nights = {};
+  for (const [k, v] of Object.entries(state.stickers || {})) if (k.startsWith("_night:") && v?.day){ const t = nights[v.day] ||= {secs:0, words:0}; t.secs += v.secs || 0; t.words += v.words || 0; }
+  const night = Object.values(nights).reduce((a, x) => ({secs:Math.max(a.secs, x.secs), words:Math.max(a.words, x.words)}), {secs:0, words:0});
+  const x = {all:doneTotals(), day:doneTotals(today, today), night, big:awardBig}, got = open.filter(a => a.test(x));
+  if (!got.length) return got;
+  const st = state.stickers = {...(state.stickers || {})}, t = now(); for (const a of got) st[a.id] = {id:a.id, n:1, firstAt:t, updatedAt:t};
+  markDirty(); if ($("#doneOverlay")?.classList.contains("open")) scheduleDoneRender();
+  toast(got.length === 1 ? "Achievement: " + got[0].name + ". " + got[0].how + "." : got.length + " achievements: " + got.map(a => a.name).join(", ") + ".", 7000, {label:"See stickers", fn:openDone});
+  return got;
+}
+
+/* ---- finishing a big list ---- */
+const BIG_LIST = 15;
+function bigDone(c){
+  let seen = {}; try { seen = JSON.parse(SAFE_STORE.get("cb_bigDone") || "{}"); } catch(e){}
+  const today = doneDay(); if (seen.day !== today) seen = {day:today, ids:[]};
+  awardBig = true; awardsSoon();
+  if (seen.ids.includes(c.id)) return false;             /* once a day for each list */
+  seen.ids.push(c.id); SAFE_STORE.set("cb_bigDone", JSON.stringify(seen));
+  $("#bigDone")?.remove(); $("#praisePop")?.classList.remove("show", "smirk");
+  const el = bzEl("div"); el.id = "bigDone"; el.setAttribute("aria-live", "polite");
+  const box = bzEl("div", "bd-card"); box.append(bzEl("small", "", "All done"), bzEl("b", "", doneCardName(c) || "Your list"), bzEl("small", "", c.items.length + " of " + c.items.length + " ticked"));
+  const colors = ["var(--accent)", ...STK_BRIGHT];
+  for (let i = 0; i < 70; i++){
+    const p = bzEl("i"), s = 7 + Math.random() * 9; p.style.cssText = "left:" + Math.random() * 100 + "%;width:" + s + "px;height:" + s * (Math.random() < .5 ? 1 : .5) + "px;background:" + colors[i % colors.length]
+      + ";--t:" + (2.2 + Math.random() * 1.8) + "s;--w:" + Math.random() * .7 + "s;--dx:" + Math.round(Math.random() * 160 - 80) + "px;--r:" + Math.round(Math.random() * 900 - 450) + "deg"; el.appendChild(p);
+  }
+  el.appendChild(box); document.body.appendChild(el); setTimeout(() => el.remove(), 4800);
+  if (SAFE_STORE.get("cb_bigSound") === "1" && Math.random() < .2) playYippee();
+  return true;
+}
+/* a small voice-like "yi-pee": two rising notes through a mouth-shaped filter, made on the spot */
+function playYippee(){
+  try {
+    const A = window.AudioContext || window.webkitAudioContext, ac = new A(), t = ac.currentTime + .03, out = ac.createGain(); out.gain.value = .22; out.connect(ac.destination);
+    for (const [at, len, f0, f1, m0, m1] of [[0, .16, 420, 620, 500, 1900], [.2, .5, 760, 1040, 1500, 2700]]){
+      const o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter(); o.type = "sawtooth"; f.type = "bandpass"; f.Q.value = 3;
+      o.frequency.setValueAtTime(f0, t + at); o.frequency.exponentialRampToValueAtTime(f1, t + at + len * .6);
+      f.frequency.setValueAtTime(m0, t + at); f.frequency.exponentialRampToValueAtTime(m1, t + at + len * .5);
+      g.gain.setValueAtTime(.0001, t + at); g.gain.exponentialRampToValueAtTime(1, t + at + .03); g.gain.setValueAtTime(1, t + at + len * .6); g.gain.exponentialRampToValueAtTime(.0001, t + at + len);
+      o.connect(f).connect(g).connect(out); o.start(t + at); o.stop(t + at + len + .02);
+    }
+    setTimeout(() => ac.close(), 1200);
+  } catch(e){}
+}
 function stickerEl(s, count){
   const d = document.createElement("div");
   if (!s){ d.className = "stk none"; d.textContent = "?"; return d; }
-  d.className = "stk " + s.tier; d.style.background = s.bg; d.title = s.name + (s.tier !== "common" ? " (" + s.tier + ")" : "");
+  d.className = "stk " + s.tier; d.style.background = s.bg; d.title = s.name + (s.tier === "award" ? " (achievement)" : s.tier !== "common" ? " (" + s.tier + (s.when ? ", " + s.when + " only" : "") + ")" : "");
+  if (s.tier === "award"){ d.style.background = "linear-gradient(135deg,#F2C14E,#E9A23B)"; d.innerHTML = pxFixedImg("placeholder", 20, "") || ""; return d; }
   d.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + s.icon + '"/></svg>';
   if (count > 1){ const b = document.createElement("b"); b.textContent = "×" + count; d.appendChild(b); }
   return d;
@@ -28084,7 +28257,7 @@ function pullProgress(){
 function stickerOwned(){ const o = {}; for (const [k, v] of Object.entries(state.stickers || {})) if (!k.startsWith("_") && v?.n) o[k] = v.n; return o; }
 function rollSticker(){
   const r = Math.random(), tier = r < 0.04 ? "shiny" : r < 0.22 ? "rare" : "common";
-  const pool = STICKERS.filter(s => s.tier === tier);
+  const part = isNight() ? "night" : "day", pool = STICKERS.filter(s => s.tier === tier && (!s.when || s.when === part));
   return pool[Math.floor(Math.random() * pool.length)];
 }
 function openPack(){
@@ -28297,7 +28470,7 @@ function renderDonePage(){
   add.appendChild(inp); right.appendChild(add);
   two.append(left, right); panel.appendChild(two);
   /* stickers */
-  const owned = stickerOwned(), nOwned = Object.keys(owned).length, left1 = pullsLeft();
+  const owned = stickerOwned(), nOwned = STICKERS.filter(s => owned[s.id]).length, left1 = pullsLeft();
   const sh = mk("div", "dn-sec"); sh.append(mk("span", "", "Sticker book · " + nOwned + " of " + STICKERS.length), mk("em", "", left1 ? left1 + (left1 === 1 ? " pack" : " packs") + " to open" : "")); panel.appendChild(sh);
   const stk = mk("div", "dn-stk");
   const packBtn = mk("button", "dn-packbtn"); packBtn.id = "doneOpenPack"; packBtn.disabled = !left1;
@@ -28306,11 +28479,15 @@ function renderDonePage(){
   const meter = mk("div", "dn-meter"), pp = pullProgress();
   meter.append(mk("div", "", "Next pack: " + pp.say));
   const bar = mk("div", "bar"), bi = mk("i"); bi.style.width = Math.round(pp.frac * 100) + "%"; bar.appendChild(bi); meter.appendChild(bar);
-  meter.appendChild(mk("p", "", "A pack of 3 for every 10 things ticked, 500 words, hour of focus or finished list. Common, rare and shiny. These are placeholder stickers until you draw the real set."));
+  meter.appendChild(mk("p", "", "A pack of 3 for every 10 things ticked, 500 words, hour of focus or finished list. Common, rare and shiny. Some are only in packs opened at night, some only by day. These are placeholder stickers until you draw the real set."));
   stk.append(packBtn, meter); panel.appendChild(stk);
   const book = mk("div", "dn-book");
   for (const s of STICKERS) book.appendChild(owned[s.id] ? stickerEl(s, owned[s.id]) : stickerEl(null));
   panel.appendChild(book);
+  const ah = mk("div", "dn-sec"); ah.append(mk("span", "", "Achievements · " + AWARDS.filter(a => owned[a.id]).length + " of " + AWARDS.length)); panel.appendChild(ah);
+  const aw = mk("div", "dn-aw");
+  for (const a of AWARDS){ const box = mk("div", owned[a.id] ? "" : "todo"), p = mk("p"); p.append(mk("b", "", a.name), document.createTextNode(a.how)); box.append(stickerEl(owned[a.id] ? a : null), p); aw.appendChild(box); }
+  panel.appendChild(aw);
   /* b230: pictures live in Photos now */
   /* day by day */
   const dh = mk("div", "dn-sec");
@@ -31397,7 +31574,7 @@ function closeOverlay(ov){
 function openSettings(){
   setTimeout(() => { try { renderStyleLab(); } catch (e){ console.warn("Style:", e); } }, 0);
   if (!openOverlay("#settingsOverlay")) return;
-  fillSettings(); fillMePickers();
+  fillSettings(); fillMePickers(); vaultLoad().then(renderVault).catch(() => {});
 }
 let bugDockReclamp = null, drawerReclamp = null;
 function openBugList(){
@@ -32123,6 +32300,7 @@ function fillSettings(){
   $("#deleteToRecycleToggle").checked = !!state.settings?.deleteToRecycle;
   $("#blockSnapToggle").checked = state.settings?.blockSnap !== false;
   $("#fingerDrawToggle").checked = fingerDraws();
+  $("#bigSoundToggle").checked = SAFE_STORE.get("cb_bigSound") === "1";
   $("#panFingersSel").value = String(panFingers()); $("#panFingersRow").hidden = !(navigator.maxTouchPoints > 0);
   $("#tipsToggle").checked = !tipsOff();
   $("#boundedPanToggle").checked = state.settings?.boundedPan !== false;
@@ -38044,14 +38222,17 @@ const SYNC_ID_LISTS = new Set(["cardIds","unsortedIds","childIds","attachedIds",
 const SYNC_TEXT_FIELDS = new Set(["text","html","desc","title","caption","name"]);
 const LOCKED_NOTE_TEXT = "\u{1F512} Private";
 
-function syncPrivacy(ws){
+/* deviceOnly: only what never leaves this device at all, encrypted or not: shared boards
+   someone else owns, and private boards that show a folder on this computer */
+function syncPrivacy(ws, deviceOnly = false){
+  const shut = b => !!b.joined || (!!b.private && (!deviceOnly || !!b.pcFolder));
   const boards = new Set(), cards = new Set();
   const all = ws?.boards || {}, cs = ws?.cards || {};
   const seenBoards = new Set(), seenCards = new Set();
   const walkCard = (cid, priv, inTrash) => {
     const c = cs[cid]; if (!c || seenCards.has(cid)) return;
     seenCards.add(cid);
-    const p = priv || (inTrash && !!c.trashPrivate);
+    const p = priv || (!deviceOnly && inTrash && !!c.trashPrivate);
     if (p) cards.add(cid);
     for (const k of ["childIds","attachedIds","unsortedIds"])
       for (const nested of c[k] || []) walkCard(nested, p, inTrash);
@@ -38061,7 +38242,7 @@ function syncPrivacy(ws){
     const b = all[bid]; if (!b || seenBoards.has(bid)) return;
     seenBoards.add(bid);
     /* a shared board someone else owns is private too: it never goes to your Drive */
-    const p = priv || !!b.private || !!b.joined;
+    const p = priv || shut(b);
     if (p) boards.add(bid);
     for (const cid of [...(b.cardIds || []), ...(b.unsortedIds || [])]) walkCard(cid, p, inTrash);
   };
@@ -38070,7 +38251,7 @@ function syncPrivacy(ws){
   for (const bid of Object.keys(all)){
     if (seenBoards.has(bid)) continue;
     for (let at = all[bid], hops = 0; at && hops < 1000; at = all[at.parentId], hops++)
-      if (at.private || at.joined || boards.has(at.id)){ boards.add(bid); break; }
+      if (shut(at) || boards.has(at.id)){ boards.add(bid); break; }
     walkBoard(bid, boards.has(bid), false);
   }
   return {boards, cards};
@@ -38127,6 +38308,41 @@ function syncPublicProjection(ws, priv=syncPrivacy(ws)){
       if (Array.isArray(copy[k])) copy[k] = copy[k].filter(keep);
     out.cards[cid] = copy;
   }
+  return out;
+}
+
+/* Private boards, for the encrypted part of the cloud copy (b248): everything the public
+   projection leaves out, except what is device-only. `holds` says where private cards sit in
+   public boards (the Trash); a board card that Drive shows as a locked note travels whole. */
+function syncPrivatePart(ws, priv = syncPrivacy(ws), only = syncPrivacy(ws, true)){
+  const part = {boards:{}, cards:{}, holds:{}, favorites:(ws.favorites || []).filter(id => priv.cards.has(id) && !only.cards.has(id))};
+  const boards = [...priv.boards].filter(id => !only.boards.has(id)), anchors = Object.values(ws.cards || {}).filter(c => c.type === "board" && priv.boards.has(c.boardId) && !only.boards.has(c.boardId) && !priv.cards.has(c.id));
+  const cards = [...priv.cards].filter(id => !only.cards.has(id));
+  if (!boards.length && !cards.length) return part;
+  /* the same projection, over a workspace that holds only these */
+  const small = {...ws, boards:Object.fromEntries(boards.map(id => [id, ws.boards[id]])), cards:Object.fromEntries([...cards, ...anchors.map(c => c.id)].map(id => [id, ws.cards[id]]).filter(x => x[1])),
+    labels:{}, bugs:[], library:{}, mood:{}, calCats:{}, calEvents:{}, doneLog:{}, habits:{}, stickers:{}, settings:{}};
+  const out = syncPublicProjection(small, only);
+  part.boards = out.boards; part.cards = out.cards;
+  const here = id => !!part.cards[id] && priv.cards.has(id);
+  for (const [bid, b] of Object.entries(ws.boards || {})){
+    if (priv.boards.has(bid)) continue;
+    const h = {}; for (const k of ["cardIds", "unsortedIds"]){ const ids = (b[k] || []).filter(here); if (ids.length) h[k] = ids; }
+    if (Object.keys(h).length) part.holds[bid] = h;
+  }
+  return part;
+}
+/* a cloud copy with its private part put back in: what a device with the key merges against */
+function syncOpenPart(remote, part){
+  if (!part) return remote;
+  const out = {...remote, boards:{...remote.boards}, cards:{...remote.cards}, favorites:[...new Set([...(remote.favorites || []), ...(part.favorites || [])])]};
+  for (const [id, b] of Object.entries(part.boards || {})) if (!out.boards[id]) out.boards[id] = b;
+  for (const [id, c] of Object.entries(part.cards || {})) if (!out.cards[id] || syncIsLockedCard(out.cards[id])) out.cards[id] = c;
+  for (const [bid, h] of Object.entries(part.holds || {})) if (remote.boards[bid]){
+    const b = out.boards[bid] = {...out.boards[bid]};
+    for (const k of ["cardIds", "unsortedIds"]) if (h[k]?.length) b[k] = [...new Set([...(b[k] || []), ...h[k]])];
+  }
+  out.withheld = (remote.withheld || []).filter(id => !part.boards?.[id] && !part.cards?.[id]);
   return out;
 }
 
@@ -38195,29 +38411,31 @@ function syncMergeRecord(base, local, remote, localNewer, conflicts){
 /* Merge Drive's public copy into this device's workspace. `base` and
    `remote` are public projections; `local` is the full workspace. Private
    local records are never changed by remote data. */
-function syncMergeWorkspace(base, local, remote){
+function syncMergeWorkspace(base, local, remote, unlocked = false){
   base = base || {boards:{}, cards:{}, labels:{}, bugs:[], settings:{}};
-  const priv = syncPrivacy(local);
+  /* unlocked: base and remote have their private part in them, so private boards merge like the rest */
+  const soft = syncPrivacy(local), priv = unlocked ? syncPrivacy(local, true) : soft;
   /* items another device made private: drop them here, edits or not, so an
      offline device can't publish its old copy again */
   const withheld = new Set(remote.withheld || []);
   const out = syncClone((local));
   const report = {fromRemote:0, conflicts:0, copies:[]};
   const localPublic = syncPublicProjection(local, priv);
+  if (unlocked) localPublic.doneLog = donePublicLog(local, soft);
   const localNewerWs = (local.lastModified || 0) >= (remote.lastModified || 0);
 
   const mergeMap = (name, isPrivate, newer) => {
     const B = base[name] || {}, L = localPublic[name] || {}, R = remote[name] || {}, target = out[name] = out[name] || {};
     for (const id of new Set([...Object.keys(L), ...Object.keys(R), ...Object.keys(B)])){
       if (isPrivate(id)) continue;
-      if (withheld.has(id) && name !== "labels"){ if (target[id]){ delete target[id]; report.fromRemote++; } continue; }
+      if (withheld.has(id) && name !== "labels" && !soft.boards.has(id) && !soft.cards.has(id)){ if (target[id]){ delete target[id]; report.fromRemote++; } continue; }
       const b = B[id], l = L[id], r = R[id];
       if (syncSame(l, r)) continue;
       /* Drive only has a placeholder for a card whose board is private here */
       if (name === "cards" && syncIsLockedCard(r) && local.cards[id] && !syncIsLockedCard(local.cards[id]) &&
-          priv.boards.has(local.cards[id].boardId)) continue;
+          soft.boards.has(local.cards[id].boardId)) continue;
       let next;
-      if (syncSame(b, l)) next = r;                    /* remote changed or deleted it */
+      if (syncSame(b, l) || (name === "cards" && r && syncIsLockedCard(l) && !syncIsLockedCard(r))) next = r;                    /* remote changed or deleted it */
       else if (syncSame(b, r)) continue;               /* only this device changed it */
       else if (!l || !r) next = l || r;                /* deleted on one side, edited on the other: keep the edit */
       else {
@@ -38505,8 +38723,9 @@ async function toggleBoardPrivate(bid){
   const making = !b.private;
   const ok = await askConfirm(making ? {
     title:"Make \u201c" + (b.title || "board") + "\u201d private?",
-    message:"It and everything inside it, including boards inside it, stay on this device only.",
-    detail:"They stop syncing to Google Drive and are removed from the Drive copy. Other devices see a locked placeholder. Encrypted syncing of private boards comes later.",
+    message:VAULT.key && !VAULT.locked ? "It and everything inside it sync encrypted. Only devices with your recovery code can read them." : "It and everything inside it, including boards inside it, stay on this device only.",
+    detail:VAULT.key && !VAULT.locked ? "The readable copy is removed from Google Drive. Other devices see a locked placeholder until you enter the code there."
+      : "They stop syncing to Google Drive and are removed from the Drive copy. Other devices see a locked placeholder. To see them on your other devices, turn on encrypted syncing in Settings \u203a Sync & backups.",
     okLabel:"Make private"
   } : {
     title:"Make \u201c" + (b.title || "board") + "\u201d public?",
@@ -38517,7 +38736,7 @@ async function toggleBoardPrivate(bid){
   pushUndo();
   if (making) b.private = true; else delete b.private;
   markDirty(); renderAll();
-  toast(making ? "Private. It stays on this device." : "Public. It will sync to Drive.");
+  toast(making ? (VAULT.key && !VAULT.locked ? "Private. It syncs encrypted." : "Private. It stays on this device.") : "Public. It will sync to Drive.");
 }
 /* CORKBORK's own Google app registration, so connecting is one button. A
    Client ID is public by design (it is sent in every sign-in URL); it only
@@ -38804,12 +39023,173 @@ async function sha256Hex(blob){
 async function syncMeta(){ return Object.assign({rev:"", assets:{}}, await idbGetRaw(SYNC_STATE_KEY) || {}); }
 async function setSyncMeta(patch){ const m = Object.assign(await syncMeta(), patch); await idbSet(SYNC_STATE_KEY, m); return m; }
 
+/* ---- private boards in Drive, encrypted (b248) ----
+   Off until someone turns it on. A recovery code (120 random bits) is the only secret: the
+   AES-256 key is derived from it, and Drive only ever holds the encrypted part. The part
+   travels inside the boards file, so public and private always change together. Pictures and
+   files of private boards go up encrypted too, under a name that says nothing about them.
+   A device without the code carries the encrypted part along untouched. */
+const VAULT_KEY = "sync:vault", CODE_ABC = "0123456789ABCDEFGHJKMNPQRSTVWXYZ", SEAL_FILE_MAX = 200 * 1024 * 1024;
+const VAULT = {id:"", code:"", key:null, locked:false, seen:"", check:null};
+const b64 = u => { let s = ""; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+function newRecoveryCode(){
+  const bits = [...crypto.getRandomValues(new Uint8Array(15))].map(x => x.toString(2).padStart(8, "0")).join("");
+  return bits.match(/.{5}/g).map(x => CODE_ABC[parseInt(x, 2)]).join("").match(/.{4}/g).join("-");
+}
+function readRecoveryCode(text){
+  const s = String(text || "").toUpperCase().replace(/O/g, "0").replace(/[IL]/g, "1").replace(/[^0-9A-Z]/g, "");
+  return s.length === 24 && [...s].every(c => CODE_ABC.includes(c)) ? s.match(/.{4}/g).join("-") : "";
+}
+async function vaultKey(code, id){
+  const raw = await crypto.subtle.importKey("raw", new TextEncoder().encode(code.replace(/-/g, "")), "HKDF", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"HKDF", hash:"SHA-256", salt:new TextEncoder().encode(id), info:new TextEncoder().encode("corkbork private boards")}, raw, {name:"AES-GCM", length:256}, false, ["encrypt", "decrypt"]);
+}
+/* `what` is bound to the data, so one encrypted piece can't be passed off as another */
+async function sealBytes(bytes, what, key = VAULT.key){
+  const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv, additionalData:new TextEncoder().encode(what)}, key, bytes));
+  const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12); return out;
+}
+async function openBytes(bytes, what, key = VAULT.key){
+  return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM", iv:bytes.subarray(0, 12), additionalData:new TextEncoder().encode(what)}, key, bytes.subarray(12)));
+}
+async function vaultLoad(){
+  let v = null; try { v = await idbGetRaw(VAULT_KEY); } catch (_) {}
+  if (v?.code && (v.id !== VAULT.id || v.code !== VAULT.code)) Object.assign(VAULT, {id:v.id, code:v.code, key:await vaultKey(v.code, v.id)});
+  else if (!v && VAULT.saved){ Object.assign(VAULT, {id:"", code:"", key:null}); }
+  VAULT.saved = !!v;
+  return !!VAULT.key;
+}
+async function vaultForget(){ Object.assign(VAULT, {id:"", code:"", key:null, saved:false}); await idbDel(VAULT_KEY); }
+/* look at Drive's copy: is there a private part, and can this device read it? */
+async function vaultLook(cat){
+  const v = cat?.vault; VAULT.seen = v && !v.off ? v.id : ""; VAULT.check = v?.check || null;
+  if (v?.off && VAULT.id === v.id){ await vaultForget(); toast("Private boards no longer sync. The ones on this device stay here.", 8000); }
+  VAULT.locked = !!VAULT.seen && VAULT.seen !== VAULT.id;
+}
+async function vaultPart(cat){
+  if (!cat?.sealed || !VAULT.key || cat.vault?.id !== VAULT.id) return null;
+  let text; try { text = new TextDecoder().decode(await openBytes(unb64(cat.sealed), "boards")); }
+  catch (_) { throw new Error("the private boards in Drive could not be read with this device's recovery code"); }
+  return JSON.parse(text);
+}
+/* the private part for this upload. Pictures first, so the part never names one Drive doesn't have. */
+async function vaultSeal(cat, base, meta){
+  if (base?.vault) cat.vault = base.vault;
+  if (base?.sealed) cat.sealed = base.sealed;
+  if (!VAULT.key || VAULT.locked) return;
+  if (base?.sealed && meta.open !== VAULT.id) return;      /* not merged here yet: leave it exactly as it is */
+  if (meta.sealedFor !== VAULT.id){ meta.sealed = {}; meta.sealedFor = VAULT.id; await setSyncMeta({sealed:{}, sealedFor:VAULT.id}); }   /* turned off and on again: those files are gone */
+  await sealOriginals();
+  const part = await packWorkspaceForStorage(cloneWorkspaceForSave(syncPrivatePart(state)));
+  const ids = [...collectAssetTokens(part).keys()]; meta.sealed ||= {};
+  const {assets:folder} = await driveLayout(), todo = ids.filter(id => !meta.sealed[id]);
+  await runPool(todo, DRIVE_PARALLEL, async id => {
+    const text = await idbGetRaw(ASSET_KEY_PREFIX + id); if (typeof text !== "string") throw new Error("an attachment is missing from this device's storage");
+    const bytes = await sealBytes(new TextEncoder().encode(text), "asset:" + id);
+    meta.sealed[id] = (await driveUploadBlob({name:"private", parents:[folder], appProperties:{corkbork:"sealed"}}, new Blob([bytes], {type:"application/octet-stream"}))).id;
+  });
+  if (todo.length) await setSyncMeta({sealed:{...meta.sealed}});
+  part.assets = Object.fromEntries(ids.sort().map(id => [id, meta.sealed[id]]));
+  const old = await vaultPart(base);
+  if (!old || !syncSameDeep(old, JSON.parse(JSON.stringify(part)))) cat.sealed = b64(await sealBytes(new TextEncoder().encode(JSON.stringify(part)), "boards"));
+  if (cat.vault?.id !== VAULT.id || cat.vault?.off) cat.vault = {id:VAULT.id, check:b64(await sealBytes(new TextEncoder().encode("corkbork"), "check"))};
+}
+/* a private card's original file, when it lives in a folder on this computer and not in the card */
+async function sealOriginals(){
+  const priv = workspacePrivacy(), only = syncPrivacy(state, true), {files:folder} = await driveLayout();
+  for (const id of priv.cards){
+    const c = card(id); if (!c || only.cards.has(id) || !["file", "image"].includes(c.type) || !(c.archiveRef || c.pcRef) || (c.driveRef && !c.driveRef.sealed)) continue;
+    const src = cardUploadSource(c); if ((c.driveRef?.src === src && c.driveRef.sealed === VAULT.id) || (c.archiveRef?.size || c.pcRef?.size || 0) > SEAL_FILE_MAX) continue;
+    let blob; try { blob = c.pcRef ? await pcfFile(c.pcRef, false) : await archiveReferenceFile(c.archiveRef, null, false); } catch (_) { continue; }
+    if (blob.size > SEAL_FILE_MAX) continue;
+    const sha256 = await sha256Hex(blob), bytes = await sealBytes(new Uint8Array(await blob.arrayBuffer()), "file:" + sha256);
+    const f = await driveUploadBlob({name:"private", parents:[folder], appProperties:{corkbork:"sealed"}}, new Blob([bytes], {type:"application/octet-stream"}));
+    if (card(id)) patchCard(id, {driveRef:{id:f.id, sha256, size:blob.size, type:blob.type || c.fileType || "", src, sealed:VAULT.id}});
+  }
+}
+async function vaultFile(ref){
+  if (!VAULT.key) throw new Error("This file is encrypted. Enter your recovery code in Settings to open it.");
+  const bytes = new Uint8Array(await (await driveFetch(`/drive/v3/files/${ref.id}?alt=media`)).arrayBuffer());
+  return new Blob([await openBytes(bytes, "file:" + ref.sha256)], {type:ref.type || ""});
+}
+/* what this device merges: both copies with their private part, or neither */
+async function vaultFull(base, remote, meta){
+  await vaultLook(remote.vault ? remote : base);
+  if (!VAULT.key || VAULT.locked || !VAULT.seen) return {base, remote, unlocked:false};
+  const known = meta.open === VAULT.id, was = known ? await vaultPart(base) : null;
+  const part = remote.sealed ? await vaultPart(remote) : was;      /* an older CORKBORK drops the part when it saves: nothing was deleted */
+  if (meta.sealedFor !== VAULT.id){ meta.sealed = {}; meta.sealedFor = VAULT.id; await setSyncMeta({sealed:{}, sealedFor:VAULT.id}); }
+  if (part?.assets) meta.sealed = {...(meta.sealed || {}), ...part.assets};
+  return {base:syncOpenPart(base, was), remote:syncOpenPart(remote, part), unlocked:true};
+}
+async function startVault(){
+  if (VAULT.locked) return enterRecoveryCode();
+  const code = newRecoveryCode(), id = uid("v"), key = await vaultKey(code, id);
+  if (!await showRecoveryCode(code, true)) return false;
+  await idbSet(VAULT_KEY, {id, code}); Object.assign(VAULT, {id, code, key, saved:true, locked:false}); syncedState = null;
+  refreshSyncUI(); renderVault(); markDirty(); requestCloudSync(); toast("Private boards sync encrypted now."); return true;
+}
+function showRecoveryCode(code, first){
+  return askOpen({title:"Recovery code", build(body){
+    body.append(bzEl("div", "vault-say", "You need this code to open your private boards on another device. Write it down or print it. If you lose it and every device that has it, nobody can read the copy in Drive."));
+    const row = bzEl("div", "vault-code"); row.append(bzEl("b", "", code)); body.append(row);
+    const acts = bzEl("div", "btnrow"), copy = bzEl("button", "", "Copy"), print = bzEl("button", "", "Print"); copy.type = print.type = "button";
+    copy.addEventListener("click", async () => { try { await navigator.clipboard.writeText(code); copy.textContent = "Copied"; } catch (_) { toast("Couldn't copy. Select the code and copy it by hand."); } });
+    print.addEventListener("click", () => { const w = window.open("", "_blank", "width=520,height=420"); if (!w){ toast("The browser blocked the print window."); return; }
+      w.document.title = "CORKBORK recovery code"; const d = w.document.body; d.style.cssText = "font:16px sans-serif;padding:40px";
+      for (const [t, s] of [["CORKBORK recovery code", "font-size:20px;font-weight:700"], [code, "font:22px monospace;margin:22px 0"], ["Opens your private boards on another device. Printed " + new Date().toLocaleDateString() + ".", ""]]){ const x = w.document.createElement("div"); x.textContent = t; x.style.cssText = s; d.appendChild(x); }
+      w.focus(); w.print(); });
+    acts.append(copy, print); body.append(acts);
+    if (first){ const l = bzEl("label", "vault-ck"), c = bzEl("input"); c.type = "checkbox"; c.id = "vaultSaved"; l.append(c, document.createTextNode(" I saved this code")); body.append(l);
+      c.addEventListener("change", () => { const b = document.querySelector("#askRow .primary"); if (b) b.disabled = !c.checked; });
+      queueMicrotask(() => { const b = document.querySelector("#askRow .primary"); if (b) b.disabled = true; }); }
+  }, buttons:first ? [{label:"Cancel", value:false}, {label:"Turn on", value:true, primary:true}] : [{label:"Done", value:true, primary:true}]});
+}
+async function enterRecoveryCode(){
+  if (!VAULT.seen){ toast("There are no encrypted boards in your Drive."); return false; }
+  let keep = true; const box = {v:""};
+  const go = await askOpen({title:"Enter your recovery code", build(body){
+    body.append(bzEl("div", "vault-say", "You got it when you turned on syncing for private boards. A device that already shows them has it under Settings \u203a Sync & backups."));
+    const inp = bzEl("input"); inp.type = "text"; inp.id = "vaultCodeIn"; inp.setAttribute("aria-label", "Recovery code"); inp.placeholder = "XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"; inp.autocomplete = "off"; inp.spellcheck = false; inp.addEventListener("input", () => { box.v = inp.value; });
+    const l = bzEl("label", "vault-ck"), c = bzEl("input"); c.type = "checkbox"; c.checked = true; c.addEventListener("change", () => { keep = c.checked; }); l.append(c, document.createTextNode(" Remember it on this device")); body.append(inp, l);
+    setTimeout(() => inp.focus(), 30);
+  }, buttons:[{label:"Cancel", value:false}, {label:"Open", value:true, primary:true}]});
+  if (!go) return false;
+  const code = readRecoveryCode(box.v); if (!code){ toast("A recovery code has 24 letters and numbers."); return false; }
+  const id = VAULT.seen, key = await vaultKey(code, id);
+  try { if (VAULT.check && new TextDecoder().decode(await openBytes(unb64(VAULT.check), "check", key)) !== "corkbork") throw 0; } catch (_) { toast("That isn't the code for these boards."); return false; }
+  if (keep) await idbSet(VAULT_KEY, {id, code});
+  Object.assign(VAULT, {id, code, key, saved:keep, locked:false}); syncedState = null; renderVault();
+  toast("Bringing your private boards onto this device…"); return requestCloudSync();
+}
+async function stopVault(){
+  if (!await askConfirm({title:"Stop syncing private boards?", message:"The encrypted copy is removed from Google Drive.", detail:"Each device keeps the private boards it has now. Changes stop traveling between them. A file you never opened on this device stays only on the computer that has it.", okLabel:"Stop syncing"})) return false;
+  const id = VAULT.id; await vaultForget(); VAULT.stop = id; syncedState = null; renderVault(); return requestCloudSync();
+}
+async function vaultCleanDrive(){
+  try { const j = await driveJson(`/drive/v3/files?q=${driveQ("appProperties has { key='corkbork' and value='sealed' } and trashed=false")}&fields=files(id)&spaces=drive&pageSize=1000`);
+    await runPool(j.files || [], DRIVE_PARALLEL, async f => { try { await driveFetch(`/drive/v3/files/${f.id}`, {method:"DELETE"}); } catch (_) {} }); return (j.files || []).length < 1000; } catch (_) { return false; }
+}
+function renderVault(){
+  const say = $("#vaultSay"), a = $("#vaultMain"), b = $("#vaultStop"); if (!say) return;
+  const on = !!VAULT.key && !VAULT.locked;
+  say.textContent = VAULT.locked ? "Drive has private boards from another device. Enter the recovery code to open them here."
+    : on ? "Private boards sync encrypted. Only devices with your recovery code can read them." : "Private boards stay on the device they were made on.";
+  a.textContent = VAULT.locked ? "Enter recovery code" : on ? "Show recovery code" : "Sync private boards, encrypted"; b.hidden = !on;
+}
+$("#vaultMain").addEventListener("click", () => VAULT.locked ? enterRecoveryCode() : VAULT.key ? showRecoveryCode(VAULT.code) : startVault());
+$("#vaultStop").addEventListener("click", stopVault);
+
 /* The catalogue that may leave the device: public only, attachments as
    asset tokens, originals of file cards replaced by their Drive copy. */
-async function cloudCatalogue(base){
+async function cloudCatalogue(base, meta){
   const priv = workspacePrivacy(), pub = syncPublicProjection(state, priv);
   pub.withheld = syncWithheld(base?.withheld, pub, priv);
-  return packWorkspaceForStorage(cloneWorkspaceForSave(pub));
+  const cat = await packWorkspaceForStorage(cloneWorkspaceForSave(pub));
+  if (VAULT.stop){ if (base?.vault?.id === VAULT.stop) cat.vault = {id:VAULT.stop, off:true}; return cat; }
+  await vaultSeal(cat, base, meta);
+  return cat;
 }
 /* A big import is thousands of pictures. Asking Drive about each one, then
    sending it, one at a time, kept the first sync going for hours with
@@ -38927,14 +39307,15 @@ async function downloadAssetIds(want, meta, remoteMap = {}, onArrived = null){
   const out = {missing:[], failed:[]};
   if (!want.length) return out;
   const folder = () => driveLayout().then(l => l.assets);
-  const unknown = want.filter(id => !remoteMap[id] && !meta.assets[id]);
+  const sealed = id => VAULT.key && meta.sealed?.[id] ? "sealed:" + id : "";
+  const unknown = want.filter(id => !remoteMap[id] && !meta.assets[id] && !sealed(id));
   const index = unknown.length ? await driveAssetLookup(unknown, await folder()) : null;
   const saver = assetProgressSaver(meta);
   let done = 0, relook = null; syncProgress("Downloading", 0, want.length);
-  const fetchOne = async fileId => readTextWithin(await driveFetch(`/drive/v3/files/${fileId}?alt=media`));
+  const fetchOne = async fileId => fileId.startsWith("sealed:") ? new TextDecoder().decode(await openBytes(new Uint8Array(await (await driveFetch(`/drive/v3/files/${meta.sealed[fileId.slice(7)]}?alt=media`)).arrayBuffer()), "asset:" + fileId.slice(7))) : readTextWithin(await driveFetch(`/drive/v3/files/${fileId}?alt=media`));
   try {
     await runPool(want, DRIVE_PARALLEL_READ, async id => {
-      let fileId = remoteMap[id] || meta.assets[id] || index?.get(id), text = null;
+      let fileId = remoteMap[id] || meta.assets[id] || sealed(id) || index?.get(id), text = null;
       try {
         if (!fileId) throw Object.assign(new Error("not on Drive"), {status:404});
         text = await fetchOne(fileId);
@@ -38943,14 +39324,14 @@ async function downloadAssetIds(want, meta, remoteMap = {}, onArrived = null){
           /* the id we had is stale: look the picture up by name, once */
           delete meta.assets[id];
           relook = relook || driveAssetIndex(await folder()).catch(() => new Map());
-          const again = (await relook).get(id);
+          const again = sealed(id) || (await relook).get(id);
           if (again && again !== fileId){ try { text = await fetchOne(again); fileId = again; } catch (_) {} }
           if (text == null){ out.missing.push(id); return; }
         } else if (syncLooksOffline(e)) throw e;   /* offline: the whole run stops and says so */
         else { out.failed.push(id); return; }
       }
       await idbSet(ASSET_KEY_PREFIX + id, text);
-      meta.assets[id] = fileId;
+      if (!fileId.startsWith("sealed:")) meta.assets[id] = fileId;
       saver.tick(); syncProgress("Downloading", ++done, want.length);
       SYNC.picturesLeft = Math.max(0, want.length - done);
       onArrived?.(id, text);
@@ -38985,7 +39366,7 @@ function cardNeedsUpload(c){
   const src = cardUploadSource(c);
   /* copied down from Drive into the archive folder and not edited since */
   if (c.archiveRef?.cloudSrc === src) return false;
-  return !c.driveRef || c.driveRef.src !== src;
+  return !c.driveRef || c.driveRef.src !== src || !!c.driveRef.sealed;
 }
 async function uploadOriginals(){
   const priv = workspacePrivacy(), notHere = new Set();
@@ -39002,7 +39383,7 @@ async function uploadOriginals(){
     catch (_) { continue; }   /* the archive folder needs permission again; try on the next sync */
     const src = cardUploadSource(c);
     const sha256 = await sha256Hex(blob);
-    let file = c.driveRef?.sha256 === sha256 ? {id:c.driveRef.id} : await driveFind("file:" + sha256);
+    let file = c.driveRef?.sha256 === sha256 && !c.driveRef.sealed ? {id:c.driveRef.id} : await driveFind("file:" + sha256);
     if (!file){
       SYNC.detail = "Uploading " + (c.fileName || "file") + "…"; refreshSyncUI();
       file = await driveUploadBlob({name:c.fileName || "file", parents:[folder], appProperties:{corkbork:"file:" + sha256}}, blob,
@@ -39036,7 +39417,7 @@ async function mirrorCloudFilesToArchive(){
       try {
         if (fromDrive){
           const cached = await idbGetRaw(DRIVE_CACHE_PREFIX + c.driveRef.id).catch(() => null);
-          blob = cached instanceof Blob ? cached : await (await driveFetch(`/drive/v3/files/${c.driveRef.id}?alt=media`)).blob();
+          blob = cached instanceof Blob ? cached : c.driveRef.sealed ? await vaultFile(c.driveRef) : await (await driveFetch(`/drive/v3/files/${c.driveRef.id}?alt=media`)).blob();
         } else blob = await dataUrlToBlob(c.dataUrl);
       } catch (_) { continue; }
       const live = card(c.id); if (!live || live.archiveRef) continue;
@@ -39154,7 +39535,7 @@ async function driveOriginalBlob(ref, quiet=false){
   if (driveDownloads.has(ref.id)) return driveDownloads.get(ref.id);
   const job = (async () => {
     if (!quiet) toast("Downloading from Drive…", 2500);
-    const raw = await (await driveFetch(`/drive/v3/files/${ref.id}?alt=media`)).blob();
+    const raw = ref.sealed ? await vaultFile(ref) : await (await driveFetch(`/drive/v3/files/${ref.id}?alt=media`)).blob();
     const blob = ref.type && raw.type !== ref.type ? new Blob([raw], {type:ref.type}) : raw;
     if (Number.isFinite(ref.size) && blob.size !== ref.size) throw new Error("The Drive copy is incomplete.");
     try { await driveCachePut(ref.id, blob); } catch (_) {}
@@ -39265,6 +39646,7 @@ async function downloadAssetsComing(meta){
    after it, while the boards already show. A new phone used to show nothing
    until every picture had downloaded. */
 async function mergeRemoteCatalogue(base, remote, meta){
+  const full = await vaultFull(base, remote, meta); base = full.base; remote = full.remote;
   const remoteMap = remote.driveAssets || {};
   for (const [id, f] of Object.entries(remoteMap)) if (!meta.assets[id]) meta.assets[id] = f;
   /* U-073: before the boards show, only what the whole app wears (theme,
@@ -39278,9 +39660,9 @@ async function mergeRemoteCatalogue(base, remote, meta){
      laid back on top instead of being overwritten */
   const startRef = state, startEdits = editCount, startCopy = syncClone(state);
   const local = await packWorkspaceForStorage(cloneWorkspaceForSave(state));
-  const {workspace, report} = syncMergeWorkspace(base, local, remote);
+  const {workspace, report} = syncMergeWorkspace(base, local, remote, full.unlocked);
   if (!report.fromRemote && !report.repairs) return false;
-  delete workspace.driveAssets;
+  delete workspace.driveAssets; delete workspace.sealed; delete workspace.vault;
   const have = new Set(await idbKeys());
   const coming = [...collectAssetTokens(workspace).keys()].filter(id => !have.has(ASSET_KEY_PREFIX + id));
   /* only the board on screen and Home are unpacked (b188 on phones, b232 everywhere) */
@@ -39319,7 +39701,7 @@ async function purgePrivateFromDrive(catalogue, meta){
   let purged = false;
   for (const id of priv.cards){
     const c = card(id); if (!c) continue;
-    if (c.driveRef?.id && !publicFiles.has(c.driveRef.id)){
+    if (c.driveRef?.id && !c.driveRef.sealed && !publicFiles.has(c.driveRef.id)){
       /* Drive's copy is about to be deleted for good, so this device must hold
          the original first. A file kept in the archive folder or embedded is
          safe already; otherwise it is downloaded and kept in the card. If that
@@ -39435,6 +39817,7 @@ async function cloudSyncOnce(){
     syncStage("Finding the CORKBORK folder in your Google Drive…");
     const layout = await driveLayout();
     const meta = await syncMeta();
+    await vaultLoad();
     let base = await idbGetRaw(SYNC_BASE_KEY) || null;
     if (!meta.rev){ if (!SYNC.firstSync){ SYNC.firstSync = true; SYNC.firstPct = 0; } syncPhase(10); }
     syncStage("Checking Drive for changes…");
@@ -39457,11 +39840,14 @@ async function cloudSyncOnce(){
       syncStage(""); tabShareSync(); return true;
     }
     syncPhase(15);
-    if (file && readRev !== meta.rev){
+    if (base?.vault) await vaultLook(base);
+    const unlock = !!base?.sealed && !!VAULT.key && !VAULT.locked && meta.open !== VAULT.id;   /* the code was just entered here */
+    if (file && (readRev !== meta.rev || unlock)){
       const remote = await readRemoteCatalogue(file.id);
       syncStage("Bringing Drive's boards onto this device…");
       await mergeRemoteCatalogue(base, remote, meta);
       base = remote; baseRev = readRev;
+      if (VAULT.key && !VAULT.locked && VAULT.seen){ meta.open = VAULT.id; await setSyncMeta({open:meta.open, sealed:meta.sealed || {}}); }
     }
     let readBase = base, purged = false;
     syncPhase(85);
@@ -39470,7 +39856,7 @@ async function cloudSyncOnce(){
     await uploadOriginals();
     syncStage("Saving your boards to Drive…");
     for (let attempt = 0; attempt < 3; attempt++){
-      const catalogue = await cloudCatalogue(base);
+      const catalogue = await cloudCatalogue(base, meta);
       if (await purgePrivateFromDrive(catalogue, meta)) purged = true;
       /* something newly private: Drive's older catalogue versions still list it */
       const before = new Set(base?.withheld || []);
@@ -39495,14 +39881,17 @@ async function cloudSyncOnce(){
         if (before && before !== readRev) intervening = before;
       }
       base = catalogue; readRev = written.headRevisionId;
-      await idbSet(SYNC_BASE_KEY, catalogue); await setSyncMeta({rev:readRev, assets:meta.assets});
+      if (VAULT.key && !VAULT.locked && catalogue.vault?.id === VAULT.id) meta.open = VAULT.id;
+      await idbSet(SYNC_BASE_KEY, catalogue); await setSyncMeta({rev:readRev, assets:meta.assets, open:meta.open || ""});
       if (!intervening) break;
       /* that write was overwritten by ours: merge it in and write again */
       const lost = JSON.parse(await (await driveFetch(`/drive/v3/files/${file.id}/revisions/${intervening}?alt=media`)).text());
       await mergeRemoteCatalogue(readBase, lost, meta);
       readBase = catalogue;
     }
+    if (VAULT.stop){ if (await vaultCleanDrive()) VAULT.stop = ""; purged = true; meta.sealed = {}; meta.open = ""; await setSyncMeta({sealed:{}, open:""}); }
     if (purged && file) await dropOldCatalogueVersions(file.id);
+    await vaultLook(base); renderVault();
     await setSyncMeta({rev:readRev, assets:meta.assets, at:Date.now()});
     /* U-073: pictures still owed come down after the boards are agreed with
        Drive, and can't fail the sync (U-058: a pull cut short last time) */
@@ -39715,7 +40104,7 @@ function refreshSyncUI(){
   } else {
     const when = SYNC.lastSync ? " Last synced " + new Date(SYNC.lastSync).toLocaleTimeString() + "." : "";
     st.textContent = {
-      ok: "Connected. Boards and files sync to the CORKBORK folder in your Drive. Private boards stay on this device." + when,
+      ok: "Connected. Boards and files sync to the CORKBORK folder in your Drive. Private boards " + (VAULT.key && !VAULT.locked ? "sync encrypted." : "stay on this device.") + when,
       syncing: SYNC.detail || "Syncing…",
       reconnect: "Connected, but Google needs a fresh sign-in — press “Sync now”.",
       offline: "Offline. Everything is saved on this device and will sync when you're back online.",
@@ -41574,6 +41963,13 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b248", [
+    "New board icons: eye, colored eye, red eye, wilo eye and fire. Two-word names win over one word.",
+    "Private boards can sync, encrypted. Settings \u203a Sync & backups.",
+    "Done: 12 achievements with their own stickers. Some stickers come only at night, some only by day.",
+    "Finishing a list of 15 or more gets a bigger celebration. A sound for it is in Settings \u203a Help.",
+    "Update archive folder removes old copies after a rename or delete. It never touches files you added or changed.",
+  ]],
   ["b247", [
     "New hand-drawn board icons. The old set is gone.",
     "Boards with no chosen icon get one from their name. No match: its first letter.",
@@ -41596,14 +41992,6 @@ const PATCH_NOTES = [
     "Arrow keys move the selected cards by 1. Shift+arrows by 10.",
     "Resize a selected card from any side or corner.",
     "Cards ease onto the grid when dropped.",
-  ]],
-  ["b241", [
-    "iPad: two fingers move the board. One finger selects and drags cards. Settings \u203a Board & canvas: Move the board with.",
-    "iPad: a card you're holding stays in your hand while other fingers move the board.",
-    "Drawing: one finger no longer moves the board. Two do.",
-    "Fixed: a resting palm threw the board to another spot.",
-    "Fixed: cards sometimes couldn't be dragged until a restart.",
-    "The to-dos button uses the calendar icon.",
   ]],
 ];
 function renderPatchNotes(){
