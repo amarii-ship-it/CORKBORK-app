@@ -2659,6 +2659,10 @@ body.tag-filtering .card.tag-hit{box-shadow:0 0 0 2px var(--accent), 0 8px 22px 
   flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; min-height:0;
   pointer-events:none;
 }
+/* the square stays where a one-line name puts it, so boards in a row stay
+   level; a longer name only grows downward (U-091) */
+.card.type-board .bwrap{justify-content:flex-start;}
+.card.type-board .bwrap::before{content:""; flex:0 0 max(0px, calc(50% - 52.5px * var(--bscale,1) - 14px));}
 .card.type-board .btile,
 .card.type-board .btitle,
 .card.type-board .bshort,
@@ -2677,8 +2681,8 @@ body.tag-filtering .card.tag-hit{box-shadow:0 0 0 2px var(--accent), 0 8px 22px 
   box-shadow:0 2px 8px rgba(0,0,0,.3);
 }
 .card.type-board .btitle{
-  font-size:14px; font-weight:600; text-align:center; max-width:100%;
-  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; letter-spacing:.02em;
+  font-size:14px; font-weight:600; text-align:center; line-height:1.2;
+  white-space:normal; overflow-wrap:anywhere; text-wrap:balance; letter-spacing:.02em;   /* U-091: the whole name, on as many lines as it takes */
   cursor:text; border-radius:4px;
   /* A little padding so a double-click to rename doesn't miss; the negative
      margin keeps the layout where it was. Kept small: this is also where the
@@ -3200,7 +3204,7 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
   justify-content:center; font-size:calc(22px * var(--cscale,1)); font-weight:700; color:#1B1D1F;
 }
 .cc-board .cc-bt{min-width:0;}
-.cc-board .cc-btitle{font-size:calc(14px * var(--cscale,1)); font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.cc-board .cc-btitle{font-size:calc(14px * var(--cscale,1)); font-weight:600; line-height:1.25; overflow-wrap:anywhere;}
 .cc-board .cc-bcount{font-size:calc(11.5px * var(--cscale,1)); color:var(--text-dim);}
 /* two-up cells are half as wide, so the chip stacks instead of running out
    of room for its title */
@@ -3257,8 +3261,8 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
 .g-tile .ic{width:58%; height:58%;}
 .g-tile.is-shiny{background-size:300% 100% !important; animation:shinySweep 5s linear infinite;}
 .g-name{
-  font-size:10.5px; text-align:center; color:var(--text-dim); max-width:100%;
-  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  font-size:10.5px; text-align:center; color:var(--text-dim); max-width:100%; line-height:1.25;
+  white-space:normal; overflow-wrap:anywhere; text-wrap:balance;
 }
 .gcell.drag-src{opacity:.35;}
 .gcell.selected:not(.g-board), .gcell.g-board.selected .g-tile{outline:2px solid var(--accent); outline-offset:2px;}
@@ -7198,7 +7202,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b265";
+window.BUILD = "b266";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -45335,12 +45339,16 @@ addEventListener("keydown", e => {
 }, true);
 
 const PATCH_NOTES = [
+  ["b266", [
+    "Fixed: board names were cut off. They show in full.",
+  ]],
   ["b265", [
     "Spotify cards show Connect Spotify until it's connected. Shorter setup.",
     "Spotify plays in the installed app, not a web page.",
     "D&D sheet: your drawings on tabs, headings, buttons, coins, hit points and inspiration.",
     "D&D editing: the character on the left, one step on the right, with a list of what's left to choose.",
     "D&D sheet text uses the main text font.",
+    "Fixed: half and expertise marks didn't show on the open D&D sheet.",
   ]],
   ["b264", [
     "Small board icons use the painted squares: top bar, search, Edit board, phone list, widgets.",
