@@ -2622,6 +2622,9 @@ body.tag-filtering .card.tag-hit{box-shadow:0 0 0 2px var(--accent), 0 8px 22px 
 .dup-list .dup-head:first-child{margin-top:0;}
 .dup-list .dup-row{padding-left:22px;}
 #askBody .dup-list label{flex-direction:row; align-items:center; text-align:left;}
+#askBody .dup-photos{max-height:min(52vh, 620px);}
+.dup-opts{display:flex; flex-wrap:wrap; gap:6px 20px; padding-bottom:8px; border-bottom:1px solid var(--border, transparent);}
+#askBody .dup-opts label{flex-direction:row; align-items:center; gap:8px; font-size:13.5px;}
 .dup-photos .dup-row img{width:56px; height:56px; object-fit:contain; flex:none; border-radius:6px; }
 .dup-photos .dup-gone img{opacity:.45;}
 .dup-list .dup-gone span{text-decoration:line-through; color:var(--text-dim);}
@@ -6784,7 +6787,7 @@ img.pic-waiting:not([src]){visibility:hidden;}
         </div>
         <div class="set-label">Pictures and links</div>
         <div class="set-card">
-          <div class="set-row"><div class="set-t"><b>Duplicate photos</b><span>Same photo saved as different files.</span></div><button type="button" id="dupPhotosBtn">Find&hellip;</button></div>
+          <div class="set-row"><div class="set-t"><b>Duplicate photos</b><span>Copies of the same photo.</span></div><button type="button" id="dupPhotosBtn">Find&hellip;</button></div>
           <div class="set-row"><div class="set-t"><b>Imported picture size</b></div>
             <div class="mp-seg set-seg" data-for="imgQuality"></div>
             <select id="imgQuality" hidden>
@@ -6958,7 +6961,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b260";
+window.BUILD = "b261";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -13001,10 +13004,11 @@ function detachEverywhere(ids){
       state.cards[c.id] = { ...state.cards[c.id], unsortedIds: c.unsortedIds.filter(x => !set.has(x)) };
   }
 }
-function moveToTrash(ids){
+/* partOf: another change already took the undo step and says what happened */
+function moveToTrash(ids, partOf = false){
   ids = ids.filter(id => card(id));
   if (!ids.length) return;
-  pushUndo();
+  if (!partOf) pushUndo();
   keepSharedInside(ids);
   const tb = trashBoard();
   /* a card deleted from a private board stays private in the bin */
@@ -13031,7 +13035,7 @@ function moveToTrash(ids){
     tb.cardIds.push(id);
   }
   selection.clear(); markDirty(); renderAll();
-  toast(ids.length === 1 ? "Moved to Recycle Bin." : ids.length + " cards moved to Recycle Bin.", 5000, undoToastAction());
+  if (!partOf) toast(ids.length === 1 ? "Moved to Recycle Bin." : ids.length + " cards moved to Recycle Bin.", 5000, undoToastAction());
 }
 async function hardDelete(ids, silent){
   /* U-042: no prompt here. Undo (and the message's Undo button) brings it back. */
@@ -24193,7 +24197,11 @@ function picSigsSave(){
   return idbSet(PIC_SIG_KEY, picSigs).catch(() => {});
 }
 /* as stored: dataUrlToBlob would make a kept-smaller PNG into a PNG again first */
-const pictureBlob = async src => (await fetch(await storedPicture(src))).blob();
+async function pictureBlob(src){
+  const text = await storedPicture(src), m = /^data:([^;,]+)[^,]*;base64,/i.exec(text.slice(0, 200)); if (!m) return (await fetch(text)).blob();
+  const b64 = text.slice(m[0].length);      /* read here, not by fetch: the browser holds on to what it fetched */
+  return new Blob([Uint8Array.fromBase64 ? Uint8Array.fromBase64(b64) : Uint8Array.from(atob(b64), c => c.charCodeAt(0))], {type:m[1]});
+}
 /* the token a picture has, or would get when it's stored */
 async function pictureId(src){ return isAssetToken(src) ? src : assetTokenCache.get(src) || ASSET_TOKEN_PREFIX + await assetDigest(src); }
 /* n x n colors with alpha, premultiplied so invisible colors don't count */
@@ -24300,7 +24308,7 @@ async function reuseSamePicture(out){
 }
 /* Groups of stored pictures that show the same photo. Private boards are only
    matched with each other, and boards shared with you are left alone. */
-async function findDuplicatePhotos(progress){
+async function findDuplicatePhotos(progress, repeats = false){
   const pics = new Map();
   for (const it of phCollect()){
     if (it.kind !== "pic" || it.shared || !(isAssetToken(it.src) || it.src?.length >= ASSET_MIN_CHARS) || card(it.id).pcRef || !(isAssetToken(it.src) || /^data:image\//i.test(it.src))) continue;   /* tiny ones aren't stored separately */
@@ -24308,8 +24316,10 @@ async function findDuplicatePhotos(progress){
     if (pics.has(key)){ pics.get(key).cards.push(it.id); continue; }
     pics.set(key, {id:key.replace(/^p:/, ""), priv:it.priv, src:it.src, w:it.w, h:it.h, cards:[it.id]});
   }
-  const list = [...pics.values()]; let n = 0;
-  for (const x of list){ try { x.sig = await pictureSig(x.src); } catch (_) {} progress?.(++n, list.length); }
+  const list = [...pics.values()]; let n = 0, made = 0;
+  for (const x of list){ const had = picSigs.size; try { x.sig = await pictureSig(x.src); } catch (_) {}
+    if (picSigs.size > had && ++made % 250 === 0) await picSigsSave();      /* a scan that's cut short carries on from here */
+    progress?.(++n, list.length); }
   await picSigsSave();
   const usable = list.filter(x => x.sig).sort((a, b) => a.w / a.h - b.w / b.h), looks = new Map(), groups = [];
   const look = async x => { if (!looks.has(x)){ const text = await storedPicture(x.src); looks.set(x, movingPicture(text) ? null : await pictureGrid(await pictureBlob(text), PIC_LOOK_N)); } return looks.get(x); };
@@ -24323,72 +24333,119 @@ async function findDuplicatePhotos(progress){
       try { const x = await look(a), y = await look(b); if (x && y && looksMatch(x, y)){ b.used = true; g.push(b); } } catch (_) {}
     }
     if (Date.now() - turn > 40){ await new Promise(r => setTimeout(r)); turn = Date.now(); }
-    if (g.length > 1) groups.push(g);
+    if (g.length > 1 || (repeats && sameBoardRepeats(a.cards).length)) groups.push(g);
   }
+  if (repeats) for (const x of list) if (!x.sig && sameBoardRepeats(x.cards).length) groups.push([x]);
   for (const g of groups){
+    if (Date.now() - turn > 40){ await new Promise(r => setTimeout(r)); turn = Date.now(); }
     for (const x of g){ x.bytes = isAssetToken(x.src) ? (await picInfoFor(x.src)).b : approxDataBytes(x.src); x.file = Math.max(x.bytes, ...x.cards.map(id => card(id)?.archiveRef || card(id)?.driveRef ? Number(card(id).fileSize) || 0 : 0)); }
     /* keep the biggest picture; at the same size the bigger file. When every pixel is
        equal the smaller file will do, unless only the bigger one has text or a color profile */
     g.sort((a, b) => b.w * b.h - a.w * a.h || b.file - a.file);
     const top = g[0], rest = g.filter(x => x !== top && x.w === top.w && x.h === top.h).reverse();
-    for (const x of rest) try { const [t, y] = [await storedPicture(top.src), await storedPicture(x.src)]; if (standsFor(y, t) && await samePixels(await pictureBlob(t), await pictureBlob(y))){ g.splice(g.indexOf(x), 1); g.unshift(x); break; } } catch (_) {}
+    for (const x of rest) try { if (!gridsMatch(looks.get(top), looks.get(x), 0, 0)) continue;      /* equal pixels always have equal grids */
+      const [t, y] = [await storedPicture(top.src), await storedPicture(x.src)]; if (standsFor(y, t) && await samePixels(await pictureBlob(t), await pictureBlob(y))){ g.splice(g.indexOf(x), 1); g.unshift(x); break; } } catch (_) {}
   }
   return groups;
 }
-/* Point every card of the dropped copies at the kept one. The cards, their
-   captions, tags, places and sizes don't change; no stored file is deleted
-   here, cleanup takes one once no card, restore point or undo step uses it. */
-async function useOnePhoto(groups){
-  const jobs = [];
+/* Of cards showing one photo, the ones that repeat it on the same board. A card
+   that is locked, a favorite, tagged, captioned, commented on, or joined to an
+   arrow was put there on purpose and is never one of them. */
+function sameBoardRepeats(ids){
+  if (ids.length < 2) return [];
+  const byBoard = new Map(), ix = cardIndex(), out = [];
+  for (const id of ids){ const b = ix.onBoard.get(id); if (b && card(id)){ if (!byBoard.has(b)) byBoard.set(b, []); byBoard.get(b).push(card(id)); } }
+  for (const [bid, list] of byBoard){
+    if (list.length < 2) continue;
+    const joined = new Set((board(bid)?.cardIds || []).map(card).filter(c => c?.type === "line").flatMap(l => [l.a?.id, l.b?.id]));
+    const plain = c => !c.pinned && !c.caption && !c.labelIds?.length && !cmtList(c).length && !isFav(c.id) && !joined.has(c.id);
+    const extra = list.filter(plain).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    out.push(...(extra.length === list.length ? extra.slice(1) : extra).map(c => c.id));
+  }
+  return out;
+}
+/* Point every card of the dropped copies at the kept one. Captions, tags, places
+   and sizes don't change, and only cards in remove leave their board, for the
+   Recycle Bin. No stored file is deleted here: cleanup takes one once no card,
+   restore point or undo step uses it. One Undo takes it all back. */
+async function useOnePhoto(groups, remove = []){
+  const jobs = [], gone = new Set(remove);
   for (const {keep, drop} of groups){
-    const from = keep.cards.map(card).find(Boolean); if (!from) continue;
-    const text = await storedPicture(from.dataUrl);
-    const file = Object.fromEntries(PICTURE_FILE_FIELDS.map(k => [k, from[k]]));
+    const from = keep.cards.map(card).find(Boolean); if (!from || !drop.length) continue;
+    const file = Object.fromEntries(PICTURE_FILE_FIELDS.map(k => [k, from[k]])); let text = null;
     for (const x of drop) for (const id of x.cards){
       const c = card(id); if (!c || await pictureId(c.dataUrl) !== x.id) continue;      /* changed since it was found */
       const ext = /\.[A-Za-z0-9]{1,6}$/.exec(from.fileName || "")?.[0];
+      if (!isAssetToken(c.dataUrl)) text = text || await storedPicture(from.dataUrl);
       jobs.push([id, {...file, dataUrl:isAssetToken(c.dataUrl) ? from.dataUrl : text, ...(ext && c.fileName ? {fileName:c.fileName.replace(/\.[A-Za-z0-9]{1,6}$/, "") + ext} : {})}]);
     }
   }
-  if (!jobs.length) return 0;
+  const bin = [...gone].filter(id => card(id));
+  if (!jobs.length && !bin.length) return {changed:0, removed:0};
   pushUndo();
   for (const [id, patch] of jobs) if (card(id)) patchCard(id, patch);
-  markDirty(); renderAll(); return jobs.length;
+  moveToTrash(bin, true);
+  markDirty(); renderAll(); return {changed:jobs.filter(([id]) => !gone.has(id)).length, removed:bin.length};
 }
 async function openDuplicatePhotos(progress){
-  const groups = (await findDuplicatePhotos(progress)).map(g => ({pics:g, keep:g[0], on:true}));
+  const groups = (await findDuplicatePhotos(progress, true)).map(g => ({pics:g, keep:g[0], on:true, extra:sameBoardRepeats(g.flatMap(x => x.cards)), saves:g.slice(1).reduce((t, x) => t + x.bytes, 0)}))
+    .sort((a, b) => b.saves - a.saves);
   if (!groups.length){ toast("No duplicate photos."); return; }
-  let countEl = null;
-  const dropped = () => groups.filter(g => g.on).flatMap(g => g.pics.filter(x => x !== g.keep));
-  const count = () => { const d = dropped(), n = d.reduce((t, x) => t + x.cards.length, 0); countEl.textContent = n ? n + (n === 1 ? " card switches" : " cards switch") + " to the kept photo. Frees about " + humanSize(d.reduce((t, x) => t + x.bytes, 0)) + " as older restore points clear." : "Nothing selected."; };
+  const hasCopies = groups.some(g => g.pics.length > 1), hasRepeats = groups.some(g => g.extra.length);
+  let repeats = !hasCopies, countEl = null, allBox = null;
+  const live = g => g.on && (g.pics.length > 1 || repeats);
+  const picked = () => groups.filter(live), removing = () => repeats ? picked().flatMap(g => g.extra) : [];
+  const count = () => {
+    const gone = new Set(removing()), d = picked().flatMap(g => g.pics.filter(x => x !== g.keep)), n = d.reduce((t, x) => t + x.cards.filter(id => !gone.has(id)).length, 0), size = d.reduce((t, x) => t + x.bytes, 0);
+    countEl.textContent = [n ? n + (n === 1 ? " card switches" : " cards switch") + " to the kept photo." : "", gone.size ? gone.size + (gone.size === 1 ? " repeat goes" : " repeats go") + " to the Recycle Bin." : "",
+      size ? "Frees about " + humanSize(size) + " as older restore points clear." : ""].filter(Boolean).join(" ") || "Nothing selected.";
+    const shown = groups.filter(g => g.pics.length > 1 || repeats), on = shown.filter(g => g.on).length;
+    allBox.checked = on === shown.length; allBox.indeterminate = on > 0 && on < shown.length;
+  };
+  let eye = null;
   const ok = await askOpen({title:"Duplicate photos", wide:true, build(body){
+    const opts = document.createElement("div"); opts.className = "dup-opts";
+    const opt = (text, on, go) => { const l = document.createElement("label"), i = document.createElement("input"); i.type = "checkbox"; i.checked = on; i.addEventListener("change", () => go(i.checked)); l.append(i, text); opts.appendChild(l); return i; };
     const list = document.createElement("div"); list.className = "auto-prev dup-list dup-photos";
+    const paints = [], paintAll = () => { paints.forEach(f => f()); count(); };
+    allBox = opt("Select all", true, on => { for (const g of groups) g.on = on; paintAll(); });
+    if (hasRepeats) opt("Remove repeats on the same board", repeats, on => { repeats = on; paintAll(); }).id = "dupRepeats";
+    /* a list of hundreds loads its pictures as they're scrolled to */
+    eye = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting){ eye.unobserve(e.target); thumbImg(e.target, e.target._dup.src, {w:e.target._dup.w, h:e.target._dup.h}); } }, {root:list, rootMargin:"200px"});
     groups.forEach((g, gi) => {
+      const box = document.createElement("div"); list.appendChild(box);
       const head = document.createElement("label"); head.className = "dup-head";
-      const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = true;
-      const nm = document.createElement("b"); nm.textContent = g.pics.length + " copies"; head.append(cb, nm); list.appendChild(head);
+      const cb = document.createElement("input"); cb.type = "checkbox";
+      const nm = document.createElement("b"); nm.textContent = g.pics.length > 1 ? g.pics.length + " copies" : "1 photo"; head.append(cb, nm); box.appendChild(head);
+      const more = document.createElement("small"); if (g.extra.length) head.appendChild(more);
       const rows = [];
       for (const x of g.pics){
         const lab = document.createElement("label"); lab.className = "dup-row";
         const rb = document.createElement("input"); rb.type = "radio"; rb.name = "dupPhoto" + gi; rb.checked = x === g.keep;
-        rb.addEventListener("change", () => { g.keep = x; paint(); });
-        const im = document.createElement("img"); im.alt = ""; thumbImg(im, x.src, {w:x.w, h:x.h});
+        rb.addEventListener("change", () => { g.keep = x; paint(); count(); });
+        const im = document.createElement("img"); im.alt = ""; im._dup = x; im.className = "pic-waiting"; eye.observe(im);
         const t = document.createElement("span"), names = [...new Set(x.cards.map(id => board(findCardBoard(id))).filter(Boolean).map(b => b.id === state.rootBoardId ? "Home" : b.title || "Untitled"))];
         t.textContent = names.slice(0, 3).join(", ") + (names.length > 3 ? " +" + (names.length - 3) : "");
         const w = document.createElement("small"); w.textContent = x.w + " × " + x.h + " · " + humanSize(x.file);
-        lab.append(rb, im, t, w); list.appendChild(lab); rows.push({lab, x});
+        if (g.pics.length > 1) lab.appendChild(rb);
+        lab.append(im, t, w); box.appendChild(lab); rows.push({lab, x});
       }
-      const paint = () => { for (const r of rows) r.lab.classList.toggle("dup-gone", g.on && r.x !== g.keep); if (countEl) count(); };
-      cb.addEventListener("change", () => { g.on = cb.checked; paint(); });
-      paint();
+      const paint = () => {
+        box.hidden = g.pics.length < 2 && !repeats; cb.checked = g.on; more.textContent = repeats ? g.extra.length + (g.extra.length === 1 ? " repeat" : " repeats") : "";
+        for (const r of rows) r.lab.classList.toggle("dup-gone", g.on && r.x !== g.keep);
+      };
+      cb.addEventListener("change", () => { g.on = cb.checked; paint(); count(); });
+      paints.push(paint);
     });
-    countEl = document.createElement("div"); countEl.className = "merge-prev"; count();
-    body.append(list, countEl);
+    countEl = document.createElement("div"); countEl.className = "merge-prev";
+    body.append(opts, list, countEl); paintAll();
     return {};
-  }, buttons:[{label:"Cancel", value:false}, {label:"Keep one of each", value:() => dropped().length > 0, primary:true}]});
+  }, buttons:[{label:"Cancel", value:false}, {label:"Keep one of each", value:() => picked().length > 0, primary:true}]});
+  eye?.disconnect();
   if (!ok) return;
-  const n = await useOnePhoto(groups.filter(g => g.on).map(g => ({keep:g.keep, drop:g.pics.filter(x => x !== g.keep)})));
-  if (n) toast(n + (n === 1 ? " card now uses" : " cards now use") + " the kept photo.");
+  const {changed, removed} = await useOnePhoto(picked().map(g => ({keep:g.keep, drop:g.pics.filter(x => x !== g.keep)})), removing());
+  const said = [changed ? changed + (changed === 1 ? " card now uses" : " cards now use") + " the kept photo." : "", removed ? removed + (removed === 1 ? " repeat" : " repeats") + " moved to Recycle Bin." : ""].filter(Boolean).join(" ");
+  if (said) toast(said, 6000, undoToastAction());
 }
 /* signatures ahead of time, from small copies already made, so adding a picture doesn't wait */
 async function picSigFill(){
@@ -29114,7 +29171,7 @@ $("#deleteToRecycleToggle").addEventListener("change", e => {
 $("#dupBoardsBtn").addEventListener("click", () => openDuplicateBoards());
 $("#dupPhotosBtn").addEventListener("click", async e => {
   const b = e.currentTarget, label = b.textContent; b.disabled = true;
-  try { await openDuplicatePhotos((n, all) => { b.textContent = n < all ? n + " / " + all : label; }); }
+  try { await openDuplicatePhotos((n, all) => { b.textContent = n < all ? n + " / " + all : "Comparing\u2026"; }); }
   catch (err){ toast("Couldn't check the photos: " + (err?.message || "unknown error"), 7000); }
   finally { b.disabled = false; b.textContent = label; }
 });
@@ -40086,6 +40143,16 @@ function syncSameDeep(a, b){
   for (const k of ka){ if (!(k in b) || !syncSameDeep(a[k], b[k])) return false; }
   return true;
 }
+/* b261: drawing a board fits its cards' heights without counting as an edit
+   (fitAutoHeights leaves updatedAt alone), and fonts differ between devices. Such
+   a height is this device's own: it isn't sent, and it isn't a change when merging.
+   Changes cards in place. */
+function syncOwnHeights(cards, base){
+  for (const [id, c] of Object.entries(cards || {})){
+    const b = base?.[id];
+    if (b && b.h !== undefined && c.h !== b.h && c.updatedAt === b.updatedAt && syncSameDeep({...c, h:0}, {...b, h:0})) cards[id] = {...c, h:b.h};
+  }
+}
 function syncMergeIdList(base=[], local=[], remote=[]){
   base = base || []; local = local || []; remote = remote || [];
   const inRemote = new Set(remote), inBase = new Set(base);
@@ -40144,6 +40211,7 @@ function syncMergeWorkspace(base, local, remote, unlocked = false){
   const report = {fromRemote:0, conflicts:0, copies:[]};
   const localPublic = syncPublicProjection(local, priv);
   if (unlocked) localPublic.doneLog = donePublicLog(local, soft);
+  syncOwnHeights(localPublic.cards, base.cards);
   const localNewerWs = (local.lastModified || 0) >= (remote.lastModified || 0);
 
   const mergeMap = (name, isPrivate, newer) => {
@@ -40934,7 +41002,7 @@ $("#vaultStop").addEventListener("click", stopVault);
 async function cloudCatalogue(base, meta){
   const priv = workspacePrivacy(), pub = syncPublicProjection(state, priv);
   pub.withheld = syncWithheld(base?.withheld, pub, priv);
-  const cat = await packWorkspaceForStorage(cloneWorkspaceForSave(pub));
+  const cat = await packWorkspaceForStorage(cloneWorkspaceForSave(pub)); syncOwnHeights(cat.cards, base?.cards);
   if (VAULT.stop){ if (base?.vault?.id === VAULT.stop) cat.vault = {id:VAULT.stop, off:true}; return cat; }
   await vaultSeal(cat, base, meta);
   return cat;
@@ -44305,6 +44373,11 @@ addEventListener("keydown", e => {
 }, true);
 
 const PATCH_NOTES = [
+  ["b261", [
+    "Duplicate photos: remove repeats on the same board. They go to the Recycle Bin.",
+    "Duplicate photos: Select all, biggest savings first, faster scan.",
+    "Fixed: a note deleted on one device could come back from another.",
+  ]],
   ["b260", [
     "Albums: more room to drag. Boards inside lift out by their square only.",
     "Fixed albums falling into their own boards. Lost ones come back in Unsorted.",
