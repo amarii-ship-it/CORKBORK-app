@@ -51,6 +51,8 @@ self.addEventListener("fetch", event => {
 
   /* the app's own update check: always ask the network */
   if (url.origin === self.location.origin && url.searchParams.has("fresh")) return;
+  /* Spotify's way back carries a one-time code in its address: never cached */
+  if (url.origin === self.location.origin && url.pathname.endsWith("/spotify.html")) return;
 
   if (url.origin === self.location.origin){
     event.respondWith((async () => {

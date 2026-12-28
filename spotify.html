@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>CORKBORK</title>
+<style>body{font:16px/1.5 system-ui, sans-serif; display:grid; place-items:center; min-height:90vh; margin:0; text-align:center; color:#26323a; background:#eef6f7;}</style>
+</head>
+<body>
+<p id="say">You can close this window.</p>
+<script>
+/* Spotify sends people back here after they sign in. The one-time code goes to
+   the CORKBORK tab that asked for it, which checks state before using it. */
+const q = new URLSearchParams(location.search), d = {code:q.get("code") || "", state:q.get("state") || "", error:q.get("error") || ""};
+history.replaceState(null, "", location.pathname);
+if (d.state && typeof BroadcastChannel !== "undefined"){ new BroadcastChannel("corkbork-spotify").postMessage(d); setTimeout(() => window.close(), 400); }
+</script>
+</body>
+</html>
