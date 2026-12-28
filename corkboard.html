@@ -1019,7 +1019,6 @@ body.rail-edit #railTools > .railDivider{height:6px; margin:2px 0; cursor:pointe
 .card.is-pinned .rsz{display:none !important;}
 .pinbadge{position:absolute; top:5px; right:5px; z-index:7; width:20px; height:20px; border-radius:6px; display:flex; align-items:center; justify-content:center;
   background:color-mix(in srgb, var(--text) 14%, var(--surface)); color:var(--text); pointer-events:auto; opacity:.85;}
-.pinbadge svg{width:13px; height:13px; stroke:currentColor; fill:none; stroke-width:2.2;}
 /* tools that appear for a selection (Color): a cool blue wash, readable on any theme */
 .railtemp{border-top:none;}
 .railtemp .tool{--hue:#3B9ED0; color:var(--text);}
@@ -2128,9 +2127,6 @@ body.focus-mode #focusExit{display:flex;}
 .tb-h{cursor:grab; color:var(--text-dim); font-size:14px; padding:0 3px; touch-action:none; user-select:none;}
 .tb-chip{display:inline-flex; align-items:center; gap:6px; padding:5px 9px 5px 7px; border-radius:8px; font-size:12px; font-weight:600; cursor:grab; touch-action:none; user-select:none;
   background:color-mix(in srgb, var(--hue, var(--text-dim)) 18%, var(--surface)); color:var(--text); white-space:nowrap;}
-.tb-chip svg{width:18px; height:18px; stroke:var(--text); fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;}
-.tb-chip[data-k="board"] svg{stroke:none; fill:var(--text);} .tb-chip[data-k="board"] svg .boardwin{fill:var(--surface);}
-.tb-chip[data-k="toolWidget"] svg *{fill:var(--text);}
 .tb-row .tb-chip:first-of-type{box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--text) 35%, transparent);}
 .tb-row .tb-chip:not(:first-of-type){opacity:.85;}
 .tb-box{border-radius:12px; padding:8px 10px 10px; background:color-mix(in srgb, var(--text) 4%, transparent); min-height:64px;}
@@ -4716,16 +4712,12 @@ body:has(#noteFull.sp-in :focus) #textBar{visibility:hidden !important;}
 .bd-more{font-size:12px;}
 .bd-iconbar{display:flex; flex-wrap:wrap; align-items:center; gap:6px;}
 .bd-iconbar .sym-search{flex:1; min-width:140px; font-size:13px; padding:6px 9px;}
-.bd-icongrid{max-height:150px; overflow-y:auto; align-content:start; padding:6px; border-radius:9px; background:color-mix(in srgb, var(--text) 4%, transparent);}
+.bd-icongrid{max-height:min(300px, 34vh); overflow-y:auto; align-content:start; padding:6px; border-radius:9px; background:color-mix(in srgb, var(--text) 4%, transparent);}
 .bd-iconbar > button{padding:6px 12px; border-radius:7px; font-size:13px; border:1px solid var(--border); background:var(--surface); color:var(--text);}
 .bd-iconbar > button.sel{border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent);}
 .bd-hint{font-size:12px; color:var(--text-dim);}
 
-.bd-cats[hidden]{display:none;}
-.bd-cats{display:flex; gap:4px; overflow-x:auto; padding-bottom:2px;}
-.bd-cat{flex:none; font-size:12px; padding:4px 10px; border-radius:99px; cursor:pointer; background:var(--surface); border:0; color:var(--text-dim); white-space:nowrap;}
-.bd-cat:hover{color:var(--text);}
-.bd-cat.sel{background:var(--accent); color:#fff;}
+.bd-group{grid-column:1 / -1; padding:9px 3px 2px; font-size:12px; font-weight:700; color:var(--text-dim);} .bd-group:first-child{padding-top:1px;}
 .bd-tones{display:flex; gap:2px; flex:none; margin-left:auto; padding:2px; border-radius:8px; background:color-mix(in srgb, var(--text) 6%, transparent);}
 .bd-tones[hidden]{display:none;}
 .bd-tone{padding:4px 9px; border-radius:6px; cursor:pointer; font-size:11.5px; background:none; border:0; color:var(--text-dim);}
@@ -5242,7 +5234,7 @@ canvas.pxicon.px-soft{image-rendering:auto !important;}
 
 /* b224: pixel icons in menus and Settings */
 #ctx .ctx-ic .pxicon, .setnav i .pxicon{image-rendering:pixelated; display:block;}
-#ctx .ctx-ic{width:auto; min-width:16px; height:auto;}
+#ctx .ctx-ic{width:18px; height:auto; justify-content:center;}
 #drawerFab .pxicon, #mbFocus .pxicon, #mbExport .pxicon{image-rendering:pixelated; display:block;}
 
 /* b225: the pixel font's fi/fl ligature read as an A ("file" → "Ale") */
@@ -5358,6 +5350,41 @@ body.pan-mode :is(#canvas, .side-canvas).panning, body.pan-mode :is(#canvas, .si
 #sheetEditor .se-cardt b{font:400 19px var(--font-serif);}
 #sheetEditor .se-namepic{font-family:var(--font-serif); font-weight:400; font-size:30px;}
 #sheetEditor .se-namebar{border-bottom:1.5px dashed var(--pp3, #E2D3B5);}
+
+/* ---- the user's simple symbols (PX_SYMS): one shape, any color ---- */
+.pxel{display:inline-flex; align-items:center; justify-content:center; flex:none; font-style:normal; vertical-align:-3px;}
+.pxel .pxicon{display:block; image-rendering:pixelated;}
+.pxs{display:block; flex:none; position:relative; image-rendering:pixelated;}
+.pxs::before, .pxs::after{content:""; position:absolute; inset:0; image-rendering:pixelated; background:var(--pf, currentColor); -webkit-mask:var(--m) center/100% 100% no-repeat; mask:var(--m) center/100% 100% no-repeat;}
+.pxs::after{background:var(--ps, color-mix(in srgb, var(--pf, currentColor) 55%, transparent)); -webkit-mask-image:var(--ms); mask-image:var(--ms);}
+.favstar{line-height:0;} .favstar .pxs{filter:drop-shadow(0 1px 2px rgba(0,0,0,.5));}
+#searchFavs > .pxs{--pf:#D9A63F !important;}
+.card.type-link .vthumb .play::after, .gcell .g-play::after, .ag-item .g-play::after{content:""; position:static; margin:0; border:0; width:58%; height:58%; background:#F6E8E9;
+  -webkit-mask:var(--px-play) center/100% 100% no-repeat; mask:var(--px-play) center/100% 100% no-repeat; image-rendering:pixelated;}
+.gcell .g-play, .ag-item .g-play{display:flex; align-items:center; justify-content:center;}
+#cloudChip .cc-dot, #cloudMenu .meta::before{border-radius:0; -webkit-mask:var(--px-dot) center/100% 100% no-repeat; mask:var(--px-dot) center/100% 100% no-repeat; image-rendering:pixelated; width:10px; height:10px;}
+#packStage .pc-back::after{content:""; inset:50% auto auto 50%; width:48px; height:48px; transform:translate(-50%,-50%); background:rgba(255,255,255,.55);
+  -webkit-mask:var(--px-question) center/100% 100% no-repeat; mask:var(--px-question) center/100% 100% no-repeat; image-rendering:pixelated;}
+#tbClose > .pxicon, #lbPrev > .pxicon{transform:scaleX(-1);}
+.lmdot, .tm-dot{width:22px; height:22px; border:0; border-radius:0; background:none; padding:0; display:inline-flex; align-items:center; justify-content:center;}
+.lmbtn .pxel{opacity:0;} .srow:hover .lmbtn .pxel, .lmbtn:focus-visible .pxel{opacity:1;} @media (hover:none){ .lmbtn .pxel{opacity:1;} }
+.cs-cal > .pxel{margin-left:auto; opacity:.75;} .cs-cal.off > .pxel{opacity:1;}
+.cpdock-mark, .cpdock-b.on .cpdock-mark, .cpdock-b.locked .cpdock-mark{background:none; border:0; color:inherit; width:18px; height:18px;}
+.card.type-doc .doc-icon{line-height:0;}
+#cloudMenu button > .pxicon, .ph-nav > .pxicon, .ph-search > .pxicon, #searchFavs > .pxicon, #searchTags > .pxicon, #twCal > .pxicon, #saveWarn > .pxicon{flex:none; image-rendering:pixelated;}
+#twHiddenBtn{display:flex; align-items:center; gap:7px;}
+.ph-badge .pxel, .lib-badge .pxel{vertical-align:-2px;}
+/* the user's button shape, cut in nine so its corners and rough edges keep
+   their size. Raised with a lip; pressed, the lip goes and it drops. */
+.fz-btn, .wd-btn, .wd-btn.main{--face:color-mix(in srgb, var(--text) 9%, var(--surface)); position:relative; z-index:0; display:inline-flex; align-items:center; justify-content:center; gap:6px; background:none; box-shadow:none; border-radius:0 !important; padding:8px 14px 10px;}
+.fz-btn:hover, .fz-btn.go:hover{background:none; filter:none;}
+.fz-btn.go{--face:var(--accent);} .wd-btn.main{--face:var(--whue);}
+.fz-btn::before, .wd-btn::before{content:""; position:absolute; inset:0; z-index:-1; border-radius:0; background:linear-gradient(to top, color-mix(in srgb, var(--face) 72%, #2B2552) 3px, var(--face) 3px);
+  -webkit-mask-box-image:var(--px-btn) 6 fill / 6px / 0 round; image-rendering:pixelated;}
+.fz-btn:hover::before, .wd-btn:hover::before{filter:brightness(1.05);}
+.fz-btn:active, .wd-btn:active, .wd-btn.main:active{transform:translateY(2px); box-shadow:none;}
+.fz-btn:active::before, .wd-btn:active::before{background:var(--face);}
+:root{--px-btn:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAF8AAABcCAYAAAAI2GlbAAABEUlEQVR4nO3bOw7CMBBAwXXuf2fTgJAgdMivmelC+bRarHzWfNs3v/Ef69eF6OesmZnreSH8WXvmHZ+A+J0tfuga+z5zzcfxh3OsnZC1EzL5ITs/ZPJD4ofED4kfEj/knB8y+SHxQ+KHxA+JHxI/JH5I/JD4IfFD4ofED4kfEj8kfkj8kPgh8UPih8QPiR8SPyR+SPyQ+CHxQ+KHxA+JHxI/JH7I14ghkx8SPyR+SPyQD+JCJj8kfsg5P2TyQ/5wQyY/JH5I/JD4IfFD4ofED4kfcnshZPJD4ofED4kfEj8kfkj8kPgh8UPih8QPiR8SPyR+SPyQ+CHxQ+KHxA+JH3rF9xA9cBfdK+NnLGunsWZmHmNRC7UApc0zAAAAAElFTkSuQmCC);}
 
 /* ---- b227: small controls, chunky and lineless (ART-DIRECTION.md) -------- */
 /* tick boxes: a filled paper square; ticked = the accent with a pixel check */
@@ -5509,13 +5536,13 @@ img.pic-waiting:not([src]){visibility:hidden;}
   <button class="barbtn iconbtn" id="btnTodos" title="To-dos and calendar">
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.2l2.8 2.8L16.5 9"/></svg>
   </button>
-  <button class="barbtn iconbtn" id="btnFavs" style="display:none" title="Favorites — starred boards and cards">
+  <button class="barbtn iconbtn" id="btnFavs" style="display:none" title="Favorites">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.8l5.9-.8z"/></svg>
   </button>
   <button class="barbtn iconbtn" id="btnBoardFolder" style="display:none" title="This board's folder on your computer">
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2.5h8.5A1.5 1.5 0 0 1 21 10v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z"/></svg>
   </button>
-  <button class="barbtn iconbtn small" id="btnShortcuts" style="display:none" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
+  <button class="barbtn iconbtn small" id="btnShortcuts" style="display:none" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><i class="pxel" data-pxkey="question" data-pxsize="20"></i></button>
   </div>
   <span class="barsep"></span>
   <div id="barMoreWrap" style="display:none;">
@@ -5676,7 +5703,7 @@ img.pic-waiting:not([src]){visibility:hidden;}
     <button id="twNew" type="button" title="New list">＋<span class="tw-newword"> New list</span></button><button id="twClose" type="button" title="Close">✕</button></div>
   <div id="twSelBar"><span id="twSelN"></span><button type="button" id="twSelHide">Hide</button><button type="button" id="twSelClear">Clear</button></div>
   <div id="twBody"></div>
-  <div id="twFoot"><button type="button" id="twHiddenBtn">‹ Hidden lists <span id="twHiddenN"></span></button>
+  <div id="twFoot"><button type="button" id="twHiddenBtn" aria-label="Hidden lists">‹ Hidden lists <span id="twHiddenN"></span></button>
   <button type="button" id="twImport" title="Read a syllabus or task sheet (PDF, Word, text) and make a list from it">Import syllabus…</button></div>
   <span id="twResize" title="Resize"></span>
 </div>
@@ -6400,7 +6427,6 @@ img.pic-waiting:not([src]){visibility:hidden;}
         <span id="bdIconTone" class="bd-tones" title="Icon shade"></span>
       </div>
       <div class="bd-hint" id="bdIconHint"></div>
-      <div id="bdIconCats" class="bd-cats" hidden></div>
       <div class="emoji-grid bd-icongrid" id="bdEmojiGrid"></div>
     </div>
     <div class="bd-sec">
@@ -6447,7 +6473,7 @@ img.pic-waiting:not([src]){visibility:hidden;}
         <div class="su-fonts" id="setupFonts" role="group" aria-label="Font"></div></div></li>
       <li><i class="su-ic" data-pxkey="mood" data-pxsize="32"></i><div class="su-main"><b>Your name</b><span class="su-sub">Shown to people you share boards with.</span>
         <div class="me-picker" id="setupMe"></div></div></li>
-      <li id="setupInstallStep"><i class="su-ic" data-pxkey="placeholder" data-pxsize="32"></i><div class="su-main"><b>Install the app</b><span class="su-sub" id="setupInstallHint"></span></div>
+      <li id="setupInstallStep"><i class="su-ic" data-pxkey="bringIn" data-pxsize="32"></i><div class="su-main"><b>Install the app</b><span class="su-sub" id="setupInstallHint"></span></div>
         <div class="setup-act"><button id="setupInstall" style="display:none;">Install</button></div></li>
     </ol>
     <button id="setupPersonalize" class="su-more">Theme and size</button>
@@ -6523,9 +6549,9 @@ img.pic-waiting:not([src]){visibility:hidden;}
     <div class="settings-nav">
       <h2>Settings</h2>
       <input id="setFind" class="set-find" type="search" placeholder="Find a setting" aria-label="Find a setting" spellcheck="false" autocomplete="off">
-      <button class="setnav sel" data-sec="appearance" style="--c:#E0867C"><i data-pxkey="placeholder" data-pxsize="18"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18z M12 3a9 9 0 0 1 0 18"/></svg></i>Appearance</button>
+      <button class="setnav sel" data-sec="appearance" style="--c:#E0867C"><i data-pxkey="color" data-pxsize="18"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18z M12 3a9 9 0 0 1 0 18"/></svg></i>Appearance</button>
       <button class="setnav" data-sec="canvas" style="--c:#6E86D6"><i data-pxkey="board" data-pxsize="18"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z"/></svg></i>Board &amp; canvas</button>
-      <button class="setnav" data-sec="data" style="--c:#4FA872"><i data-pxkey="placeholder" data-pxsize="18"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/></svg></i>Sync &amp; backups</button>
+      <button class="setnav" data-sec="data" style="--c:#4FA872"><i data-pxkey="folder" data-pxsize="18"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/></svg></i>Sync &amp; backups</button>
       <button class="setnav" data-sec="toolbar" style="--c:#C9748F"><i data-pxkey="more" data-pxsize="18"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="6" height="17" rx="2"/><path d="M13 6h7 M13 12h7 M13 18h5"/></svg></i>Toolbar</button>
       <button class="setnav" data-sec="tags" style="--c:#5F9EA0"><i data-pxkey="tags" data-pxsize="18"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.2V4.5h7.7l9 9-7.7 7.7z M8 8h.01"/></svg></i>Tags</button>
       <button class="setnav" data-sec="help" style="--c:#9A6CD0"><i data-pxkey="bug" data-pxsize="18"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 9a3 3 0 0 1 5.6 1c0 2-3 2.5-3 4.5 M12 18h.01"/></svg></i>Help</button>
@@ -6871,7 +6897,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b255";
+window.BUILD = "b256";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -7232,6 +7258,7 @@ function undoTarget(entry, now){
   return {boards:JSON.parse(JSON.stringify(ws.boards)), cards:ws.cards, calEvents, calCats, labels, boardId:entry.boardId};
 }
 function restore(s){
+  const were = state.cards;
   state.boards = s.boards; state.cards = s.cards;
   const calChanged = s.calEvents && (s.calEvents !== state.calEvents || s.calCats !== state.calCats);
   if (s.calEvents) state.calEvents = s.calEvents;
@@ -7240,7 +7267,10 @@ function restore(s){
   if (calChanged) setTimeout(() => { try { refreshCalendarWidgets(); } catch (_) {} }, 0);
   /* wholesale state swap: drop the drawn cards whose record changed (redrawing
      every card of a big board took seconds per undo) */
-  for (const v of VIEWS) for (const [id, hit] of [...v.els]) if (state.cards[id] !== hit.ref) v.els.delete(id);
+  /* a card typed in since it was drawn goes too: its element shows the typing,
+     even when the record coming back is the one it was drawn from */
+  const same = (a, b) => a === b || tagsOnly(a, b);
+  for (const v of VIEWS) for (const [id, hit] of [...v.els]) if (!same(hit.ref, state.cards[id]) || !same(hit.ref, were[id])) v.els.delete(id);
   if (!state.boards[currentBoardId]) currentBoardId = s.boardId in state.boards ? s.boardId : state.rootBoardId;
   selection = new Set([...selection].filter(id => state.cards[id]));
   markDirty(); renderAll();
@@ -7273,6 +7303,25 @@ const FULL_SCREEN_VIEWS = ["#docReader", "#pdfReader", "#noteFull", "#albumGalle
 function fullScreenViewOpen(){ return FULL_SCREEN_VIEWS.some(sel => { const el = $(sel); return el && !(el.classList.contains("sp-in") && !splitUsing(el)) && getComputedStyle(el).display !== "none"; }); }
 function snapshotOf(t){ return {boards:JSON.parse(JSON.stringify(t.boards)), cards:Object.assign({}, t.cards), calEvents:t.calEvents, calCats:t.calCats, labels:Object.assign({}, t.labels || {}), boardId:t.boardId}; }
 
+/* U-078: a change to a card's tags alone never redraws the card. Its marks are
+   repainted on the element already there (syncCardTags), so a picture doesn't
+   blink. drawStamp is updatedAt without such changes: an album compares it to
+   tell whether something inside it looks different. */
+const TAG_FIELDS = new Set(["labelIds", "tagOff", "tagSkip", "tagInside"]);
+function tagsOnly(a, b){
+  if (!a || !b || a === b || a.id !== b.id) return false;
+  let tags = false;
+  for (const k of new Set([...Object.keys(a), ...Object.keys(b)])){
+    if (a[k] === b[k] || k === "updatedAt") continue;
+    if (!TAG_FIELDS.has(k)) return false;
+    tags = true;
+  }
+  return tags;
+}
+const drawStamps = new WeakMap();
+function drawStamp(c){ return c ? drawStamps.get(c) ?? (c.updatedAt || 0) : 0; }
+/* a tag change that isn't an edit: the card's date stays */
+function putTags(c, patch){ const n = state.cards[c.id] = {...c, ...patch}; drawStamps.set(n, drawStamp(c)); }
 /* mutate helpers — always replace card objects, never edit in place */
 function patchCard(id, patch){
   /* a late update to a card that was just deleted (a timer, an editor, a
@@ -7281,6 +7330,7 @@ function patchCard(id, patch){
   if (!state.cards[id]){ console.warn("patchCard: card " + id + " no longer exists; update ignored", new Error().stack); return; }
   const before = state.cards[id];
   state.cards[id] = Object.assign({}, before, patch, { updatedAt: now() });
+  if (tagsOnly(before, state.cards[id])) drawStamps.set(state.cards[id], drawStamp(before));
   if (patch.items || "text" in patch || "html" in patch) doneWatch(before, state.cards[id], patch);
 }
 /* An unreferenced card record with no id or type of its own is debris, not
@@ -8870,17 +8920,20 @@ function drawView(){
        board left the tile reading its old count until a full reload. Board
        cards therefore carry the count they were drawn with. */
     const dependency = c.type === "board" ? subBoardCounts(c.boardId) + (boardIsPrivate(c.boardId) ? ":private" : "") + (board(c.boardId)?.share ? ":shared" : board(c.boardId)?.joined ? ":joined" : "") + (board(c.boardId)?.pcFolder ? pcfAway(board(c.boardId).pcFolder) ? ":away" : ":pc" : "") :
-      c.type === "grid" && c.smart ? "S" + editCount :
+      c.type === "grid" && c.smart ? smartAlbumSig(c) :
       (c.type === "column" || c.type === "grid")
-        ? (c.childIds || []).map(k => k + ":" + (card(k)?.updatedAt || 0) + (card(k)?.linkTo ? ":" + (card(card(k).linkTo)?.updatedAt || 0) : "")).join("|") :
+        ? (c.childIds || []).map(k => k + ":" + drawStamp(card(k)) + (card(k)?.linkTo ? ":" + (card(card(k).linkTo)?.updatedAt || 0) : "")).join("|") :
       c.type === "widget" && c.widget === "calendar" ? calSignature(id) :
       c.type === "todo" && c.linkTo ? "L" + (card(c.linkTo)?.updatedAt ?? "gone") : null;
-    if (hit && hit.el && (hit.ref === c || id === editingId) && hit.dependency === dependency){
-      el = hit.el;
+    const tagged = !!hit && tagsOnly(hit.ref, c);
+    if (hit && hit.el && (hit.ref === c || tagged || id === editingId) && hit.dependency === dependency){
+      el = hit.el; if (tagged) hit.ref = c;
+      syncCardTags(c, el);
       el.classList.remove("dragging", "drag-src", "droptarget", "new-card");
       el.classList.toggle("selected", selection.has(id));
     } else {
       el = buildCardEl(c);
+      if (c.type === "grid" && hit?.el) keepPictures(hit.el, el);
       cardElCache.set(id, { ref: c, el, dependency });
     }
     keep.add(el);
@@ -8980,11 +9033,15 @@ function fitAutoHeights(){
   for (const x of laid){ x.prev = x.el.style.height; x.el.style.height = "auto"; }
   for (const x of laid){ const h = Math.ceil(x.el.offsetHeight); x.need = h ? Math.max(AUTO_H_MIN, h) : 0; }
   for (const x of laid) x.el.style.height = x.prev;
-  for (const x of cols) if (x.h - x.c.h > AUTO_H_SLOP) state.cards[x.id] = { ...x.c, h: x.h };
+  /* the element is already this tall: note the new record as drawn, or the next change anywhere rebuilds the card (U-078) */
+  const fitted = (x, h) => { const n = state.cards[x.id] = { ...x.c, h }, hit = cardElCache.get(x.id); drawStamps.set(n, drawStamp(x.c)); if (hit?.el === x.el && hit.ref === x.c) hit.ref = n; };
+  for (const x of cols) if (x.h - x.c.h > AUTO_H_SLOP){
+    if (x.c.type === "column" && x.c.squish) state.cards[x.id] = { ...x.c, h: x.h };
+    else { x.el.style.height = x.el.style.minHeight = x.h + "px"; fitted(x, x.h); }
+  }
   for (const x of laid){
     if (!x.need || Math.abs(x.need - x.c.h) < AUTO_H_SLOP || (x.growOnly && x.need < x.c.h)) continue;
-    x.el.style.height = x.need + "px";
-    state.cards[x.id] = { ...x.c, h: x.need };
+    x.el.style.height = x.need + "px"; fitted(x, x.need);
   }
   drawConnectors();
 }
@@ -8996,6 +9053,37 @@ function subBoardCounts(bid){
   return n === 1 ? "1 item" : n + " items";
 }
 
+/* A card's tag marks and border. Painted when the card is built and again on
+   the same element whenever its tags, or how they look, have changed. */
+function syncCardTags(c, el){
+  const tags = (TAGGABLE.has(c.type) && c.labelIds || []).map(id => state.labels?.[id]).filter(Boolean);
+  const sig = tags.map(l => [l.id, l.color, tagPath(l), l.border ? 1 : 0, l.pinned ? 1 : 0, l.hidden ? 1 : 0].join("\u0001")).join("\u0002");
+  if ((el._tagSig || "") === sig || !el._tagSpot) return;
+  el._tagSig = sig;
+  el._tagRow?.remove(); el._tagRow = null;
+  const row = document.createElement("div"); row.className = "lchips";
+  let border = null;
+  for (const l of tags){
+    /* b199: a tag can color the card's border (a pinned one wins), or be hidden on cards */
+    if (l.border && (!border || (l.pinned && !border.pinned))) border = l;
+    if (l.hidden) continue;
+    const ch = document.createElement("span"); ch.className = "lchip"; ch.dataset.tag = l.id;
+    ch.style.setProperty("--dot", l.color); ch.title = tagPath(l);
+    const x = document.createElement("button"); x.type = "button"; x.className = "lchip-x"; x.textContent = "\u00d7"; x.title = "Remove this tag";
+    const nm = document.createElement("span"); nm.className = "lchip-n"; nm.textContent = l.name;   /* b225: in its own span so a long name ends in … */
+    ch.append(nm, x);
+    row.appendChild(ch);
+  }
+  if (row.childElementCount){ el._tagSpot.before(row); el._tagRow = row; }
+  el.classList.toggle("tag-bordered", !!border);
+  if (border) el.style.setProperty("--tagborder", safeCssColor(border.color) || "#8A8F98"); else el.style.removeProperty("--tagborder");
+}
+/* a list drawn again keeps the pictures it already had on screen */
+function keepPictures(from, to){
+  const src = i => i._thumbOf || i._pic || i._storedSrc, had = new Map();
+  for (const i of from.querySelectorAll("img")) if (src(i) && !had.has(src(i))) had.set(src(i), i);
+  for (const i of to.querySelectorAll("img")){ const old = had.get(src(i)); if (old){ had.delete(src(i)); i.replaceWith(old); } }
+}
 function buildCardEl(c){
   const el = document.createElement("div");
   el.className = "card type-" + c.type + (selection.has(c.id) ? " selected" : "");
@@ -9006,8 +9094,8 @@ function buildCardEl(c){
   if (c.theme) paintLocalTheme(el, c.theme);
   if (c.pinned){
     el.classList.add("is-pinned");
-    const pin = document.createElement("span"); pin.className = "pinbadge"; pin.title = "Locked in place \u2014 unlock from the right-click menu";
-    pin.innerHTML = '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+    const pin = document.createElement("span"); pin.className = "pinbadge"; pin.title = "Locked. Unlock it from the right-click menu.";
+    pin.appendChild(pxEl("locked", 14));
     el.appendChild(pin);
   }
   el.style.left = c.x+"px"; el.style.top = c.y+"px";
@@ -9192,30 +9280,13 @@ function buildCardEl(c){
     wrap.append(tile, t, n); el.appendChild(wrap);
   }
 
-  if (TAGGABLE.has(c.type) && c.labelIds?.length){
-    const row = document.createElement("div"); row.className = "lchips";
-    let border = null;
-    for (const lid of c.labelIds){
-      const l = state.labels?.[lid]; if (!l) continue;
-      /* b199: a tag can color the card's border (a pinned one wins), or be hidden on cards */
-      if (l.border && (!border || (l.pinned && !border.pinned))) border = l;
-      if (l.hidden) continue;
-      const ch = document.createElement("span"); ch.className = "lchip"; ch.dataset.tag = lid;
-      ch.style.setProperty("--dot", l.color); ch.title = tagPath(l);
-      const x = document.createElement("button"); x.type = "button"; x.className = "lchip-x"; x.textContent = "\u00d7"; x.title = "Remove this tag";
-      const nm = document.createElement("span"); nm.className = "lchip-n"; nm.textContent = l.name;   /* b225: in its own span so a long name ends in … */
-      ch.append(nm, x);
-      row.appendChild(ch);
-    }
-    if (row.childElementCount) el.appendChild(row);
-    if (border){ el.classList.add("tag-bordered"); el.style.setProperty("--tagborder", safeCssColor(border.color) || "#8A8F98"); }
-  }
+  el._tagSpot = document.createComment("tags"); el.appendChild(el._tagSpot); syncCardTags(c, el);
   /* a favourite wears its star, so "why can't I delete this" has a visible
      answer on the card itself rather than only in the menu */
   el.classList.toggle("is-fav", isFav(c.id));
   if (isFav(c.id)){
     const st = document.createElement("div"); st.className = "favstar";
-    st.textContent = "★"; st.title = "Favorite — protected from deletion";
+    st.appendChild(pxEl("paleHeart", 16, "current")); st.title = "Favorite — protected from deletion";
     el.appendChild(st);
   }
   const rsz = document.createElement("div"); rsz.className = "rsz";
@@ -11523,11 +11594,11 @@ function buildGrid(c, el){
       cell.classList.add("g-link");
       queueLinkPreview(k);
       const src = linkThumbSrc(k);
-      if (src){ const img = document.createElement("img"); picSrc(img, src); img.alt = ""; img.addEventListener("error", () => img.remove()); cell.appendChild(img); }
+      if (src){ const img = document.createElement("img"); img._pic = src; picSrc(img, src); img.alt = ""; img.addEventListener("error", () => img.remove()); cell.appendChild(img); }
       if (ytVideoId(k.url)){ const pl = document.createElement("span"); pl.className = "g-play"; cell.appendChild(pl); }
       const t = document.createElement("span"); t.className = "g-ltitle"; t.textContent = k.title || linkHost(k); cell.appendChild(t);
     } else {
-      const img = document.createElement("img"); lazySrc(img, k.dataUrl); img.alt = k.caption || "";
+      const img = document.createElement("img"); img._pic = k.dataUrl; lazySrc(img, k.dataUrl); img.alt = k.caption || "";
       cell.appendChild(img);
     }
     if (!smart) cell.addEventListener("pointerdown", e => startChildDrag(e, cell, c.id, kid));
@@ -14016,8 +14087,8 @@ const BOARD_ART = {
   redEye:["Red eye", ""],
   goldEye:["Wilo eye", "gold golden monster monsters dragon dragons creature creatures beast beasts demon demons villain villains horror spooky halloween mystery mysteries secret secrets cat cats kitten owl owls snake snakes reptile reptiles lizard"],
   dog:["Dog", "dog dogs doggo puppy puppies pup pups pet pets hound hounds canine animal animals wolf wolves fox foxes vet"],
-  fire:["Fire", "fire fires flame flames blaze burn burning wildfire wildfires"],
-  magicFire:["Magic fire", "magic magical spell spells spellbook wizard wizards witch witches sorcery warlock mage mages arcane fantasy dnd campaign campaigns rpg dungeon dungeons potion potions ritual rituals enchanted alchemy mythology wilo wilofire eautiphen malachite"],
+  fire:["Magic", "magic magical fire fires flame flames blaze burn burning wildfire wildfires"],
+  magicFire:["Blue magic", "spell spells spellbook wizard wizards witch witches sorcery warlock mage mages arcane fantasy dnd campaign campaigns rpg dungeon dungeons potion potions ritual rituals enchanted alchemy mythology wilo wilofire eautiphen malachite"],
   mourn:["Mourn", "mourn"],
   borb:["Borb", "borb borbs bird birds birb birbs birding parrot parrots"],
   smile:["Smile", "smile smiles smiley happy happiness joy cheerful"],
@@ -14029,7 +14100,7 @@ const BOARD_ART = {
   athena:["Athena", "athena"]
 };
 /* words side by side beat any single word, and three beat two: "Red eye" isn't the plain eye */
-const ICON_PHRASES = {"red eye":"redEye", "colored eye":"coloredEye", "color eye":"coloredEye", "wilo eye":"goldEye", "wilo fire":"magicFire", "magic fire":"magicFire", "smile tongue":"smileTongue", "little bird":"littleBird", "little bird exposed":"littleBirdExposed"};
+const ICON_PHRASES = {"red eye":"redEye", "colored eye":"coloredEye", "color eye":"coloredEye", "wilo eye":"goldEye", "wilo fire":"magicFire", "magic fire":"magicFire", "blue magic":"magicFire", "blue fire":"magicFire", "blue flame":"magicFire", "smile tongue":"smileTongue", "little bird":"littleBird", "little bird exposed":"littleBirdExposed"};
 /* the older drawings and two plain shapes that a title can also pick */
 const ICON_WORDS = {
   "px:home":"home homes house apartment household room rooms bedroom kitchen",
@@ -14064,10 +14135,24 @@ function boardIcon(c){
   return autoIcon(board(c.boardId)?.title || c.title);
 }
 function iconName(ref){
-  if (isPxRef(ref)) return BOARD_ART[ref.slice(3)]?.[0] || ref.slice(3).replace(/([A-Z])/g, " $1").toLowerCase().replace(/^./, x => x.toUpperCase());
+  if (isPxRef(ref)) return BOARD_ART[ref.slice(3)]?.[0] || PX_NAMES[ref.slice(3)] || ref.slice(3).replace(/([A-Z])/g, " $1").toLowerCase().replace(/^./, x => x.toUpperCase());
   return isIconRef(ref) ? ref.slice(3).replace(/^./, x => x.toUpperCase()) : ref;
 }
-const ICON_CATS = ["All", "Drawings", "Basic", "Pixel", "Emoji"];
+/* names for the drawings whose key doesn't say it well */
+const PX_NAMES = {goblin:"Portrait", sheet:"Dragon", heart:"Red heart", paleHeart:"Pale heart", bang:"Exclamation mark", question:"Question mark", smallClock:"Small clock", ribbonX:"Ribbon with an X",
+  sendOut:"Send out", bringIn:"Bring in", thinArrow:"Thin arrow", chunkyArrow:"Chunky arrow", arrow:"Diagonal arrow", mood:"Devil", moodAwful:"Crying", moodBad:"Angry", moodOkay:"Not sure", moodOkay2:"Okay",
+  moodGood:"Good", moodGreat:"Great", threeDone:"Smirk", placeholder:"Unimpressed", card:"Playing card", list:"Check box, red", todos:"Check box", deleteBin:"Red bin", recycleBin:"Bin", pan:"Pointer",
+  more:"Three dots", snapOff:"Grid, off", snapSoft:"Grid, subtle", snapStrong:"Grid, strong", doc:"Document", settings:"Gear", recenter:"Center"};
+/* the icon picker, top to bottom, likely ones first (the user's order). Every
+   drawing not named here goes in App icons, so a new one is never left out. */
+const ICON_GROUPS = [
+  ["Nature and magic", ["fire", "magicFire", "flame", "water", "grass", "flower", "redTree", "pineTree"]],
+  ["Animals", ["dog", "borb", "littleBird", "littleBirdExposed", "mourn", "rainbowCat", "bug", "sheet"]],
+  ["Eyes", ["eye", "coloredEye", "redEye", "goldEye", "mel", "athena"]],
+  ["Things", ["loveHeart", "heart", "feather", "crown", "ribbon", "ribbonX", "tanFolder"]],
+  ["Basic symbols", ["paleHeart", "play", "pause", "skip", "question", "bang", "dot", "thinArrow", "chunkyArrow", "bringIn", "sendOut", "locked", "unlocked", "visible", "hidden", "smallClock"]],
+  ["Faces", ["smile", "smileTongue", "goblin", "mood", "moodGood", "moodOkay2", "moodOkay", "moodGreat", "moodBad", "moodAwful", "threeDone", "placeholder"]]
+];
 let spriteBuilt = false;
 function buildIconSprite(){
   if (spriteBuilt) return;
@@ -14087,8 +14172,6 @@ function pxIconEl(ref, res = 64){
   setTimeout(() => { try { pxIconsSoon(); } catch (_) {} }, 0);
   return i;
 }
-const PX_BOARD_SKIP = new Set(["placeholder", "more", "pan"]);
-function pxBoardKeys(){ return Object.keys(PX_ICONS).filter(k => !PX_BOARD_SKIP.has(k) && !BOARD_ART[k]); }
 function iconEl(ref, tone){
   buildIconSprite();
   const ns = "http://www.w3.org/2000/svg";
@@ -14099,12 +14182,15 @@ function iconEl(ref, tone){
   svg.appendChild(use);
   return svg;
 }
-/* drawings and plain shapes whose name or words match */
-function iconSearch(q, cat){
-  const t = (q || "").trim().toLowerCase(), out = [];
-  if (!cat || cat === "Drawings") for (const [k, [name, words]] of Object.entries(BOARD_ART)) out.push({ref:"px:" + k, name, kw:name.toLowerCase() + " " + words});
-  if (!cat || cat === "Basic") for (const [id, kw] of ICON_BASIC) out.push({ref:"ic:" + id, name:iconName("ic:" + id), kw:kw + " " + (ICON_WORDS["ic:" + id] || "")});
-  return t ? out.filter(e => e.kw.includes(t)) : out;
+/* what the picker shows for a search: [heading, [{ref, name}]], empty groups left out */
+function iconGroups(q){
+  const t = (q || "").trim().toLowerCase(), used = new Set(ICON_GROUPS.flatMap(g => g[1]));
+  const px = k => { const ref = "px:" + k, name = iconName(ref); return {ref, name, kw:name + " " + k + " " + (BOARD_ART[k]?.[1] || ICON_WORDS[ref] || "")}; };
+  const out = ICON_GROUPS.map(([name, keys]) => [name, keys.map(px)]);
+  out.find(g => g[0] === "Basic symbols")[1].push(...ICON_BASIC.map(([id, kw]) => ({ref:"ic:" + id, name:iconName("ic:" + id), kw:kw + " " + (ICON_WORDS["ic:" + id] || "")})));
+  out.push(["Emoji", symbolSearch(t).map(e => ({ref:symbolGlyph(e), name:symbolWords(e)}))]);
+  out.push(["App icons", Object.keys(PX_ICONS).filter(k => !used.has(k)).map(px)]);
+  return out.map(([name, list]) => [name, list.filter(e => !t || !e.kw || e.kw.toLowerCase().includes(t))]).filter(g => g[1].length);
 }
 /* ---- symbol library -----------------------------------------------------
    48 emoji was never enough to label a worldbuilding board. Each entry is
@@ -14295,52 +14381,28 @@ function openBoardDialog(c){
   const grid = $("#bdEmojiGrid");
   /* Rebuilt every open so the search box can filter it. Typing a word beats
      scrolling: nobody can scan two hundred pictures for "the castle one". */
-  let bdCat = "All";
-  const catBar = $("#bdIconCats");
   const fillGrid = q => {
     grid.innerHTML = "";
-    const query = (q || "").trim();
-    const out = [];
-    /* b227: the older pixel art only under its own tab or in a search; mixed into "All" it was a wall (too much) */
-    if (bdCat === "Pixel" || (bdCat === "All" && query))
-      for (const k of pxBoardKeys()) if (!query || iconName("px:" + k).toLowerCase().includes(query.toLowerCase())) out.push({ref:"px:" + k, name:iconName("px:" + k)});
-    if (bdCat === "All" || bdCat === "Drawings" || bdCat === "Basic") out.push(...iconSearch(query, bdCat === "All" ? null : bdCat));
-    if (bdCat === "All" || bdCat === "Emoji")
-      for (const entry of symbolSearch(query))
-        out.push({ emoji: symbolGlyph(entry), kw: symbolWords(entry) });
-    if (!out.length){
+    const query = (q || "").trim(), groups = iconGroups(query);
+    if (!groups.length){
       const e2 = document.createElement("div"); e2.className = "bd-nosym";
       e2.textContent = "Nothing matches \u201C" + query + "\u201D.";
       grid.appendChild(e2); return;
     }
-    for (const e of out){
-      const b = document.createElement("button"); b.type = "button";
-      if (e.emoji){ b.textContent = e.emoji; b.dataset.pick = e.emoji; }
-      else {
-        b.dataset.pick = e.ref;
-        if (BOARD_ART[e.ref.slice(3)] && isPxRef(e.ref)) b.classList.add("is-px", "is-art");   /* filled by bdPaintArt */
-        else { b.appendChild(boardIconEl(e.ref, bdTone, 32)); if (isPxRef(e.ref)) b.classList.add("is-px"); }
+    for (const [name, list] of groups){
+      const h = document.createElement("div"); h.className = "bd-group"; h.textContent = name; grid.appendChild(h);
+      for (const e of list){
+        const b = document.createElement("button"); b.type = "button"; b.dataset.pick = e.ref; b.title = e.name;
+        if (isPxRef(e.ref)) b.classList.add("is-px", "is-art");   /* filled by bdPaintArt */
+        else if (isIconRef(e.ref)) b.appendChild(boardIconEl(e.ref, bdTone, 32));
+        else b.textContent = e.ref;
+        if (e.name) b.setAttribute("aria-label", e.name);
+        b.addEventListener("click", () => { bdIconSel = b.dataset.pick; bdRefreshIconUI(); });
+        grid.appendChild(b);
       }
-      b.title = e.name || e.kw || ""; if (e.name) b.setAttribute("aria-label", e.name);
-      b.addEventListener("click", () => { bdIconSel = b.dataset.pick; bdRefreshIconUI(); });
-      grid.appendChild(b);
     }
     bdRefreshIconUI();
   };
-  if (catBar){
-    catBar.innerHTML = "";
-    for (const cat of ICON_CATS){
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "bd-cat" + (cat === "All" ? " sel" : "");
-      b.textContent = cat; b.dataset.cat = cat;
-      b.addEventListener("click", () => {
-        bdCat = cat;
-        catBar.querySelectorAll(".bd-cat").forEach(x => x.classList.toggle("sel", x === b));
-        fillGrid($("#bdEmojiSearch").value);
-      });
-      catBar.appendChild(b);
-    }
-  }
   /* Tone affects outline icons and fallback letter icons; emoji keep their
      own artwork and multicolour icons keep their authored fills. */
   const toneBar = $("#bdIconTone");
@@ -14503,7 +14565,7 @@ function enterEdit(c, at){
   const el = worldEl.querySelector(`.card[data-id="${c.id}"]`);
   if (!el) return;
   if (c.locked){ toast(VAULT.locked ? "This board is private. Your recovery code opens it here." : "This board is private on another device. Open it there.", 6000, VAULT.locked ? {label:"Enter code", fn:enterRecoveryCode} : null); return; }
-  if (c.pinned){ toast("Locked in place. Right-click (or long-press) it and choose Unlock to change it."); return; }
+  if (c.pinned){ toast("Locked. Right-click (or long-press) it and choose Unlock to change it."); return; }
   if (c.type !== "board" && shareReadOnly()){ toast("This shared board is view-only."); return; }
   if (c.type === "note" || c.type === "heading") editNote(c, el, at);
   else if (c.type === "board") openBoard(c.boardId);
@@ -14608,7 +14670,7 @@ function renderCpDock(){
        nobody could tell it was a set of switches. */
     const mark = document.createElement("span");
     mark.className = "cpdock-mark";
-    mark.textContent = sec.locked ? "●" : (on ? "✓" : "");
+    mark.appendChild(pxEl(sec.locked ? "dot" : on ? "visible" : "hidden", sec.locked ? 8 : 16));
     b.append(mark, document.createTextNode(sec.label));
     b.title = sec.locked ? "Identity is always shown"
       : (on ? "Hide " + sec.label : "Show " + sec.label);
@@ -17102,7 +17164,7 @@ const CTX_ICONS = [
   [/^Unfavorite/, "m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z", true],
   [/Favorite/, "m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"],
   [/^Unlock|Make public/, "M5 11h14v9H5zM8 11V8a4 4 0 0 1 7.5-2"],
-  [/Lock in place|Private|Make private/, "M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3"],
+  [/^Lock$|Private|Make private/, "M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3"],
   [/Share/, "M9 5.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 20c0-3.2 2.7-5 6-5s6 1.8 6 5M16 6.2a2.7 2.7 0 1 1 .1 5.4M17 15.2c2.5.4 4 2.1 4 4.8"],
   [/tags/, "M3 12V4h8l9 9-8 8zM7.5 7.5h.01"],
   [/^Edit (metadata|\d+ pictures)/, "M4 5h16v14H4zM8 9h8M8 13h5"],
@@ -17126,6 +17188,13 @@ const CTX_ICONS = [
   [/size/, "M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"],
   [/^Front|^Back|^Unsorted/, "M4 12h14M13 6l6 6-6 6"]
 ];
+/* rows that show one of the user's symbols, first match wins */
+const CTX_ART = [
+  [/^Hide|see-through/, "hidden"], [/^Show/, "visible"], [/[Ff]avorite/, "paleHeart"], [/^(Time zone|Length)/, "smallClock"],
+  [/^Unlock$|Make public/, "unlocked"], [/^Lock$|^Private|Make private/, "locked"],
+  [/^(Download|Save to Library|In Library|Put back)/, "bringIn"], [/^(Send to|Export|Shar)/, "sendOut"],
+  [/^(Open(?! (card page|D&D))|View (full|in)|Go to|Front$|Back$|Unsorted$)/, "thinArrow"]
+];
 /* is this colour (or the colours of this gradient) light enough for dark ink? */
 function accentIsLight(css){
   const hexes = String(css || "").match(/#[0-9a-f]{6}\b/gi);
@@ -17141,11 +17210,13 @@ function ctxLabel(b, label){
   const hit = tick ? [null, "M5 12.5l4.5 4.5L19 7.5"] : off ? null : CTX_ICONS.find(([re]) => re.test(text));
   const ic = document.createElement("span"); ic.className = "ctx-ic";
   /* b224: the user's pixel icon where one fits, else the placeholder face */
-  if (!hit && !off && /^Tags/.test(text)) ic.dataset.pxkey = "tags";
+  const seen = CTX_ART.find(([re]) => re.test(text))?.[1];
+  if (seen && !tick && !off){ ic.dataset.pxkey = seen; ic.dataset.pxsize = "18"; }
+  else if (!hit && !off && /^Tags/.test(text)) ic.dataset.pxkey = "tags";
   else if (!hit && !off) ic.dataset.pxkey = "placeholder";   /* b225: no empty icon slots */
   else if (hit) ic.dataset.pxkey = tick ? "todos" : /^Remove from/.test(text) ? "arrow" : /^(Delete|Remove|Move to Trash)/.test(text) ? "deleteBin" : /tags/i.test(text) ? "tags" : /^(Edit|Rename)/.test(text) ? "note"
-    : /^More/.test(text) ? "more" : /calendar|Date|Time zone|Length/.test(text) ? "calendar" : /D&D/.test(text) ? "sheet" : /PDF|card page/.test(text) ? "doc" : "placeholder";
-  if (hit) ic.innerHTML = '<svg viewBox="0 0 24 24" fill="' + (hit[2] ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="' + hit[1] + '"/></svg>';
+    : /colou?r/i.test(text) ? "color" : /^More/.test(text) ? "more" : /calendar|Date|Time zone|Length/.test(text) ? "calendar" : /D&D/.test(text) ? "sheet" : /PDF|card page/.test(text) ? "doc" : "placeholder";
+  if (hit && !PX_BIG[ic.dataset.pxkey]) ic.innerHTML = '<svg viewBox="0 0 24 24" fill="' + (hit[2] ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="' + hit[1] + '"/></svg>';
   const t = document.createElement("span"); t.className = "ctx-t"; t.textContent = text;
   b.append(ic, t);
   /* b219: the real shortcut, quietly at the right */
@@ -17186,7 +17257,7 @@ function openCtx(x, y, c, host = null){
     build((l, fn, cls) => item(pop, l, fn, cls), pop);
     if (!pop.children.length) return;
     const b = document.createElement("button"); b.className = "ctxsub";
-    ctxLabel(b, label); const caret = document.createElement("span"); caret.className = "ctxcaret"; caret.textContent = "\u203A"; b.appendChild(caret);
+    ctxLabel(b, label); const caret = document.createElement("span"); caret.className = "ctxcaret"; caret.appendChild(pxEl("chunkyArrow", 9)); b.appendChild(caret);
     const show = () => {
       closeCtxSubs();
       pop.classList.add("open"); b.classList.add("on");
@@ -17342,12 +17413,12 @@ function openCtx(x, y, c, host = null){
   if (c.type === "column") add(c.collapsed ? "Expand column" : "Collapse column", () => {
     pushUndo(); patchCard(c.id, { collapsed:!c.collapsed }); markDirty(); renderBoard();
   });
-  if (currentBoardId !== TRASH_ID && (!host || c.pinned)) add(c.pinned ? "\u{1F513} Unlock" : "\u{1F512} Lock in place", () => {
+  if (currentBoardId !== TRASH_ID && (!host || c.pinned)) add(c.pinned ? "\u{1F513} Unlock" : "\u{1F512} Lock", () => {
     const ids = selection.has(c.id) && selection.size > 1 ? [...selection] : [c.id];
     pushUndo();
     for (const id of ids){ const k = card(id); if (k) patchCard(id, { pinned: !c.pinned || undefined }); }
     markDirty(); renderBoard();
-    toast(c.pinned ? "Unlocked." : "Locked in place: it won't move or change until you unlock it.");
+    toast(c.pinned ? "Unlocked." : "Locked. It won't move or change until you unlock it.");
   });
   sep();
   if (isBoard) sub("Export\u2026", ex => {
@@ -18056,8 +18127,8 @@ const tbarToolEl = k => [...railMain().querySelectorAll(".tool"), ...railMoreBox
 function tbarChip(k){
   const el = tbarToolEl(k), c = document.createElement("span"); c.className = "tb-chip"; c.dataset.k = k;
   if (!el) { c.textContent = k; return c; }
-  /* b225: the tool's own icon, even where its pixel icon has hidden the drawn one */
-  const svg = el.querySelector("svg"); if (svg){ const cl = svg.cloneNode(true); cl.style.display = ""; cl.removeAttribute("data-px"); c.appendChild(cl); }
+  /* the same drawing the tool has on the toolbar */
+  c.appendChild(pxEl(PX_SLOTS.find(([sel]) => el.matches(sel))?.[1] || "placeholder", 18));
   c.appendChild(document.createTextNode(el.textContent.trim()));
   c.style.setProperty("--hue", getComputedStyle(el).getPropertyValue("--hue") || "");
   return c;
@@ -18147,7 +18218,9 @@ document.addEventListener("pointerdown", e => {
   const move = ev => {
     if (!ghost){
       if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 4) return;
-      ghost = src.cloneNode(true); ghost.classList.add("tb-ghost"); ghost.style.width = r.width / z + "px"; document.body.appendChild(ghost); src.classList.add("tb-dragging");
+      ghost = src.cloneNode(true); ghost.classList.add("tb-ghost");
+      const art = src.querySelectorAll("canvas"); ghost.querySelectorAll("canvas").forEach((cv, i) => cv.getContext("2d").drawImage(art[i], 0, 0));   /* a cloned canvas is blank */
+      ghost.style.width = r.width / z + "px"; document.body.appendChild(ghost); src.classList.add("tb-dragging");
     }
     ghost.style.left = (ev.clientX - (sx - r.left)) / z + "px"; ghost.style.top = (ev.clientY - (sy - r.top)) / z + "px";
     target = tbarTarget(ev.clientX, ev.clientY, !!handle);
@@ -19746,7 +19819,7 @@ document.addEventListener("pointerdown", e => {
 const docWords = c => String(c.text || "").trim().split(/\s+/).filter(Boolean).length;
 function buildDoc(c, el){
   const ic = document.createElement("div"); ic.className = "doc-icon";
-  ic.innerHTML = '<svg viewBox="0 0 40 48"><path class="doc-sheet" d="M4 2h22l10 10v32a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path class="doc-fold" d="M26 2v10h10"/><path class="doc-lines" d="M10 22h8 M14 22v12 M21 26h9 M21 30h9 M10 38h20"/></svg>';
+  ic.appendChild(pxEl("doc", 64));
   const t = document.createElement("div"); t.className = "doc-title"; t.textContent = c.title || "Untitled document";
   const n = docWords(c), w = document.createElement("div"); w.className = "doc-count"; w.textContent = n === 1 ? "1 word" : n + " words";
   el.append(ic, t, w);
@@ -22695,7 +22768,7 @@ function renderLabelBrowse(){
     const wrap = document.createElement("div"); wrap.className = "lmrow";
     const row = document.createElement("div"); row.className = "srow";
     const dot = document.createElement("button"); dot.className = "lmdot"; dot.title = "Change color";
-    dot.style.background = l.color;
+    dot.appendChild(pxEl("ribbon", 20, safeCssColor(l.color) || "accent"));
     const main = document.createElement("button"); main.className = "smain lmmain"; main.title = "Show everything with this tag";
     const t = document.createElement("div"); t.className = "stitle"; t.textContent = tagPath(l);
     const n = labelUseCount(l.id);
@@ -22703,7 +22776,7 @@ function renderLabelBrowse(){
     p.textContent = n + (n === 1 ? " card" : " cards");
     main.append(t, p);
     const ed = document.createElement("button"); ed.className = "lmbtn"; ed.textContent = "✎"; ed.title = "Rename";
-    const rm = document.createElement("button"); rm.className = "lmbtn"; rm.textContent = "✕"; rm.title = "Delete tag";
+    const rm = document.createElement("button"); rm.className = "lmbtn"; rm.appendChild(pxEl("ribbonX", 20)); rm.title = "Delete tag"; rm.setAttribute("aria-label", "Delete tag");
     row.append(dot, main, ed, rm); wrap.appendChild(row);
     main.addEventListener("click", () => { setTagFilter(l.id); renderTagMatches(l.id); });
     dot.addEventListener("click", () => openColorPicker({current:l.color, onPick:v => {
@@ -22784,7 +22857,7 @@ function tagsInOrder(){
   return out;
 }
 function afterTagChange(){
-  invalidateCardEls(); renderBoard();
+  renderBoard();
   if (tagFilter) applyTagFilter();
   if ($("#labelPanel")?.classList.contains("open")) renderLabelBrowse();
   if ($("#tagSide")?.classList.contains("open")) renderTagSide($("#tagSideInput")?.value || "");
@@ -22806,7 +22879,7 @@ function setCardTag(ids, lid, on){
     if (on && c.tagOff?.includes(lid)) patch.tagOff = c.tagOff.filter(x => x !== lid);
     patchCard(id, patch);
   }
-  markDirty(); invalidateCardEls(); renderBoard();
+  markDirty(); renderBoard();
   if (tagFilter) applyTagFilter();
   refreshTagSuggest();
 }
@@ -22817,7 +22890,7 @@ function deleteTag(lid){
   for (const k of tagKids(lid)) state.labels[k.id] = {...k, parentId:l.parentId || null};
   delete state.labels[lid];
   for (const c of Object.values(state.cards))
-    if (c.labelIds?.includes(lid)) state.cards[c.id] = {...c, labelIds:c.labelIds.filter(x => x !== lid)};
+    if (c.labelIds?.includes(lid)) putTags(c, {labelIds:c.labelIds.filter(x => x !== lid)});
   if (tagFilter === lid) tagFilter = null;
   markDirty(); afterTagChange();
 }
@@ -22957,7 +23030,7 @@ function renderTagManager(){
     const row = document.createElement("div"); row.className = "tm-row"; row.dataset.id = l.id; row.style.marginLeft = depth * 22 + "px";
     const grip = document.createElement("span"); grip.className = "tm-grip"; grip.textContent = "⋮⋮"; grip.title = "Drag to move or nest";
     grip.addEventListener("pointerdown", e => tagMgrDrag(e, l.id));
-    const dot = document.createElement("button"); dot.type = "button"; dot.className = "tm-dot"; dot.style.background = safeCssColor(l.color) || "#8A8F98"; dot.title = "Color";
+    const dot = document.createElement("button"); dot.type = "button"; dot.className = "tm-dot"; dot.appendChild(pxEl("ribbon", 20, safeCssColor(l.color) || "#8A8F98")); dot.title = "Color"; dot.setAttribute("aria-label", "Color");
     dot.addEventListener("click", e => { const r = dot.getBoundingClientRect(); ctx.innerHTML = ""; tagColorRows(ctx, l.id, closeCtx); ctx.classList.add("open"); const z = uiz(), cr = ctx.getBoundingClientRect(); ctx.style.left = clamp(r.right / z + 6, 4, innerWidth / z - cr.width / z - 4) + "px"; ctx.style.top = clamp(r.top / z, 4, innerHeight / z - cr.height / z - 4) + "px"; e.stopPropagation(); });
     const name = document.createElement("span"); name.className = "tm-name"; name.textContent = l.name; name.title = "Click to rename";
     name.addEventListener("click", () => {
@@ -23183,8 +23256,7 @@ function runAutoTags(all = false){
   for (const c of Object.values(state.cards)){
     if (!c || (!all && (c.updatedAt || 0) < since - 1000)) continue;
     const add = autoTagsFor(c, autos); if (!add.length || inJoinedBoard(c.id)) continue;
-    state.cards[c.id] = {...c, labelIds:[...(c.labelIds || []), ...add], updatedAt:now()};
-    invalidateCardEls(c.id); n++;
+    patchCard(c.id, {labelIds:[...(c.labelIds || []), ...add]}); n++;
   }
   if (n){ markDirty(); renderBoard(); if (tagFilter) applyTagFilter(); }
   return n;
@@ -23215,7 +23287,8 @@ async function turnTagAutomatic(lid){
   state.labels[lid] = {...state.labels[lid], auto:true};
   for (const c of want){
     const cc = card(c.id); if (!cc) continue;
-    state.cards[c.id] = picked.has(c.id) ? {...cc, labelIds:[...(cc.labelIds || []), lid], updatedAt:now()} : {...cc, tagOff:[...new Set([...(cc.tagOff || []), lid])]};
+    if (picked.has(c.id)) patchCard(c.id, {labelIds:[...(cc.labelIds || []), lid]});
+    else putTags(cc, {tagOff:[...new Set([...(cc.tagOff || []), lid])]});
   }
   autoTagAt = Date.now();
   markDirty(); afterTagChange();
@@ -23259,7 +23332,7 @@ function refreshTagSuggest(){
     const add = document.createElement("button"); add.type = "button"; add.textContent = "+ " + l.name;
     add.addEventListener("click", e => { e.stopPropagation(); setCardTag([c.id], lid, true); refreshTagSuggest(); });
     const no = document.createElement("button"); no.type = "button"; no.className = "ts-no"; no.textContent = "×"; no.title = "Not this one";
-    no.addEventListener("click", e => { e.stopPropagation(); const cc = card(c.id); if (!cc) return; state.cards[c.id] = {...cc, tagSkip:[...new Set([...(cc.tagSkip || []), lid])]}; markDirty(); refreshTagSuggest(); });
+    no.addEventListener("click", e => { e.stopPropagation(); const cc = card(c.id); if (!cc) return; putTags(cc, {tagSkip:[...new Set([...(cc.tagSkip || []), lid])]}); markDirty(); refreshTagSuggest(); });
     b.append(add, no); el.appendChild(b);
   }
   for (const ev of ["pointerdown", "dblclick", "contextmenu"]) el.addEventListener(ev, e => e.stopPropagation());
@@ -23287,6 +23360,14 @@ function smartAlbumItems(c){
   }
   return out.sort(r.sort === "name" ? (a, b) => searchCollator.compare(cardDisplayName(a), cardDisplayName(b))
     : (a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0)).slice(0, 400);
+}
+/* what a smart album would show, so it is drawn again only when that changes */
+let smartSigs = {at:-1, map:new WeakMap()};
+function smartAlbumSig(c){
+  if (smartSigs.at !== editCount || smartSigs.state !== state) smartSigs = {at:editCount, state, map:new WeakMap()};
+  let sig = smartSigs.map.get(c);
+  if (sig === undefined) smartSigs.map.set(c, sig = "S" + smartRuleText(c.smart) + "|" + smartAlbumItems(c).map(k => k.id + ":" + drawStamp(k) + (k.type === "board" ? ":" + subBoardCounts(k.boardId) : "")).join("|"));
+  return sig;
 }
 function smartRuleText(r){
   const names = (r.tags || []).map(t => state.labels?.[t]).filter(Boolean).map(tagPath);
@@ -24396,7 +24477,7 @@ function phTileEl(it, x, w, h){
     t.appendChild(img);
   }
   const badge = it.kind === "gif" ? "GIF" : it.kind === "video" ? "▶ video" : it.yt ? "▶" : "";
-  if (badge){ const b = document.createElement("span"); b.className = "ph-badge"; b.textContent = badge; t.appendChild(b); }
+  if (badge){ const b = document.createElement("span"); b.className = "ph-badge"; if (badge[0] === "▶") b.append(pxEl("play", 12), badge.slice(1)); else b.textContent = badge; t.appendChild(b); }
   if (!it.lib && PH.libKeys && (it.kind === "pic" || it.kind === "gif" || it.kind === "video") && libHolds(card(it.id), PH.libKeys)){
     const b = document.createElement("span"); b.className = "ph-badge lib"; b.textContent = "Library"; t.appendChild(b);
   }
@@ -24486,7 +24567,7 @@ function phCoverEl(title, sub, it, color, onClick){
     const img = document.createElement("img"); img.alt = ""; img.decoding = "async";
     if (it.kind === "link" || it.lib){ img.loading = "lazy"; picSrc(img, it.src); } else thumbImg(img, it.src, {w:it.w, h:it.h});
     box.appendChild(img);
-  } else box.textContent = "□";
+  } else box.appendChild(pxEl("photos", 32));
   const t = document.createElement("b");
   if (color){ const i = document.createElement("i"); i.style.background = color; t.appendChild(i); }
   t.appendChild(document.createTextNode(title));
@@ -25426,7 +25507,7 @@ function boardRow(bid){
   if (bc){
     fillBoardTile(tile, bc);   /* U-071; a drawn icon stays drawn (U-015) */
     if (isIconRef(boardIcon(bc))) tile.classList.add("stile-ic");
-  } else if (bid === state.rootBoardId) tile.textContent = "⌂";
+  } else if (bid === state.rootBoardId) tile.appendChild(pxEl("home", 24));
   else fillBoardTile(tile, {id:bid, boardId:bid, type:"board", title:b?.title || ""});   /* b225: a board with no tile here still looks like a board, not Home */
   const main = document.createElement("div"); main.className = "smain";
   const t = document.createElement("div"); t.className = "stitle"; t.textContent = b.title || "Untitled";
@@ -25450,7 +25531,7 @@ function cardRow(c, query=""){
   const row = document.createElement("button"); row.className = "srow"; row.dataset.cardId = c.id;
   const tile = document.createElement("div"); tile.className = "stile";
   tile.style.fontSize = "15px"; tile.style.color = "var(--text-dim)"; tile.style.fontWeight = "400";
-  tile.textContent = { note:"📝", image:"🖼️", link:"🔗", todo:"✅", column:"▤", board:"▣", heading:"𝐓", grid:"▦", card:"👤", sheet:"📜", file:"📎", sketch:"✏️" }[c.type] || "▢";
+  tile.appendChild(pxEl({note:"note", image:"photos", grid:"photos", todo:"list", board:"board", heading:"heading", card:"card", sheet:"sheet", doc:"doc", file:"folder", table:"table", palette:"color", widget:"widgets", arrow:"arrow"}[c.type] || "placeholder", 24));
   /* a character sheet shows its headshot (or initial) and the character's name */
   if (c.type === "sheet"){
     const face = c.sheet?.portrait || c.sheet?.fullBody;
@@ -25677,7 +25758,7 @@ function renderSearch(q){
    boards and cards that carry it, in the same order Search uses. */
 function renderTagSide(q){
   const out = $("#tagSideScroll"); if (!out) return;
-  out.innerHTML = "";
+  const was = document.createElement("div"); was.append(...out.childNodes);
   q = (q || "").trim().toLowerCase();
   const tags = tagsInOrder().map(x => x.l);
   if (!tags.length){
@@ -25697,6 +25778,7 @@ function renderTagSide(q){
     n.textContent = q ? "No tag or tagged item matches \u201c" + q + "\u201d." : "Nothing carries a tag yet.";
     out.appendChild(n);
   }
+  keepPictures(was, out);
 }
 /* Favourites reuse boardRow / cardRow, so a starred item looks and behaves
    exactly as it does in search — same navigation, same preview. */
@@ -25707,7 +25789,7 @@ function renderFavPanel(q){
   const ids = state.favorites || [];
   if (!ids.length){
     const n = document.createElement("div"); n.className = "snone";
-    n.textContent = "Nothing starred yet. Right-click anything and choose \u2606 Favorite.";
+    n.textContent = "No favorites yet. Right-click anything and choose Favorite.";
     out.appendChild(n); return;
   }
   const match = (hay) => !q || (hay || "").toLowerCase().includes(q);
@@ -25864,7 +25946,7 @@ function renderTodoWin(force){
     where.title = "Go to this list: " + todoWhereText(c) + (links[c.id] ? " \u00b7 " + links[c.id] + " shortcut" + (links[c.id] > 1 ? "s" : "") : "");
     where.addEventListener("click", e => { e.stopPropagation(); goToCard(c.id); });
     const eye = document.createElement("button"); eye.type = "button"; eye.className = "tw-eye"; eye.title = "Hide from To-dos (it stays on its board)";
-    eye.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.6"/><path d="M4 20L20 4"/></svg>';
+    eye.appendChild(pxEl("hidden", 16));
     eye.addEventListener("click", e => { e.stopPropagation(); setTodoHidden([c.id], true); });
     const x = document.createElement("button"); x.type = "button"; x.className = "tw-x"; x.title = "Delete this list (Ctrl+Z brings it back)"; x.textContent = "\u2715";
     x.addEventListener("click", e => { e.stopPropagation(); deleteCards([c.id]); renderAll(); });
@@ -26345,7 +26427,7 @@ function renderLibrary(){
       ic.innerHTML = "<b>" + escapeHtmlText((fileExt(it.name) || "file").toUpperCase().slice(0, 4)) + "</b>";
       ic.appendChild(document.createTextNode(it.name)); el.appendChild(ic);
     }
-    if (it.kind === "video"){ const b = document.createElement("span"); b.className = "lib-badge"; b.textContent = "▶ video"; el.appendChild(b); }
+    if (it.kind === "video"){ const b = document.createElement("span"); b.className = "lib-badge"; b.append(pxEl("play", 12), " video"); el.appendChild(b); }
     if (!it.driveId && SYNC.clientId){ const b = document.createElement("span"); b.className = "lib-badge"; b.textContent = "uploading"; el.appendChild(b); }
     const del = document.createElement("button"); del.className = "lib-del"; del.textContent = "✕"; del.title = "Remove from Library";
     del.addEventListener("click", e => { e.stopPropagation(); removeFromLibrary(it.id); });
@@ -27450,6 +27532,27 @@ $("#imgQuality").addEventListener("change", e => {
    on a canvas at a whole number of real screen pixels per art pixel, so the
    pixels stay square and sharp at any screen scaling. Originals: icons/px/. */
 const PX_ICONS = {
+  /* the 97-pixel set, untouched (icons/px/); PX_BIG says which part of each is used */
+  play:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGEAAABhCAYAAADGBs+jAAABWGlDQ1BJQ0MgUHJvZmlsZQAAeJx9kLFLw1AQxr9WpaB1EB0cHDKJQ5SSCro4tBVEcQhVweqUvqapkMZHkiIFN/+Bgv+BCs5uFoc6OjgIopPo5uSk4KLleS+JpCJ6j+N+fO+74zggOW5wbvcDqDu+W1zKK5ulLSX1jAS9IAzm8Zyur0r+rj/j/T703k7LWb///43Biukxqp+UGcZdH0ioxPqezyXvE4+5tBRxS7IV8onkcsjngWe9WCC+JlZYzagQvxCr5R7d6uG63WDRDnL7tOlsrMk5lBNYxA48cNgw0IQCHdk//LOBv4BdcjfhUp+FGnzqyZEiJ5jEy3DAMAOVWEOGUpN3ju53F91PjbWDJ2ChI4S4iLWVDnA2Rydrx9rUPDAyBFy1ueEagdRHmaxWgddTYLgEjN5Qz7ZXzWrh9uk8MPAoxNskkDoEui0hPo6E6B5T8wNw6XwBA6diE8HYWhMAAAGaSURBVHja7d3PTcMwGIdhJ2IPRoATUgdhB5gIdmCQSpzaETpJOFZFSP0jlfzs73lPPXCo9Mh2HFKnNUmSJEmSJOnvprW/wGG3Xy75u8fnpwnCHfr6+DwBeNlsSkLMPX3Zw26/XDpyIKhPhHNT0cgjIgbhe7u926IOIeTqCgKIGgtzzxBdLsyjQQx3idojxJD7hN4ght2s9QQx9I65l02d2xYQTE1RCLfcthgFotR0lApRbk1IhCi5MKdBlL06SoIofYmaAlF+n5AAYbMWAAHBdGQ0QAiBgBAAASEAAkIARF8I0/HDSA+k9oWwHD9MA40G01EABIQACAjWBEGAIAgQ+urevxqFsDIAhACAVRF+/5DcmqDVRgGEAAAIAQAQAgAgBACsivD6/jahNxIiRgGElnGQ1QzAdFQeoCxC2ll6MwAI5QFKISQf5zkDgKDW2oMRYCSUBxgWobcztWcAEMoDDIXQ87H+MwAIJ91y+tcIL7aIGwnXQIzyZpHIzdo5iNH+P+22BQS1FvCKr2seDPaYjCRJkiRJkqR/7wcXK5tG8/UbfAAAAABJRU5ErkJggg==",
+  pause:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGEAAABhCAYAAADGBs+jAAABWGlDQ1BJQ0MgUHJvZmlsZQAAeJx9kLFLw1AQxr9WpaB1EB0cHDKJQ5SSCro4tBVEcQhVweqUvqapkMZHkiIFN/+Bgv+BCs5uFoc6OjgIopPo5uSk4KLleS+JpCJ6j+N+fO+74zggOW5wbvcDqDu+W1zKK5ulLSX1jAS9IAzm8Zyur0r+rj/j/T703k7LWb///43Biukxqp+UGcZdH0ioxPqezyXvE4+5tBRxS7IV8onkcsjngWe9WCC+JlZYzagQvxCr5R7d6uG63WDRDnL7tOlsrMk5lBNYxA48cNgw0IQCHdk//LOBv4BdcjfhUp+FGnzqyZEiJ5jEy3DAMAOVWEOGUpN3ju53F91PjbWDJ2ChI4S4iLWVDnA2Rydrx9rUPDAyBFy1ueEagdRHmaxWgddTYLgEjN5Qz7ZXzWrh9uk8MPAoxNskkDoEui0hPo6E6B5T8wNw6XwBA6diE8HYWhMAAAKiSURBVHja7ZwxbhRBEEWretaS1w44AjkJREg+iO9gH8RngDtwCIeW0AZsTgD3WE0TEGFZ8gJd06+6/4+t1Zv9/r97tmvGTJIkSZIkSZIkSZIkSZIkrDzyw39+O9Zz/u7th/fe6wsgMIZ98JdPn/+4uI83NzgjKIyFEskfx+MDvTaiGDEmWK17fHkHMW5iwmsx/92L3tWEnoybmPD16emM/zK76mlCT0ZOHRXj11EQI2hNSGBCHd0ES2CC2dgLs1nFL8xRjKAkeIIkuOpIdSQTxjehWt/7hJ6MGBM8QRJcdaQ6iv9JwGw5HA4Xvb7dnoykJNib0wmfhghGlAnL9TXehAhGlAllXfE7pAhGlAl2Kpf4pTmAEWWCX1R8EiIYWUlYV/42NYCRZUJdEpwpLGOb4IWfhAhGWBLmnLhgmWAFvzBHMLJM8MrfogYwqo5UR892fwnqKIJxx4m5We/D/l6MHBNqAhOCGFn3CQkmLiIYYQvznFN4LBMK/7A/gpGWhMsESRj8PsET1JHb8L8d8euojn6eMOk8KsyEOWePUCZUTzAK6YPvjjzB7siz7I6eP6RNrCMSI21NSHCoM/rNmtlSHx93cBOaM9JMsO/7PT4NrRlxJsw4j4ozYcZ51BATbu/v/v2VNBvNo5IYcUmwXYJRyMaMOBM8wTxqa0ZeEiacR+WZsCSYPWrMyKujBGcKrRmBdVQS1FEZvI5KgtO1MnwSEgwFN2YEmpDgiLMxI86ENcG78FozKglKwot9O90zCrz7hASna60ZeUnwBHXko9eRJagjG7yOZpxHBS7M8z2jsJkJZ75Zy6zjKGQvxoK7yM511INxR7vI2/u7d73bZmtG4O5oPskExs1fnP5m6Pa/RlAGZ5QkSZIkSZIkSZIkSZLm1S8bV7v6heRpegAAAABJRU5ErkJggg==",
+  skip:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGEAAABhCAYAAADGBs+jAAABWGlDQ1BJQ0MgUHJvZmlsZQAAeJx9kLFLw1AQxr9WpaB1EB0cHDKJQ5SSCro4tBVEcQhVweqUvqapkMZHkiIFN/+Bgv+BCs5uFoc6OjgIopPo5uSk4KLleS+JpCJ6j+N+fO+74zggOW5wbvcDqDu+W1zKK5ulLSX1jAS9IAzm8Zyur0r+rj/j/T703k7LWb///43Biukxqp+UGcZdH0ioxPqezyXvE4+5tBRxS7IV8onkcsjngWe9WCC+JlZYzagQvxCr5R7d6uG63WDRDnL7tOlsrMk5lBNYxA48cNgw0IQCHdk//LOBv4BdcjfhUp+FGnzqyZEiJ5jEy3DAMAOVWEOGUpN3ju53F91PjbWDJ2ChI4S4iLWVDnA2Rydrx9rUPDAyBFy1ueEagdRHmaxWgddTYLgEjN5Qz7ZXzWrh9uk8MPAoxNskkDoEui0hPo6E6B5T8wNw6XwBA6diE8HYWhMAAALbSURBVHja7Z0xbttAEEVnlzIg0kWOkD5NUgXwQXwH+yA5Q3KHHMKlgUCF1aeI7yFwU6QwEiAwae7s/8P9r1JhjAQ+zeyuORyZCSGEEEIIIYQQQgghaEk1gz0/ncuSv3v/6WNCxtythO9fv/11sT7f3Gy+aB4xGcmoN/51Pn+pHfP56VyWZo4kmJmVMmo1cJTwWtn4UwfTWDtm1IxwkfDj8XFBJthUPeYbF/V+y1G2JuUoggjgmmDN1gR2ERn43k0XZmYRsIXZrLgtzNFEADMhQbaojCK6KUfMIrqUwCYCJqHYunOClwgGGTAJCZwJKkcE5YipNOH+bWE2nE6nq8oxQ4pAZoK9u1yoShJKBFTCcH1Nty4gREAl5HmejJDWIqAS7JKPrDuWliKgEtJVmYyYViKwmTDP9GeFFiKwEsoQ4sDmLQJbjvKsUzM+E+J0XHhmQwZ/B6ZI31gvEVgJqRwtGB4iVI4IREAlzMHKkZcInIRkZqlyJqSXF5EaUpF9R/XLUXl5kQJlA/acAOq4YBMBXpj3cYtzqwishGyTCXgmHKUAflhTxwXDYU3lCC5hB7ujHUjYRzna+tQoVEJJ8XdHNR7bxR7Wgu+Oaj03XUXCvw991yhHG2JqTVjJ1HsWMEgYysPDoWcBDBLs5zhOPQugkMDYj9pSAIUE1n7UVgKqSbi9v3v7B/xPP+qmmNodreTA3wDmPUcJLiGR96O2GGSFzwTiftRWk8TwEgbO3qOWo9zw5YjwnkLrWXoE5SiPPQvgkJB5MgE1TZIgEziagpHjPAkk4G9xouepwiXMWR0Xh54zgWWiMMOaMPYsgOOcALi7xjZTG58JqW05Yhxqjpdg7coR61R5gkxosztiHutPsDD7S2D/XQU3CSsmdY0OMcMIcM+ERRdtZTlaIyLKL4u4H9Zeu2i393cfHGKGuj+dTUiCqPwTX2uaeJeWDI+YQgghhBBCCCGEEEJE4TeKDvn598tX7wAAAABJRU5ErkJggg==",
+  question:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGEAAABhCAYAAADGBs+jAAABWGlDQ1BJQ0MgUHJvZmlsZQAAeJx9kLFLw1AQxr9WpaB1EB0cHDKJQ5SSCro4tBVEcQhVweqUvqapkMZHkiIFN/+Bgv+BCs5uFoc6OjgIopPo5uSk4KLleS+JpCJ6j+N+fO+74zggOW5wbvcDqDu+W1zKK5ulLSX1jAS9IAzm8Zyur0r+rj/j/T703k7LWb///43Biukxqp+UGcZdH0ioxPqezyXvE4+5tBRxS7IV8onkcsjngWe9WCC+JlZYzagQvxCr5R7d6uG63WDRDnL7tOlsrMk5lBNYxA48cNgw0IQCHdk//LOBv4BdcjfhUp+FGnzqyZEiJ5jEy3DAMAOVWEOGUpN3ju53F91PjbWDJ2ChI4S4iLWVDnA2Rydrx9rUPDAyBFy1ueEagdRHmaxWgddTYLgEjN5Qz7ZXzWrh9uk8MPAoxNskkDoEui0hPo6E6B5T8wNw6XwBA6diE8HYWhMAAAIhSURBVHja7ZzbccIwEEUtDXVAB5j+q8B0AI04P1GGJLaEwZL2cc4nw/DYq7ur1cPDAAAAAAAAAOIIEn/UPM/zvx8aQrAqwkFS0B/TDWF6BP9+neY90ByHKCnlfPp5WsVobuf7dfoJ1HE81/lTytJU7CWAJpeZcUISYMvoL43oUrC1OKLp7KgkwNagpfeviZFely5GFGPJDwIVvtGanqqPkFfS0J4jNRdwqY6Imh1gYWbUXYRaAVv7XKlpqaoIuVRUe8RqEiIODpEmRBcRWuVtLfWhugi1liYsucF8OtLgBpc1QZobXIjAsgUgAiIMy/vGPXKx5ObNzPam6ppV+wtK25kti+aa8L0Ld3UnnC5jyKUm6LC9+bebxgkNa8KzIySlIldOkNwdu3ECAjgWQcNUmI6ZmtDXAVIW9qJXAXCCgMBLWt4OHke9tP0FtekoXS7RLoBaJ1gJvkoRrAVfVTp6J/WUTmrDhuAnB1i+RHjQIICl1GO6WdOceiICIEKWV86xWii+EQcggnsBxIpQunRubf7Ppg4i+E5DOAER8iydUUIE8CuCl7Or6pxg8Ui9ynRkTQixIqTi7CElqS3MltwgfiqYu+nDAh4AAAAAgM8+Yaln6P1kAPoEgx10tOAC7UKY65g1CsGyBSJsQ+rjPXECIoA7EazusuEEOub3eoWlYv2Ybs2fJObSCafLGI7j+dcs6TlFcVsTAAAAAAAAAGBXvgDr+XagS1MKWQAAAABJRU5ErkJggg==",
+  bang:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGEAAABhCAYAAADGBs+jAAABWGlDQ1BJQ0MgUHJvZmlsZQAAeJx9kLFLw1AQxr9WpaB1EB0cHDKJQ5SSCro4tBVEcQhVweqUvqapkMZHkiIFN/+Bgv+BCs5uFoc6OjgIopPo5uSk4KLleS+JpCJ6j+N+fO+74zggOW5wbvcDqDu+W1zKK5ulLSX1jAS9IAzm8Zyur0r+rj/j/T703k7LWb///43Biukxqp+UGcZdH0ioxPqezyXvE4+5tBRxS7IV8onkcsjngWe9WCC+JlZYzagQvxCr5R7d6uG63WDRDnL7tOlsrMk5lBNYxA48cNgw0IQCHdk//LOBv4BdcjfhUp+FGnzqyZEiJ5jEy3DAMAOVWEOGUpN3ju53F91PjbWDJ2ChI4S4iLWVDnA2Rydrx9rUPDAyBFy1ueEagdRHmaxWgddTYLgEjN5Qz7ZXzWrh9uk8MPAoxNskkDoEui0hPo6E6B5T8wNw6XwBA6diE8HYWhMAAAFqSURBVHja7dzBTYRAFIBhZkMJ7tkStAUPm9iDJtqDaxVahH1w2Ba0BKvgQoI344EQSWDZ9/i+k4mXDf/OMAwLVQUAAAAAw0q0D/z9+dWP/f/69qaIsMKBjx6jZDjg0UPszMgihBlVS6ov7QOdmub377vDwUhABBEysDpCBBEQQQREEAERRCBnhL+beSKwrQjPr8dZ9nsi3d40EkRABBGskIwEEc6zQhIBEUQgX4TsK6SUIyHaz+MvNsKWVkjOCSIgggiEiLCVk7ORIAIpI0R8jtlIEMHJ2UgQYZrMO6khImSfklJNRxFXRuEiDE1Jfd+H//KE+uZ8vL0PHvG6rqur/b66f3wwEtbSdV3Vtq2RsPaIeDq+7EopvQgrxtjaD8YAAKuj8RcLRt2yCBXhv2929Ibgha8Hprwd0iO0iCACIoiwkKmbcx4SWVDWm/3hpqOxEKemcZ1wruuFOacuEWaO4cYOAAAAAACQ1Q+lmVr2OdvijwAAAABJRU5ErkJggg==",
+  dot:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGEAAABhCAYAAADGBs+jAAABWGlDQ1BJQ0MgUHJvZmlsZQAAeJx9kLFLw1AQxr9WpaB1EB0cHDKJQ5SSCro4tBVEcQhVweqUvqapkMZHkiIFN/+Bgv+BCs5uFoc6OjgIopPo5uSk4KLleS+JpCJ6j+N+fO+74zggOW5wbvcDqDu+W1zKK5ulLSX1jAS9IAzm8Zyur0r+rj/j/T703k7LWb///43Biukxqp+UGcZdH0ioxPqezyXvE4+5tBRxS7IV8onkcsjngWe9WCC+JlZYzagQvxCr5R7d6uG63WDRDnL7tOlsrMk5lBNYxA48cNgw0IQCHdk//LOBv4BdcjfhUp+FGnzqyZEiJ5jEy3DAMAOVWEOGUpN3ju53F91PjbWDJ2ChI4S4iLWVDnA2Rydrx9rUPDAyBFy1ueEagdRHmaxWgddTYLgEjN5Qz7ZXzWrh9uk8MPAoxNskkDoEui0hPo6E6B5T8wNw6XwBA6diE8HYWhMAAACCSURBVHja7dixDYAgEIZRzkUcQfefQkZwEm1trfT+vNeRUBC+QHFjAAAAAAAAAAAAAAAAAAAAEKe6Hvw85vVcr/tWInwYoHuMSrn8ziGWtABv94rwk2giIIIIiCACIohAzwidZ0NRLyE1ROx31CmYKSoAAAAAAAAAAAAAAAAAAECgG7omHB0Wj3ELAAAAAElFTkSuQmCC",
+  paleHeart:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGEAAABhCAYAAADGBs+jAAABWGlDQ1BJQ0MgUHJvZmlsZQAAeJx9kLFLw1AQxr9WpaB1EB0cHDKJQ5SSCro4tBVEcQhVweqUvqapkMZHkiIFN/+Bgv+BCs5uFoc6OjgIopPo5uSk4KLleS+JpCJ6j+N+fO+74zggOW5wbvcDqDu+W1zKK5ulLSX1jAS9IAzm8Zyur0r+rj/j/T703k7LWb///43Biukxqp+UGcZdH0ioxPqezyXvE4+5tBRxS7IV8onkcsjngWe9WCC+JlZYzagQvxCr5R7d6uG63WDRDnL7tOlsrMk5lBNYxA48cNgw0IQCHdk//LOBv4BdcjfhUp+FGnzqyZEiJ5jEy3DAMAOVWEOGUpN3ju53F91PjbWDJ2ChI4S4iLWVDnA2Rydrx9rUPDAyBFy1ueEagdRHmaxWgddTYLgEjN5Qz7ZXzWrh9uk8MPAoxNskkDoEui0hPo6E6B5T8wNw6XwBA6diE8HYWhMAAAE4SURBVHja7dpBEsFAEAVQmXIPR+D+p+AITsLWRkkiTP/Mezsr0n+6eyiHAwAAAAAAAAAAAACsM4340Pfr7fH6+nQ5T0LoVPwqQTQBDDyOPhVly5M5N4Be3TAlnMpvirPkvXqFEDGO7tfbY804qTyCYnfCkqKmBNAlhG+LM6crkgKIvh29K3RaAPFX1MSClwhh6xvIaxCpoQzzZa2yiO8JiR2qE4yj2qdOCAihame2UR9cJ1AnhArdUOEzNEUwjhyAKiGM3g3NqRRCtyAqhV5uJ4zYEUMu5mpBN0USwt+DqBhw6XG0dcGqdpjfjoRgP8R0whZBVA4zZhztuSOidsLaIKoHaDEL4fenOmGMRXbC3vZD7DiaE0RKWNE7YS8dEb+Y3wWRFNBxbzcNfxwAAAAAAAAAAAAA+JsnIdBhv99KCk4AAAAASUVORK5CYII=",
+  smallClock:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGEAAABhCAYAAADGBs+jAAABWGlDQ1BJQ0MgUHJvZmlsZQAAeJx9kLFLw1AQxr9WpaB1EB0cHDKJQ5SSCro4tBVEcQhVweqUvqapkMZHkiIFN/+Bgv+BCs5uFoc6OjgIopPo5uSk4KLleS+JpCJ6j+N+fO+74zggOW5wbvcDqDu+W1zKK5ulLSX1jAS9IAzm8Zyur0r+rj/j/T703k7LWb///43Biukxqp+UGcZdH0ioxPqezyXvE4+5tBRxS7IV8onkcsjngWe9WCC+JlZYzagQvxCr5R7d6uG63WDRDnL7tOlsrMk5lBNYxA48cNgw0IQCHdk//LOBv4BdcjfhUp+FGnzqyZEiJ5jEy3DAMAOVWEOGUpN3ju53F91PjbWDJ2ChI4S4iLWVDnA2Rydrx9rUPDAyBFy1ueEagdRHmaxWgddTYLgEjN5Qz7ZXzWrh9uk8MPAoxNskkDoEui0hPo6E6B5T8wNw6XwBA6diE8HYWhMAAAE0SURBVHja7dwxksIwDAXQWEPFBeD+p2MvsO1uS8uQ2JL1Xs8g60c2ZCDHAQAAAAAAAAAA8JlRqdjf18/fp6+5Px9DCAsaXy2Q0aH52cMYnZqfNYzRNYBMYYzOzc8SRAhgfR0hgPX1hADW1zWqLvR9D7+icTPPiDhYLjqMe/Y6TUKCIMIUNNyOTMPCEDrdkDMJQiBtCCsP5PvzMb7drq6uf+tJqHJW3Do0P/tH4xCAEE7dpysGsNUkVA1g24O52u2REIAQTm141RuEN1e+SUAIQmBmCNXv919dv0mwHTE1hKpb0oy6TYLtyBRMD6H6p6RtJqFKENv/INhEOBPSXSTRZaGZ64puC85YT3RdeKY6onsDMry/f/QnkPJwvDoIz7ZYGIinvCwKxBdDAAAAAAAAAABgR/8NIZDQXznFlAAAAABJRU5ErkJggg==",
+  hidden:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGEAAABhCAYAAADGBs+jAAABWGlDQ1BJQ0MgUHJvZmlsZQAAeJx9kLFLw1AQxr9WpaB1EB0cHDKJQ5SSCro4tBVEcQhVweqUvqapkMZHkiIFN/+Bgv+BCs5uFoc6OjgIopPo5uSk4KLleS+JpCJ6j+N+fO+74zggOW5wbvcDqDu+W1zKK5ulLSX1jAS9IAzm8Zyur0r+rj/j/T703k7LWb///43Biukxqp+UGcZdH0ioxPqezyXvE4+5tBRxS7IV8onkcsjngWe9WCC+JlZYzagQvxCr5R7d6uG63WDRDnL7tOlsrMk5lBNYxA48cNgw0IQCHdk//LOBv4BdcjfhUp+FGnzqyZEiJ5jEy3DAMAOVWEOGUpN3ju53F91PjbWDJ2ChI4S4iLWVDnA2Rydrx9rUPDAyBFy1ueEagdRHmaxWgddTYLgEjN5Qz7ZXzWrh9uk8MPAoxNskkDoEui0hPo6E6B5T8wNw6XwBA6diE8HYWhMAAAJxSURBVHja7ZxLbsMwDEQtwatcILn/6ZILZJuuCnThwpHNz1B+AxToJrHNpyGpT7wsCCGEEEIIIYQQQqiS3s/X5/18fSKu1Qn3NoCt/4GQACAKRCPsY4G+Pe4NJxSBhRMCgmrpCJwg4IhOIPPVAQCEsgCoCRMBuFx3dBaAxxyB7khEDRfkOeBSTlDqhC4JQbUOUBOEAJSrCaMrncp1oBSE0UBWA7Asy7LOlMstghcNQBKCRSej3g1JF2aLFFIpDUk5waqNrOYAGSeo9PF/QUbDbFWD75GGtr4jIkW1qsGPABAFoqsAuD3u7fdPrRBPc+5oZKTtPbQngG+vXc4Jllb37oT27sfjul0NQERnshfoaBC9igOi68BefSpx7kgRgOrySFcC8N/nrAAc+Z6I1NTVHeA5p7A6iX0WRFcHoLIw5zmA+uwALEes9Lkjj7Yysw6Um6x5zDA9VkYXYXU1AFYOq7TH4DZPUCjEVTZ5uscord4JjT732WtOe/jLwwVezjLfY56xDnhPQFfP0TJ6g1cE4J6OojbNjwI4sxxhWXua50gZuXGL3xNbQYhe/2oRtt17kIw0dGRDSf7nUiM3qHTc5Zu0OXIAIdUJRyxdYUIWsfy+Rtz8VsekPpuN3PvoUQ9k+VDZJy7KpKNq84GM4Luno0rK3HZNcYKSC7KDnwJBBYBK8MPTkcLytFrwQ53gscFueXYICMUDWGKeAIBkCABIhgAAsWULlAABFyRDAEAyBABQE8qqZbvgyg4wdULVF3uQjnABNWE6CJk/BKEwH6wPAHBOR2dfWQAECu5chXkLBHCSlPFOOYQQQgghhBBCCM2gH3/uJDzYY/o+AAAAAElFTkSuQmCC",
+  visible:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGEAAABhCAYAAADGBs+jAAABWGlDQ1BJQ0MgUHJvZmlsZQAAeJx9kLFLw1AQxr9WpaB1EB0cHDKJQ5SSCro4tBVEcQhVweqUvqapkMZHkiIFN/+Bgv+BCs5uFoc6OjgIopPo5uSk4KLleS+JpCJ6j+N+fO+74zggOW5wbvcDqDu+W1zKK5ulLSX1jAS9IAzm8Zyur0r+rj/j/T703k7LWb///43Biukxqp+UGcZdH0ioxPqezyXvE4+5tBRxS7IV8onkcsjngWe9WCC+JlZYzagQvxCr5R7d6uG63WDRDnL7tOlsrMk5lBNYxA48cNgw0IQCHdk//LOBv4BdcjfhUp+FGnzqyZEiJ5jEy3DAMAOVWEOGUpN3ju53F91PjbWDJ2ChI4S4iLWVDnA2Rydrx9rUPDAyBFy1ueEagdRHmaxWgddTYLgEjN5Qz7ZXzWrh9uk8MPAoxNskkDoEui0hPo6E6B5T8wNw6XwBA6diE8HYWhMAAAGCSURBVHja7dtNcsIwDAZQ7GHFBeD+p4MLsKXbTmfaQhJbSvTevkX2Z+XH45xOAAAAAAAAAAAAAMButb0V/Lw/Xkv+7nK7NiEETPxeAmmVJj9rIK3q5GcKowkgPoxm8uPD6AKIr6lVnfzL7dre/f3RXdGqrvyfE/tfTSODaJkC+D7QiMfTqCB6xgAiu+OvOp73x2vE4ugC+LyerYPoGQOYdc9YszC2rLHrgHWXp/Qh7DmAmU96PVsAGV/cRl+aevUO2OqFbU0QvXIAW3dEihAq3ANGjKPPbmtBDAohct/lCLoADhCCAIJDqHAjfnfca8bbrcP4B5Czy1B8159HF3yEQEZfdqfson7SwrNDW7MdsVWtbfRKWVL4zBe/3+qZ+dDRZrXtlitwZAAR7z2b/8NPJ2/JShwRwmFPWyztjGqn8abdBPe4wTfrISHVuaOKAYSEkD2IcqeyM4VR/vuE6IPB0eMv+5FIpu2Uch8OZtzL2vXmWuY9KQAAAAAAAAAAAACY4QtzmAuhur3N2AAAAABJRU5ErkJggg==",
+  ribbon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGEAAABhCAYAAADGBs+jAAABWGlDQ1BJQ0MgUHJvZmlsZQAAeJx9kLFLw1AQxr9WpaB1EB0cHDKJQ5SSCro4tBVEcQhVweqUvqapkMZHkiIFN/+Bgv+BCs5uFoc6OjgIopPo5uSk4KLleS+JpCJ6j+N+fO+74zggOW5wbvcDqDu+W1zKK5ulLSX1jAS9IAzm8Zyur0r+rj/j/T703k7LWb///43Biukxqp+UGcZdH0ioxPqezyXvE4+5tBRxS7IV8onkcsjngWe9WCC+JlZYzagQvxCr5R7d6uG63WDRDnL7tOlsrMk5lBNYxA48cNgw0IQCHdk//LOBv4BdcjfhUp+FGnzqyZEiJ5jEy3DAMAOVWEOGUpN3ju53F91PjbWDJ2ChI4S4iLWVDnA2Rydrx9rUPDAyBFy1ueEagdRHmaxWgddTYLgEjN5Qz7ZXzWrh9uk8MPAoxNskkDoEui0hPo6E6B5T8wNw6XwBA6diE8HYWhMAAAJ/SURBVHja7Z09buMwEEZHhADDUOMiyBH2UOlzqu33UDlCkEKNYKjKNlGWqyiOLVOcj+J7lezYkjGPw+HQPzEDAAAAAAAAAAAAAAAAeRrlF/ene3yf3zfYadW5OuvNzOxpeG2Q8EOg1wb5Vh4O/efxefSV03gEfE2gp5F8C/PrdNbb8fDv9tt4+pRxHv9/bk4pbY6L/O5+fQR/m2Bfc644+PHfJxHHw1cRu5KQIuBLQbyX48HMxt68aXMFe7BT0lGeVIT5ZUH2TLhHxHdBujVD4vNskV1rCLkvONgp6QroPF43ipceNxfiJaW1nbAkIg5qfBw/9jz6Z0SwCvCc76vKhEt14tLtSZBnRrR7DXzu58tPRyr7NarTklsmpO4bLgV4GuUqS9IqC7M62SUods1kgmCRrqJjVhKhIIxmraZMyFkLpqBfM8oVBLlmQq6piZrgPAWVUKTdJeTIBnURuy7MS/O9YpGmY0YCy1MyAQn5ijPNmlPDRibQNyBh7fTkNW1lk6D4kfQ4+J51I5ABTEdQqwS14kwmIKG+IiwhgYZNOBNqfpeNmoAEQAISAAlIADcJSjupSk2bXCak/ootmUDDRk1AAuxHQg01olUO/trHlrZTW/R09DS8NkvL3tKyJ5QsYDp+Hl6akldbLhLu/T27pdFfsohQcgbsRUQxEjrrr9r2KFFE2JOAUkWEvQmIRXwno3oJtwQ0xXp/LkNx+SqfCam2v+dZoSRCVsLaaahEEUEx+FtuOyiKkM2EnO/CeYsIalmQQ8DSqumnjnxLWqXg5wxALGL6VXsvWu/Ae47AlEvhe3BrZuL/IKLyKYzpNSl/v25TEQAAAAAAAAAAIMdfcIn3weMS2C0AAAAASUVORK5CYII=",
+  ribbonX:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGEAAABhCAYAAADGBs+jAAABWGlDQ1BJQ0MgUHJvZmlsZQAAeJx9kLFLw1AQxr9WpaB1EB0cHDKJQ5SSCro4tBVEcQhVweqUvqapkMZHkiIFN/+Bgv+BCs5uFoc6OjgIopPo5uSk4KLleS+JpCJ6j+N+fO+74zggOW5wbvcDqDu+W1zKK5ulLSX1jAS9IAzm8Zyur0r+rj/j/T703k7LWb///43Biukxqp+UGcZdH0ioxPqezyXvE4+5tBRxS7IV8onkcsjngWe9WCC+JlZYzagQvxCr5R7d6uG63WDRDnL7tOlsrMk5lBNYxA48cNgw0IQCHdk//LOBv4BdcjfhUp+FGnzqyZEiJ5jEy3DAMAOVWEOGUpN3ju53F91PjbWDJ2ChI4S4iLWVDnA2Rydrx9rUPDAyBFy1ueEagdRHmaxWgddTYLgEjN5Qz7ZXzWrh9uk8MPAoxNskkDoEui0hPo6E6B5T8wNw6XwBA6diE8HYWhMAAALpSURBVHja7Z09cqNAEIWbKaoomUTB1h5hb+B0D+J8T+Xcl/ENfATXBiRIRWQnizyLBxjQMP0a3hfpB0uq903P9KAfixBCCCGEEEIIIYQQQgghhBB4CuQX91L//Bje1sp51WPV0oiIyFP7XlDCTNBrQ17Kj6q5Xb52unIKjcDXBN2P5CUMn6eWRk7V1/W/3fkm49r9/7c5pZQ5nuS5/vUv/G3CjnksP3z//l7EqfouYlcSUgQeCvFeTpWIdI1oU+YKu5Vz0lGeVIToVUH2SrhHxFhISyvEf5wtqmsNLvcTtnJO2gFdu7hRHDpuKERLSik7ISTCD9W/7B977fQrwskB0JzvD1UJU+vE1PVekGZFlHsMvg92SaiaU1KW6UjrlMBwMUadltQqIfW+ISZglJbU7ML8Kg/yKg+zx1gku4Q1o98Pdyzo/naLIkxUwqNcJkf83HVKCKwFKUWEAv9dXaLnf4R1wtRmba4iQsdY2Kxlk5CqEwqFPLxvyT4BQZBqJaQ8kTclh2tCxhY2NMJR9wZQEpZWw1TnE7oPfT0wVwnDkB/lMrlYhwQgSnGWBcR2TehTksk1IbQIx7SvlJAo+JgW1Vq3BPF+QuwZ1ZhgxzZryFNS1kpA/MgLp6OMIO8b3BFH3libqtW+ZpOA+JF0P3zN/YNjBXA6IkeVgLY4sxIo4XiLMIQEbtiAKyHXFwYpgVACJRBKoARCCZTggXQmFWnTBlcJqb9iy0rgho1rAiWQ/Ug4whpRIoe/9lhrZ2pNT0dP7XsRanutVY+zLKC//Kd9Kyx3WyoS7v09u9DotyzCWa6AvYgwI6GWJuq0h0URbk8CrIpwexPgixiTcXgJSwJN0e8PZSC2r/CVkOr097AqkETASlg7DVkU4RDD3/K0A6II2ErI+S6ctgiHVgU5BIS6prkd+ZaUSOHnDMAX0f+qvRaldvCaIzBlK3wPapsZ/z+IoHwKo39NyN+v21QEIYQQQgghhBBCCIHjEzruJ4IiVIOhAAAAAElFTkSuQmCC",
+  crown:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGEAAABhCAYAAADGBs+jAAABWGlDQ1BJQ0MgUHJvZmlsZQAAeJx9kLFLw1AQxr9WpaB1EB0cHDKJQ5SSCro4tBVEcQhVweqUvqapkMZHkiIFN/+Bgv+BCs5uFoc6OjgIopPo5uSk4KLleS+JpCJ6j+N+fO+74zggOW5wbvcDqDu+W1zKK5ulLSX1jAS9IAzm8Zyur0r+rj/j/T703k7LWb///43Biukxqp+UGcZdH0ioxPqezyXvE4+5tBRxS7IV8onkcsjngWe9WCC+JlZYzagQvxCr5R7d6uG63WDRDnL7tOlsrMk5lBNYxA48cNgw0IQCHdk//LOBv4BdcjfhUp+FGnzqyZEiJ5jEy3DAMAOVWEOGUpN3ju53F91PjbWDJ2ChI4S4iLWVDnA2Rydrx9rUPDAyBFy1ueEagdRHmaxWgddTYLgEjN5Qz7ZXzWrh9uk8MPAoxNskkDoEui0hPo6E6B5T8wNw6XwBA6diE8HYWhMAAANtSURBVHja7ZxPa9swGMYVs1PGBqMjdDO7tZgcQ8HnnHbPdfkI+zz9Cr72C+TQcy49h7JTMBuBEdhYjvEOrTxNtWJJfvXHzvMD0xICst5Hz/vKiizGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMCMUR9usphPKv7/l/vd6KxF4MHwFQgx+DJDEiOxCcip4LgSYLbI2GyRMZ/3EJUIYodni4zty8SbAHLwhyiEUTTFANxeXzoPgNieyhXFfFL1XYxOQ/r2+rKiFoMHVCWASqQ+C5HYjMosT1+I0bXQmgowJCGsnZDlaX3puKLIpxU7XCgDZSPAUISwEiHNxy8EOeWKIp/+++xw4bV+uJw8iFewmtDkDDno/wlAmIZOCWESFJMgrpY31Wp5U8mzt64OtBZBdoPsiiKfVioBmp45qEYyRVBUAsizM6p7Jp3w78ot25VbxsY/n65A6Ahh4gDXdaaTCCo31KiEeC7Q1C7QFcLks2I+qSbpJ6f1qLMTtIQ44QqXBVUWwnb078qtfn9DpSOtGwuYnmyKtes2nNSENB+zNtvWQjz/9TGtNGlD5RTeLxcuIC/MaT5mb15/aBHiGKxQD3LtqImrz29bhNgHCYxte65d4EQELkRrago4dXVS8zrwSveLD3cbo06k+Zh9PGbs2+oX+/3nez01nS3f92I9x4cDnDqBM0qeXBFTTtZ50vUpgJEThlYcZ4uMletDkPQTTIQY8R3sIOno3LDdAQIR4AQAEYh4uNtABDgBQIS+z4wgApwAIEIkMyNtEXi+o2gQwAkQATMjIhGQkuhjkfhSGxCnI9WPIcBzTThnIcr1oe4/RYYwEoE3uFmXcERoJ7xLj2frCBf9TWK9sZhTEPVkxVgEVcNDFqKpb+JO7SBO2JdJXRfaRgvSjyMRvj7+GJ1DelL1Y1duSZ+bOu074pZs2ncqdiCW/T2x1jjrwiy6oX5XzaCo9aX4+oDEUvKLFbo7smNxiEng+WCjTEfk60GqV4a6bJWnFksn6E0TD/58RL2O5vXwKJfvLOgI1Rb8psC7DL5XEVQOCfkiSVMN4+c4iSsCPlaPgy1P29YRyqC7ePrtlQinBBFPFpOP9WlKIfJ3VAGP9TeRKG9KPimGpwfVsW9i+uhT8KMWQUectqd2AAAAAAAAAAAAAAAAAAAAAEj5C+y9ndZMDecsAAAAAElFTkSuQmCC",
+  /* the same kind of symbol, drawn at 32 pixels */
+  sendOut:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAkklEQVR42u1WOQ6AMAxzSiWegPj/xscQT2AqE1IHRBOR9BDx1Cl27EQN8HeQdsFzP9L9ntelWD9qk0oRW5B+ioBLzLEfAIJUALcwFyIBaUuTtgiyGj6zCLSHUGUN8261hLEcqEZmSR4wIjStDy3Ju4jABTjGugk5Kyj9qqnm/j+JoxrEb85Qi66LAqy77uoqdjguAqdNSYED/C8AAAAASUVORK5CYII=",
+  bringIn:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAmElEQVR42u1WQQrAIAyzZeATxP8/TnyCJ3fdYWOrje0EcxVtGpNqCBsroZXaW6kdeSZLis9oikeKI8l8IhBzopgTuSlwJYJWgaUbnpQYJcTaVGjVYO9oM2I2aPYflsWgKZCsmaTA1ANIEpAUaAixR1Ho87w/KcuD0HcuNSdZGu6OHFk5/UkZ8uj6lcDsrodNKCH3i0m5sQROKt5HtVdfxy8AAAAASUVORK5CYII=",
+  thinArrow:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAX0lEQVR42mNgGAWjYBSMglEw0gEjNQ37+fzlfxibXVKcKLOZaOUzZMfQzQHovibGEYzU8gkpDqNLFAxIIsQWYoQSI9NAWs7AwMDAQotgJTYLjoJRMApGwSgYBQwMDAwARlYYEJGQLnkAAAAASUVORK5CYII=",
+  chunkyArrow:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAaElEQVR42mNgGAWjYBSMgpEOGCnR/PP5y//oYuyS4iSZyURtH2FzFF0dQKojGKntI1Kjg4mWCYwYxzPROpUTcgTTQGfD4e8AQgmRaSAtp6kDiC0RGWmRwkkpjpkGyuejYBSMglEwaAAAnn0cGHCg2lIAAAAASUVORK5CYII=",
+  unlocked:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAaUlEQVR42mNgGAWjYIABIzmafj5/+R+Zzy4pzkgXB6BbjA7IcQgTtSwnVg1ZIUAoyCmJEiZqxDchB1EUAsiGUZLYKE4DtAJMg7ocICdVk5oYR6Ng1AGjDhh1wKgDBnddQI8m2SgYBaMAAMlhK7XeEAC0AAAAAElFTkSuQmCC",
+  locked:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAa0lEQVR42mNgGAWjYIABIzmafj5/+R+Zzy4pzkgXB6BbjA7IcQgTtSwnVg1ZIUAoyCmJEiZq+IqQg6gSBYR8R25CZBrobMhEDd/TrBwgJ1WT6uChFQWjDhh1wKgDRh0wLB0w4E2yUTAKRgEAcWIoJuik2kwAAAAASUVORK5CYII=",
   get coloredEye(){ return this.redEye; },
   /* b244: the user's drawings for boards, cropped square with a 2-pixel margin */
   water:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFUAAABVCAYAAAA49ahaAAAFhklEQVR42u2dv2scRxTHv7OcVISsgnQmihApfDJYdYoNpEgVucgJUhmEUXAb3FwgQn+E4iJugtrDIAyBgIyTwkqjIgZvoXSOXOhcmCBkdDbcGhfy4UmxP241N3u7szezO3O3DxafjXTsffR5b96bm5OBKqowIYh2d3SX0ujxFiEmQrW0vrs44ArqdIPVKr2cnwcAXfbODCoFWprqErON1RKqQ80uBZaOqX8J7PXgMghsTdcbC0vAH/UL/8FX/h/NJ7OooOawNDI0Ft+6HgCgszkHbF7QxmezpEp/EUtXzW61LC0t5cSfjo0XG3NGgNXGVPeTwYXT4bQ3yVhLW0tPB4aG8W+HGgFW29U/jGZ3dtABALj6oAcAoDWA9OtVTeVZ6gbXKFtN2yPQ3lScAs3ToDddAtCvX263njNgNdgjsMq0NA9gzI3uZ3UwtlYmUJcAoDnhhrFU1dThIBh/A3JOL1stbdK+F1zjWKsJ2NJMdckIuDJsnQZTEy09Cy4VUZKter5H1Svoe0yGylrKTf2sti4JAi3B1nJMtWPXNUHzRKas6xNqqlCjL7u2Pi/H1sJNdXmr9KKEOpm2+hcI1tLCUnuErWlge1O6UI20lGfrWcJgwLvSfkgl2GoVZWkiUC8GYhETEeX3qXbGMiD6fAm2tnZf08mHysY19dOWarBWEakvHIuSWi17WtM/Ccaimj2Ce2/nldsqHypnheUuUl4OsHnglmCr9J1/h0p8saMWrjOBIcJoqHcpBVVQCrwR1saB2inPwZQAI6A6qqqUnVAuNO1rlS5U7rjvPXkMWDvFRsFy09p9TVUsWDVtU98D1lb70V8P/qtp0S5lCSIVKlMGXJL/xa8t91O/Zgi0qP0AHn30BgCwfmeB6GeqxIgDXakP9D/pyj98sv5uXvonXyxTgFYbKhKCB5T9tywlgrdgOVRhp6Ib1BCSiKG5wHLWg0e/yusC5ECVuPmbJ+XXlvtCcNmxOVystDS1sd9GY7+d29I0oGkLlai1YQloXnxA8+KD3ul//rCN84c+XKdXUArHn8tDqaH/oV+F7VTUrEs+5q50ocpbCsa2dTXd/HCEVtEFWKUD9Mq1dKr6VNXBGkprXdBfzunEQWWNPOkSZZbG2yrZJaCYU389MbAqYfLiwffvzYIatlajxsayY+P+TFVTdQ+lfWrn89sAgCtTBrUQU10CpVPOSp0K7xmEdd4lmkO9sXMLN3ZuDXrXl0E9PSrWlIPj2mSk/1+/+TB3XqQ0+rZcQ2UufuTHK8SY9C/S1nEs1a75/+bmHtfSqATEbfXGB8FaqtMoW15LJXHhCoEeHNcypT47jDyd6WqY/sG7kdtX/SvR1iMkWitqKzt55U17rXepOt/dLq0eRt+X0VL3lYHpH2+rRBcsEbAHx7XcPwj3lZoeVe5EtUVIA5R2NvmbE42X7WjCwhGAL7KBZTecEyHmqKUOlV9PlZgadgA8W4c6AQEbx7FyVHz5vq7/2ym7f2fc8ZHZtwpYytZTl0DzYz/BzT3e3sPj7b3EMiAVbI60B4DOT36Zkv2ev5qFaouQtE5AGlhBoDxL19/NGwA1Y4s1NljB+T4O1PkUePb7W99SBb/HSg3U4EbjYFMXrqMEuPFP8KWdpmbjEHD/8a8w5cO0N3NMDcDGtwOTwHKttZH6kcg0oJM5+28RkrkbkNUZHHKALg8ebtyf8WvpnQUi8/R0sRsqDNikWjvUwx4K2pb09cuX66iKFoqN4vbLOMctk061RJPXuBED6hK/fVJlZ7GmxmtsRkPyTF5JQFsrb6IZvwigxZqaYm2SuXmsbX3tN/TRJ/sK/vWf5W+Xp5zCbuy3U8FGEE/m0VoZTEj3flgo5fXpeZxO8Lh76+OYmYb+H1ZVVFF8/A/DHC+U6r8qoQAAAABJRU5ErkJggg==",
@@ -27480,7 +27583,7 @@ const PX_ICONS = {
   upload:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAKJlWElmTU0AKgAAAAgABgEGAAMAAAABAAIAAAENAAIAAAARAAAAVgEaAAUAAAABAAAAaAEbAAUAAAABAAAAcAEoAAMAAAABAAIAAIdpAAQAAAABAAAAeAAAAABVbnRpdGxlZCBBcnR3b3JrAAAAAAEsAAAAAQAAASwAAAABAAOgAQADAAAAAQABAACgAgAEAAAAAQAAACCgAwAEAAAAAQAAACAAAAAAgKD76QAAAAlwSFlzAAAuIwAALiMBeKU/dgAAA+9pVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IlhNUCBDb3JlIDYuMC4wIj4KICAgPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4KICAgICAgPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIKICAgICAgICAgICAgeG1sbnM6dGlmZj0iaHR0cDovL25zLmFkb2JlLmNvbS90aWZmLzEuMC8iCiAgICAgICAgICAgIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIKICAgICAgICAgICAgeG1sbnM6SXB0YzR4bXBFeHQ9Imh0dHA6Ly9pcHRjLm9yZy9zdGQvSXB0YzR4bXBFeHQvMjAwOC0wMi0yOS8iPgogICAgICAgICA8dGlmZjpEb2N1bWVudE5hbWU+VW50aXRsZWQgQXJ0d29yazwvdGlmZjpEb2N1bWVudE5hbWU+CiAgICAgICAgIDx0aWZmOlJlc29sdXRpb25Vbml0PjI8L3RpZmY6UmVzb2x1dGlvblVuaXQ+CiAgICAgICAgIDx0aWZmOkNvbXByZXNzaW9uPjU8L3RpZmY6Q29tcHJlc3Npb24+CiAgICAgICAgIDx0aWZmOlhSZXNvbHV0aW9uPjMwMDwvdGlmZjpYUmVzb2x1dGlvbj4KICAgICAgICAgPHRpZmY6UGhvdG9tZXRyaWNJbnRlcnByZXRhdGlvbj4yPC90aWZmOlBob3RvbWV0cmljSW50ZXJwcmV0YXRpb24+CiAgICAgICAgIDx0aWZmOllSZXNvbHV0aW9uPjMwMDwvdGlmZjpZUmVzb2x1dGlvbj4KICAgICAgICAgPGRjOnRpdGxlPgogICAgICAgICAgICA8cmRmOkFsdD4KICAgICAgICAgICAgICAgPHJkZjpsaSB4bWw6bGFuZz0ieC1kZWZhdWx0Ij5VbnRpdGxlZCBBcnR3b3JrPC9yZGY6bGk+CiAgICAgICAgICAgIDwvcmRmOkFsdD4KICAgICAgICAgPC9kYzp0aXRsZT4KICAgICAgICAgPElwdGM0eG1wRXh0OkFydHdvcmtUaXRsZT5VbnRpdGxlZCBBcnR3b3JrPC9JcHRjNHhtcEV4dDpBcnR3b3JrVGl0bGU+CiAgICAgIDwvcmRmOkRlc2NyaXB0aW9uPgogICA8L3JkZjpSREY+CjwveDp4bXBtZXRhPgpZFS11AAAA/ElEQVRYCe1VQQ7DMAjrpv3/y9uIREocSE0TaYelJ2KwMbRKj+Pfn4ezgLeDZSFP19V4uug8SA/hOUWyVxNZTHOvNpBpLqawHg11xq8MdAQCSJmYNSATelPSJmYM2MY21iVRJrBIyFYszNsiIZlCE0qm0ZNzk5/ZgIgxT9MQCVkDZXCcXkQNZkJs159HBtB52FxlTWcTlixqKeUYGahF3wAFbS6KKc4rYke4joLqike8CGcNqD72jXS1PspXnH0FSmCEmRrVo7+BSlgdZDewuv/ewN7A3sDewO83wP6MuhswdeF37BO4Y2BV7+JiZID99Z7j3IhG06w24Pb6AC+aHj32rB5KAAAAAElFTkSuQmCC",
   hourglass:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAKJlWElmTU0AKgAAAAgABgEGAAMAAAABAAIAAAENAAIAAAARAAAAVgEaAAUAAAABAAAAaAEbAAUAAAABAAAAcAEoAAMAAAABAAIAAIdpAAQAAAABAAAAeAAAAABVbnRpdGxlZCBBcnR3b3JrAAAAAAEsAAAAAQAAASwAAAABAAOgAQADAAAAAQABAACgAgAEAAAAAQAAACCgAwAEAAAAAQAAACAAAAAAgKD76QAAAAlwSFlzAAAuIwAALiMBeKU/dgAAA+9pVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IlhNUCBDb3JlIDYuMC4wIj4KICAgPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4KICAgICAgPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIKICAgICAgICAgICAgeG1sbnM6dGlmZj0iaHR0cDovL25zLmFkb2JlLmNvbS90aWZmLzEuMC8iCiAgICAgICAgICAgIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIKICAgICAgICAgICAgeG1sbnM6SXB0YzR4bXBFeHQ9Imh0dHA6Ly9pcHRjLm9yZy9zdGQvSXB0YzR4bXBFeHQvMjAwOC0wMi0yOS8iPgogICAgICAgICA8dGlmZjpEb2N1bWVudE5hbWU+VW50aXRsZWQgQXJ0d29yazwvdGlmZjpEb2N1bWVudE5hbWU+CiAgICAgICAgIDx0aWZmOlJlc29sdXRpb25Vbml0PjI8L3RpZmY6UmVzb2x1dGlvblVuaXQ+CiAgICAgICAgIDx0aWZmOkNvbXByZXNzaW9uPjU8L3RpZmY6Q29tcHJlc3Npb24+CiAgICAgICAgIDx0aWZmOlhSZXNvbHV0aW9uPjMwMDwvdGlmZjpYUmVzb2x1dGlvbj4KICAgICAgICAgPHRpZmY6UGhvdG9tZXRyaWNJbnRlcnByZXRhdGlvbj4yPC90aWZmOlBob3RvbWV0cmljSW50ZXJwcmV0YXRpb24+CiAgICAgICAgIDx0aWZmOllSZXNvbHV0aW9uPjMwMDwvdGlmZjpZUmVzb2x1dGlvbj4KICAgICAgICAgPGRjOnRpdGxlPgogICAgICAgICAgICA8cmRmOkFsdD4KICAgICAgICAgICAgICAgPHJkZjpsaSB4bWw6bGFuZz0ieC1kZWZhdWx0Ij5VbnRpdGxlZCBBcnR3b3JrPC9yZGY6bGk+CiAgICAgICAgICAgIDwvcmRmOkFsdD4KICAgICAgICAgPC9kYzp0aXRsZT4KICAgICAgICAgPElwdGM0eG1wRXh0OkFydHdvcmtUaXRsZT5VbnRpdGxlZCBBcnR3b3JrPC9JcHRjNHhtcEV4dDpBcnR3b3JrVGl0bGU+CiAgICAgIDwvcmRmOkRlc2NyaXB0aW9uPgogICA8L3JkZjpSREY+CjwveDp4bXBtZXRhPgpZFS11AAABOElEQVRYCe1W2Q7CIBBsjf//y1razoLL7AHV+KC+sMdcYExcll//rMEDPIJ9Zu16sOU7TFkw5rXcGVLPMomoehUy19Zi98wYV49aEVEyOvC3SvtYZZoXRyvATnKZubyhhBVA5EMFQR7FKN4LMKq1KIJqVdKz9QIII6Uk6LEioy0/BimIhxJSLSGco8wLmGLbYi1LE2D7yiYTQMAwK8Yy7Atv16GHApxsbVB6PeuMrEGG2H71ER7YCCd5Rl7gRXRzgpmIzRRRgFEThEzzvACtCIRnLulyPOErAcD19Pdg3gsgeSgC4MxpBcANZjQLB6FDHSsAjCGE/u0nCxCmTqRoNdq6o3r/CWdu75p17tvAC8DwbJYxLRh6IT3UYnqPABqHuXdSLTacER82BoEFwO5qEE8bHv/z+y/wBDrlHEeGcPtUAAAAAElFTkSuQmCC",
   color:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAKJlWElmTU0AKgAAAAgABgEGAAMAAAABAAIAAAENAAIAAAARAAAAVgEaAAUAAAABAAAAaAEbAAUAAAABAAAAcAEoAAMAAAABAAIAAIdpAAQAAAABAAAAeAAAAABVbnRpdGxlZCBBcnR3b3JrAAAAAAEsAAAAAQAAASwAAAABAAOgAQADAAAAAQABAACgAgAEAAAAAQAAACCgAwAEAAAAAQAAACAAAAAAgKD76QAAAAlwSFlzAAAuIwAALiMBeKU/dgAAA+9pVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IlhNUCBDb3JlIDYuMC4wIj4KICAgPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4KICAgICAgPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIKICAgICAgICAgICAgeG1sbnM6dGlmZj0iaHR0cDovL25zLmFkb2JlLmNvbS90aWZmLzEuMC8iCiAgICAgICAgICAgIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIKICAgICAgICAgICAgeG1sbnM6SXB0YzR4bXBFeHQ9Imh0dHA6Ly9pcHRjLm9yZy9zdGQvSXB0YzR4bXBFeHQvMjAwOC0wMi0yOS8iPgogICAgICAgICA8dGlmZjpEb2N1bWVudE5hbWU+VW50aXRsZWQgQXJ0d29yazwvdGlmZjpEb2N1bWVudE5hbWU+CiAgICAgICAgIDx0aWZmOlJlc29sdXRpb25Vbml0PjI8L3RpZmY6UmVzb2x1dGlvblVuaXQ+CiAgICAgICAgIDx0aWZmOkNvbXByZXNzaW9uPjU8L3RpZmY6Q29tcHJlc3Npb24+CiAgICAgICAgIDx0aWZmOlhSZXNvbHV0aW9uPjMwMDwvdGlmZjpYUmVzb2x1dGlvbj4KICAgICAgICAgPHRpZmY6UGhvdG9tZXRyaWNJbnRlcnByZXRhdGlvbj4yPC90aWZmOlBob3RvbWV0cmljSW50ZXJwcmV0YXRpb24+CiAgICAgICAgIDx0aWZmOllSZXNvbHV0aW9uPjMwMDwvdGlmZjpZUmVzb2x1dGlvbj4KICAgICAgICAgPGRjOnRpdGxlPgogICAgICAgICAgICA8cmRmOkFsdD4KICAgICAgICAgICAgICAgPHJkZjpsaSB4bWw6bGFuZz0ieC1kZWZhdWx0Ij5VbnRpdGxlZCBBcnR3b3JrPC9yZGY6bGk+CiAgICAgICAgICAgIDwvcmRmOkFsdD4KICAgICAgICAgPC9kYzp0aXRsZT4KICAgICAgICAgPElwdGM0eG1wRXh0OkFydHdvcmtUaXRsZT5VbnRpdGxlZCBBcnR3b3JrPC9JcHRjNHhtcEV4dDpBcnR3b3JrVGl0bGU+CiAgICAgIDwvcmRmOkRlc2NyaXB0aW9uPgogICA8L3JkZjpSREY+CjwveDp4bXBtZXRhPgpZFS11AAABWUlEQVRYCe1VOw7CMAwtiLPAzMwCgmODYGFm5zLQlzbWi+OmThGwNAN1HL9PnSY0zTz+3IHFBP2XgZnCE2hqgZa49lPFWVMcxIccGERGSnttGldRCyuKM60iVFOu7OJlnvosA6fUJQptXreBUSabfzTrNjDKpAq8hlcKZ029XBYWOcZn30SpAwAyeEigJp/xZY56tqRwf94lItfTPZmXJpvtRZafj2OMRVeCuNI+g7gWpXUJPUbYAIC9CdHVW+AWB9lBdQY555AOs4Eq8ShUMqHfPmL4yQY4/7M4MeDZd68zz9uDKzHgJR+r84qDJ7mIbu3xmtKFGkFt/isd0CJxbt0DbEDOZgT84skGgh62oWbU1mtubSB0wUvqrYOo1X7ktQHkXCZYnMiBz0ZpvbTvcl2CkU8Hi7dL4JDatf3nAwqMTC9LdHXyK8SSSQPGl2q5LmWYZ3MH/t2BN910SvVh9EJeAAAAAElFTkSuQmCC",
-  goblin:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAKJlWElmTU0AKgAAAAgABgEGAAMAAAABAAIAAAENAAIAAAARAAAAVgEaAAUAAAABAAAAaAEbAAUAAAABAAAAcAEoAAMAAAABAAIAAIdpAAQAAAABAAAAeAAAAABVbnRpdGxlZCBBcnR3b3JrAAAAAAEsAAAAAQAAASwAAAABAAOgAQADAAAAAQABAACgAgAEAAAAAQAAACCgAwAEAAAAAQAAACAAAAAAgKD76QAAAAlwSFlzAAAuIwAALiMBeKU/dgAAA+9pVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IlhNUCBDb3JlIDYuMC4wIj4KICAgPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4KICAgICAgPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIKICAgICAgICAgICAgeG1sbnM6dGlmZj0iaHR0cDovL25zLmFkb2JlLmNvbS90aWZmLzEuMC8iCiAgICAgICAgICAgIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIKICAgICAgICAgICAgeG1sbnM6SXB0YzR4bXBFeHQ9Imh0dHA6Ly9pcHRjLm9yZy9zdGQvSXB0YzR4bXBFeHQvMjAwOC0wMi0yOS8iPgogICAgICAgICA8dGlmZjpEb2N1bWVudE5hbWU+VW50aXRsZWQgQXJ0d29yazwvdGlmZjpEb2N1bWVudE5hbWU+CiAgICAgICAgIDx0aWZmOlJlc29sdXRpb25Vbml0PjI8L3RpZmY6UmVzb2x1dGlvblVuaXQ+CiAgICAgICAgIDx0aWZmOkNvbXByZXNzaW9uPjU8L3RpZmY6Q29tcHJlc3Npb24+CiAgICAgICAgIDx0aWZmOlhSZXNvbHV0aW9uPjMwMDwvdGlmZjpYUmVzb2x1dGlvbj4KICAgICAgICAgPHRpZmY6UGhvdG9tZXRyaWNJbnRlcnByZXRhdGlvbj4yPC90aWZmOlBob3RvbWV0cmljSW50ZXJwcmV0YXRpb24+CiAgICAgICAgIDx0aWZmOllSZXNvbHV0aW9uPjMwMDwvdGlmZjpZUmVzb2x1dGlvbj4KICAgICAgICAgPGRjOnRpdGxlPgogICAgICAgICAgICA8cmRmOkFsdD4KICAgICAgICAgICAgICAgPHJkZjpsaSB4bWw6bGFuZz0ieC1kZWZhdWx0Ij5VbnRpdGxlZCBBcnR3b3JrPC9yZGY6bGk+CiAgICAgICAgICAgIDwvcmRmOkFsdD4KICAgICAgICAgPC9kYzp0aXRsZT4KICAgICAgICAgPElwdGM0eG1wRXh0OkFydHdvcmtUaXRsZT5VbnRpdGxlZCBBcnR3b3JrPC9JcHRjNHhtcEV4dDpBcnR3b3JrVGl0bGU+CiAgICAgIDwvcmRmOkRlc2NyaXB0aW9uPgogICA8L3JkZjpSREY+CjwveDp4bXBtZXRhPgpZFS11AAABtklEQVRYCcVWi27DMAhMp/7/L2eB+siBgTjSmkVaC+d7Je2mvbZt24+ff7veSfIrwb4B2Y3LYMs3khrP/WccPnXXUxcUmA6eArLvwGp29bHdepp3ClSBsTB4S0VWCsDQBaXgwaBUodDq5LZcfQdcjlvMwg+BE1bPle2qgCngJO+Y7TAM4TysntwVUKG8tA7ez7ZVTVVgVW+B2UAmNHpmVUBZpcp7tNuVx8pvgQXwVzoa8xkEkXPgE1Q+gcjMAhDUnYHD4eydFeBz1WcBGUZhqU6Mozk+goib10qQkZuBA9hTn0DWrPHSIzbkGboMw9l41x7uI6hEFR4MpzXT8d2LwBUQIBMJ/hcXhduoBWQzZCRhzwqtYlwafozJ7J5ARRJiFip4djE38XSQLMIHyFr1noAsscFgPChh3ex/QlhEAvDyvRPQmYy0nnb4O3AinriLKnsK7IaZecDYOJuzAszTfH1h9Jg5LBzFte1yVUDMrER05hJFSgGfTisFrMQp+0yNe3PkXYSIG1kWiQYisRvCO3qRybWvPgHO+0jnV3BWiyhfyFGIfYooDwYzSU4gy1MVF5gCnwB+AQmzTznz0Fl9AAAAAElFTkSuQmCC",
+  goblin:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA2UlEQVR42u1XSxaEMAgrPA/g/U/pCQa3PmUkQDrOQralCb8CHeOVh0Uad42BKQTCFrZkiT/bdqus65rCVya5o2NdA1LkFSMk8j5DfJMOyUbAGE/sYLyVUtDxHsVYiiG9AJ+qH3ZAUcs9AuSM8go8AoQU0mGAdEQZxeXlGi1gZVRy556Oh0Wj3KPhrUZp+iyIiliiVtzthtE80O6iAjYoqS4kXydi1HrRxQTeiLKpQLzPhNqKxRbiz1pKha54NsbxvoS1EL039r/Ass3IqQOhGjDjF/a/w+hXsgPV+Wkf4ZkrvQAAAABJRU5ErkJggg==",   /* the redrawn portrait (icons/px/portrait.png); the key stays so boards that use it keep it */
   heart:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAKJlWElmTU0AKgAAAAgABgEGAAMAAAABAAIAAAENAAIAAAARAAAAVgEaAAUAAAABAAAAaAEbAAUAAAABAAAAcAEoAAMAAAABAAIAAIdpAAQAAAABAAAAeAAAAABVbnRpdGxlZCBBcnR3b3JrAAAAAAEsAAAAAQAAASwAAAABAAOgAQADAAAAAQABAACgAgAEAAAAAQAAACCgAwAEAAAAAQAAACAAAAAAgKD76QAAAAlwSFlzAAAuIwAALiMBeKU/dgAAA+9pVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IlhNUCBDb3JlIDYuMC4wIj4KICAgPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4KICAgICAgPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIKICAgICAgICAgICAgeG1sbnM6dGlmZj0iaHR0cDovL25zLmFkb2JlLmNvbS90aWZmLzEuMC8iCiAgICAgICAgICAgIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIKICAgICAgICAgICAgeG1sbnM6SXB0YzR4bXBFeHQ9Imh0dHA6Ly9pcHRjLm9yZy9zdGQvSXB0YzR4bXBFeHQvMjAwOC0wMi0yOS8iPgogICAgICAgICA8dGlmZjpEb2N1bWVudE5hbWU+VW50aXRsZWQgQXJ0d29yazwvdGlmZjpEb2N1bWVudE5hbWU+CiAgICAgICAgIDx0aWZmOlJlc29sdXRpb25Vbml0PjI8L3RpZmY6UmVzb2x1dGlvblVuaXQ+CiAgICAgICAgIDx0aWZmOkNvbXByZXNzaW9uPjU8L3RpZmY6Q29tcHJlc3Npb24+CiAgICAgICAgIDx0aWZmOlhSZXNvbHV0aW9uPjMwMDwvdGlmZjpYUmVzb2x1dGlvbj4KICAgICAgICAgPHRpZmY6UGhvdG9tZXRyaWNJbnRlcnByZXRhdGlvbj4yPC90aWZmOlBob3RvbWV0cmljSW50ZXJwcmV0YXRpb24+CiAgICAgICAgIDx0aWZmOllSZXNvbHV0aW9uPjMwMDwvdGlmZjpZUmVzb2x1dGlvbj4KICAgICAgICAgPGRjOnRpdGxlPgogICAgICAgICAgICA8cmRmOkFsdD4KICAgICAgICAgICAgICAgPHJkZjpsaSB4bWw6bGFuZz0ieC1kZWZhdWx0Ij5VbnRpdGxlZCBBcnR3b3JrPC9yZGY6bGk+CiAgICAgICAgICAgIDwvcmRmOkFsdD4KICAgICAgICAgPC9kYzp0aXRsZT4KICAgICAgICAgPElwdGM0eG1wRXh0OkFydHdvcmtUaXRsZT5VbnRpdGxlZCBBcnR3b3JrPC9JcHRjNHhtcEV4dDpBcnR3b3JrVGl0bGU+CiAgICAgIDwvcmRmOkRlc2NyaXB0aW9uPgogICA8L3JkZjpSREY+CjwveDp4bXBtZXRhPgpZFS11AAAA30lEQVRYCe1V0Q4CIQxD4x/qZ3rfqPShySTbGFymPmy5ZBx0a1PgrrWKcqAcKAd+7MBlxv9qrT+f0YvUuhUsO944GPNTISaGRFII54hhxrzEcZ5ZFeCRsxDZIpUY4iwR1xH87ff/F3AkW6I68DBOeYYWVUAGkdXTFCBdyNwGU4CleGfeuoLo1df8kN+Euw9VVz1yFEwFALQrYkaO3qEtkOcBRZGIkKNPyAES0onZVkTJ0TfkAAUwe7dihRz9lhxAAV3AeHRilRw9lh2wzsMOOQScCrgR/SWfIqriciDTgTd68yCA0jkEWAAAAABJRU5ErkJggg==",
   flame:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAKJlWElmTU0AKgAAAAgABgEGAAMAAAABAAIAAAENAAIAAAARAAAAVgEaAAUAAAABAAAAaAEbAAUAAAABAAAAcAEoAAMAAAABAAIAAIdpAAQAAAABAAAAeAAAAABVbnRpdGxlZCBBcnR3b3JrAAAAAAEsAAAAAQAAASwAAAABAAOgAQADAAAAAQABAACgAgAEAAAAAQAAACCgAwAEAAAAAQAAACAAAAAAgKD76QAAAAlwSFlzAAAuIwAALiMBeKU/dgAAA+9pVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IlhNUCBDb3JlIDYuMC4wIj4KICAgPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4KICAgICAgPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIKICAgICAgICAgICAgeG1sbnM6dGlmZj0iaHR0cDovL25zLmFkb2JlLmNvbS90aWZmLzEuMC8iCiAgICAgICAgICAgIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIKICAgICAgICAgICAgeG1sbnM6SXB0YzR4bXBFeHQ9Imh0dHA6Ly9pcHRjLm9yZy9zdGQvSXB0YzR4bXBFeHQvMjAwOC0wMi0yOS8iPgogICAgICAgICA8dGlmZjpEb2N1bWVudE5hbWU+VW50aXRsZWQgQXJ0d29yazwvdGlmZjpEb2N1bWVudE5hbWU+CiAgICAgICAgIDx0aWZmOlJlc29sdXRpb25Vbml0PjI8L3RpZmY6UmVzb2x1dGlvblVuaXQ+CiAgICAgICAgIDx0aWZmOkNvbXByZXNzaW9uPjU8L3RpZmY6Q29tcHJlc3Npb24+CiAgICAgICAgIDx0aWZmOlhSZXNvbHV0aW9uPjMwMDwvdGlmZjpYUmVzb2x1dGlvbj4KICAgICAgICAgPHRpZmY6UGhvdG9tZXRyaWNJbnRlcnByZXRhdGlvbj4yPC90aWZmOlBob3RvbWV0cmljSW50ZXJwcmV0YXRpb24+CiAgICAgICAgIDx0aWZmOllSZXNvbHV0aW9uPjMwMDwvdGlmZjpZUmVzb2x1dGlvbj4KICAgICAgICAgPGRjOnRpdGxlPgogICAgICAgICAgICA8cmRmOkFsdD4KICAgICAgICAgICAgICAgPHJkZjpsaSB4bWw6bGFuZz0ieC1kZWZhdWx0Ij5VbnRpdGxlZCBBcnR3b3JrPC9yZGY6bGk+CiAgICAgICAgICAgIDwvcmRmOkFsdD4KICAgICAgICAgPC9kYzp0aXRsZT4KICAgICAgICAgPElwdGM0eG1wRXh0OkFydHdvcmtUaXRsZT5VbnRpdGxlZCBBcnR3b3JrPC9JcHRjNHhtcEV4dDpBcnR3b3JrVGl0bGU+CiAgICAgIDwvcmRmOkRlc2NyaXB0aW9uPgogICA8L3JkZjpSREY+CjwveDp4bXBtZXRhPgpZFS11AAABDUlEQVRYCe2W0Q3CMAxEC2IIBuhsDNXZ+IctoEa6yrLs+JzmB7X5ceo4vseZIqbpXEd34BIZ8Frmj5zdH8+tZC0O67ei4sZtCHH00hCSGwniAkAYEUAWBOd7gCgACElc5/Ibjc7JvheiDCBiIyGu0rC63stcvRLWdzmAbp4T1VF0OQCAEfG/Aap2e47RDsi8vZnbpkyNvkMBRE2jvBbI9hQAmmjLR4hL3/Q17BHSoICPYskBr0n0o8SC7wLYKy4fqAQQCXrOsDkawIpnz+z34MaSos4KS97LoT6LtAPRn5FMIDtPAbSVLYjWWQsiBbCXGSENbe/b57WWW+x7XREXZRoAmC2Qqjh6nvHYDnwBPQQ8YqW3e/IAAAAASUVORK5CYII=",
   rainbowCat:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAKJlWElmTU0AKgAAAAgABgEGAAMAAAABAAIAAAENAAIAAAARAAAAVgEaAAUAAAABAAAAaAEbAAUAAAABAAAAcAEoAAMAAAABAAIAAIdpAAQAAAABAAAAeAAAAABVbnRpdGxlZCBBcnR3b3JrAAAAAAEsAAAAAQAAASwAAAABAAOgAQADAAAAAQABAACgAgAEAAAAAQAAACCgAwAEAAAAAQAAACAAAAAAgKD76QAAAAlwSFlzAAAuIwAALiMBeKU/dgAAA+9pVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IlhNUCBDb3JlIDYuMC4wIj4KICAgPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4KICAgICAgPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIKICAgICAgICAgICAgeG1sbnM6dGlmZj0iaHR0cDovL25zLmFkb2JlLmNvbS90aWZmLzEuMC8iCiAgICAgICAgICAgIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIKICAgICAgICAgICAgeG1sbnM6SXB0YzR4bXBFeHQ9Imh0dHA6Ly9pcHRjLm9yZy9zdGQvSXB0YzR4bXBFeHQvMjAwOC0wMi0yOS8iPgogICAgICAgICA8dGlmZjpEb2N1bWVudE5hbWU+VW50aXRsZWQgQXJ0d29yazwvdGlmZjpEb2N1bWVudE5hbWU+CiAgICAgICAgIDx0aWZmOlJlc29sdXRpb25Vbml0PjI8L3RpZmY6UmVzb2x1dGlvblVuaXQ+CiAgICAgICAgIDx0aWZmOkNvbXByZXNzaW9uPjU8L3RpZmY6Q29tcHJlc3Npb24+CiAgICAgICAgIDx0aWZmOlhSZXNvbHV0aW9uPjMwMDwvdGlmZjpYUmVzb2x1dGlvbj4KICAgICAgICAgPHRpZmY6UGhvdG9tZXRyaWNJbnRlcnByZXRhdGlvbj4yPC90aWZmOlBob3RvbWV0cmljSW50ZXJwcmV0YXRpb24+CiAgICAgICAgIDx0aWZmOllSZXNvbHV0aW9uPjMwMDwvdGlmZjpZUmVzb2x1dGlvbj4KICAgICAgICAgPGRjOnRpdGxlPgogICAgICAgICAgICA8cmRmOkFsdD4KICAgICAgICAgICAgICAgPHJkZjpsaSB4bWw6bGFuZz0ieC1kZWZhdWx0Ij5VbnRpdGxlZCBBcnR3b3JrPC9yZGY6bGk+CiAgICAgICAgICAgIDwvcmRmOkFsdD4KICAgICAgICAgPC9kYzp0aXRsZT4KICAgICAgICAgPElwdGM0eG1wRXh0OkFydHdvcmtUaXRsZT5VbnRpdGxlZCBBcnR3b3JrPC9JcHRjNHhtcEV4dDpBcnR3b3JrVGl0bGU+CiAgICAgIDwvcmRmOkRlc2NyaXB0aW9uPgogICA8L3JkZjpSREY+CjwveDp4bXBtZXRhPgpZFS11AAACRUlEQVRYCe1VO0sDQRBeg6KFnRIICIIgV/kAC0EhnY2NYmttIwFBtLO1Siv+AtOrhT8glRZKjEU4FEUQAqKNNpIimtk4c7NP99SIRRb2Zmd2Ht99O3snRHf8ZwbGxeQ7zE5i7HEl1wtfi6rT15UjxG4k5YXjpTeZIzoakLITIDIulPFwjrYQCBm+ubAdqRUAL85rcXa4PWTNY/laAcA39KQ/YcGXVwGgF7XpvmQh/vFQRXHrVbSW4qKf++kgXM2p++nFIacBAIzRUx2EiOUzeRzuPZLSFKK8UsjmwaAXIqeAhfUIkAW8frY8rcD86O2DwGnzQdv5bEXY3h72rQBgIwQE+OGoX+4LmKvbFTnRrsvoeVoxGQCQfu4FTNQWXrhJbCw2FJ0rpWJS5GJCbTruB2sDADroQJYLWdwy5OnrMdl4cTCe6I1Enu2FFYBeXItJpe40EjYwkN8aAwCePTqj5DcAbbrMTa1LU1//Gm1BAw7ekGos6BryqwQgOAvwFayxUH7+nH5oQBzVYlZciV1UpdQbEIz0N0QAxMD8HQXzBvT1AgW0FvDmMGbO/EfgBMAZkJl+8cF7gI4AjMiCr1bcTGj2+UUZ883BnxcHnRgAJQQA+MEIAWID4QXQTh0OhIOwFcN88BnGBkwFQL962P33YyOY+0vpKw7ByhFgNt9RwM8HB17BrYM5NEm5WRbK3Xe9PThTE/IMOk2w5wKFxfknuMSTfa5tOWHLyoAlXppcIFz+aHcVh30rAxiYRvqKpMnT9f1zBj4A/eXBJIiX3AoAAAAASUVORK5CYII=",
@@ -27520,6 +27623,120 @@ const PX_ICONS = {
   moodOkay2:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACLElEQVR42tWXPWgUQRTHfzNZLwvmiFxhEVAbsVKCdgHBXktB0ghaCBZikcbOysbCKBIbFSIIfpw2KWIvGrzGQt3GQgkeWEQIhiMwnJsZi9s99uZ2dtfc7kkeLAuz783/ffzfvhnYiyKlXAa09bSqxr2XADOORwOBw97WBUBYCnnrAKwt9d7TB30AtjYUd2/O8nrzU6zyDTiatUeMkQkkpVzQWi8CrD3orU3UYGraTw1x65fi8Z1DLH9vA/wEZuJvQbNnc/yCcjuQogRA65Eb1JadruLZUo3brS42eJoDXlr0QdPvK354WBy8lyGf+euKRgPOXcq3E0kHkp4CdH4r6gf8UpkcBdbPvMxSLhs8TbxEJkyVQDavUjPgUipZhMsBM6Yf6RGXA+L51bE4sF64C+yypH3Pq3ds82dbcfIyXaBWuAtsThThiEtn336fCHyg3HKcUzQtg3LUDUYe7WUDJm1s+9UnaqgVvSqi/hebsXLgvztw4w1vXbNgV621i1KcAT4OOSClfKG1nn+6qLm4IKtm/8BmEwDGmBUp5cz7dniq3pbMzolKpqEQYh04AezYHAi11lfGMIongW4mCZNnuVHl1f0B8E1jzOHM2Zz4T3eCpl8vI2ohxLYxphHdGcIibXgeqI9yOLFsvSjtYe7pJCGngXcxP4Kmn9uuPz4rzt4aWg6juutCxyNLjgFf+4pC6C8vJ4cy1tlQzF1zXsW8LPCiMpVxFzSuO9+ekb8Awc0E6TBXSQAAAABJRU5ErkJggg==",
   placeholder:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACX0lEQVR42tWXS2jUUBSGv8xEW3EGQdGCoKZQLNiFSECwii4FXYkbqSuh7kWktArugrULcSeu6s4XEihYGHdVrCLMQpgKLoaGKkItCINKxzImbpKQ3rk3j3lhDwTy+M/9/3vuuSfnwha1WcAVrvfdJr0fIfMUlwtUFP4iFgBNACS9B2DfxGMADuzqB+BLrc73F2NQDaFVYChujIBDSwBdB+4BDPikO/Q8e3Zuk07xa63O6vw1qKwCfAP2B99MywagfOuCWoAEBIBx85mSVLQ/f10qpbvw9gMiuUyALpu9adkh8ODU09TkAH35HEfPTvKx8Ajz9JVEvK76YFo2a7822FvYnjlb9byWRB5GPheHaoU8s9iIIq+bRGJeSSOgAnXYNJUAj97YIZUALXd5ohcCHJkAD+DYkRNdYx26/RxgQ7YeLYVeUVwy54IOsOw4qTwGDYNlx2HQMJrI48YI/KLP/1cExEHrLz83oZcWJwEYGZ0O72Wle2R0Wsm4VFyE0tymrahFkzA6K5UQgP7zw0oS0SeKLb+ebRKgx8UojqhTPrmeNnKluYXUf8NW6npcovp2BijLBDwBLpXn72Cem1KSRZNNMnjqVZL9GHTgATDOyeOhCJGsHXLf1wGGoxUxiEADuAqMZwxp1iXrE8uxJmmd2wnvZuJXM7DwLnj8AQz4k1UKCET8NC272KEG5Dew2z8zNNJsw4tAsZ3mRPDV/bA3EruTiJ0C3gT5YVp24nb9tFJl/eEN8XXDX3c3VXsk2GEgWldd07KbIrZSW2dtZkx1FNPjyNNaIeYs6KnOfFvG/gF/g98Fv3v92gAAAABJRU5ErkJggg=="};
 const pxIconData = {};
+/* The 97-pixel drawings and the 32-pixel symbols: [left, top, side] of the square that holds each one.
+   They are redrawn on a coarser grid to fit the size asked for (pxReduce), so
+   they sit next to the 32-pixel ones without smoothing. */
+const PX_BIG = {sendOut:[3, 2, 26], bringIn:[3, 2, 26], thinArrow:[8, 7, 18], chunkyArrow:[8, 8, 18], locked:[4, 5, 22], unlocked:[4, 5, 22], play:[12, 8, 80], pause:[10, 9, 80], skip:[10, 9, 80], question:[4, 8, 80], bang:[6, 6, 80], dot:[38, 38, 22], paleHeart:[24, 25, 48], smallClock:[22, 22, 54], hidden:[8, 9, 80], visible:[13, 13, 72], ribbon:[10, 14, 74], ribbonX:[10, 14, 74], crown:[6, 12, 80]};
+/* the simple symbols: a lit face and a shaded side, in the set that reads best on
+   what's behind them (the user's three: pale, indigo, and a warm dark for tan and
+   yellow). data-pxtone picks one instead: light, dark, warm, accent, text, or
+   current for the color of the text around it. Holes stay holes, so the clock's
+   hands show in every color. */
+const PX_SYMS = new Set(["play", "pause", "skip", "question", "bang", "dot", "paleHeart", "smallClock", "hidden", "visible", "sendOut", "bringIn", "thinArrow", "chunkyArrow", "locked", "unlocked"]);
+const PX_TONES = {light:["#F6E8E9", "#AB9798"], dark:["#2B2552", "#867FB4"], warm:["#561B1E", "#B45850"], accent:["var(--accent)"], text:["var(--text)"], current:["currentColor"]};
+/* pale, indigo or warm: whichever has the most contrast with the color behind it */
+function pxToneOn(el){
+  let rgb = null;
+  for (let e = el.parentElement; e && !rgb; e = e.parentElement){
+    const cs = getComputedStyle(e), face = e.matches(".fz-btn, .wd-btn") && cs.getPropertyValue("--face").trim(), m = cssParts(face ? pxIconColor(face) : cs.backgroundColor);
+    if (face && e.matches(".wd-btn.main") && !m) continue;
+    if (m && m[3] > .5) rgb = m;
+  }
+  return rgb ? pxToneFor(rgb) : "text";
+}
+function pxToneFor(rgb){
+  const lin = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, L = c => .2126 * lin(c[0]) + .7152 * lin(c[1]) + .0722 * lin(c[2]);
+  const bg = L(rgb), vs = l => (Math.max(bg, l) + .05) / (Math.min(bg, l) + .05);
+  if (vs(L([246, 232, 233])) > vs(L([43, 37, 82]))) return "light";
+  const [r, g, b] = rgb.map(v => v / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return "dark";
+  const h = 60 * (mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4), sat = d / (1 - Math.abs(mx + mn - 1));
+  return h >= 20 && h <= 70 && sat > .2 ? "warm" : "dark";
+}
+/* a computed color as [r, g, b, alpha], 0-255; color-mix() computes to color(srgb …) or oklab */
+let pxProbeCv = null;
+function cssParts(v){
+  const m = /^rgba?\(([^)]+)\)/.exec(v); if (m){ const n = m[1].split(/[ ,/]+/).map(Number); return [n[0], n[1], n[2], n[3] ?? 1]; }
+  if (!v) return null;
+  const x = pxProbeCv || (pxProbeCv = Object.assign(document.createElement("canvas"), {width:1, height:1}).getContext("2d", {willReadFrequently:true}));
+  x.clearRect(0, 0, 1, 1); x.fillStyle = "transparent"; x.fillStyle = v; x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255];
+}
+const pxGrids = new Map(), pxMasks = new Map();
+/* n x n version of a drawing: each square takes its most common color, or stays
+   clear when less than half of it is covered. No blending, so no blur. */
+function pxReduce(key, n){
+  const id = key + "|" + n; if (pxGrids.has(id)) return pxGrids.get(id);
+  const src = pxIconData[key], out = {w:n, h:n, d:new Uint8ClampedArray(n * n * 4)}, S = 3, side = src.w * S;
+  const at = Array.from({length:n + 1}, (_, i) => Math.round(i * side / n));
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++){
+    const seen = new Map(); let full = 0, all = 0;
+    for (let sy = at[y]; sy < at[y + 1]; sy++) for (let sx = at[x]; sx < at[x + 1]; sx++){
+      all++; const i = (Math.floor(sy / S) * src.w + Math.floor(sx / S)) * 4;
+      if (src.d[i + 3] < 128) continue;
+      full++; const c = src.d[i] << 16 | src.d[i + 1] << 8 | src.d[i + 2]; seen.set(c, (seen.get(c) || 0) + 1);
+    }
+    if (full * 2 < all || !full) continue;
+    let best = 0, most = 0; for (const [c, k] of seen) if (k > most){ most = k; best = c; }
+    out.d.set([best >> 16, best >> 8 & 255, best & 255, 255], (y * n + x) * 4);
+  }
+  pxGrids.set(id, out); return out;
+}
+/* how a 97-pixel drawing fits a size on screen: n art squares, k real pixels each */
+function pxFit(size, scale, key){
+  const px = Math.max(6, Math.round(size * scale)), side = PX_BIG[key]?.[2] || 0, whole = Math.max(1, Math.round(px / side));
+  /* drawn at 32 pixels: whole steps when one lands near the size asked for */
+  if (side && side < 32 && key !== "dot" && Math.abs(whole * side / px - 1) < .15) return {n:side, k:whole, css:side * whole / scale};
+  const k = Math.max(1, Math.round(px / 32)), n = Math.max(6, Math.round(px / k)); return {n, k, css:n * k / scale};
+}
+/* a simple symbol as a mask: just its lit face, just its shaded side, or (for CSS) both at once */
+function pxMask(key, n, part){
+  const id = key + "|" + n + "|" + (part || ""); if (pxMasks.has(id)) return pxMasks.get(id);
+  const g = pxReduce(key, n), lum = i => g.d[i] * .3 + g.d[i + 1] * .59 + g.d[i + 2] * .11;
+  let top = 0; for (let i = 0; i < g.d.length; i += 4) if (g.d[i + 3]) top = Math.max(top, lum(i));
+  const cv = document.createElement("canvas"); cv.width = cv.height = n; const x = cv.getContext("2d");
+  for (let i = 0; i < n * n; i++) if (g.d[i * 4 + 3]){ const dim = lum(i * 4) < top - 20; if (part && dim !== (part === "side")) continue; x.globalAlpha = dim && !part ? .55 : 1; x.fillRect(i % n, Math.floor(i / n), 1, 1); }
+  const url = "url(" + cv.toDataURL() + ")"; pxMasks.set(id, url); return url;
+}
+/* the ribbons are red as drawn; with a color given, every shade moves with it */
+function pxRibbonShade(key, color){
+  const [r, g, b] = cssRgb3(color), d0 = pxReduce(key, 24).d, seen = {}; let top = [0, 0, 0], most = 0;   /* its main red */
+  for (let i = 0; i < d0.length; i += 4) if (d0[i + 3]){ const c = [d0[i], d0[i + 1], d0[i + 2]]; if ((seen[c] = (seen[c] || 0) + 1) > most){ most = seen[c]; top = c; } }
+  const lum = c => c[0] * .3 + c[1] * .59 + c[2] * .11;
+  return (R, G, B) => { const d = (lum([R, G, B]) - lum(top)) * 1.7, f = v => Math.max(0, Math.min(255, Math.round(v + d * (.35 + v / 255)))); return "rgb(" + f(r) + "," + f(g) + "," + f(b) + ")"; };
+}
+/* draws one of the 97-pixel set into its host element */
+function pxBigPaint(el, key, size, scale){
+  const fit = pxFit(size || (el.closest(".railfly, #morePop") ? 30 : 40), scale, key), sym = PX_SYMS.has(key), tone = el.dataset.pxtone || "";
+  let cv = el.querySelector(":scope > .pxicon");
+  if (cv && (cv.tagName === "CANVAS") === sym){ cv.remove(); cv = null; }
+  if (!cv){ cv = document.createElement(sym ? "i" : "canvas"); cv.setAttribute("aria-hidden", "true"); el.insertBefore(cv, el.firstChild); }
+  cv.className = "pxicon" + (sym ? " pxs" : ""); cv.dataset.k = key + tone;
+  cv.style.width = cv.style.height = fit.css + "px";
+  if (sym){
+    cv.style.setProperty("--m", pxMask(key, fit.n, "face")); cv.style.setProperty("--ms", pxMask(key, fit.n, "side"));
+    if (!el.isConnected){ delete cv.dataset.t; pxIconsSoon(); return; }   /* colored once it's on the page and there's something behind it */
+    const [face, side] = PX_TONES[cv.dataset.t = PX_TONES[tone] ? tone : pxToneOn(el)];
+    cv.style.setProperty("--pf", face); side ? cv.style.setProperty("--ps", side) : cv.style.removeProperty("--ps");
+    /* the word on a button goes with its symbol */
+    const btn = el.closest(".fz-btn, .wd-btn"); if (btn) btn.style.color = face;
+    return;
+  }
+  const g = pxReduce(key, fit.n), shade = tone && /^ribbon/.test(key) ? pxRibbonShade(key, tone === "accent" ? "var(--accent)" : tone) : null;
+  cv.width = cv.height = fit.n * fit.k; const x = cv.getContext("2d");
+  for (let i = 0; i < fit.n * fit.n; i++){ if (!g.d[i * 4 + 3]) continue;
+    const [r, gr, b] = g.d.slice(i * 4, i * 4 + 3); x.fillStyle = shade ? shade(r, gr, b) : "rgb(" + r + "," + gr + "," + b + ")"; x.fillRect((i % fit.n) * fit.k, Math.floor(i / fit.n) * fit.k, fit.k, fit.k); }
+}
+/* a drawing to put anywhere: pxEl("play", 14), pxEl("ribbon", 18, "#4C8DF6") */
+function pxEl(key, size, tone){
+  const el = document.createElement("i"); el.className = "pxel"; el.dataset.pxkey = key; el.dataset.pxsize = size; if (tone) el.dataset.pxtone = tone;
+  if (PX_BIG[key] && pxIconData[key]) pxBigPaint(el, key, size, (devicePixelRatio || 1) * uiz()); else pxIconsSoon();
+  return el;
+}
+/* the symbols that CSS draws itself (play buttons over videos, status dots) */
+function pxCssVars(scale){
+  let st = document.getElementById("pxVars"); if (!st){ st = document.createElement("style"); st.id = "pxVars"; document.head.appendChild(st); }
+  const css = ":root{" + [["play", 20], ["dot", 10], ["question", 48]].filter(([k]) => pxIconData[k]).map(([k, s]) => "--px-" + k + ":" + pxMask(k, pxFit(s, scale, k).n)).join(";") + "}";
+  if (st.textContent !== css) st.textContent = css;
+}
 let pxIconSig = "", pxIconQueued = false;
 let pxProbe = null;
 function pxIconColor(v){
@@ -27528,6 +27745,7 @@ function pxIconColor(v){
 }
 /* which icon goes where, and about how big on screen (CSS px). Tools on the
    rail itself go big with no label; in fly-outs and More they keep labels. */
+function seNeedMark(title){ const m = bzEl("span", "se-need"); m.title = title; m.setAttribute("role", "img"); m.setAttribute("aria-label", title); m.appendChild(pxEl("bang", 14)); return m; }
 const PX_SLOTS = [
   ['.tool[data-type="note"]', "note"], ['.tool[data-type="doc"]', "doc"], ['.tool[data-type="heading"]', "heading"],
   ['.tool[data-type="board"]', "board"],
@@ -27542,8 +27760,17 @@ const PX_SLOTS = [
   ["#drawerFab", "folder", 24], ['.tool[data-type="grid"]', "photos"], ["#btnDone", "threeDone", 22],
   ['.tool[data-type="column"]', "placeholder"], ["#toolUpload", "upload"], ['.tool[data-type="block"]', "placeholder"], ["#toolDraw", "placeholder"], ["#toolLine", "placeholder"], ["#toolShape", "placeholder"],
   ['.tool[data-type="sketch"]', "placeholder"], ['.tool[data-type="link"]', "placeholder"], ['.tool[data-type="palette"]', "color"], ['.tool[data-type="comment"]', "placeholder"],
-  ["#mbFocus", "placeholder", 22], ["#mbExport", "placeholder", 22],
+  ["#mbFocus", "placeholder", 22], ["#mbExport", "sendOut", 22],
   ['.wp-ic[data-w="countdown"]', "hourglass", 22], ['.wd-ic[data-w="countdown"]', "hourglass", 18],
+  /* a picture's own tools, and a note's */
+  ["#imTags", "tags"], ['.tool[data-type="image"]', "photos"], ["#cpToolBack", "board"], ["#cpDelete", "deleteBin", 22], ["#imMore", "more"], ["#rcColor", "color"], ["#rcLabels", "tags"],
+  /* menus and side windows */
+  ["#cmFolder", "folder", 18], ["#cmSettings", "settings", 18], ["#cmSync", "placeholder", 18], ["#cmCopy", "bringIn", 18],
+  ["#tbHandle", "chunkyArrow", 14], ["#tbClose", "chunkyArrow", 14], ["#lbPrev", "thinArrow", 22], ["#lbNext", "thinArrow", 22], ["#lbDownload", "bringIn", 22],
+  ["#searchFavs", "paleHeart", 18], ["#searchTags", "tags", 18], ["#twCal", "calendar", 18], ["#twHiddenBtn", "hidden", 16],
+  ['.ph-nav[data-v="all"]', "photos", 20], ['.ph-nav[data-v="boards"]', "board", 20], ['.ph-nav[data-v="tags"]', "tags", 20],
+  ['.ph-nav[data-v="albums"]', "placeholder", 20], ['.ph-nav[data-v="library"]', "folder", 20], [".ph-search", "search", 18],
+  ["#btnFavs", "paleHeart", 22], ["#btnBoardFolder", "tanFolder", 22], ["#btnBugs", "bug", 22], ["#saveWarn", "bang", 18],
   /* the top bar */
   ["#crumbs .crumbhome", "home", 22], ["#btnSearch", "search", 22], ["#btnLabels", "tags", 22], ["#btnPhotos", "photos", 22],
   ["#btnTodos", "calendar", 22], ["#btnSettings", "settings", 22], ["#btnRecenter", "recenter", 22],
@@ -27554,8 +27781,9 @@ const PX_FIXED = new Set(["color", "tanFolder", "rainbowCat", "placeholder", "mo
 /* a fixed-colour pixel picture as an image at about want CSS px, whole screen pixels per art pixel */
 const pxFixedCache = new Map();
 function pxFixedImg(key, want, alt){
-  const data = pxIconData[key]; if (!data) return null;
-  const scale = (devicePixelRatio || 1) * uiz(), k = Math.max(1, Math.round(want * scale / data.w)), ck = key + "|" + k;
+  let data = pxIconData[key]; if (!data) return null;
+  const scale = (devicePixelRatio || 1) * uiz(); if (PX_BIG[key]) data = pxReduce(key, pxFit(want, scale, key).n);
+  const k = Math.max(1, Math.round(want * scale / data.w)), ck = key + "|" + k;
   let url = pxFixedCache.get(ck);
   if (!url){
     const cv = document.createElement("canvas"); cv.width = data.w * k; cv.height = data.h * k; const x = cv.getContext("2d");
@@ -27586,7 +27814,8 @@ function pxIconsApply(force){
   const hosts = PX_SLOTS.flatMap(([sel, key, size]) => [...document.querySelectorAll(sel)].map(el => ({el, key, size})))
     .concat([...document.querySelectorAll("[data-pxkey]")].map(el => ({el, key:el.dataset.pxkey, size:+el.dataset.pxsize || 16})));
   const sig = text + "|" + acc + "|" + scale;
-  if (!force && sig === pxIconSig && !hosts.some(h => !h.el.querySelector(":scope > canvas.pxicon"))) return;
+  if (!force && sig === pxIconSig && !hosts.some(h => { const c = h.el.querySelector(":scope > .pxicon"); return !c || PX_BIG[h.key] && (c.dataset.k !== h.key + (h.el.dataset.pxtone || "") || PX_SYMS.has(h.key) && !c.dataset.t); })) return;
+  if (sig !== pxIconSig || force) pxCssVars(scale);
   pxIconSig = sig;
   for (const {el, key, size} of hosts){
     const data = pxIconData[key]; if (!data) continue;
@@ -27596,12 +27825,14 @@ function pxIconsApply(force){
     if (svg){ svg.dataset.px = "1"; svg.style.display = "none"; }
     /* an emoji icon gives way to the pixel one */
     if (!svg && !el.classList.contains("has-px") && el.matches(".wp-ic, .wd-ic")){ el.textContent = ""; el.classList.add("has-px"); }
+    const onBoard = el.dataset.pxink && pxBoardArt(key);
+    if (PX_BIG[key] && !onBoard){ pxBigPaint(el, key, size, scale); continue; }
     let cv = el.querySelector(":scope > canvas.pxicon");
-    if (!cv){ cv = document.createElement("canvas"); cv.className = "pxicon"; cv.setAttribute("aria-hidden", "true"); el.insertBefore(cv, el.firstChild); }
-    if (BOARD_ART[key] && el.dataset.pxink){
+    if (!cv){ el.querySelector(":scope > .pxs")?.remove(); cv = document.createElement("canvas"); cv.className = "pxicon"; cv.setAttribute("aria-hidden", "true"); el.insertBefore(cv, el.firstChild); }
+    if (onBoard){
       const rgb = pxTileRgb(el, acc), hex = "#" + rgb.map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
       boardArtDraw(cv, key, hex, Math.round((size === 96 ? 132 : size) * scale));
-      cv.style.width = cv.style.height = (size === 96 ? 132 : size) + "px"; cv.classList.add("px-soft"); continue;
+      cv.style.width = cv.style.height = (size === 96 ? 132 : size) + "px"; cv.classList.add("px-soft"); cv.dataset.k = key + (el.dataset.pxtone || ""); cv.dataset.t = hex; continue;
     }
     /* a whole number of real pixels per art pixel; rail tools aim bigger */
     const was = +(svg?.dataset.pxw || 0);
@@ -27640,12 +27871,16 @@ const BOARD_ART_FOLLOWS = {coloredEye:225, redTree:176, feather:255, flower:33};
 const artCache = new Map();
 function cssRgb3(v){ return (pxIconColor(v).match(/\d+(\.\d+)?/g) || [0, 0, 0]).slice(0, 3).map(Number); }
 function boardArtData(key, tile){
-  const own = !BOARD_ART_FOLLOWS[key], light = accentIsLight(tile), ck = own && key !== "pineTree" ? key : key + "|" + (own ? light : tile);
+  const own = !BOARD_ART_FOLLOWS[key], light = accentIsLight(tile), ck = own && key !== "pineTree" && !PX_SYMS.has(key) ? key : key + "|" + (key === "pineTree" ? light : tile);
   if (artCache.has(ck)) return artCache.get(ck);
   const src = pxIconData[key], n = src.w * src.h, cv = document.createElement("canvas"); cv.width = src.w; cv.height = src.h;
   const x = cv.getContext("2d"), im = x.createImageData(src.w, src.h), d = im.data; d.set(src.d);
   const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t)), ink = [43, 18, 37], white = [255, 255, 255];
-  if (!own){
+  if (PX_SYMS.has(key)){
+    const [face, side] = PX_TONES[pxToneFor(cssRgb3(tile))].map(cssRgb3), lum = i => d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11;
+    let top = 0; for (let i = 0; i < n * 4; i += 4) if (d[i + 3] > 200) top = Math.max(top, lum(i));
+    for (let i = 0; i < n * 4; i += 4) if (d[i + 3]) d.set([...(lum(i) < top - 20 ? side : face), d[i + 3]], i);
+  } else if (!own){
     const tint = cssRgb3(boardTint(cssRgb3(tile), light)), pale = mix(tint, light ? ink : white, .55), top = BOARD_ART_FOLLOWS[key];
     for (let i = 0; i < n * 4; i += 4){
       if (d[i + 3] < 24) continue;
@@ -27669,12 +27904,15 @@ function boardArtData(key, tile){
   if (artCache.size > 300) artCache.clear();
   artCache.set(ck, cv); return cv;
 }
+/* drawings that go on a board through boardArtDraw: the board set, the symbols, ribbons and crown */
+function pxBoardArt(key){ return !!(BOARD_ART[key] || PX_BIG[key]); }
 /* whole-pixel enlargement first, then one smooth step to size: crisp when big, clean when small */
 function boardArtDraw(cv, key, tile, size){
   const art = boardArtData(key, tile), k = Math.max(1, Math.ceil(size / art.width)), big = document.createElement("canvas");
   big.width = art.width * k; big.height = art.height * k;
   const bx = big.getContext("2d"); bx.imageSmoothingEnabled = false; bx.drawImage(art, 0, 0, big.width, big.height);
-  cv.width = cv.height = size; const x = cv.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(big, 0, 0, size, size);
+  cv.width = cv.height = size; const x = cv.getContext("2d"); x.imageSmoothingQuality = "high";
+  const pad = PX_BIG[key] ? Math.round(size * .1) : 0; x.drawImage(big, pad, pad, size - pad * 2, size - pad * 2);   /* these have no margin of their own */
 }
 /* drawn exactly as made, on boards too (the user's call) */
 const PX_BOARD_RAW = new Set(["heart", "flame"]);
@@ -27696,7 +27934,8 @@ function pxIconsSoon(){ if (pxIconQueued) return; pxIconQueued = true; requestAn
 Promise.all(Object.entries(PX_ICONS).map(([k, src]) => new Promise(res => {
   const img = new Image();
   img.onload = () => { const cv = document.createElement("canvas"); cv.width = img.width; cv.height = img.height; const x = cv.getContext("2d"); x.drawImage(img, 0, 0);
-    pxIconData[k] = {w:img.width, h:img.height, d:x.getImageData(0, 0, img.width, img.height).data}; res(); };
+    const [bx, by, side] = PX_BIG[k] || [0, 0, 0];
+    pxIconData[k] = {w:side || img.width, h:side || img.height, d:x.getImageData(bx, by, side || img.width, side || img.height).data}; res(); };
   img.onerror = res; img.src = src;
 }))).then(() => {
   pxIconsApply(true);
@@ -28464,13 +28703,13 @@ function fmtClock(s){
    deletes the record of what you did with it. Entries are keyed
    kind:day:ref and add up within a day. Plain facts, no streaks. */
 const DONE_KINDS = {
-  tick:      {one:"Ticked 1 thing", many:n => "Ticked " + n.toLocaleString() + " things", tint:"#F6D9D4", ic:"M5 12.5l4.5 4.5L19 7.5"},
-  list:      {one:"Finished a list", many:n => "Finished " + n + " lists", tint:"#FBEFD6", ic:"M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"},
+  tick:      {one:"Ticked 1 thing", many:n => "Ticked " + n.toLocaleString() + " things", tint:"#F6D9D4", px:"todos"},
+  list:      {one:"Finished a list", many:n => "Finished " + n + " lists", tint:"#FBEFD6", px:"list"},
   word:      {one:"Wrote 1 word", many:n => "Wrote " + n.toLocaleString() + " words", tint:"#E1E9F7", ic:"M4 20l4-1L19 8l-3-3L5 16z M14 7l3 3"},
-  board:     {one:"Started a board", many:n => "Started " + n + " boards", tint:"#E3F1E7", ic:"M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z"},
-  picture:   {one:"Added a picture", many:n => "Added " + n.toLocaleString() + " pictures", tint:"#EDE7E5", ic:"M4 5h16v14H4z M4 16l5-5 4 4 2-2 5 5 M15 9h.01"},
-  character: {one:"Made a character", many:n => "Made " + n + " characters", tint:"#F3E4F4", ic:"M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"},
-  focus:     {one:"Focused", many:() => "Focused", tint:"#F7EBD3", ic:"M12 13m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0 M12 13V9 M9 2h6"},
+  board:     {one:"Started a board", many:n => "Started " + n + " boards", tint:"#E3F1E7", px:"board"},
+  picture:   {one:"Added a picture", many:n => "Added " + n.toLocaleString() + " pictures", tint:"#EDE7E5", px:"photos"},
+  character: {one:"Made a character", many:n => "Made " + n + " characters", tint:"#F3E4F4", px:"card"},
+  focus:     {one:"Focused", many:() => "Focused", tint:"#F7EBD3", px:"stopwatch"},
   habit:     {one:"Habit", many:() => "Habits", tint:"#DDF0E3", ic:"M4 12h4l3-7 3 14 3-7h3"},
 };
 let doneQuiet = 0;       /* >0 while bulk work (imports) runs: those aren't "done today" */
@@ -28687,7 +28926,7 @@ function openFocusPanel(anchor){
       time.classList.toggle("idle", !f || !!f.pauseAt);
       chips.style.display = custom.style.display = (!f && mode === "down") ? "" : "none";
       for (const b of chips.children) b.classList.toggle("on", Number(b.dataset.min) * 60 === focusDur);
-      go.textContent = !f ? "Start" : f.pauseAt ? "Resume" : "Pause";
+      go.replaceChildren(pxEl(f && !f.pauseAt ? "pause" : "play", 16), !f ? "Start" : f.pauseAt ? "Resume" : "Pause");
       stop.style.display = f ? "" : "none";
     }
     focusUI = paint; paint();
@@ -28820,9 +29059,9 @@ function playYippee(){
 }
 function stickerEl(s, count){
   const d = document.createElement("div");
-  if (!s){ d.className = "stk none"; d.textContent = "?"; return d; }
+  if (!s){ d.className = "stk none"; d.appendChild(pxEl("question", 18, "current")); return d; }
   d.className = "stk " + s.tier; d.style.background = s.bg; d.title = s.name + (s.tier === "award" ? " (achievement)" : s.tier !== "common" ? " (" + s.tier + (s.when ? ", " + s.when + " only" : "") + ")" : "");
-  if (s.tier === "award"){ d.style.background = "linear-gradient(135deg,#F2C14E,#E9A23B)"; d.innerHTML = pxFixedImg("placeholder", 20, "") || ""; return d; }
+  if (s.tier === "award"){ d.style.background = "linear-gradient(135deg,#F2C14E,#E9A23B)"; d.appendChild(pxEl("crown", 24)); return d; }
   d.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + s.icon + '"/></svg>';
   if (count > 1){ const b = document.createElement("b"); b.textContent = "×" + count; d.appendChild(b); }
   return d;
@@ -29457,8 +29696,8 @@ function doneDayRow(day, rows, mk){
   };
   const group = kind => rows.filter(r => r.kind === kind && r.n > 0);
   const line = (kind, text, extra) => {
-    const r = mk("div", "dn-row"), dot = mk("span", "dn-dot"); dot.style.background = DONE_KINDS[kind].tint;
-    dot.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + DONE_KINDS[kind].ic + '"/></svg>';
+    const r = mk("div", "dn-row"), dot = mk("span", "dn-dot"); dot.style.background = DONE_KINDS[kind].tint; dot.dataset.kind = kind;
+    if (DONE_KINDS[kind].px) dot.appendChild(pxEl(DONE_KINDS[kind].px, 18)); else dot.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + DONE_KINDS[kind].ic + '"/></svg>';
     r.append(dot, mk("span", "", text)); if (extra) r.appendChild(extra); what.appendChild(r);
   };
   const names = (list, pre) => { if (!list.length) return null; const m = mk("span", "dn-m", pre + " "); list.slice(0, 3).forEach((x, i) => { if (i) m.append(", "); m.appendChild(link(x)); }); if (list.length > 3) m.append(" and " + (list.length - 3) + " more"); return m; };
@@ -29556,7 +29795,7 @@ function buildWidget(c, el){
     const bar = document.createElement("div"); bar.className = "wd-bar"; const fill = document.createElement("div"); fill.className = "wd-fill wd-live"; fill.dataset.part = "bar";
     fill.style.width = (100 * (1 - timerLeft(c) / (c.duration || 1500))) + "%"; bar.appendChild(fill);
     const row = document.createElement("div"); row.className = "wd-row";
-    const btn = (label, fn, main) => { const b = document.createElement("button"); b.textContent = label; b.className = main ? "wd-btn main" : "wd-btn";
+    const btn = (label, fn, main) => { const b = document.createElement("button"); if (main) b.append(pxEl(label === "Pause" ? "pause" : "play", 14)); b.append(label); b.className = main ? "wd-btn main" : "wd-btn";
       b.addEventListener("pointerdown", e => e.stopPropagation()); b.addEventListener("click", e => { e.stopPropagation(); fn(); }); row.appendChild(b); };
     btn(c.endAt ? "Pause" : (c.done ? "Again" : "Start"), () => timerToggle(c.id), true);
     btn("Reset", () => timerReset(c.id));
@@ -30590,7 +30829,7 @@ function buildCalendarWidget(c, body, opts = {}){
     for (const k of Object.values(cats)){
       const b = mk("button", "cal-chip" + (hidden.has(k.id) ? " off" : "")); b.dataset.cat = k.id; stop(b);
       b.style.setProperty("--ec", k.color);
-      b.append(mk("b"), mk("span", "", k.name));
+      b.append(mk("b"), mk("span", "", k.name)); if (hidden.has(k.id)) b.appendChild(pxEl("hidden", 14));
       b.title = (hidden.has(k.id) ? "Show " : "Hide ") + k.name + " on this calendar";
       b.addEventListener("click", e => {
         e.stopPropagation();
@@ -31044,7 +31283,7 @@ function renderCalSide(c){
   for (const k of cats){
     const row = mk("button", "cs-cal" + (hidden.has(k.id) ? " off" : "")); row.style.setProperty("--ec", k.color);
     row.title = (hidden.has(k.id) ? "Show " : "Hide ") + k.name;
-    row.append(mk("i"), mk("span", "", k.name));
+    row.append(mk("i"), mk("span", "", k.name), pxEl(hidden.has(k.id) ? "hidden" : "visible", 18));
     row.addEventListener("click", () => { const h = new Set(c.hide || []); h.has(k.id) ? h.delete(k.id) : h.add(k.id); calSetView(c, {hide:[...h]}); });
     side.appendChild(row);
   }
@@ -33845,7 +34084,7 @@ function buildBeyondSheet(c, host, {face = false} = {}){
   if (senseText){
     for (const s of senseText.split(/[,;\n]+/).map(x => x.trim()).filter(Boolean)){
       const r = bzEl("div", "bz-sense");
-      if (/darkvision|blindsight|truesight|tremorsense|see/i.test(s)) r.insertAdjacentHTML("afterbegin", '<svg class="bz-ic" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg> ');
+      if (/darkvision|blindsight|truesight|tremorsense|see/i.test(s)) r.append(pxEl("visible", 16), " ");
       r.append(s); senses.appendChild(r);
     }
   }
@@ -37122,7 +37361,7 @@ function seCard(id, {title, sub = "", need = false, open = false, cls = ""} = {}
   d.dataset.card = id;
   d.open = seOpenState.has(key) ? seOpenState.get(key) : open;
   const s = bzEl("summary", "se-cardh");
-  if (need) s.appendChild(Object.assign(bzEl("span", "se-need", "!"), {title:"A choice here is still to make"}));
+  if (need) s.appendChild(seNeedMark("A choice here is still to make"));
   const t = bzEl("div", "se-cardt"); t.append(bzEl("b", "", title)); if (sub) t.append(bzEl("small", "", sub));
   s.append(t, bzEl("span", "se-chev"));
   d.addEventListener("toggle", () => seOpenState.set(key, d.open));
@@ -37160,9 +37399,9 @@ function renderSheetEditor(){
   const head = bzEl("div", "se-edhead"), steps = bzEl("nav", "se-steps"), needs = seStepNeeds(sh);
   for (const [id, label] of SE_STEPS){
     const b = bzEl("button", "se-step" + (id === sePage ? " on" : ""));
-    if (id === "home") b.insertAdjacentHTML("afterbegin", '<svg class="bz-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>');
+    if (id === "home") b.append(pxEl("home", 18));
     b.append(label);
-    if (needs[id]) b.appendChild(Object.assign(bzEl("span", "se-need", "!"), {title:needs[id] + " choice" + (needs[id] > 1 ? "s" : "") + " to make"}));
+    if (needs[id]) b.appendChild(seNeedMark(needs[id] + " choice" + (needs[id] > 1 ? "s" : "") + " to make"));
     b.addEventListener("click", () => seGo(id));
     steps.appendChild(b);
   }
@@ -42766,7 +43005,7 @@ async function widgetTile(bid){
         const img = new Image(); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
         await img.decode(); g.drawImage(img, 32, 32, 64, 64);
       }
-    } else if (isPxRef(icon) && BOARD_ART[icon.slice(3)] && pxIconData[icon.slice(3)]){
+    } else if (isPxRef(icon) && pxBoardArt(icon.slice(3)) && pxIconData[icon.slice(3)]){
       const a = document.createElement("canvas"); boardArtDraw(a, icon.slice(3), cols[0], 96); g.drawImage(a, 16, 16);
     } else if (isPxRef(icon) && pxIconData[icon.slice(3)]){
       const d = pxIconData[icon.slice(3)], k = Math.floor(64 / d.w);
@@ -43606,6 +43845,15 @@ addEventListener("keydown", e => {
 }, true);
 
 const PATCH_NOTES = [
+  ["b256", [
+    "Fixed tagged items reloading when you add or change a tag.",
+    "Every icon can be a board icon, sorted into groups.",
+    "Fire is now Magic. Magic fire is now Blue magic.",
+    "Hand-drawn play, pause, heart, clock, lock, crown and ribbon icons.",
+    "Symbols turn pale, indigo or dark red to suit what's behind them.",
+    "Timer buttons use the hand-drawn button shape.",
+    "\u201cLock in place\u201d is now \u201cLock\u201d.",
+  ]],
   ["b255", [
     "Drag anything from Search onto a board. Boards and lists become shortcuts.",
     "Boards in albums: full right-click menu. Double-click the name to rename.",
@@ -43633,17 +43881,6 @@ const PATCH_NOTES = [
   ["b250", [
     "New board icons: mourn, borb, smile, smile-tongue, folder, mel, little bird, little bird exposed and athena.",
     "The backup folder's readable text files update by themselves too.",
-  ]],
-  ["b249", [
-    "Phones open on a list of your notes. Search, read, edit, tick lists. Full board is one tap away.",
-    "On a phone, + Note, Photo and File go to Unsorted, to sort later on the computer.",
-    "Calendar: follow your Google Calendar. It refreshes by itself.",
-    "Then and now: an old picture or board beside a recent one. On the Done page.",
-    "World tree: your character, place and item cards, joined by their relationships. Right-click a card.",
-    "Campaign: turn order, hit points, conditions and dice for the D&D sheets on a board. Right-click a sheet.",
-    "D&D: the full sheet card lists spells. Print on A4 or in color.",
-    "Android app: downloads save to the phone, and widgets update about once an hour while it's closed. Install the new app file once.",
-    "A new device shows small copies of your pictures first, while the full ones download from Google Drive.",
   ]],
 ];
 function renderPatchNotes(){
