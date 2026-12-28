@@ -68,7 +68,7 @@ body{
   display:flex; flex-direction:column;
 }
 button{font:inherit; color:inherit; background:none; border:none; cursor:pointer;}
-#canvas:focus{outline:none;}
+:is(#canvas, .side-canvas):focus{outline:none;}
 button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible{
   outline:2px solid var(--accent); outline-offset:1px;
 }
@@ -1720,7 +1720,7 @@ details[open] > summary .se-chev{transform:rotate(-135deg); margin-top:4px;}
 .card.editing-note .note-edit::selection{background:rgba(214,178,74,.28);}
 
 /* canvas */
-#canvas{
+:is(#canvas, .side-canvas){
   flex:1; position:relative; overflow:hidden; background:var(--canvas);
   /* Two layers: the dot grid, then an optional per-theme gradient wash
      underneath it. The wash is fixed to the viewport rather than the world,
@@ -1729,8 +1729,8 @@ details[open] > summary .se-chev{transform:rotate(-135deg); margin-top:4px;}
   background-image:radial-gradient(color-mix(in srgb, var(--grid) 23%, transparent) 1px, transparent 1.5px), var(--canvas-wash, none);
   touch-action:none; min-width:0;
 }
-#world{position:absolute; left:0; top:0; transform-origin:0 0; will-change:transform;}
-#canvas.panning{cursor:grabbing;}
+:is(#world, .side-world){position:absolute; left:0; top:0; transform-origin:0 0; will-change:transform;}
+:is(#canvas, .side-canvas).panning{cursor:grabbing;}
 .scrollbar{position:absolute; z-index:33; background:transparent; opacity:0; transition:opacity .2s;}
 #modeBar{position:absolute; right:14px; bottom:14px; z-index:35; display:flex; gap:6px; background:var(--surface-hi); border:1px solid var(--border); border-radius:5px; padding:5px;}
 #modeBar button{width:34px; height:34px; border-radius:7px; color:var(--text-dim); display:flex; align-items:center; justify-content:center;}
@@ -2120,7 +2120,7 @@ input.inline-title{
   background:var(--canvas); color:var(--text); font-size:12px; font-weight:600; pointer-events:auto; cursor:text; max-width:260px; overflow:hidden; text-overflow:ellipsis;}
 .card.type-line .line-label.editing{outline:2px solid var(--edit); min-width:40px; text-overflow:clip;}
 .card.line-target{box-shadow:0 0 0 2px var(--accent) !important;}
-body.line-mode #canvas, body.line-mode #canvas .card{cursor:crosshair;}
+body.line-mode :is(#canvas, .side-canvas), body.line-mode :is(#canvas, .side-canvas) .card{cursor:crosshair;}
 #railLine .rl-dot{display:block; width:18px; height:18px; border-radius:50%; margin-bottom:3px; box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);}
 #railLine .rl-w{display:block; width:22px; background:var(--text); border-radius:3px; margin:6px 0 8px;}
 #railLine .tool.on{background:color-mix(in srgb, var(--accent) 26%, transparent);}
@@ -2180,11 +2180,11 @@ body.line-mode #canvas, body.line-mode #canvas .card{cursor:crosshair;}
 body.in-card #toolLine{display:none;}
 .ink-live{position:absolute; left:0; top:0; width:1px; height:1px; overflow:visible; pointer-events:none; z-index:2147483000;}
 .ink-live .ink-ring{fill:color-mix(in srgb, var(--text) 8%, transparent); stroke:var(--text); stroke-opacity:.6;}
-body.drawing #canvas, body.drawing #canvas .card{cursor:crosshair;}
-body.drawing.ink-erasing #canvas, body.drawing.ink-erasing #canvas .card{cursor:cell;}
-body.drawing.ink-hand #canvas, body.drawing.ink-hand #canvas .card{cursor:grab;} body.drawing.ink-hand #canvas.panning, body.drawing.ink-hand #canvas.panning .card{cursor:grabbing;}
+body.drawing :is(#canvas, .side-canvas), body.drawing :is(#canvas, .side-canvas) .card{cursor:crosshair;}
+body.drawing.ink-erasing :is(#canvas, .side-canvas), body.drawing.ink-erasing :is(#canvas, .side-canvas) .card{cursor:cell;}
+body.drawing.ink-hand :is(#canvas, .side-canvas), body.drawing.ink-hand :is(#canvas, .side-canvas) .card{cursor:grab;} body.drawing.ink-hand :is(#canvas, .side-canvas).panning, body.drawing.ink-hand :is(#canvas, .side-canvas).panning .card{cursor:grabbing;}
 #inkCanvas{position:fixed; pointer-events:none; z-index:35;}
-body.drawing #canvas .card:hover{box-shadow:none;}
+body.drawing :is(#canvas, .side-canvas) .card:hover{box-shadow:none;}
 #drawBar{position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:140; display:none; align-items:center; gap:6px;
   padding:6px 8px; border-radius:12px; background:var(--surface); color:var(--text); box-shadow:0 4px 18px rgba(0,0,0,.18);}
 body.drawing #drawBar{display:flex;}
@@ -4947,8 +4947,8 @@ body{font-variant-ligatures:no-common-ligatures;}
 body:has(#todoWin.open) #drawerFab{visibility:hidden;}   /* b225: it peeked out past the To-dos window */
 .card.type-line.selected .line-label{transform:translate(-50%, calc(-50% - 18px));}   /* b225: clear of the bend handle while selected */
 .ph-tg{white-space:nowrap; font-size:13px;} .ph-tg > span{overflow:hidden; text-overflow:ellipsis; min-width:0;}   /* b225: the pixel font wrapped these labels */
-body.pan-mode #canvas, body.pan-mode #canvas *{cursor:grab !important;}
-body.pan-mode #canvas.panning, body.pan-mode #canvas.panning *{cursor:grabbing !important;}
+body.pan-mode :is(#canvas, .side-canvas), body.pan-mode :is(#canvas, .side-canvas) *{cursor:grab !important;}
+body.pan-mode :is(#canvas, .side-canvas).panning, body.pan-mode :is(#canvas, .side-canvas).panning *{cursor:grabbing !important;}
 #btnPan.on{background:color-mix(in srgb, var(--accent) 18%, transparent); color:var(--accent);}
 .pxic{display:flex; align-items:center; justify-content:center; position:relative; z-index:1; pointer-events:none;}
 .btile .pxic canvas, .bt-new .pxic canvas{width:100% !important; height:100% !important; image-rendering:pixelated;}
@@ -6507,7 +6507,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b241";
+window.BUILD = "b242";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -6564,7 +6564,66 @@ window.BUILD = "b241";
    ===================================================================== */
 
 const $ = s => document.querySelector(s);
-const canvasEl = $("#canvas"), worldEl = $("#world");
+/* ---- board views (b242) ----
+   Everything about looking at a board (which board, where, how close, what's
+   selected, the drawn cards) lives in one object per view. The rest of the app
+   still says currentBoardId, panX, zoom, selection and so on: those names read
+   and write the view being worked on. There is one view today. openSideView()
+   adds a second beside it; nothing in the app calls it yet, because how split
+   view looks is still being drawn (research/2026-12-28-split-view.md). */
+const newView = (canvas, world, boardId) => ({canvas, world, boardId, panX:0, panY:0, zoom:1, selection:new Set(),
+  els:new Map(),   /* card id -> { ref, el } */
+  svg:null, culling:false, fitT:0, ports:null});
+const VIEWS = [newView($("#canvas"), $("#world"), null)];
+let view = VIEWS[0];         /* the one the names below read */
+let activeView = VIEWS[0];   /* the one you're using; the toolbars act on it */
+for (const [name, key] of [["canvasEl", "canvas"], ["worldEl", "world"], ["currentBoardId", "boardId"], ["selection", "selection"],
+  ["panX", "panX"], ["panY", "panY"], ["zoom", "zoom"], ["cardElCache", "els"], ["connectorSvg", "svg"]])
+  Object.defineProperty(globalThis, name, {get:() => view[key], set:v => { view[key] = v; }, configurable:true});
+function withView(v, fn){
+  const was = view; view = v;
+  try { return fn(); } finally { view = was; }
+}
+/* listeners for every board view, the ones opened later too */
+const viewListeners = {canvas:[], world:[]};
+function onEveryView(part, args){ viewListeners[part].push(args); for (const v of VIEWS) v[part].addEventListener(...args); }
+const onCanvas = (...a) => onEveryView("canvas", a), onWorld = (...a) => onEveryView("world", a);
+/* first in line: touching a view makes it the one you're using */
+for (const type of ["pointerdown", "wheel", "contextmenu", "dblclick", "dragover", "drop"])
+  onCanvas(type, function(){ if (VIEWS.length > 1) activateView(VIEWS.find(v => v.canvas === this)); }, {capture:true, passive:true});
+function activateView(v){
+  if (!v || v === activeView) return;
+  cancelGestures();
+  view = activeView = v;
+  for (const o of VIEWS) o.canvas.classList.toggle("view-active", o === v);
+  rememberBoardInAddress(v.boardId);
+  renderCrumbs(); renderBarTitle(); renderDrawer(); updateRail(); applyViewport(false);
+}
+function openSideView(boardId){
+  if (!board(boardId)) return null;
+  const canvas = document.createElement("div"), world = document.createElement("div");
+  canvas.className = "side-canvas"; canvas.tabIndex = -1; world.className = "side-world"; canvas.appendChild(world);
+  const v = newView(canvas, world, boardId); v.ports = {}; v.svg = newConnectorSvg();
+  VIEWS.at(-1).canvas.after(canvas); VIEWS.push(v);
+  for (const part of ["canvas", "world"]) for (const a of viewListeners[part]) v[part].addEventListener(...a);
+  watchView(v); renderBoard();
+  return v;
+}
+function closeSideView(v){
+  if (!v || v === VIEWS[0] || !VIEWS.includes(v)) return;
+  if (v === activeView) activateView(VIEWS[0]);
+  VIEWS.splice(VIEWS.indexOf(v), 1); viewSizes?.unobserve(v.canvas); v.canvas.remove(); VIEWS[0].canvas.classList.remove("view-active");
+  renderBoard();
+}
+/* each view's own size, kept as it changes: a side is narrower than the window */
+const viewSizes = typeof ResizeObserver === "function" ? new ResizeObserver(list => {
+  for (const e of list){
+    const v = VIEWS.find(x => x.canvas === e.target); if (!v) continue;
+    const r = e.target.getBoundingClientRect(); if (v.w === r.width && v.h === r.height) continue;
+    v.w = r.width; v.h = r.height; if (state && v.boardId && state.boards[v.boardId]) withView(v, cullCards);
+  }
+}) : null;
+function watchView(v){ const r = v.canvas.getBoundingClientRect(); v.w = r.width; v.h = r.height; viewSizes?.observe(v.canvas); }
 const uid = p => p + "_" + Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const CORK = 12;
@@ -6592,8 +6651,6 @@ for (const type of ["keydown", "keyup", "pointerdown", "pointermove", "pointerup
     if (e.cancelable && type !== "touchstart" && type !== "touchmove") e.preventDefault();
   }, {capture:true, passive:false});
 }
-let currentBoardId = null;
-let selection = new Set();
 let undoStack = [], redoStack = [];
 const UNDO_DEPTH = 20;
 let dirty = false, saveTimer = null;
@@ -6759,7 +6816,7 @@ function restore(s){
   if (calChanged) setTimeout(() => { try { refreshCalendarWidgets(); } catch (_) {} }, 0);
   /* wholesale state swap: drop the drawn cards whose record changed (redrawing
      every card of a big board took seconds per undo) */
-  for (const [id, hit] of [...cardElCache]) if (state.cards[id] !== hit.ref) invalidateCardEls(id);
+  for (const v of VIEWS) for (const [id, hit] of [...v.els]) if (state.cards[id] !== hit.ref) v.els.delete(id);
   if (!state.boards[currentBoardId]) currentBoardId = s.boardId in state.boards ? s.boardId : state.rootBoardId;
   selection = new Set([...selection].filter(id => state.cards[id]));
   markDirty(); renderAll();
@@ -7747,7 +7804,6 @@ function toast(msg, ms=3200, action=null){
 }
 
 /* ---------------- viewport ---------------- */
-let panX = 0, panY = 0, zoom = 1;
 /* BOUNDED CAMERA — REMOVED in b22, see the dev log. The version shipped in
    b21 only bounded against cards already on the board and did not expand
    downward as content was added, so it fenced the user in instead of giving
@@ -7761,12 +7817,16 @@ function applyViewport(persist=true){
      (pinned to the viewport) */
   canvasEl.style.backgroundSize = `${CORK*zoom}px ${CORK*zoom}px, cover`;
   canvasEl.style.backgroundPosition = `${panX}px ${panY}px, 0 0`;
-  const pct = Math.round(zoom*100);
-  $("#zoomPct").textContent = pct + "%";
-  $("#zSlider").value = pct;
-  updateScrollbars();
+  if (view === activeView){
+    const pct = Math.round(zoom*100);
+    $("#zoomPct").textContent = pct + "%";
+    $("#zSlider").value = pct;
+  }
+  if (view === VIEWS[0]) updateScrollbars();
   cullCards();
-  if (persist && cur()){ cur().viewport = { panX, panY, zoom }; markViewDirty(); }
+  if (!persist || !cur()) return;
+  if (view.ports) view.ports[currentBoardId] = { panX, panY, zoom };   /* a second view remembers its own spot; the board's saved one is the main view's */
+  else { cur().viewport = { panX, panY, zoom }; markViewDirty(); }
 }
 /* b236: on a crowded board, cards well outside the screen aren't laid out or
    painted (.culled). Their place and size come from the card records, so
@@ -7775,12 +7835,12 @@ function applyViewport(persist=true){
    (content-visibility:hidden was slower to open: 633 ms for 3,000 notes
    against 416 ms, and 567 ms with nothing hidden.) */
 const CULL_FROM = 150;
-var cullOff = false, cullOn = false, cullFitT = 0;   /* var: the first render may come before this line */
+var cullOff = false;   /* var: the first render may come before this line */
 function cullCards(){
-  if (cullOff || cardElCache.size < CULL_FROM){ if (cullOn) uncullAll(); cullOn = false; return; }
-  cullOn = true;
+  if (cullOff || cardElCache.size < CULL_FROM){ if (view.culling) uncullAll(); view.culling = false; return; }
+  view.culling = true;
   const z = zoom * Math.min(1, uiz()), m = 500 / z;
-  const x0 = -panX / zoom - m, y0 = -panY / zoom - m, x1 = x0 + innerWidth / z + 2 * m, y1 = y0 + innerHeight / z + 2 * m;
+  const x0 = -panX / zoom - m, y0 = -panY / zoom - m, x1 = x0 + (view.w || innerWidth) / z + 2 * m, y1 = y0 + (view.h || innerHeight) / z + 2 * m;
   const hide = []; let back = false;
   for (const [id, h] of cardElCache){
     const c = state.cards[id] || h.ref;
@@ -7796,9 +7856,9 @@ function cullCards(){
     if (el.classList.contains("dragging") || cmtOpenId === id || activeEditor?.cardId === id || el.contains(document.activeElement) || el.querySelector("iframe, video, audio")) continue;
     h.culled = true; el.classList.add("culled");
   }
-  if (back){ clearTimeout(cullFitT); cullFitT = setTimeout(fitAutoHeights, 120); }   /* heights first measured now that they're drawn */
+  if (back){ const v = view; clearTimeout(v.fitT); v.fitT = setTimeout(() => withView(v, fitAutoHeights), 120); }   /* heights first measured now that they're drawn */
 }
-function uncullAll(){ for (const h of cardElCache.values()) h.culled = false; for (const el of document.querySelectorAll(".card.culled")) el.classList.remove("culled"); }
+function uncullAll(){ for (const h of cardElCache.values()) h.culled = false; for (const el of worldEl.querySelectorAll(".card.culled")) el.classList.remove("culled"); }
 function contentBounds(){
   const b = cur();
   if (!b || !b.cardIds.length) return null;
@@ -8147,8 +8207,7 @@ function renameBoardInline(btn, b){
    the app feel like it stuttered on ordinary actions.
    Card objects are always REPLACED, never edited in place (see patchCard), so
    an identity check is a reliable "did this card change" test. */
-const cardElCache = new Map();          // id -> { ref, el }
-function invalidateCardEls(id){ id ? cardElCache.delete(id) : cardElCache.clear(); }
+function invalidateCardEls(id){ for (const v of VIEWS) id ? v.els.delete(id) : v.els.clear(); }
 /* A picture's data is only handed to the browser when its card comes near
    the screen. Setting src on a big data: picture costs about a millisecond
    even off screen (loading="lazy" doesn't apply to data: pictures), so a
@@ -8319,15 +8378,11 @@ async function thumbSweep(live){
 }
 setTimeout(() => { try { if (!window.__noThumbFill) thumbBackgroundFill(); } catch (_) {} }, 20000);
 function renderBoard(){
-  /* Cards already on screen stay where they are: taking an element out of
-     the page and putting it back reloads any embed inside it (a video
-     restarts, a map re-fetches). Stacking comes from z-index, so only new
-     or rebuilt cards are added, and anything not wanted is removed. */
-  const keep = new Set([connectorSvg]);
-  if (typeof tagSuggestEl !== "undefined" && tagSuggestEl){ keep.add(tagSuggestEl); scheduleTagSuggest(); }
-  if (typeof guidesEl !== "undefined"){ keep.add(guidesEl); if (guidesEl.parentNode !== worldEl) worldEl.prepend(guidesEl); }
-  if (connectorSvg.parentNode !== worldEl) worldEl.insertBefore(connectorSvg, typeof guidesEl !== "undefined" ? guidesEl.nextSibling : worldEl.firstChild);
-  const b = cur();
+  const v = view; drawView();
+  if (VIEWS.length > 1) for (const o of VIEWS) if (o !== v) withView(o, drawView);
+}
+/* the empty-board hint and the Recycle Bin bar, on the main view */
+function drawBoardHints(b){
   $("#emptyHint").style.display = (b.cardIds.length || currentBoardId === TRASH_ID) ? "none" : "block";
   /* U-052: nothing placed, but things waiting in this board's Unsorted (a Milanote inbox comes in there) */
   const waiting = (b.unsortedIds || []).filter(id => state.cards[id]).length;
@@ -8340,12 +8395,25 @@ function renderBoard(){
     $("#trashCount").textContent = n ? n + (n === 1 ? " item in the Recycle Bin" : " items in the Recycle Bin")
                                      : "Recycle Bin is empty";
   }
+}
+function drawView(){
+  if (!state.boards[currentBoardId]) currentBoardId = state.rootBoardId;   /* deleted while a side was showing it */
+  /* Cards already on screen stay where they are: taking an element out of
+     the page and putting it back reloads any embed inside it (a video
+     restarts, a map re-fetches). Stacking comes from z-index, so only new
+     or rebuilt cards are added, and anything not wanted is removed. */
+  const keep = new Set([connectorSvg]);
+  if (typeof tagSuggestEl !== "undefined" && tagSuggestEl){ keep.add(tagSuggestEl); scheduleTagSuggest(); }
+  if (typeof guidesEl !== "undefined"){ keep.add(guidesEl); if (guidesEl.parentNode !== worldEl) worldEl.prepend(guidesEl); }
+  if (connectorSvg.parentNode !== worldEl) worldEl.insertBefore(connectorSvg, typeof guidesEl !== "undefined" ? guidesEl.nextSibling : worldEl.firstChild);
+  const b = cur();
+  if (view === VIEWS[0]) drawBoardHints(b);
   const ids = [...b.cardIds].sort((a,c) => card(a).z - card(c).z);
   /* drop cached elements for cards no longer on this board, so the cache
      can't grow without bound as you move between boards */
   const live = new Set(ids);
   for (const key of [...cardElCache.keys()]) if (!live.has(key)) cardElCache.delete(key);
-  const editingId = activeEditor ? activeEditor.cardId : null;
+  const editingId = activeEditor && view === activeView ? activeEditor.cardId : null;
   for (const id of ids){
     const c = card(id); if (!c) continue;
     const hit = cardElCache.get(id);
@@ -8374,11 +8442,11 @@ function renderBoard(){
     if (el.parentNode !== worldEl) worldEl.appendChild(el);
   }
   for (const ch of [...worldEl.children]) if (!keep.has(ch) && !ch.classList.contains("share-ghost") && !ch.classList.contains("ink-live")) ch.remove();
-  const vp = b.viewport || {panX:0,panY:0,zoom:1};
+  const vp = view.ports?.[b.id] || b.viewport || {panX:0,panY:0,zoom:1};
   panX = vp.panX; panY = vp.panY; zoom = vp.zoom;
   applyViewport(false);
   drawConnectors();
-  requestAnimationFrame(fitAutoHeights);
+  { const v = view; requestAnimationFrame(() => withView(v, fitAutoHeights)); }
   renderStickLinks();
   if (tagFilter || document.body.classList.contains("tag-filtering")) applyTagFilter();
   if (shareSessions.size) shareDecorate();
@@ -9739,7 +9807,7 @@ function gotoEntity(id){
   if (cur().cardIds.includes(id)){ setSelection([id]); centerOnCard(c); }
   else toast("It's in this board's Unsorted tray.");
 }
-worldEl.addEventListener("click", e => {
+onWorld("click", e => {
   const wl = e.target.closest?.(".wikilink");
   if (wl && !isEditing()) gotoEntity(wl.dataset.ent);
 });
@@ -12333,7 +12401,7 @@ document.addEventListener("pointerdown", e => {
      setPointerCapture (InvalidStateError), which was the remaining reason a
      note sometimes needed a refresh before it could drag. Save the edit now,
      but let this exact pointer gesture finish before repainting the board. */
-  const deferRender = !!(t.closest && t.closest("#world"));
+  const deferRender = !!(t.closest && t.closest("#world, .side-world"));
   activeEditor.commit(deferRender);
   if (deferRender) renderBoardAfterPointer();
 }, true);
@@ -16896,13 +16964,15 @@ function dropPreviewHide(){ dropPreviewEl.style.display = "none"; }
 
 /* ---- connectors (arrows between cards) ---- */
 const SVGNS = "http://www.w3.org/2000/svg";
-const connectorSvg = document.createElementNS(SVGNS, "svg");
-connectorSvg.id = "connectors";
-connectorSvg.style.cssText = "position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:0;";
-const connDefs = document.createElementNS(SVGNS, "defs");
-connDefs.innerHTML = '<marker id="arrowhead" markerWidth="9" markerHeight="9" refX="7.5" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--accent)"/></marker>' +
-  '<marker id="arrowtail" markerWidth="9" markerHeight="9" refX="7.5" refY="4" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="var(--accent)"/></marker>';
-connectorSvg.appendChild(connDefs);
+function newConnectorSvg(){
+  const svg = document.createElementNS(SVGNS, "svg"), defs = document.createElementNS(SVGNS, "defs");
+  svg.setAttribute("class", "connectors");
+  svg.style.cssText = "position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:0;";
+  defs.innerHTML = '<marker id="arrowhead" markerWidth="9" markerHeight="9" refX="7.5" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--accent)"/></marker>' +
+    '<marker id="arrowtail" markerWidth="9" markerHeight="9" refX="7.5" refY="4" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="var(--accent)"/></marker>';
+  svg.appendChild(defs); return svg;
+}
+VIEWS[0].svg = newConnectorSvg(); VIEWS[0].svg.id = "connectors"; watchView(VIEWS[0]);
 function cardCenter(id){
   const c = card(id); if (!c) return null;
   return { x: c.x + c.w/2, y: c.y + c.h/2, c };
@@ -17831,7 +17901,7 @@ function startPinch(){
   if (marq){ marq = null; $("#marquee").style.display = "none"; }
   canvasEl.classList.remove("panning");
 }
-canvasEl.addEventListener("pointerdown", e => {
+onCanvas("pointerdown", e => {
   if (e.pointerType !== "touch") return;
   /* a hand resting on the screen while the pen writes */
   if (drawMode && penSeen() && (inkLive?.byPen || performance.now() - penUpAt < 500)){ e.stopImmediatePropagation(); e.preventDefault(); return; }
@@ -17855,12 +17925,12 @@ function setPanMode(on){
 }
 $("#btnPan")?.addEventListener("click", () => setPanMode(!panMode));
 addEventListener("keydown", e => { if (panMode && e.key === "Escape" && !document.querySelector(".overlay.open")) setPanMode(false); });
-canvasEl.addEventListener("dblclick", e => { if (panMode){ e.stopPropagation(); e.preventDefault(); } }, true);
-canvasEl.addEventListener("pointerdown", e => {
+onCanvas("dblclick", e => { if (panMode){ e.stopPropagation(); e.preventDefault(); } }, true);
+onCanvas("pointerdown", e => {
   if (!panMode || drawMode || pinch || e.button !== 0) return;
   e.stopPropagation(); e.preventDefault(); startPan(e);
 }, true);
-canvasEl.addEventListener("pointerdown", onCanvasPointerDown);
+onCanvas("pointerdown", onCanvasPointerDown);
 function onCanvasPointerDown(e){
   const cardEl = e.target.closest(".card");
   activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -18176,7 +18246,7 @@ function inkFrame(id){
   return {id, ox:o.x, oy:o.y, bw, bh, vw, vh, kx:bw / vw, ky:bh / vh};
 }
 function inkTargetAt(e){
-  const el = document.elementFromPoint(e.clientX, e.clientY)?.closest?.("#world > .card");
+  const el = document.elementFromPoint(e.clientX, e.clientY)?.closest?.(":is(#world, .side-world) > .card");
   const c = el && card(el.dataset.id);
   if (!c || c.locked) return null;
   if (c.type === "image" && el.querySelector(".pic-box")) return c.id;
@@ -18406,9 +18476,9 @@ function inkCommitErase(L){
 }
 
 /* the pen's side button drags the board, so it opens no menu here */
-canvasEl.addEventListener("contextmenu", e => { if (drawMode && penSeen() && e.pointerType !== "mouse"){ e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+onCanvas("contextmenu", e => { if (drawMode && penSeen() && e.pointerType !== "mouse"){ e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 /* in draw mode a press on the board draws (or erases) instead of selecting */
-canvasEl.addEventListener("pointerdown", e => {
+onCanvas("pointerdown", e => {
   if (!drawMode) return;
   if (e.target.closest?.("#binFloat, #drawerFab, #drawer, #modeBar, .scrollbar, #trashBar")) return;
   const pen = e.pointerType === "pen", touch = e.pointerType === "touch";
@@ -18543,7 +18613,7 @@ function setLineMode(on){
 /* which card (not a line) is under the pointer, for attaching an end */
 function lineCardAt(x, y, skip){
   for (const el of document.elementsFromPoint(x, y)){
-    const ce = el.closest?.("#world > .card"); if (!ce) continue;
+    const ce = el.closest?.(":is(#world, .side-world) > .card"); if (!ce) continue;
     const c = card(ce.dataset.id);
     if (c && !["line", "board", "column", "grid"].includes(c.type) && c.id !== skip && !c.locked) return c.id;
   }
@@ -18553,7 +18623,7 @@ function lineSnapPoint(id, toward){
   const c = card(id); if (!c) return toward;
   return edgePoint(c, toward.x, toward.y);
 }
-canvasEl.addEventListener("pointerdown", e => {
+onCanvas("pointerdown", e => {
   if (!lineMode || drawMode) return;
   if (e.target.closest?.("#binFloat, #drawerFab, #drawer, #modeBar, .scrollbar, #trashBar")) return;
   if (pinch || (e.pointerType === "mouse" && e.button !== 0) || spaceDown) return;
@@ -19504,7 +19574,7 @@ function startGroupResize(e, primaryId){
    tile's rectangle proved unreliable too. Recording the answer while it is
    still knowable sidesteps both. Capture phase so nothing can stop it first. */
 let lastBoardHit = { id: null, onTile: false, t: 0 };
-worldEl.addEventListener("pointerdown", e => {
+onWorld("pointerdown", e => {
   const el = e.target.closest(".card");
   if (!el) return;
   const c = card(el.dataset.id);
@@ -19540,7 +19610,7 @@ function boardHitWasTile(id, e, el){
 document.addEventListener("dblclick", e => {
   if (e.target === document.documentElement || e.target === document.body) boardDblClick(e);
 });
-worldEl.addEventListener("dblclick", boardDblClick);
+onWorld("dblclick", boardDblClick);
 /* U-074: iPad Safari often sends no dblclick for a double-tap, so a touch
    double-tap is spotted here and sent on as a dblclick at the same point.
    Where the browser does send its own (Chrome on Android), that one is
@@ -19550,7 +19620,7 @@ document.addEventListener("pointerdown", e => { if (e.pointerType === "touch"){ 
 document.addEventListener("pointerup", e => {
   if (e.pointerType !== "touch" || !e.isPrimary) return;
   if (Math.hypot(e.clientX - dblTap.downX, e.clientY - dblTap.downY) > 12){ dblTap.t = 0; return; }   /* a drag, not a tap */
-  const el = document.elementFromPoint(e.clientX, e.clientY), cardEl = el?.closest?.("#world .card");
+  const el = document.elementFromPoint(e.clientX, e.clientY), cardEl = el?.closest?.(":is(#world, .side-world) .card");
   const id = cardEl?.dataset.id || "";
   const now = Date.now();
   if (id && id === dblTap.id && now - dblTap.t < 400 && Math.hypot(e.clientX - dblTap.x, e.clientY - dblTap.y) < 30){
@@ -19639,7 +19709,7 @@ function renameBoardCard(c, el){
 }
 
 /* right-click → context menu (but native spellcheck menu inside text editors) */
-canvasEl.addEventListener("contextmenu", e => {
+onCanvas("contextmenu", e => {
   const t = e.target;
   if (t.isContentEditable || t.closest?.("[contenteditable=true]") ||
       t.tagName === "INPUT" || t.tagName === "TEXTAREA") return;
@@ -19673,7 +19743,7 @@ let pinchGesture = false;
   let gestureScale = 1;
   addEventListener("gesturestart", e => {
     e.preventDefault(); gestureScale = 1;
-    pinchGesture = !!(e.target.closest && e.target.closest("#canvas"));
+    pinchGesture = !!(e.target.closest && e.target.closest("#canvas, .side-canvas"));
   }, { passive:false });
   addEventListener("gesturechange", e => {
     e.preventDefault();
@@ -19700,7 +19770,7 @@ document.addEventListener("pointerdown", e => {
   if (editable(e.target)) return;
   if (ae?.isContentEditable && e.target.closest?.("#railText, #txStylePop, #textBarWrap, #tbColorPop")) return;   /* the text's own tools */
   if (ae && ae !== document.body && editable(ae) && !ae.contains(e.target)) ae.blur();
-  if (e.target.closest?.("#canvas") && document.activeElement !== canvasEl){
+  if (e.target.closest?.("#canvas, .side-canvas") && document.activeElement !== canvasEl){
     try { canvasEl.focus({preventScroll:true}); } catch (_) {}
   }
 }, true);
@@ -19725,7 +19795,7 @@ function wheelScrollsInside(e){
   }
   return false;
 }
-canvasEl.addEventListener("wheel", e => {
+onCanvas("wheel", e => {
   if (wheelScrollsInside(e)) return;
   e.preventDefault();
   if (e.ctrlKey || e.metaKey || state.settings?.wheelZoom){
@@ -21069,7 +21139,7 @@ function allowExternalDrop(e){
   e.preventDefault();
   if (e.dataTransfer && [...(e.dataTransfer.types || [])].includes("Files")) e.dataTransfer.dropEffect = "copy";
 }
-canvasEl.addEventListener("dragover", allowExternalDrop);
+onCanvas("dragover", allowExternalDrop);
 $("#drawer").addEventListener("dragover", allowExternalDrop);
 function fileAtRelativePath(file, relativePath){
   try {
@@ -21268,7 +21338,7 @@ async function handleExternalDropInner(e, toUnsorted){
     toast(imgs.length + (imgs.length === 1 ? " image" : " images") + " added to Unsorted.");
   }
 }
-canvasEl.addEventListener("drop", e => handleExternalDrop(e, false));
+onCanvas("drop", e => handleExternalDrop(e, false));
 /* The card page never accepted drops at all — it had no listener, so files
    dragged onto a card were handled by the board behind it or by nothing. */
 $("#cpScroll")?.addEventListener("dragover", allowExternalDrop);
