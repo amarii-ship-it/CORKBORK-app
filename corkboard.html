@@ -191,9 +191,6 @@ body.lib-open #binFloat{left:calc(300px + 14px);}
 .storage-health .healthrow{display:grid; grid-template-columns:112px 1fr; gap:9px;
   font-size:12px; line-height:1.35;}
 .storage-health .healthrow b{color:var(--text);}
-.archive-actions{display:flex; gap:7px; flex-wrap:wrap; margin:8px 0 14px;}
-.archive-actions button{flex:1 1 145px; border:1px solid var(--border); border-radius:6px;
-  padding:7px 9px; background:var(--surface);}
 #buildStamp{font-size:9px; color:var(--text-dim); opacity:.5; flex:none; align-self:flex-end; padding-bottom:6px; user-select:none;}
 #crumbs{display:flex; align-items:center; gap:2px; overflow:hidden; flex:0 1 auto; min-width:0;}
 /* phones and narrow windows: the board path moves into its own bar under the top bar */
@@ -1882,7 +1879,6 @@ details[open] > summary .se-chev{transform:rotate(-135deg); margin-top:4px;}
 .vault-code b{font:600 17px/1.5 ui-monospace, Consolas, monospace; letter-spacing:.04em; overflow-wrap:anywhere;}
 .vault-ck{display:flex !important; flex-direction:row !important; align-items:center; justify-content:flex-start; gap:8px; margin-top:12px; font-size:13.5px;}
 #vaultCodeIn{width:100%; margin-top:12px; font:15px ui-monospace, Consolas, monospace; text-transform:uppercase;}
-#vaultBox{display:flex; flex-direction:column; gap:5px; margin-top:4px;}
 .cal-steps{margin:0 0 10px; padding-left:20px; font-size:13.5px; line-height:1.6;}
 .cal-steps-n{margin-top:10px; font-size:12.5px; line-height:1.45; color:var(--text-dim);}
 #tnOverlay{z-index:215;}
@@ -2089,6 +2085,33 @@ body.focus-mode #focusExit{display:flex;}
 .settings-body select:focus{outline:none; box-shadow:0 0 0 1.5px color-mix(in srgb, var(--accent) 60%, transparent);}
 .settings-body .setsec > label:not(.set-row){padding:4px 2px; line-height:1.45;}
 .sethead{font-size:14px; margin:10px 0 -4px; font-weight:700;}
+/* Sync & backups: a third for what a group is, two thirds for its controls;
+   the accent button at the top is the only filled one, so it's seen first */
+.sb{display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 2fr); gap:8px 28px; align-items:start; padding:22px 0;}
+.sb + .sb{border-top:1px solid color-mix(in srgb, var(--text) 10%, transparent);}
+.setsec[data-sec=data]{gap:0;}
+.sb-what{padding-top:13px;}
+.sb-what .sethead{font-size:16px; line-height:1.3; margin:0 0 6px;}
+.sb-what p{margin:0 0 6px; font-size:12px; line-height:1.55; color:var(--text-dim);}
+.sb-card{background:color-mix(in srgb, var(--text) 4%, transparent); border-radius:12px; padding:0 18px; min-width:0;}
+.sb-card .set-row{border-bottom:none; padding:14px 0; gap:16px; min-height:60px; box-sizing:border-box;}
+.sb-card .set-t span{display:block; margin-top:3px; line-height:1.45;} .sb-card .set-t span:empty{display:none;}
+.sb-card .set-row + .set-row, .sb-card .set-row + .sb-fold, .sb-card .sb-fold + .sb-fold, #syncActive > .set-row:first-child, #syncSetup > .sb-fold, .sb-note{border-top:1px solid color-mix(in srgb, var(--text) 9%, transparent);}
+.sb-main .set-t b{font-size:15px;}
+.sb-dot{width:11px; height:11px; border-radius:50%; flex:none; align-self:flex-start; margin-top:19px; background:var(--dot, #8A8F98);}
+.sb-act{display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; flex:none; max-width:58%;}
+.set-btn{padding:8px 14px; border:none; border-radius:9px; background:color-mix(in srgb, var(--text) 8%, transparent); color:var(--text); font-size:12.5px; font-weight:700; flex:none;}
+.set-btn:hover{background:color-mix(in srgb, var(--text) 13%, transparent);} .set-btn:disabled{opacity:.5;} .set-btn[hidden]{display:none;}
+.set-btn.primary{background:var(--accent); color:#fff;} .set-btn.primary:hover{background:color-mix(in srgb, var(--accent) 88%, #000);}
+.set-btn.plain{background:none; color:var(--text-dim);} .set-btn.plain:hover{color:var(--text); background:color-mix(in srgb, var(--text) 6%, transparent);}
+.set-btn.danger{color:#C0564D;}
+.sb-note{padding:12px 0; font-size:12px; line-height:1.55; color:var(--text-dim);} .sb-note:empty{display:none;} .sb-note:first-child{border-top:none;}
+.sb-fold{font-size:12px; line-height:1.55; color:var(--text-dim);} .sb-fold > summary{cursor:pointer; padding:14px 0; font-size:13px;} .sb-fold[open]{padding-bottom:16px;}
+.sb-fold p{margin:0 0 10px;} .sb-fold > input{width:100%; margin-bottom:6px;}
+.sb-btns{display:flex; flex-wrap:wrap; gap:8px;}
+.archive-actions > .set-row{width:100%;}
+@media (max-width:820px){ .sb{grid-template-columns:minmax(0, 1fr); padding:16px 0;} .sb-what{padding-top:0;} .sb-card{padding:0 14px;}
+  .sb-card .set-row{flex-wrap:wrap;} .sb-card .set-t{flex:1 1 60%;} .sb-act{max-width:none; justify-content:flex-start;} .sb-main .sb-act{flex:1 1 100%;} }
 .settings-body .btnrow button, .settings-body button.wide:not(.primary-wide):not(.backup-primary){border:none; border-radius:9px; background:color-mix(in srgb, var(--text) 6%, transparent); color:var(--text); font-weight:700;}
 .settings-body .btnrow button:hover, .settings-body button.wide:not(.primary-wide):not(.backup-primary):hover{background:color-mix(in srgb, var(--text) 11%, transparent);}
 .settings-body a{color:var(--accent);}
@@ -3176,6 +3199,8 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
 }
 .chead.is-blank{min-height:6px; padding-bottom:0;}
 .gcell.drag-src{opacity:.35;}
+.gcell.selected:not(.g-board), .gcell.g-board.selected .g-tile{outline:2px solid var(--accent); outline-offset:2px;}
+.gcell .g-name.renaming{pointer-events:auto; overflow:visible; text-overflow:clip; color:var(--text); outline:none; min-width:24px; cursor:text;}
 /* b208: Photos, every picture in CORKBORK in one window */
 #btnPhotos svg{width:20px; height:20px;}
 #btnPcf[hidden], .set-row[hidden]{display:none;}
@@ -3761,7 +3786,8 @@ body.focus-mode #textBarWrap{display:none;}
 .bd-acts button{width:24px; height:22px; border-radius:6px; color:var(--text-dim); font-size:12px; border:none; background:none; cursor:pointer;}
 .bd-acts button:hover{background:color-mix(in srgb, var(--text) 8%, transparent); color:var(--text);}
 .bd-empty{color:var(--text-dim); font-size:12.5px; padding:6px;}
-.bugdock .bd-foot{display:flex;}
+.bugdock .bd-foot{display:flex; justify-content:space-between;}
+.bugdock .bd-btn.bd-danger{color:#D9534A;}
 .bugdock .bd-btn{background:none; border:none; padding:2px 4px; cursor:pointer; color:var(--accent); font-weight:700; font-size:12px;}
 .bugdock .bd-btn:hover{text-decoration:underline;}
 .panel .row button, .panel button.wide{
@@ -5501,7 +5527,7 @@ img.pic-waiting:not([src]){visibility:hidden;}
     <button class="barbtn iconbtn small" id="btnDone" title="Done">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M9.3 9.2l1.9 1.9 3.6-3.8 M8.5 14.2 7 21l5-2.6 5 2.6-1.5-6.8"/></svg>
     </button>
-    <button class="barbtn iconbtn small" id="btnBugs" style="display:none" title="Bug list — jot down anything broken">
+    <button class="barbtn iconbtn small" id="btnBugs" style="display:none" title="Bugs &amp; suggestions">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8V6a3 3 0 0 1 6 0v2 M6 10h12v6a6 6 0 0 1-12 0v-6z M4 10l2.5 1.5 M20 10l-2.5 1.5 M4 17l2.5-1.5 M20 17l-2.5-1.5 M12 10v9"/></svg>
     </button>
     <button class="barbtn iconbtn small" id="btnSettings" title="Settings">
@@ -6403,6 +6429,7 @@ img.pic-waiting:not([src]){visibility:hidden;}
   <div id="bugList" class="bd-list"></div>
   <div class="bd-foot">
     <button id="bugCopyAll" class="bd-btn">Copy all as text</button>
+    <button id="bugDeleteAll" class="bd-btn bd-danger">Delete all</button>
   </div>
 </div>
 
@@ -6572,6 +6599,8 @@ img.pic-waiting:not([src]){visibility:hidden;}
         <div class="meta">Drag tools to group or reorder them.</div>
         <div class="btnrow"><button id="tbGap">+ Gap</button><button id="tbSave">Save as template&hellip;</button><button id="tbRename">Rename template</button><button id="tbDelete">Delete template</button><button id="tbUndo">Undo my changes</button></div>
         <div class="btnrow"><button id="setEditRail">Edit toolbar in place…</button></div>
+        <div class="set-label">Top toolbar</div>
+        <div class="set-card"><label class="set-row"><div class="set-t"><b>Bugs &amp; suggestions button</b></div><input type="checkbox" id="barBugsToggle"></label></div>
         <details id="toolListFold" class="synchelp"><summary>What each tool does</summary>
         <div class="tool-list">
           <div class="tool-row" data-t="note"><b>Note</b><kbd>N</kbd><span>A sticky note for writing.</span></div>
@@ -6684,15 +6713,20 @@ img.pic-waiting:not([src]){visibility:hidden;}
 
       <div class="setsec" data-sec="data" style="display:none;">
         <h2 class="set-title">Sync &amp; backups</h2>
-        <div class="meta" id="statsLine"></div>
-        <h3 class="sethead">Cloud sync</h3>
-        <div class="meta" id="syncStatus"></div>
-        <div class="meta" id="syncFileNote"></div>
-        <div id="syncSetup" style="display:none; flex-direction:column; gap:8px;">
-          <button class="wide primary-wide" id="syncConnect">Connect Google Drive</button>
-          <details id="syncOwnId" class="synchelp">
-            <summary>Advanced: use your own Google Client ID</summary>
-            <input id="syncClientId" type="text" placeholder="Paste your Google Client ID here" style="margin-top:8px; width:100%;">
+        <!-- each group: what it is in the left third, its controls in the other two -->
+        <section class="sb">
+          <div class="sb-what"><h3 class="sethead">Cloud sync</h3>
+            <p>Your boards and files sync to a <b>CORKBORK</b> folder in your Google Drive.</p>
+            <p><a href="privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="terms.html" target="_blank" rel="noopener">Terms</a></p></div>
+          <div class="sb-card">
+            <div class="set-row sb-main"><i class="sb-dot" id="syncDot"></i>
+              <div class="set-t"><b>Google Drive</b><span id="syncStatus" aria-live="polite"></span></div>
+              <div class="sb-act"><button type="button" class="set-btn primary" id="syncConnect">Connect Google Drive</button><button type="button" class="set-btn primary" id="syncNow">Sync now</button><button type="button" class="set-btn plain" id="syncOff">Disconnect</button></div></div>
+            <div class="sb-note" id="syncFileNote"></div>
+            <div id="syncSetup" style="display:none;">
+              <details id="syncOwnId" class="sb-fold">
+                <summary>Advanced: use your own Google Client ID</summary>
+                <input id="syncClientId" type="text" placeholder="Paste your Google Client ID here">
             <details id="syncHelp" class="synchelp">
           <summary>How do I get a Client ID?</summary>
           <div class="meta">
@@ -6711,71 +6745,69 @@ img.pic-waiting:not([src]){visibility:hidden;}
             </ol>
           </div>
         </details>
-          </details>
-        </div>
-        <div id="syncActive" style="display:none; flex-direction:column; gap:8px;">
-          <label style="flex-direction:row; align-items:center; gap:8px; font-size:13px; color:var(--text);">
-            <input type="checkbox" id="syncKeepOffline" style="accent-color:var(--accent); width:15px; height:15px;">
-            Keep original files on this device, so they open without internet
-          </label>
-          <label style="flex-direction:row; align-items:center; gap:8px; font-size:13px; color:var(--text);">
-            <span style="flex:1">Space they can use on this device</span>
-            <select id="driveCacheLimit" style="width:auto">
-              <option value="0">No limit</option><option value="1">1 GB</option><option value="2">2 GB</option>
-              <option value="5">5 GB</option><option value="10">10 GB</option><option value="25">25 GB</option><option value="50">50 GB</option>
-            </select>
-          </label>
-          <div class="meta"><span id="driveCacheUse"></span> Past the limit, the files opened longest ago are removed from this device. They stay in Drive.</div>
-          <div class="btnrow"><button type="button" id="driveCacheClear">Remove Drive files from this device</button></div>
-          <div class="btnrow"><button id="syncNow">Sync now</button><button id="syncOff">Disconnect</button></div>
-          <div id="vaultBox"><div class="meta"><b>Private boards</b></div><div class="meta" id="vaultSay"></div>
-          <div class="btnrow"><button type="button" id="vaultMain">Sync private boards, encrypted</button><button type="button" id="vaultStop" hidden>Stop syncing them</button></div></div>
-        </div>
-        <div class="meta">Your boards and files sync to a <b>CORKBORK</b> folder in your Google Drive.
-          <a href="privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="terms.html" target="_blank" rel="noopener">Terms</a></div>
-
-        <h3 class="sethead">Backups</h3>
-        <div class="btnrow">
-          <button class="backup-primary" id="snapNow">Back up now</button>
-          <button id="btnSaveCopy2">Save a copy</button>
-          <button id="btnOpenFile">Open a copy…</button>
-        </div>
-        <div class="meta"><b>Back up now</b> keeps a restore point on this device.</div>
-        <details class="synchelp">
-          <summary>Restore an earlier version</summary>
-          <div class="meta"><b>Version history.</b> A snapshot of the whole workspace is
-          kept every few minutes, and the newest 10 are retained. Large attachments are shared
-          between snapshots instead of copied into each one. Restoring keeps the current version
-          as a snapshot too, so restoring is itself undoable.</div>
-          <div id="snapList" class="snaplist"></div>
-        </details>
-
-        <h3 class="sethead">Folder on this computer <span class="meta">(optional)</span></h3>
-        <div class="meta">Saves your original files to a folder on this computer, for example Documents/CORKBORK.</div>
-        <div class="meta" id="archiveUnsupported" style="display:none;"><b>Not available in this browser.</b>
-          Archive folders work in Chrome or Edge on a computer. iPad and iPhone browsers cannot use folders, so here
-          your files are kept in this browser's storage. Use “Save a copy” below for a backup.</div>
-        <div class="meta" id="folderState" aria-live="polite" hidden></div>
-        <div class="archive-actions">
-          <button id="archiveReconnect" hidden>Reconnect folder</button>
-          <button id="archiveChoose">Set up Archive</button>
-          <button id="archiveNow">Update archive folder</button>
-          <button id="archiveVerify">Verify archive</button>
-          <button id="archiveCopy">Copy master archive to another folder…</button>
-          <button id="archiveForget">Forget folder</button>
-        </div>
-
-        <details class="synchelp">
-          <summary>Storage health and repair</summary>
-          <div id="storageHealth" class="storage-health" aria-live="polite"></div>
-          <div class="btnrow">
-            <button id="integrityNow">Check integrity</button>
-            <button id="storagePersist">Protect local data</button>
-            <button id="storageCompact">Compact storage</button>
+              </details>
+            </div>
+            <div id="syncActive" style="display:none;">
+              <div class="set-row" id="vaultBox"><div class="set-t"><b>Private boards</b><span id="vaultSay"></span></div>
+                <div class="sb-act"><button type="button" class="set-btn" id="vaultMain">Sync private boards, encrypted</button><button type="button" class="set-btn plain" id="vaultStop" hidden>Stop syncing them</button></div></div>
+              <label class="set-row"><div class="set-t"><b>Keep original files on this device</b><span>So they open without internet.</span></div><input type="checkbox" id="syncKeepOffline"></label>
+              <label class="set-row"><div class="set-t"><b>Space they can use on this device</b><span>Past the limit, the files opened longest ago are removed from this device. They stay in Drive.</span></div>
+                <select id="driveCacheLimit">
+                  <option value="0">No limit</option><option value="1">1 GB</option><option value="2">2 GB</option>
+                  <option value="5">5 GB</option><option value="10">10 GB</option><option value="25">25 GB</option><option value="50">50 GB</option>
+                </select></label>
+              <div class="set-row" id="driveCacheRow"><div class="set-t"><b>Drive files on this device</b><span id="driveCacheUse"></span></div>
+                <button type="button" class="set-btn" id="driveCacheClear">Remove Drive files from this device</button></div>
+            </div>
           </div>
-        <div class="meta" style="margin-top:14px;">The saved workspace lives in the browser, not in the HTML file — every corkboard file opened from this computer shares the same boards. That is why a newly downloaded build opens with your existing boards instead of empty. To test a build against a truly blank workspace:</div>
-          <button class="wide" id="btnEraseAll" style="margin-top:8px; color:#C08078;">Start fresh — erase workspace, keep backups…</button>
-        </details>
+        </section>
+
+        <section class="sb">
+          <div class="sb-what"><h3 class="sethead">Backups</h3><p>A snapshot of the whole workspace is kept every few minutes, and the newest 10 are retained.</p></div>
+          <div class="sb-card">
+            <div class="set-row"><div class="set-t"><b>Restore point</b><span>Kept on this device.</span></div><button type="button" class="set-btn" id="snapNow">Back up now</button></div>
+            <div class="set-row"><div class="set-t"><b>Copy</b><span>One file with every board in it.</span></div>
+              <div class="sb-act"><button type="button" class="set-btn" id="btnSaveCopy2">Save a copy</button><button type="button" class="set-btn" id="btnOpenFile">Open a copy…</button></div></div>
+            <details class="sb-fold">
+              <summary>Restore an earlier version</summary>
+              <p>Restoring keeps the current version as a snapshot too.</p>
+              <div id="snapList" class="snaplist"></div>
+            </details>
+          </div>
+        </section>
+
+        <section class="sb">
+          <div class="sb-what"><h3 class="sethead">Folder on this computer</h3><p>Optional. Saves your original files to a folder on this computer, for example Documents/CORKBORK.</p></div>
+          <div class="sb-card">
+            <div class="sb-note" id="archiveUnsupported" style="display:none;"><b>Not available in this browser.</b>
+              Archive folders work in Chrome or Edge on a computer. iPad and iPhone browsers cannot use folders, so here
+              your files are kept in this browser's storage. Use “Save a copy” for a backup.</div>
+            <div class="archive-actions">
+              <div class="set-row"><div class="set-t"><b id="folderName">No folder yet</b><span id="folderState" aria-live="polite" hidden></span></div>
+                <div class="sb-act"><button type="button" class="set-btn" id="archiveReconnect" hidden>Reconnect folder</button><button type="button" class="set-btn" id="archiveChoose">Set up Archive</button><button type="button" class="set-btn" id="archiveNow" hidden>Update archive folder</button></div></div>
+              <details class="sb-fold" id="archiveMore" hidden>
+                <summary>More</summary>
+                <div class="sb-btns"><button type="button" class="set-btn" id="archiveVerify">Verify archive</button><button type="button" class="set-btn" id="archiveCopy">Copy master archive to another folder…</button><button type="button" class="set-btn plain" id="archiveForget">Forget folder</button></div>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <section class="sb">
+          <div class="sb-what"><h3 class="sethead">Storage</h3><p id="statsLine"></p></div>
+          <div class="sb-card">
+            <details class="sb-fold">
+              <summary>Storage health and repair</summary>
+              <div id="storageHealth" class="storage-health" aria-live="polite"></div>
+              <div class="sb-btns"><button type="button" class="set-btn" id="integrityNow">Check integrity</button><button type="button" class="set-btn" id="storagePersist">Protect local data</button><button type="button" class="set-btn" id="storageCompact">Compact storage</button></div>
+            </details>
+            <details class="sb-fold">
+              <summary>Start fresh</summary>
+              <p>The saved workspace lives in the browser, not in the HTML file. Every corkboard file opened from this computer shares the same boards. To test a build against a truly blank workspace:</p>
+              <div class="sb-btns"><button type="button" class="set-btn danger" id="btnEraseAll">Start fresh — erase workspace, keep backups…</button></div>
+            </details>
+          </div>
+        </section>
       </div>
 
     </div>
@@ -6839,7 +6871,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b254";
+window.BUILD = "b255";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -10890,7 +10922,10 @@ function startChildDrag(e, dEl, colId, kidId){
   };
   const up = ev => {
     cleanup(ev);
-    if (!moved) return;
+    if (!moved){
+      if (dEl.classList.contains("gcell") && card(kidId) && !isEditing()) setSelection(ev.shiftKey || ev.ctrlKey || ev.metaKey ? [...selection, kidId] : [kidId]);
+      return;
+    }
     const b = cur(), src = card(colId); if (!src || !card(kidId)){ renderAll(); return; }
     const targetColEl = columnElAt(ev, [], albumTakes(card(kidId)));
     pushUndo();
@@ -11472,6 +11507,7 @@ function buildGrid(c, el){
   for (const kid of kidIds){
     const k = card(kid); if (!k || !albumTakes(k)) continue;
     const cell = document.createElement("div"); cell.className = "gcell"; cell.dataset.id = kid;
+    cell.classList.toggle("selected", selection.has(kid));
     if (k.type === "board"){
       /* An album of boards reads like a phone's app folder: the icon square,
          the name beneath it. They are the album's children, so dragging the
@@ -11497,19 +11533,12 @@ function buildGrid(c, el){
     if (!smart) cell.addEventListener("pointerdown", e => startChildDrag(e, cell, c.id, kid));
     cell.addEventListener("dblclick", e => {
       e.stopPropagation();
+      const live = card(kid), nm = k.type === "board" && !live.locked && !live.pinned && cell.querySelector(".g-name"), r = nm && nm.getBoundingClientRect();
+      if (r && e.clientY >= r.top - 2){ setSelection([kid]); renameBoardCard(live, cell); return; }   /* the name renames, the icon opens, as on the board */
       if (k.type === "board") openBoard(k.boardId); else openAlbumGallery(c.id, kid);
     });
     cell.addEventListener("contextmenu", e => {
       e.preventDefault(); e.stopPropagation();
-      if (smart){
-        ctx.innerHTML = "";
-        const add = (label, fn) => { const b = document.createElement("button"); ctxLabel(b, label); b.addEventListener("click", () => { closeCtx(); fn(); }); ctx.appendChild(b); };
-        if (k.type === "board") add("Open", () => openBoard(k.boardId)); else add("Open", () => openLightbox(kid));
-        add("Go to where it is", () => goToCard(kid));
-        ctx.classList.add("open"); const z = uiz(), r = ctx.getBoundingClientRect();
-        ctx.style.left = clamp(e.clientX / z, 4, innerWidth / z - r.width / z - 4) + "px"; ctx.style.top = clamp(e.clientY / z, 4, innerHeight / z - r.height / z - 4) + "px";
-        return;
-      }
       openChildCtx(e.clientX, e.clientY, c.id, kid);
     });
     cells.appendChild(cell);
@@ -11572,25 +11601,35 @@ function clearColumnHighlights(){
   worldEl.querySelectorAll(".type-column.colhover, .type-grid.colhover")
     .forEach(el => el.classList.remove("colhover"));
 }
+/* a card out of its album or column, onto the board beside it */
+function takeOutOf(colId, kidId){
+  pushUndo();
+  const col = card(colId);
+  patchCard(colId, { childIds: col.childIds.filter(x => x !== kidId) });
+  cur().cardIds.push(kidId);
+  patchCard(kidId, { x: col.x + col.w + 24, y: col.y, z: maxZ()+1 });
+  markDirty(); renderAll();
+}
+/* a new card next to the one it came from: in the same album or column, else on the board */
+function putBeside(id, srcId, host){
+  const h = host && card(host.id);
+  if (h && !h.smart && (h.childIds || []).includes(srcId)){
+    const kids = [...h.childIds]; kids.splice(kids.indexOf(srcId) + 1, 0, id); patchCard(h.id, {childIds:kids}); return;
+  }
+  if (h) patchCard(id, {x:h.x + h.w + 24, y:h.y});
+  cur().cardIds.push(id);
+}
+/* U-079: a board, picture or link in an album gets the same menu as on the board */
 function openChildCtx(x, y, colId, kidId){
   const k = card(kidId);
+  if (albumTakes(k)){ openCtx(x, y, k, card(colId)); return; }
   ctx.innerHTML = "";
   const add = (label, fn, cls) => {
     const b = document.createElement("button"); ctxLabel(b, label); if (cls) b.className = cls;   /* b225: same styling as the main menu */
     b.addEventListener("click", () => { closeCtx(); fn(); });
     ctx.appendChild(b);
   };
-  if (k.type === "board") add("Open", () => openBoard(k.boardId));
-  if (k.type === "board") add("Edit… (title, icon, color)", () => openBoardDialog(k));
-  if (k.type === "link") add("Edit", () => openLinkDialog(k));
-  add(card(colId)?.type === "grid" ? "Remove from album" : "Remove from column", () => {
-    pushUndo();
-    const col = card(colId);
-    patchCard(colId, { childIds: col.childIds.filter(x => x !== kidId) });
-    cur().cardIds.push(kidId);
-    patchCard(kidId, { x: col.x + col.w + 24, y: col.y, z: maxZ()+1 });
-    markDirty(); renderAll();
-  });
+  add(card(colId)?.type === "grid" ? "Remove from album" : "Remove from column", () => takeOutOf(colId, kidId));
   { const h = document.createElement("hr"); h.className = "ctx-sep"; ctx.appendChild(h); }
   add("Delete", () => deleteCards([kidId]), "danger");
   ctx.classList.add("open");
@@ -12879,7 +12918,7 @@ function setSelection(ids){
   selection = new Set(ids);
   if (typeof scheduleTagSuggest === "function") scheduleTagSuggest();
   for (const id of [...albumFree]) if (!selection.has(id)){ albumFree.delete(id); worldEl.querySelector('.card[data-id="' + id + '"]')?.classList.remove("album-free"); }
-  worldEl.querySelectorAll(".card").forEach(el =>
+  worldEl.querySelectorAll(".card, .gcell").forEach(el =>
     el.classList.toggle("selected", selection.has(el.dataset.id)));
   cullCards();
   raiseSelection();
@@ -12916,7 +12955,7 @@ function placeResizeHandles(){
    waiting for the next full render. */
 function raiseSelection(){
   if (!selection.size) return;
-  const ids = [...selection].filter(id => card(id) && !isShape(card(id)));   /* a shape stays behind what sits on it */
+  const here = new Set(cur().cardIds), ids = [...selection].filter(id => here.has(id) && card(id) && !isShape(card(id)));   /* a shape stays behind what sits on it */
   if (!ids.length) return;
   const top = maxZ();
   /* already frontmost as a group? then don't churn z values on every click */
@@ -13807,7 +13846,7 @@ function editNote(c, el, at){
 /* Renaming happens in the title itself: the words turn editable where they
    are, in their own font, with no box laid over the card. A card with no
    title element of its own falls back to the small box below. */
-const RENAME_TARGETS = ".btitle, .bk-t, .wd-title, .chead, .card-title, .ltitle";
+const RENAME_TARGETS = ".btitle, .bk-t, .wd-title, .chead, .card-title, .ltitle, .g-name";
 function editTitleInline(c, el, field, cb, placeholder, targetSel = RENAME_TARGETS){
   const target = el?.querySelector(targetSel);
   if (!target) return editTitleInlineBox(c, el, field, cb);
@@ -16364,7 +16403,7 @@ function fitBarTitle(){
 }
 /* Least-needed first. Settings, the bug list, zoom and the cloud status
    always stay in the bar. */
-const BAR_FOLD_ORDER = ["#btnTags", "#btnBoardFolder", "#btnLabels", "#btnShortcuts", "#btnRecenter", "#btnTextBar", "#btnSnap", "#btnFavs", "#btnPcf", "#btnPhotos", "#btnSearch"];
+const BAR_FOLD_ORDER = ["#btnBugs", "#btnTags", "#btnBoardFolder", "#btnLabels", "#btnShortcuts", "#btnRecenter", "#btnTextBar", "#btnSnap", "#btnFavs", "#btnPcf", "#btnPhotos", "#btnSearch"];
 const BAR_LABELS = {btnBoardFolder:"Board folder", btnRecenter:"Center view", btnSnap:"Snapping", btnTextBar:"Text formatting", btnFavs:"Favorites", btnSearch:"Search"};
 function barItemLabel(el){
   if (BAR_LABELS[el.id]) return BAR_LABELS[el.id];
@@ -17114,7 +17153,8 @@ function ctxLabel(b, label){
   const key = /^Copy$/.test(text) ? mod + "C" : /^(Delete|Move to Trash)$/.test(text) ? "Del" : /^Undo$/.test(text) ? mod + "Z" : "";
   if (key) b.dataset.key = key;   /* drawn by CSS, so the item's own text stays just its name */
 }
-function openCtx(x, y, c){
+/* host: the album or column the card sits in, when it isn't on the board itself (U-079) */
+function openCtx(x, y, c, host = null){
   ctx.innerHTML = "";
   const item = (into, label, fn, cls) => {
     const b = document.createElement("button"); ctxLabel(b, label); if (cls) b.className = cls;
@@ -17164,10 +17204,21 @@ function openCtx(x, y, c){
   /* order: open and edit first, then marks (share, favourite, private, tags,
      lock), then the side menus, Delete last */
   const isBoard = c.type === "board" && !!board(c.boardId);
+  const openTagsFor = () => {
+    if (!selection.has(c.id)) setSelection([c.id]);
+    const p = $("#labelPop"); $("#labelNew").value = ""; renderLabelPop(); p.classList.add("open");
+    const z = uiz(), w = p.getBoundingClientRect().width / z;
+    p.style.left = Math.max(4, Math.min(x / z, innerWidth / z - w - 8)) + "px";
+    p.style.top = Math.max(4, Math.min(y / z, innerHeight / z - 320)) + "px";
+    $("#labelNew").focus();
+  };
+  /* Tags sit right under Edit on everything (P-093) */
+  const addTags = () => { if (TAGGABLE.has(c.type)) sub("Tags", (_, pop) => buildTagSubmenu(pop, selection.has(c.id) && selection.size > 1 ? [...selection] : [c.id], openTagsFor)); };
   if (c.type === "board"){
     add("Open", () => openBoard(c.boardId));
-    add("Create shortcut", () => createShortcut(c));
+    add("Create shortcut", () => createShortcut(c, host));
     add("Edit\u2026 (title, icon, color)", () => openBoardDialog(c));
+    addTags();
     if (board(c.boardId)?.joined){
       add("\u{1F465} Shared with you\u2026", () => openShareDialog(c.boardId));
       add("Leave shared board", () => leaveSharedBoard(c.boardId));
@@ -17196,7 +17247,10 @@ function openCtx(x, y, c){
       pushUndo(); patchCard(c.id, {calStyle:c.calStyle === "clear" ? "" : "clear"}); markDirty(); invalidateCardEls(c.id); renderBoard();
     });
   }
+  else if (host){ if (c.type === "link") add("Edit", () => openLinkDialog(c)); }
   else if (!c.pinned) add("Edit", () => enterEdit(c));   /* b225: a locked card isn't edited */
+  if (c.type !== "board") addTags();
+  if (host && !host.smart) add(host.type === "grid" ? "Remove from album" : "Remove from column", () => takeOutOf(host.id, c.id));
   if (c.type === "grid"){
     add("View full screen", () => openAlbumGallery(c.id));
   }
@@ -17213,20 +17267,10 @@ function openCtx(x, y, c){
      turning a Writing block into a Timeline leaves everything else intact
      and switching back brings the prose with it. */
   if (c.type === "block") add("Change block kind…", () => pickBlockKind(c.id));
-  /* images keep a short menu: their Tags… lives under More */
-  const openTagsFor = () => {
-    if (!selection.has(c.id)) setSelection([c.id]);
-    const p = $("#labelPop"); $("#labelNew").value = ""; renderLabelPop(); p.classList.add("open");
-    const z = uiz(), w = p.getBoundingClientRect().width / z;
-    p.style.left = Math.max(4, Math.min(x / z, innerWidth / z - w - 8)) + "px";
-    p.style.top = Math.max(4, Math.min(y / z, innerHeight / z - 320)) + "px";
-    $("#labelNew").focus();
-  };
   sep();
   if (currentBoardId !== TRASH_ID) add(isFav(c.id) ? "\u2605 Unfavorite" : "\u2606 Favorite", () => toggleFav(c.id));
   if (isBoard) add(boardPrivacyInherited(c.boardId) ? "\u{1F512} Private (inside a private board)"
     : board(c.boardId).private ? "\u{1F513} Make public" : "\u{1F512} Make private", () => toggleBoardPrivate(c.boardId));
-  if (TAGGABLE.has(c.type) && c.type !== "image") sub("Tags", (_, pop) => buildTagSubmenu(pop, selection.has(c.id) && selection.size > 1 ? [...selection] : [c.id], openTagsFor));
   if (isShape(c)){
     const ids = selection.has(c.id) ? [...selection].filter(id => isShape(card(id))) : [c.id];
     sub("Shape", it => { for (const [k, name] of Object.entries(SHAPES)) it((c.shape === k ? "\u2713 " : "\u2003") + name, () => patchShapes(ids, {shape:k})); });
@@ -17260,9 +17304,12 @@ function openCtx(x, y, c){
     /* clear any stray text selection first, or the copy handler defers to it */
     try { window.getSelection().removeAllRanges(); } catch(err){}
     document.execCommand("copy");
+    if (host) setSelection(worldEl.querySelector('.gcell[data-id="' + c.id + '"]') ? ids : []);
   };
   if (c.type === "file" && NOTE_IMPORT_EXT.has(fileExt(c.fileName)) && cardCanOpen(c)) add("Import tasks from this file…", () => importSyllabusFromCard(c));
-  if (c.type === "image") add("View full size", () => openLightbox(c.id));
+  /* with a mouse a double-click opens it, so the row is only for touch */
+  if (c.type === "image" && !matchMedia("(hover: hover) and (pointer: fine)").matches) add("View full size", () => openLightbox(c.id));
+  if (host?.smart) add("Go to where it is", () => goToCard(c.id));
   if (c.type === "image" && cardCanOpen(c)) add("Download image", () => downloadStoredImage(c));
   if ((c.type === "image" && cardCanOpen(c)) || (c.type === "file" && VIDEO_EXT.has(fileExt(c.fileName)) && cardCanOpen(c))){
     const ids = selection.has(c.id) && selection.size > 1 ? [...selection] : [c.id];
@@ -17289,13 +17336,13 @@ function openCtx(x, y, c){
     const id = uid("c");
     const copy = {...c, id, x: c.x+24, y: c.y+24, z: maxZ()+1, createdAt: now(), updatedAt: now()};
     if (c.type === "todo") copy.items = c.items.map(it => ({...it, id: uid("t")}));
-    state.cards[id] = copy; cur().cardIds.push(id);
+    state.cards[id] = copy; putBeside(id, c.id, host);
     markDirty(); renderAll();
   };
   if (c.type === "column") add(c.collapsed ? "Expand column" : "Collapse column", () => {
     pushUndo(); patchCard(c.id, { collapsed:!c.collapsed }); markDirty(); renderBoard();
   });
-  if (currentBoardId !== TRASH_ID) add(c.pinned ? "\u{1F513} Unlock" : "\u{1F512} Lock in place", () => {
+  if (currentBoardId !== TRASH_ID && (!host || c.pinned)) add(c.pinned ? "\u{1F513} Unlock" : "\u{1F512} Lock in place", () => {
     const ids = selection.has(c.id) && selection.size > 1 ? [...selection] : [c.id];
     pushUndo();
     for (const id of ids){ const k = card(id); if (k) patchCard(id, { pinned: !c.pinned || undefined }); }
@@ -17312,8 +17359,8 @@ function openCtx(x, y, c){
   sub("Send to\u2026", to => {
     /* b225: the whole selection moves, keeping its own order */
     const group = () => (selection.has(c.id) ? [...selection] : [c.id]).filter(id => card(id)).sort((a, b) => (card(a).z || 0) - (card(b).z || 0));
-    to("Front", () => { pushUndo(); const g = group(); let z = maxZ(); for (const id of g) patchCard(id, { z: ++z }); markDirty(); renderBoard(); });
-    to("Back", () => { pushUndo(); const g = group(); let z = minZ() - g.length; for (const id of g) patchCard(id, { z: z++ }); markDirty(); renderBoard(); });
+    if (!host) to("Front", () => { pushUndo(); const g = group(); let z = maxZ(); for (const id of g) patchCard(id, { z: ++z }); markDirty(); renderBoard(); });
+    if (!host) to("Back", () => { pushUndo(); const g = group(); let z = minZ() - g.length; for (const id of g) patchCard(id, { z: z++ }); markDirty(); renderBoard(); });
     if (cur().cardIds.includes(c.id))
       to("Unsorted", () => {
         pushUndo();
@@ -17345,7 +17392,7 @@ function openCtx(x, y, c){
                      { label:"With contents", value:"all", primary:true } ]
         });
         if (!choice) return;
-        duplicateBoard(c, choice === "all");
+        duplicateBoard(c, choice === "all", host);
       });
     more("Copy", copyCard);
     if (c.type !== "board" && !isContainer(c)) more("Duplicate", duplicateCard);
@@ -17361,7 +17408,6 @@ function openCtx(x, y, c){
       if (pics.length > 1) more("Edit " + pics.length + " pictures\u2026", () => editManyImages(pics));
       else more("Edit metadata\u2026", () => editImageMetadata(c));
     }
-    if (c.type === "image") more("Add tags", openTagsFor);
     if (c.type === "image" && cardCanOpen(c)){
       more("Open image in new tab", async () => {
         const w = window.open("about:blank", "_blank"); if (!w){ toast("The browser blocked the new tab."); return; }
@@ -17374,7 +17420,7 @@ function openCtx(x, y, c){
       more("Fit to text", () => {
         pushUndo(); patchCard(c.id, { autoH: true }); markDirty(); renderBoard();
       });
-    more("Reset to default size", () => {
+    if (!host) more("Reset to default size", () => {
       const d = defaultSize(c.type); if (!d) return;
       pushUndo();
       const patch = { w: d.w, h: d.h };
@@ -17532,12 +17578,12 @@ function pasteClipboard(clip){
 }
 
 /* ---- board shortcuts and full duplication ---- */
-function createShortcut(srcCard){
+function createShortcut(srcCard, host = null){
   pushUndo();
   const id = uid("c");
   state.cards[id] = { ...cloneCardShallow(srcCard), id, shortcut: true,
     x: srcCard.x + 28, y: srcCard.y + 28, z: maxZ() + 1, createdAt: now(), updatedAt: now() };
-  cur().cardIds.push(id);
+  putBeside(id, srcCard.id, host);
   markDirty(); renderAll();
   setSelection([id]);
 }
@@ -17567,7 +17613,7 @@ function deepCopyBoard(srcBoardId, parentBoardId, boardIdMap){
   }
   return nid;
 }
-function duplicateBoard(srcCard, withContents){
+function duplicateBoard(srcCard, withContents, host = null){
   pushUndo();
   const id = uid("c");
   let newBoardId;
@@ -17592,7 +17638,7 @@ function duplicateBoard(srcCard, withContents){
   state.cards[id] = { ...cloneCardShallow(srcCard), id, boardId: newBoardId, shortcut: false,
     title: state.boards[newBoardId].title,
     x: srcCard.x + 32, y: srcCard.y + 32, z: maxZ() + 1, createdAt: now(), updatedAt: now() };
-  cur().cardIds.push(id);
+  putBeside(id, srcCard.id, host);
   markDirty(); renderAll();
   setSelection([id]);
 }
@@ -17626,8 +17672,8 @@ const dropPreviewEl = document.createElement("div");
 dropPreviewEl.id = "dropPreview";
 dropPreviewEl.innerHTML = '<span class="dp-label"></span>';
 canvasEl.appendChild(dropPreviewEl);
-function dropPreviewShow(ev, type){
-  const sz = defaultSize(type);
+function dropPreviewShow(ev, type, size){
+  const sz = size || defaultSize(type);
   if (!sz){ dropPreviewHide(); return; }
   const r = canvasEl.getBoundingClientRect(), z = uiz();
   const cx = (ev.clientX - r.left)/z, cy = (ev.clientY - r.top)/z;
@@ -18030,7 +18076,7 @@ function renderToolbarSettings(){
     });
     pick.appendChild(b);
   }
-  $("#tbShared").checked = !!railShared()?.on;
+  $("#tbShared").checked = !!railShared()?.on; $("#barBugsToggle").checked = !!state.settings?.barBugs;
   const own = railActive !== "grouped" && railActive !== "classic", edited = railEdited();
   $("#tbState").textContent = "· " + railTemplateName(railActive) + (own ? " (your template; changes are kept)" : edited ? " (changed)" : "");
   $("#tbRename").style.display = $("#tbDelete").style.display = own ? "" : "none";
@@ -18133,6 +18179,9 @@ document.addEventListener("pointerdown", e => {
 $("#tbShared").addEventListener("change", e => {
   railSetShared(e.target.checked);
   toast(e.target.checked ? "This toolbar is now used on all your devices." : "Each device keeps its own toolbar from now on.");
+});
+$("#barBugsToggle").addEventListener("change", e => {
+  state.settings = Object.assign({}, state.settings, {barBugs:e.target.checked}); markDirty(); applyUiPrefs(); pxIconsSoon?.();
 });
 $("#tbGap").addEventListener("click", () => tbarCommit(rows => { rows.push({gap:true}); }));
 $("#tbUndo").addEventListener("click", () => { railUseTemplate(railActive); renderToolbarSettings(); });
@@ -23915,7 +23964,7 @@ function boardFromAddress(){
   for (let b = state.boards[bid], n = 0; b && n < 500; b = state.boards[b.parentId], n++) if (b.id === TRASH_ID) return null;
   return bid;
 }
-/* U-067: drag a Search result onto a board on the canvas, or onto a board in the list */
+/* U-067: drag a Search result onto a board's tile, a board in the list, or the open board itself */
 let srowDrag = null, srowSuppressClick = 0;
 function srowDropTarget(x, y){
   const hit = document.elementFromPoint(x, y);
@@ -23926,10 +23975,10 @@ function srowDropTarget(x, y){
 }
 function srowStart(row, e){
   const bid = row.dataset.boardId, cid = row.dataset.cardId;
-  const id = cid || boardCardFor(bid)?.id; if (!id || !card(id)) return;
+  const id = cid || boardCardFor(bid)?.id || null; if (!card(id) && (!board(bid) || bid === state.rootBoardId)) return;
   const ghost = document.createElement("div"); ghost.className = "tm-ghost"; ghost.textContent = row.querySelector(".stitle")?.textContent || "Card";
   document.body.appendChild(ghost);
-  srowDrag = {id, ghost, row, last:null};
+  srowDrag = {id, bid:bid || null, ghost, row, last:null};
   row.classList.add("tm-dragging");
 }
 function srowMove(e){
@@ -23939,19 +23988,76 @@ function srowMove(e){
   const t = srowDropTarget(e.clientX, e.clientY);
   const c = card(srowDrag.id);
   srowDrag.last = t && !(c?.type === "board" && (t.bid === c.boardId || boardInside(t.bid, c.boardId))) ? t : null;
+  if (!srowDrag.id) srowDrag.last = null;   /* no tile to move into a board; it can still be placed */
   srowDrag.last?.el?.classList.add(srowDrag.last.el.classList.contains("srow") ? "tm-into" : "droptgt");
+  srowClearPreview();
+  const over = !srowDrag.last && srowCanvasAt(e);
+  if (over) withView(over, () => {
+    if (columnElAt(e, [], albumTakes(c || {type:"board"}))) highlightColumnAt(e, [], albumTakes(c || {type:"board"}));
+    else dropPreviewShow(e, c?.type || "board", c ? {w:c.w || 220, h:c.h || 120} : null);
+  });
 }
-function srowEnd(){
+function srowClearPreview(){ dropPreviewHide(); for (const v of VIEWS) withView(v, clearColumnHighlights); }
+/* the board under the pointer, unless a panel is in the way */
+function srowCanvasAt(e){
+  const v = viewUnder(e), hit = document.elementFromPoint(e.clientX, e.clientY);
+  return v && hit && v.canvas.contains(hit) && !hit.closest("#binFloat, #drawer") ? v : null;
+}
+/* A copy of a card with everything inside it; boards inside come along as shortcuts */
+function copyCardTree(id){
+  const c = card(id); if (!c) return null;
+  const {dataUrl, ...rest} = c, nid = uid("c"), t = now();
+  const nc = {...structuredClone(rest), ...(dataUrl === undefined ? {} : {dataUrl}), id:nid, createdAt:t, updatedAt:t};
+  delete nc.pinned;
+  if (nc.type === "board") nc.shortcut = true;
+  if (nc.type === "todo") nc.items = (nc.items || []).map(it => ({...it, id:uid("t")}));
+  if (nc.childIds) nc.childIds = nc.childIds.map(copyCardTree).filter(Boolean);
+  state.cards[nid] = nc;
+  return nid;
+}
+/* U-067, P-084: a Search result dropped on open board. A board or list gets a
+   shortcut at the mouse, anything else a copy; the original stays where it is.
+   Something waiting in this board's Unsorted is simply placed. */
+function placeFromSearch(d, ev){
+  const over = srowCanvasAt(ev); if (!over) return;
+  if (shareReadOnly(over.boardId)){ toast("You can only look at that board."); return; }
+  if (over.boardId === TRASH_ID) return;
+  activateView(over);
+  const p = screenToWorld(ev.clientX, ev.clientY), src = d.id && card(d.id), bid = d.bid || (src?.type === "board" ? src.boardId : null);
+  if (bid && bid === currentBoardId){ toast("You're already on this board."); return; }
+  if (bid && board(bid)?.joinedHidden){ placeSharedBoardHere(bid, p); return; }
+  const col = columnElAt(ev, [], albumTakes(src || {type:"board"}));
+  pushUndo();
+  let id, said;
+  if (src && cur().unsortedIds.includes(src.id)){ cur().unsortedIds = cur().unsortedIds.filter(x => x !== src.id); id = src.id; }
+  else if (bid){
+    const sz = defaultSize("board"), t = now(); id = uid("c"); said = "Shortcut made.";
+    state.cards[id] = src ? {...cloneCardShallow(src), id, shortcut:true, pinned:undefined, createdAt:t, updatedAt:t}
+      : {id, type:"board", boardId:bid, shortcut:true, title:board(bid).title || "Untitled", w:sz.w, h:sz.h, createdAt:t, updatedAt:t};
+  } else if (src.type === "todo"){
+    const o = src.linkTo ? card(src.linkTo) || src : src, t = now(); id = uid("c"); said = "Shortcut made.";
+    state.cards[id] = {id, type:"todo", linkTo:o.id, title:o.title || "List", items:[], listMode:o.listMode || "check", w:o.w || 260, h:o.h || 200, createdAt:t, updatedAt:t};
+  } else { id = copyCardTree(src.id); said = "Copied. The original stays where it is."; }
+  const c = card(id);
+  patchCard(id, {x:Math.round(p.x - (c.w || 220) / 2), y:Math.round(p.y - (c.h || 120) / 2), z:maxZ() + 1});
+  if (col) containerInsert(col, [id], ev, null); else cur().cardIds.push(id);
+  markDirty(); renderAll(); setSelection([id]);
+  if (said) toast(said, 5000, undoToastAction());
+}
+function srowEnd(ev){
   if (!srowDrag) return;
   const d = srowDrag; srowDrag = null;
+  srowClearPreview();
   d.ghost.remove(); d.row.classList.remove("tm-dragging");
   d.last?.el?.classList.remove("droptgt", "tm-into");
   srowSuppressClick = Date.now();
   if (d.last){
-    moveCardsIntoBoard([d.id], d.last.bid);
-    if ($("#searchPanel")?.classList.contains("open")) renderSearch($("#searchInput").value);
-  }
+    moveCardsIntoBoard([d.id], d.last.bid); refreshSearchLists();
+  } else if (ev){ placeFromSearch(d, ev); refreshSearchLists(); }
 }
+/* once a row is picked up, the finger moves it instead of scrolling the list */
+document.addEventListener("touchmove", e => { if (srowDrag && e.cancelable) e.preventDefault(); }, {passive:false});
+document.addEventListener("contextmenu", e => { if (srowDrag) e.preventDefault(); }, true);
 document.addEventListener("pointerdown", e => {
   const row = e.target.closest?.(".srow[data-board-id], .srow[data-card-id]");
   if (!row || e.button !== 0 || e.target.closest?.(".srow-add")) return;
@@ -23963,9 +24069,10 @@ document.addEventListener("pointerdown", e => {
     if (started){ ev.preventDefault(); srowMove(ev); return; }
     if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 7){ if (touch){ clearTimeout(hold); cleanup(); } else begin(ev); }
   };
-  const up = () => { clearTimeout(hold); cleanup(); if (started) srowEnd(); };
-  const cleanup = () => { removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); };
-  addEventListener("pointermove", move, {passive:false}); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+  const up = ev => { clearTimeout(hold); cleanup(); if (started) srowEnd(ev); };
+  const cancel = () => { clearTimeout(hold); cleanup(); if (started){ if (srowDrag){ srowDrag.last?.el?.classList.remove("droptgt", "tm-into"); srowDrag.last = null; } srowEnd(null); } };
+  const cleanup = () => { removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", cancel); };
+  addEventListener("pointermove", move, {passive:false}); addEventListener("pointerup", up); addEventListener("pointercancel", cancel);
 }, true);
 /* the click that ends a drag isn't also an "open" */
 document.addEventListener("click", e => { if (Date.now() - srowSuppressClick < 350 && e.target.closest?.(".srow")){ e.stopPropagation(); e.preventDefault(); } }, true);
@@ -27441,7 +27548,7 @@ const PX_SLOTS = [
   ["#crumbs .crumbhome", "home", 22], ["#btnSearch", "search", 22], ["#btnLabels", "tags", 22], ["#btnPhotos", "photos", 22],
   ["#btnTodos", "calendar", 22], ["#btnSettings", "settings", 22], ["#btnRecenter", "recenter", 22],
   ['.tool[data-type="card"]', "card"], ['.tool[data-type="sheet"]', "sheet"], ['.tool[data-type="table"]', "table"], ["#railMore", "more"],
-  ["#bugOpen", "bug", 26]];
+  ["#btnBugs", "bug", 22], ["#bugOpen", "bug", 26]];
 /* drawn in their own colours in every theme: the mood faces and the "3 done" smirk */
 const PX_FIXED = new Set(["color", "tanFolder", "rainbowCat", "placeholder", "moodAwful", "moodBad", "moodOkay", "moodOkay2", "moodGood", "moodGreat", "threeDone"]);
 /* a fixed-colour pixel picture as an image at about want CSS px, whole screen pixels per art pixel */
@@ -27707,7 +27814,9 @@ function renderStyleLab(){
 function applyUiPrefs(){
   try { applyAppStyle(); } catch (e){ console.warn("Style:", e); }
   const s = state.settings || {};
-  /* b222: the bug list opens from Settings › Help; no top-bar button */
+  /* b222: the bug list opens from Settings › Help; its top-bar button is a choice (P-095) */
+  const bugsOn = s.barBugs ? "" : "none";
+  if ($("#btnBugs").style.display !== bugsOn){ $("#btnBugs").style.display = bugsOn; queueFitTopbar(); }
   const wanted = UI_SCALES[s.uiScale || "medium"] || 1;
   /* CSS pixels already include Windows display scaling. Re-evaluating this
      cap on resize therefore follows the app between differently scaled
@@ -32236,6 +32345,7 @@ window.CORKBORK_DEFER_BUG = function(text){
 
 function renderBugs(){
   const box = $("#bugList"); box.innerHTML = "";
+  $("#bugCopyAll").hidden = $("#bugDeleteAll").hidden = !state.bugs.length;
   if (!state.bugs.length){ box.innerHTML = '<div class="bd-empty">Nothing logged yet.</div>'; return; }
   const mk = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
   [...state.bugs].reverse().forEach(bug => {
@@ -32613,6 +32723,9 @@ async function refreshStorageStatus(){
     row.append(b, span); host.appendChild(row);
   }
   renderFolderState();
+  $("#folderName").textContent = handle ? handle.name || "Chosen folder" : "No folder yet";
+  $("#archiveChoose").textContent = handle ? "Change folder\u2026" : "Set up Archive";
+  $("#archiveNow").hidden = $("#archiveMore").hidden = !handle;
   $("#archiveNow").disabled = !handle;
   $("#archiveVerify").disabled = !handle;
   $("#archiveCopy").disabled = !handle;
@@ -32844,6 +32957,15 @@ $("#bugCopyAll").addEventListener("click", async () => {
     .map(b => "[" + new Date(b.ts).toLocaleString() + "] " + b.text).join("\n\n");
   try { await navigator.clipboard.writeText(text || "(no bugs logged)"); toast("Copied to clipboard."); }
   catch(e){ toast("Couldn't copy — select and copy manually."); }
+});
+
+$("#bugDeleteAll").addEventListener("click", async () => {
+  const n = state.bugs.length; if (!n) return;
+  const unsent = state.bugs.filter(b => !b.sent).length;
+  if (!await askConfirm({title:"Delete all " + n + (n === 1 ? " entry?" : " entries?"), message:unsent ? unsent + " not sent to the developer." : "All were sent to the developer.", okLabel:"Delete all", danger:true})) return;
+  const before = state.bugs;
+  state.bugs = []; markDirty(); renderBugs();
+  toast(n === 1 ? "Entry deleted." : n + " entries deleted.", 5000, {label:"Undo", fn:() => { state.bugs = [...before, ...state.bugs]; markDirty(); renderBugs(); }});
 });
 
 $("#btnSettings").addEventListener("click", openSettings);
@@ -33341,7 +33463,7 @@ function setFindRun(q){
   document.querySelectorAll(".set-hit").forEach(e => e.classList.remove("set-hit"));
   $("#setNoHit").hidden = true;
   if (!q) return;
-  const pick = sec => sec.querySelectorAll(".set-row, .set-card > .me-picker, .themecard, .tool-row, .tutorial-card, label, .sethead, .btnrow button, .set-title, .set-label, .sl-h, .sl-sub, .sl-chip");   /* b225: Text and app style too */
+  const pick = sec => sec.querySelectorAll(".set-row, .set-card > .me-picker, .themecard, .tool-row, .tutorial-card, label, .sethead, .btnrow button, .set-title, .set-label, .sl-h, .sl-sub, .sl-chip, .set-btn, .sb-fold > summary");   /* b225: Text and app style too */
   let first = null;
   for (const sec of document.querySelectorAll(".setsec")){
     let hit = false;
@@ -40449,7 +40571,7 @@ async function refreshDriveCacheUI(){
   const at = $("#driveCacheUse"); if (!at) return;
   const {files, bytes} = await driveCacheTotal().catch(() => ({files:0, bytes:0}));
   at.textContent = files ? `${files} file${files === 1 ? "" : "s"} on this device now, ${humanSize(bytes)}.` : "No Drive files on this device now.";
-  $("#driveCacheClear").style.display = files ? "" : "none";
+  $("#driveCacheRow").hidden = !files;
 }
 /* On-demand download for a card whose original lives only in Drive. */
 const driveDownloads = new Map();
@@ -41065,7 +41187,7 @@ function refreshSyncUI(){
   const blocked = location.protocol === "file:";
   const note = $("#syncFileNote");
   if (note){
-    note.className = "meta" + (blocked ? " syncblocked" : "");
+    note.className = "sb-note" + (blocked ? " syncblocked" : "");
     note.innerHTML = blocked
       ? "<b>Drive sync cannot run from a file opened straight off disk.</b> " +
         "Google sign-in needs a real web address. Open CORKBORK from its hosted address " +
@@ -41074,8 +41196,10 @@ function refreshSyncUI(){
         "Everything else, including local snapshots and “Save a copy”, works normally as a file."
       : "";
   }
-  setup.style.display = (connected || blocked) ? "none" : "flex";
-  active.style.display = connected && !blocked ? "flex" : "none";
+  setup.style.display = (connected || blocked) ? "none" : "";
+  active.style.display = connected && !blocked ? "" : "none";
+  $("#syncConnect").hidden = connected || blocked; $("#syncNow").hidden = $("#syncOff").hidden = !connected || blocked;
+  $("#syncDot").style.setProperty("--dot", !connected || blocked ? "#8A8F98" : {ok:"#3FB37F", syncing:"#4C8DF6", reconnect:"#E2A33B", offline:"#8A8F98", error:"#D2554A"}[SYNC.status] || "#3FB37F");
   const builtin = !!builtinClientId();
   const help = $("#syncHelp"); if (help) help.style.display = connected || builtin ? "none" : "";
   const own = $("#syncOwnId");
@@ -42263,11 +42387,11 @@ function keepSharedInside(ids){
   for (const cid of acc.cards){ const c = card(cid); if (c?.type === "board" && !c.shortcut && board(c.boardId)?.joined) hideSharedTile(cid); }
 }
 /* put a shared-with-you board back on the board you're looking at */
-function placeSharedBoardHere(bid){
+function placeSharedBoardHere(bid, at = null){
   const b = board(bid); if (!b?.joined) return;
   const home = shareSessionForBoard(currentBoardId) || currentBoardId === TRASH_ID ? board(state.rootBoardId) : cur();
   pushUndo();
-  const sz = defaultSize("board"), centre = viewCenterWorld(), t = now(), id = uid("c");
+  const sz = defaultSize("board"), centre = at || viewCenterWorld(), t = now(), id = uid("c");
   state.cards[id] = scrubCard({id, type:"board", boardId:bid, shortcut:false, title:b.title || "Shared board",
     x:Math.round(centre.x - sz.w / 2), y:Math.round(centre.y - sz.h / 2), w:sz.w, h:sz.h, z:maxZ() + 1, createdAt:t, updatedAt:t});
   home.cardIds.push(id); b.parentId = home.id; delete b.joinedHidden;
@@ -43482,6 +43606,13 @@ addEventListener("keydown", e => {
 }, true);
 
 const PATCH_NOTES = [
+  ["b255", [
+    "Drag anything from Search onto a board. Boards and lists become shortcuts.",
+    "Boards in albums: full right-click menu. Double-click the name to rename.",
+    "Right-click: Tags sit under Edit. Removed View full size on PC.",
+    "Bugs & suggestions: Delete all. Top toolbar button in Settings \u203a Toolbar.",
+    "Sync & backups: new layout.",
+  ]],
   ["b254", [
     "New PNGs take about a third less room. Same pixels, and they still download as PNGs.",
     "Small pictures load faster on a new device.",
