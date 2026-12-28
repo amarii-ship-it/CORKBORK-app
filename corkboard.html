@@ -1145,7 +1145,7 @@ body.in-sheet #welcomeBar{display:none;}
 #seTabs button{padding:6px 14px; border-radius:6px 6px 0 0; font-size:13px; color:var(--ppb, #C9B08A); background:rgba(0,0,0,.25); border:1px solid transparent;}
 #seTabs button.sel{background:var(--pp1, #F4ECDD); color:var(--pink, #2C2415); font-weight:600;}
 #seScroll{flex:0 1 auto; min-height:0; margin-bottom:16px; width:min(920px,96vw); overflow-y:auto; background:var(--pp1, #F4ECDD); color:var(--pink, #2C2415); border-radius:5px 8px 8px 8px;}
-.se-page{padding:24px 28px; font-family:Georgia,serif;}
+.se-page{padding:24px 28px; font-family:var(--font-ui);}
 
 .se-head{display:grid; grid-template-columns:2fr 1fr 1fr; gap:12px; align-items:end; border-bottom:2px solid var(--ppb, #C9B08A); padding-bottom:14px; margin-bottom:16px;}
 .se-field{display:flex; flex-direction:column; gap:2px;}
@@ -1154,36 +1154,36 @@ body.in-sheet #welcomeBar{display:none;}
   background:var(--pp0, #FBF6EC); border:1px solid var(--ppb, #C9B08A); border-radius:4px; padding:5px 7px;
   font:inherit; font-size:14px; color:var(--pink, #2C2415);
 }
-.se-field.big input{font-family:Georgia,serif; font-size:20px; font-weight:700;}
+.se-field.big input{font-family:var(--font-ui); font-size:20px; font-weight:700;}
 .se-field textarea{resize:vertical; min-height:70px; line-height:1.4;}
 .se-cols{display:grid; grid-template-columns:200px 1fr; gap:22px;}
 .se-abils{display:flex; flex-direction:column; gap:9px;}
 .se-abil{display:flex; align-items:center; gap:10px; background:var(--pp2, #EAD9BC); border:1px solid var(--ppb, #C9B08A); border-radius:5px; padding:7px 10px;}
 .se-abil .ab-name{font-size:10px; font-weight:700; color:var(--pink3, #6B5B3E); width:30px;}
-.se-abil .ab-score{width:52px; text-align:center; font-size:17px; font-weight:700; font-family:Georgia,serif; background:var(--pp0, #FBF6EC); border:1px solid var(--ppb, #C9B08A); border-radius:5px; padding:4px 0; color:var(--pink, #2C2415);}
-.se-abil .ab-mod{margin-left:auto; font-size:18px; font-weight:700; font-family:Georgia,serif; width:40px; text-align:center;}
+.se-abil .ab-score{width:52px; text-align:center; font-size:17px; font-weight:700; font-family:var(--font-ui); background:var(--pp0, #FBF6EC); border:1px solid var(--ppb, #C9B08A); border-radius:5px; padding:4px 0; color:var(--pink, #2C2415);}
+.se-abil .ab-mod{margin-left:auto; font-size:18px; font-weight:700; font-family:var(--font-ui); width:40px; text-align:center;}
 .se-block{border:1px solid var(--ppb, #C9B08A); border-radius:5px; padding:12px 14px; margin-bottom:14px; background:var(--pp0, #FBF6EC);}
-.se-block h3{font-family:Georgia,serif; font-size:15px; margin-bottom:9px; color:var(--pink3, #5A4A2E); border-bottom:1px solid var(--pp3, #D8C7A5); padding-bottom:5px;}
+.se-block h3{font-family:var(--font-ui); font-size:15px; margin-bottom:9px; color:var(--pink3, #5A4A2E); border-bottom:1px solid var(--pp3, #D8C7A5); padding-bottom:5px;}
 /* D&D sheet viewer ("Beyond") and editor pages */
 #seScroll.bz-host{width:min(1220px,98vw); background:transparent;}
 /* U-016: an open sheet wraps its boxes instead of running to the bottom of the screen */
 #seScroll > .bz{min-height:0; border-radius:6px 8px 8px 8px;}
 #seScroll:not(.bz-host){width:min(1080px,98vw);}
-.bz{--acc:#5A4A2E; background:var(--pp1, #F4ECDD); color:var(--pink, #2C2415); font-family:Georgia,serif; padding:12px 14px 14px; border-radius:6px 8px 0 0; min-height:100%;}
+.bz{--acc:#5A4A2E; background:var(--pp1, #F4ECDD); color:var(--pink, #2C2415); font-family:var(--font-ui); padding:12px 14px 14px; border-radius:6px 8px 0 0; min-height:100%;}
 .bz-face{height:100%; overflow:auto; border-radius:6px;}
 /* on the board a Beyond sheet moves like any card; click it once (select) to use its buttons */
 .card.type-sheet:not(.selected) .bz-face *{pointer-events:none;}
-.bz .bz-lab, .se-ed .bz-lab{font:700 8.5px Verdana,sans-serif; letter-spacing:.07em; text-transform:uppercase; color:var(--pink2, #8A7550);}
+.bz .bz-lab, .se-ed .bz-lab{font:700 8.5px var(--font-ui); letter-spacing:.07em; text-transform:uppercase; color:var(--pink2, #8A7550);}
 .bz-box{background:var(--pp0, #FBF6EC); border:1px solid var(--ppb, #C9B08A); border-radius:6px;}
 .bz-head{display:flex; align-items:center; gap:10px; margin-bottom:9px; flex-wrap:wrap;}
-.bz-port{width:54px; height:54px; border-radius:6px; overflow:hidden; background:var(--pp2, #EAD9BC); border:1px solid var(--ppb, #C9B08A); display:flex; align-items:center; justify-content:center; font:700 24px Georgia; color:var(--pink2, #8A7550); flex:none;}
+.bz-port{width:54px; height:54px; border-radius:6px; overflow:hidden; background:var(--pp2, #EAD9BC); border:1px solid var(--ppb, #C9B08A); display:flex; align-items:center; justify-content:center; font:700 24px var(--font-ui); color:var(--pink2, #8A7550); flex:none;}
 .bz-port img{width:100%; height:100%; object-fit:cover;}
 .bz-name{font-size:21px; font-weight:700; line-height:1.1;}
-.bz-sub{font:11px Verdana,sans-serif; color:var(--pink3, #6B5B3E); margin-top:3px;}
+.bz-sub{font:11px var(--font-ui); color:var(--pink3, #6B5B3E); margin-top:3px;}
 .bz-gap{flex:1;}
 .bz-grp{display:flex; gap:6px; align-items:center;}
 .bz-sep{width:1px; height:26px; background:var(--ppb, #C9B08A); margin:0 8px;}
-.bz-btn{font:700 11px Verdana,sans-serif; padding:6px 11px; border:1px solid var(--ppb, #C9B08A); border-radius:5px; background:var(--pp2, #EAD9BC); color:var(--pink3, #5A4A2E); white-space:nowrap; display:inline-flex; align-items:center; gap:5px; cursor:pointer;}
+.bz-btn{font:700 11px var(--font-ui); padding:6px 11px; border:1px solid var(--ppb, #C9B08A); border-radius:5px; background:var(--pp2, #EAD9BC); color:var(--pink3, #5A4A2E); white-space:nowrap; display:inline-flex; align-items:center; gap:5px; cursor:pointer;}
 .bz-btn:hover{background:var(--pp3, #DCC69E);}
 .bz-btn.p{background:var(--acc); color:var(--acc-ink, #F4ECDD); border-color:var(--acc);}
 .bz-btn.o{background:transparent; border-color:#8A7550;}
@@ -1194,21 +1194,21 @@ svg.bz-ic{width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:
 .bz-top{display:grid; grid-template-columns:repeat(9, minmax(64px, 1fr)) minmax(250px, 2.6fr); gap:7px; margin-bottom:8px;}
 .bz-ab{text-align:center; padding:5px 0 0; position:relative; height:82px;}
 .bz-ab .bz-lab{font-size:7.5px; letter-spacing:.03em;}
-.bz-roll.bz-abm{font:700 24px Georgia; border:none; background:none; padding:0; margin-top:2px;}
-.bz-abs{position:absolute; left:50%; bottom:-8px; transform:translateX(-50%); width:34px; border:1px solid var(--ppb, #C9B08A); border-radius:10px; background:var(--pp1, #F4ECDD); font:11px Verdana; padding:1px 0;}
+.bz-roll.bz-abm{font:700 24px var(--font-ui); border:none; background:none; padding:0; margin-top:2px;}
+.bz-abs{position:absolute; left:50%; bottom:-8px; transform:translateX(-50%); width:34px; border:1px solid var(--ppb, #C9B08A); border-radius:10px; background:var(--pp1, #F4ECDD); font:11px var(--font-ui); padding:1px 0;}
 .bz-st{text-align:center; padding:6px 3px; height:82px; display:flex; flex-direction:column; justify-content:center; gap:3px;}
-.bz-v{font:700 22px Georgia;} .bz-v small{font-size:11px;}
+.bz-v{font:700 22px var(--font-ui);} .bz-v small{font-size:11px;}
 .bz-insp{width:26px; height:26px; margin:0 auto; border:2px solid var(--ppb, #C9B08A); border-radius:50%; background:transparent; cursor:pointer;}
 .bz-insp.on{background:var(--acc); border-color:var(--acc); box-shadow:inset 0 0 0 3px #FBF6EC;}
 .bz-hp{display:grid; grid-template-columns:80px 1fr 64px; gap:8px; align-items:center; padding:6px 9px; height:82px;}
 .bz-hpb{display:flex; flex-direction:column; gap:3px;}
 .bz-hpb input{width:100%; border:1px solid var(--ppb, #C9B08A); border-radius:4px; padding:2px; text-align:center; font-size:12px; background:var(--pp0, #fff); color:var(--pink, #2C2415);}
 .bz-hpv{text-align:center;}
-.bz-hpn{font:700 28px Georgia; white-space:nowrap;}
+.bz-hpn{font:700 28px var(--font-ui); white-space:nowrap;}
 .bz-hps{color:var(--pink2, #8A7550); font-size:22px; margin:0 6px; font-weight:400;}
 .bz-hpc.low{color:#9a3a2c;}
 .bz-temp{border:1px dashed var(--ppb, #C9B08A); border-radius:5px; padding:4px 0; background:transparent; cursor:pointer; text-align:center;}
-.bz-tv{font:700 18px Georgia; color:var(--pink, #2C2415);}
+.bz-tv{font:700 18px var(--font-ui); color:var(--pink, #2C2415);}
 .bz-main{display:grid; grid-template-columns:220px 228px 1fr; gap:8px; margin-top:14px; align-items:start;}
 .bz-col{display:flex; flex-direction:column; gap:8px; min-width:0; min-height:40px;}
 .bz-main[data-wide="0"]{grid-template-columns:minmax(0,1fr) 220px 228px;}
@@ -1226,26 +1226,26 @@ svg.bz-ic{width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:
 .bz-sec{padding:7px 10px;}
 .bz-sec h4{font-size:13px; color:var(--pink3, #5A4A2E); border-bottom:1px solid var(--pp3, #D8C7A5); padding-bottom:3px; margin-bottom:5px;}
 .bz-ia{display:flex; justify-content:space-around; text-align:center;}
-.bz-ac{font:700 20px Georgia;}
+.bz-ac{font:700 20px var(--font-ui);}
 .bz-saves{display:grid; grid-template-columns:1fr 1fr; gap:3px 8px;}
-.bz-save{display:flex; align-items:center; gap:4px; font:11.5px Verdana;}
+.bz-save{display:flex; align-items:center; gap:4px; font:11.5px var(--font-ui);}
 .bz-save .bz-roll{margin-left:auto;}
 .bz-dot{display:inline-block; width:10px; height:10px; border-radius:50%; border:1.5px solid #5A4A2E; flex:none;}
 .bz-dot.on{background:#5A4A2E;}
 .bz-dot.half{background:linear-gradient(90deg,#5A4A2E 50%,transparent 50%);}
 .bz-dot.exp{background:#5A4A2E; box-shadow:0 0 0 2px #FBF6EC,0 0 0 3.5px #5A4A2E;}
-.bz-pas{display:flex; align-items:center; gap:8px; font:11px Verdana; margin:3px 0;}
+.bz-pas{display:flex; align-items:center; gap:8px; font:11px var(--font-ui); margin:3px 0;}
 .bz-pas b{border:1px solid var(--ppb, #C9B08A); border-radius:4px; padding:1px 6px; background:var(--pp1, #F4ECDD); font-size:12.5px; min-width:28px; text-align:center;}
-.bz-sense{font:11px Verdana; margin-top:4px;}
+.bz-sense{font:11px var(--font-ui); margin-top:4px;}
 .bz-profs .bz-lab{margin-top:5px;}
-.bz-pt{font:11px/1.45 Verdana; white-space:pre-wrap;}
-.bz-empty{font:11.5px Verdana; color:var(--pink2, #8A7550); padding:4px 0;}
-.bz-sk{display:flex; align-items:center; gap:6px; font:11.5px Verdana; padding:2px 0; border-bottom:1px solid var(--pp3, #EADFC9);}
+.bz-pt{font:11px/1.45 var(--font-ui); white-space:pre-wrap;}
+.bz-empty{font:11.5px var(--font-ui); color:var(--pink2, #8A7550); padding:4px 0;}
+.bz-sk{display:flex; align-items:center; gap:6px; font:11.5px var(--font-ui); padding:2px 0; border-bottom:1px solid var(--pp3, #EADFC9);}
 .bz-ska{font-size:9px; color:var(--pink2, #8A7550); width:24px;}
 .bz-skn{flex:1;}
-.bz-roll{font:700 11.5px Verdana; border:1px solid var(--ppb, #C9B08A); border-radius:4px; background:var(--pp1, #F4ECDD); color:var(--pink, #2C2415); padding:1px 6px; min-width:28px; cursor:pointer;}
+.bz-roll{font:700 11.5px var(--font-ui); border:1px solid var(--ppb, #C9B08A); border-radius:4px; background:var(--pp1, #F4ECDD); color:var(--pink, #2C2415); padding:1px 6px; min-width:28px; cursor:pointer;}
 .bz-roll:hover{background:var(--acc); color:var(--acc-ink, #F4ECDD); border-color:var(--acc);}
-.bz-legend{font:10px Verdana; color:var(--pink2, #8A7550); margin-top:5px; display:flex; gap:9px; flex-wrap:wrap; align-items:center;}
+.bz-legend{font:10px var(--font-ui); color:var(--pink2, #8A7550); margin-top:5px; display:flex; gap:9px; flex-wrap:wrap; align-items:center;}
 .bz-legend span{display:flex; gap:4px; align-items:center;}
 /* the tabs keep one height and scroll inside, so a long inventory or spell
    list doesn't stretch the whole sheet (U-025) */
@@ -1253,27 +1253,27 @@ svg.bz-ic{width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:
 .bz-tabsbox > .bz-tabs{flex:none;}
 .bz-tabsbox > .bz-panel{flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain;}
 .bz-tabs{display:flex; gap:2px; border-bottom:2px solid var(--acc); padding:6px 4px 0; flex-wrap:wrap;}
-.bz-tab{font:700 11px Verdana; padding:7px 10px; color:var(--pink2, #8A7550); border-radius:5px 5px 0 0; background:none; border:none; cursor:pointer;}
+.bz-tab{font:700 11px var(--font-ui); padding:7px 10px; color:var(--pink2, #8A7550); border-radius:5px 5px 0 0; background:none; border:none; cursor:pointer;}
 .bz-tab.on{background:var(--acc); color:var(--acc-ink, #F4ECDD);}
 .bz-panel{padding:8px 10px;}
 .bz-filters{display:flex; gap:4px; margin-bottom:6px; flex-wrap:wrap;}
-.bz-fl{font:700 9.5px Verdana; padding:3px 8px; border-radius:10px; background:var(--pp2, #EAD9BC); color:var(--pink3, #5A4A2E); border:none; cursor:pointer;}
+.bz-fl{font:700 9.5px var(--font-ui); padding:3px 8px; border-radius:10px; background:var(--pp2, #EAD9BC); color:var(--pink3, #5A4A2E); border:none; cursor:pointer;}
 .bz-fl.on{background:var(--acc); color:var(--acc-ink, #F4ECDD);}
-.bz-t{width:100%; border-collapse:collapse; font:11.5px Verdana;}
+.bz-t{width:100%; border-collapse:collapse; font:11.5px var(--font-ui);}
 .bz-t th{font-size:8px; letter-spacing:.06em; text-transform:uppercase; color:var(--pink2, #8A7550); text-align:left; padding:3px 5px; border-bottom:1px solid var(--pp3, #D8C7A5);}
 .bz-t td{padding:4px 5px; border-bottom:1px solid var(--pp3, #EADFC9); vertical-align:middle;}
-.bz-nm b{font:700 13px Georgia; display:block;}
+.bz-nm b{font:700 13px var(--font-ui); display:block;}
 .bz-small{font-size:9.5px; color:var(--pink2, #8A7550); display:block;}
 .bz-note{font-size:10px; color:var(--pink3, #6B5B3E);}
 .bz-click{cursor:pointer;}
 .bz-click:hover b{text-decoration:underline dotted;}
 .bz-chips{display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin-top:9px;}
 .bz-chips .bz-lab{margin-right:4px;}
-.bz-chip{font:11px Verdana; border:1px solid var(--ppb, #C9B08A); border-radius:10px; padding:2px 8px; background:var(--pp0, #FBF6EC); color:var(--pink, #2C2415); cursor:pointer;}
+.bz-chip{font:11px var(--font-ui); border:1px solid var(--ppb, #C9B08A); border-radius:10px; padding:2px 8px; background:var(--pp0, #FBF6EC); color:var(--pink, #2C2415); cursor:pointer;}
 .bz-chip:hover{background:var(--acc); color:var(--acc-ink, #F4ECDD);}
-#bzPop{position:fixed; z-index:178; width:300px; background:var(--pp0, #FBF6EC); color:var(--pink, #2C2415); border:1px solid var(--ppb, #C9B08A); border-radius:7px; box-shadow:0 10px 26px rgba(0,0,0,.35); padding:9px 11px; font:12px/1.45 Georgia;}
+#bzPop{position:fixed; z-index:178; width:300px; background:var(--pp0, #FBF6EC); color:var(--pink, #2C2415); border:1px solid var(--ppb, #C9B08A); border-radius:7px; box-shadow:0 10px 26px rgba(0,0,0,.35); padding:9px 11px; font:12px/1.45 var(--font-ui);}
 #bzPop b{display:block; font-size:14px; margin-bottom:3px;}
-.bz-res{margin-top:10px; font:11.5px Verdana;}
+.bz-res{margin-top:10px; font:11.5px var(--font-ui);}
 .bz-resrow{display:flex; align-items:center; gap:5px; margin-top:4px;}
 .bz-resrow > span:first-child{margin-right:4px;}
 .bz-slot{width:13px; height:13px; border:1.5px solid var(--acc); border-radius:3px; background:transparent; padding:0; cursor:pointer;}
@@ -1281,17 +1281,17 @@ svg.bz-ic{width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:
 .bz-coins{display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;}
 .bz-coin{display:flex; flex-direction:column; align-items:center; gap:2px;}
 .bz-coin input{width:58px; border:1px solid var(--ppb, #C9B08A); border-radius:4px; padding:3px; text-align:center; background:var(--pp0, #fff); font-size:12px; color:var(--pink, #2C2415);}
-.bz-list{font:12px/1.6 Verdana; margin-left:18px;}
-.bz-p{font:12.5px/1.5 Georgia; margin:0 0 8px; white-space:pre-wrap;}
+.bz-list{font:12px/1.6 var(--font-ui); margin-left:18px;}
+.bz-p{font:12.5px/1.5 var(--font-ui); margin:0 0 8px; white-space:pre-wrap;}
 .bz-panel > .bz-lab{margin-top:8px;}
 .bz-hr{border:none; border-top:1px solid var(--pp3, #D8C7A5); margin:8px 0;}
 .bz-spst{display:flex; gap:24px; justify-content:center; text-align:center; margin-bottom:6px;}
-.bz-spst b{font:700 17px Georgia; display:block;}
-.bz-lvlh{display:flex; align-items:center; gap:8px; color:var(--acc-text, var(--acc)); font:700 11px Verdana; letter-spacing:.05em; text-transform:uppercase; margin:9px 0 2px; border-bottom:1.5px solid var(--acc); padding-bottom:2px;}
+.bz-spst b{font:700 17px var(--font-ui); display:block;}
+.bz-lvlh{display:flex; align-items:center; gap:8px; color:var(--acc-text, var(--acc)); font:700 11px var(--font-ui); letter-spacing:.05em; text-transform:uppercase; margin:9px 0 2px; border-bottom:1.5px solid var(--acc); padding-bottom:2px;}
 .bz-slots{margin-left:auto; display:flex; gap:3px; align-items:center; font-size:9px;}
 .bz-cast{width:44px;}
-.bz-castb{font:700 8.5px Verdana; background:var(--acc); color:var(--acc-ink, #F4ECDD); border:none; border-radius:3px; padding:3px 6px; cursor:pointer; letter-spacing:.04em; text-transform:uppercase;}
-.bz-atw{font:700 7.5px Verdana; color:var(--pink2, #8A7550); letter-spacing:.04em;}
+.bz-castb{font:700 8.5px var(--font-ui); background:var(--acc); color:var(--acc-ink, #F4ECDD); border:none; border-radius:3px; padding:3px 6px; cursor:pointer; letter-spacing:.04em; text-transform:uppercase;}
+.bz-atw{font:700 7.5px var(--font-ui); color:var(--pink2, #8A7550); letter-spacing:.04em;}
 .bz-spt td:nth-child(3), .bz-spt td:nth-child(4){white-space:nowrap;}
 @media (max-width:900px){
   .bz-top{grid-template-columns:repeat(6, 1fr);}
@@ -1309,11 +1309,11 @@ svg.bz-ic{width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:
 .dice-r{display:inline-block; border:1px solid #8A7550; border-radius:4px; padding:0 5px;}
 @keyframes diceIn{from{transform:translateY(8px); opacity:0}}
 /* editor pages */
-.se-ed{--acc:#5A4A2E; background:var(--pp1, #F4ECDD); color:var(--pink, #2C2415); font-family:Georgia,serif; padding:12px 14px 16px; min-height:100%;}
+.se-ed{--acc:#5A4A2E; background:var(--pp1, #F4ECDD); color:var(--pink, #2C2415); font-family:var(--font-ui); padding:12px 14px 16px; min-height:100%;}
 /* the editor, D&D Beyond style: a step bar, the page between ‹ › arrows */
 .se-edhead{display:flex; align-items:center; gap:8px; margin:-12px -14px 12px; padding:6px 12px; background:#2C2415; color:#F4ECDD; flex-wrap:wrap; position:sticky; top:-12px; z-index:3;}
 .se-steps{display:flex; flex-wrap:wrap; gap:2px;}
-.se-step{position:relative; display:inline-flex; align-items:center; gap:5px; padding:8px 10px 7px; border:none; border-bottom:3px solid transparent; background:none; color:#E8DCC4; font:700 11.5px Verdana; text-transform:uppercase; letter-spacing:.03em; cursor:pointer;}
+.se-step{position:relative; display:inline-flex; align-items:center; gap:5px; padding:8px 10px 7px; border:none; border-bottom:3px solid transparent; background:none; color:#E8DCC4; font:700 11.5px var(--font-ui); text-transform:uppercase; letter-spacing:.03em; cursor:pointer;}
 .se-step:hover{color:#fff;}
 .se-step.on{color:#fff; border-bottom-color:var(--acc-light, #C9B08A);}
 .se-step .se-need{position:static; margin-left:2px;}
@@ -1322,15 +1322,15 @@ svg.bz-ic{width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:
 .se-edhead .bz-btn.p{background:var(--acc); border-color:var(--ppb, #C9B08A);}
 .se-edbody{display:grid; grid-template-columns:40px minmax(0, 1fr) 40px; gap:8px; align-items:start;}
 .se-arrowcol{position:sticky; top:40vh;}
-.se-arrow{width:36px; height:36px; border:none; border-radius:4px; background:#9CC3E8; color:#fff; font:700 26px/30px Verdana; cursor:pointer;}
+.se-arrow{width:36px; height:36px; border:none; border-radius:4px; background:#9CC3E8; color:#fff; font:700 26px/30px var(--font-ui); cursor:pointer;}
 .se-arrow:hover{background:#6FA6DB;}
 .se-arrow.off{background:var(--pp2, #E3DACA); color:#F4ECDD; cursor:default;}
 .se-ed .se-page{padding:12px 16px; background:var(--pp0, #FBF6EC); border:1px solid var(--ppb, #C9B08A); border-radius:6px; display:flex; flex-direction:column; gap:10px; min-width:0;}
 .se-namebar{display:flex; gap:12px; align-items:center; border-bottom:2px solid var(--pp3, #D8C7A5); padding-bottom:10px;}
 .se-namebar .se-field{flex:1; max-width:340px;}
-.se-namepic{width:64px; height:64px; flex:none; border:1px solid var(--ppb, #C9B08A); border-radius:4px; overflow:hidden; padding:0; background:var(--pp2, #EAD9BC); font:700 26px Georgia; color:var(--pink3, #5A4A2E); cursor:pointer;}
+.se-namepic{width:64px; height:64px; flex:none; border:1px solid var(--ppb, #C9B08A); border-radius:4px; overflow:hidden; padding:0; background:var(--pp2, #EAD9BC); font:700 26px var(--font-ui); color:var(--pink3, #5A4A2E); cursor:pointer;}
 .se-namepic img{width:100%; height:100%; object-fit:cover; display:block;}
-.se-need{display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; border-radius:50%; background:#2F7FD0; color:#fff; font:700 11px/16px Verdana; flex:none;}
+.se-need{display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; border-radius:50%; background:#2F7FD0; color:#fff; font:700 11px/16px var(--font-ui); flex:none;}
 /* a feature card: opens on click */
 .se-card{border:1px solid var(--pp3, #D8C7A5); border-radius:4px; background:var(--pp0, #FFFDF8); box-shadow:0 1px 2px rgba(60,40,10,.12);}
 .se-card > summary{list-style:none; display:flex; align-items:center; gap:8px; padding:9px 12px; cursor:pointer; position:relative;}
@@ -1339,145 +1339,145 @@ svg.bz-ic{width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:
 .se-card[open] > summary{background:var(--pp2, #F1E9DA); border-bottom:1px solid var(--pp3, #E3D6BD);}
 .se-card.need{border-color:#8DB8E6;}
 .se-cardt{display:flex; flex-direction:column; flex:1; min-width:0;}
-.se-cardt b{font:700 14px Georgia;}
-.se-cardt small{font:10.5px Verdana; color:var(--pink2, #8A7550);}
+.se-cardt b{font:700 14px var(--font-ui);}
+.se-cardt small{font:10.5px var(--font-ui); color:var(--pink2, #8A7550);}
 .se-chev{width:9px; height:9px; border-right:2px solid #8A7550; border-bottom:2px solid #8A7550; transform:rotate(45deg); margin:-4px 4px 0; flex:none; transition:transform .15s;}
 details[open] > summary .se-chev{transform:rotate(-135deg); margin-top:4px;}
 .se-cardb{padding:10px 14px 12px; display:flex; flex-direction:column; gap:8px;}
 .se-card.se-bar{box-shadow:none; border-left:3px solid var(--acc); border-radius:2px;}
 .se-card.se-bar > summary{background:var(--pp2, #EFE8DB);}
-.se-p{font:13px/1.55 Georgia; margin:0; white-space:pre-wrap; color:var(--pink, #2C2415);}
+.se-p{font:13px/1.55 var(--font-ui); margin:0; white-space:pre-wrap; color:var(--pink, #2C2415);}
 .se-choices{display:flex; flex-direction:column; gap:6px;}
-.se-csel{width:100%; padding:7px 8px; border:1px solid #8DB8E6; border-radius:3px; background:var(--pp0, #fff); font:13px Verdana; color:var(--pink, #2C2415);}
+.se-csel{width:100%; padding:7px 8px; border:1px solid #8DB8E6; border-radius:3px; background:var(--pp0, #fff); font:13px var(--font-ui); color:var(--pink, #2C2415);}
 .se-csel.empty{border-color:#2F7FD0; box-shadow:0 0 0 1px #2F7FD0 inset;}
-.se-clabel{font:700 10px Verdana; letter-spacing:.05em; text-transform:uppercase; color:var(--pink2, #8A7550); margin-top:4px;}
+.se-clabel{font:700 10px var(--font-ui); letter-spacing:.05em; text-transform:uppercase; color:var(--pink2, #8A7550); margin-top:4px;}
 .se-optdesc{border-left:3px solid var(--pp3, #D8C7A5); padding:4px 10px; display:flex; flex-direction:column; gap:4px;}
-.se-optdesc > b{font:700 13px Georgia;}
+.se-optdesc > b{font:700 13px var(--font-ui);}
 .se-choice{display:flex; flex-direction:column; gap:6px; border-top:1px dashed var(--pp3, #E3D6BD); padding-top:8px;}
 /* Home */
 .se-prefs{display:flex; flex-direction:column; gap:12px; border-top:2px solid var(--pp3, #D8C7A5); padding-top:10px;}
-.se-pref h4{font:700 14px Georgia; margin:0 0 2px;}
+.se-pref h4{font:700 14px var(--font-ui); margin:0 0 2px;}
 .se-pcheck{align-items:flex-start; margin-top:6px;}
-.se-pcheck span{display:flex; flex-direction:column;} .se-pcheck b{font:13px Verdana;} .se-pcheck small{font:11px Verdana; color:var(--pink2, #8A7550);}
-.se-psel{margin-top:6px; min-width:240px; padding:6px 8px; border:1px solid var(--ppb, #C9B08A); border-radius:3px; background:var(--pp0, #fff); font:13px Verdana; color:var(--pink, #2C2415);}
+.se-pcheck span{display:flex; flex-direction:column;} .se-pcheck b{font:13px var(--font-ui);} .se-pcheck small{font:11px var(--font-ui); color:var(--pink2, #8A7550);}
+.se-psel{margin-top:6px; min-width:240px; padding:6px 8px; border:1px solid var(--ppb, #C9B08A); border-radius:3px; background:var(--pp0, #fff); font:13px var(--font-ui); color:var(--pink, #2C2415);}
 /* Class */
 .se-lvbox{display:flex; gap:12px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap;}
 .se-lvl{display:flex; flex-direction:column; align-items:flex-start; gap:4px;}
-.se-lvl h4{font:700 17px Georgia; margin:0;}
+.se-lvl h4{font:700 17px var(--font-ui); margin:0;}
 .se-absel-m{max-width:260px;}
-.se-eqlabel{font:700 12px Verdana; color:var(--pink3, #5A4A2E);}
+.se-eqlabel{font:700 12px var(--font-ui); color:var(--pink3, #5A4A2E);}
 .se-hpbox{display:flex; align-items:center; gap:12px; border:1px solid var(--ppb, #C9B08A); border-radius:4px; padding:8px 12px; background:var(--pp0, #fff);}
-.se-hpbox dl{display:grid; grid-template-columns:auto auto; gap:2px 6px; margin:0; font:12.5px Verdana;} .se-hpbox dt{font-weight:700;} .se-hpbox dd{margin:0;}
+.se-hpbox dl{display:grid; grid-template-columns:auto auto; gap:2px 6px; margin:0; font:12.5px var(--font-ui);} .se-hpbox dt{font-weight:700;} .se-hpbox dd{margin:0;}
 .se-cls{border-top:2px solid var(--pp3, #D8C7A5); padding-top:10px; display:flex; flex-direction:column; gap:8px;}
 .se-clshead{display:flex; align-items:center; gap:10px;}
 .se-clswho{display:flex; flex-direction:column; min-width:0;}
-.se-clswho > b{font:700 22px Georgia; line-height:1.1;}
-.se-clswho small{font:11px Verdana; color:var(--pink3, #6B5B3E);}
-.se-clslv{font:700 13px Verdana; display:flex; align-items:center; gap:6px;}
-.se-clslv select{padding:5px 8px; font:13px Verdana; border:1px solid var(--ppb, #C9B08A); border-radius:3px; background:var(--pp0, #fff);}
-.se-clsx{border:none; background:none; color:#B0302A; font:700 22px Verdana; cursor:pointer; padding:0 4px;}
+.se-clswho > b{font:700 22px var(--font-ui); line-height:1.1;}
+.se-clswho small{font:11px var(--font-ui); color:var(--pink3, #6B5B3E);}
+.se-clslv{font:700 13px var(--font-ui); display:flex; align-items:center; gap:6px;}
+.se-clslv select{padding:5px 8px; font:13px var(--font-ui); border:1px solid var(--ppb, #C9B08A); border-radius:3px; background:var(--pp0, #fff);}
+.se-clsx{border:none; background:none; color:#B0302A; font:700 22px var(--font-ui); cursor:pointer; padding:0 4px;}
 .se-clstabs{display:flex; gap:16px; border-bottom:1px solid var(--pp3, #E3D6BD);}
-.se-clstab{border:none; background:none; padding:6px 0; border-bottom:3px solid transparent; font:700 11.5px Verdana; text-transform:uppercase; color:var(--pink2, #8A7550); cursor:pointer;}
+.se-clstab{border:none; background:none; padding:6px 0; border-bottom:3px solid transparent; font:700 11.5px var(--font-ui); text-transform:uppercase; color:var(--pink2, #8A7550); cursor:pointer;}
 .se-clstab.on{color:var(--pink, #2C2415); border-bottom-color:#7FA86B;}
 .se-clsbody{display:flex; flex-direction:column; gap:7px;}
-.se-spcount{display:flex; flex-wrap:wrap; gap:6px 14px; font:12px Verdana;}
+.se-spcount{display:flex; flex-wrap:wrap; gap:6px 14px; font:12px var(--font-ui);}
 .se-spcount span{padding:2px 0;} .se-spcount span.ok{color:#3F7A4A;}
 .se-spfilter{display:flex; flex-direction:column; gap:8px;}
-.se-chipset label{display:block; font:700 12px Verdana; margin-bottom:4px;}
+.se-chipset label{display:block; font:700 12px var(--font-ui); margin-bottom:4px;}
 .se-chiprow{display:flex; flex-wrap:wrap; gap:6px;}
-.se-chip{padding:5px 10px; border:1px solid #7FA86B; border-radius:3px; background:var(--pp0, #fff); color:#4F7A40; font:700 11px Verdana; cursor:pointer;}
+.se-chip{padding:5px 10px; border:1px solid #7FA86B; border-radius:3px; background:var(--pp0, #fff); color:#4F7A40; font:700 11px var(--font-ui); cursor:pointer;}
 .se-chip.on{background:#7FA86B; color:#fff;}
 .se-splist, .se-additems{display:flex; flex-direction:column; gap:5px;}
 .se-sprow, .se-invrow{border:1px solid var(--pp3, #D8C7A5); border-radius:4px; background:var(--pp0, #FFFDF8);}
 .se-sprow > summary, .se-invrow > summary{list-style:none; display:flex; align-items:center; gap:10px; padding:7px 10px; cursor:pointer;}
 .se-sprow > summary::-webkit-details-marker, .se-invrow > summary::-webkit-details-marker{display:none;}
 .se-spname{display:flex; flex-direction:column; flex:1; min-width:0;}
-.se-spname b{font:700 italic 14px Georgia;} .se-invrow .se-spname b{font-style:normal;}
-.se-spname small{font:10.5px Verdana; color:var(--pink2, #8A7550);}
-.se-spbtn{padding:4px 10px; border:1px solid var(--ppb, #C9B08A); border-radius:3px; background:var(--pp1, #F4ECDD); font:700 10px Verdana; text-transform:uppercase; color:var(--pink3, #5A4A2E); cursor:pointer;}
+.se-spname b{font:700 italic 14px var(--font-ui);} .se-invrow .se-spname b{font-style:normal;}
+.se-spname small{font:10.5px var(--font-ui); color:var(--pink2, #8A7550);}
+.se-spbtn{padding:4px 10px; border:1px solid var(--ppb, #C9B08A); border-radius:3px; background:var(--pp1, #F4ECDD); font:700 10px var(--font-ui); text-transform:uppercase; color:var(--pink3, #5A4A2E); cursor:pointer;}
 .se-spbtn.on{background:#7FA86B; border-color:#7FA86B; color:#fff;}
 .se-spbtn:disabled{opacity:.5; cursor:default;}
 .se-spdet{padding:6px 12px 10px; border-top:1px solid var(--pp3, #EADFC9); display:flex; flex-direction:column; gap:6px;}
-.se-spdet > i{font:italic 13px Georgia;}
-.se-hptable{border-collapse:collapse; font:12px Verdana; width:100%;}
+.se-spdet > i{font:italic 13px var(--font-ui);}
+.se-hptable{border-collapse:collapse; font:12px var(--font-ui); width:100%;}
 .se-hptable th, .se-hptable td{border-bottom:1px solid var(--pp3, #EADFC9); padding:4px 6px; text-align:left;}
 .se-hptable input{width:56px; padding:3px; border:1px solid var(--ppb, #C9B08A); border-radius:3px; margin-right:4px;}
-.se-hptotal{font:700 15px Georgia; margin-top:6px;}
+.se-hptotal{font:700 15px var(--font-ui); margin-top:6px;}
 /* Race and background */
 .se-racehead{display:flex; gap:12px; align-items:flex-start; justify-content:space-between;}
-.se-racewho h3{font:700 22px Georgia; margin:0;}
-.se-racetraits{font:12px Verdana; margin-top:4px;}
+.se-racewho h3{font:700 22px var(--font-ui); margin:0;}
+.se-racetraits{font:12px var(--font-ui); margin-top:4px;}
 .se-bghead{display:flex; gap:8px; align-items:center;}
-.se-bgsel{flex:1; max-width:420px; padding:7px 8px; border:1px solid var(--ppb, #C9B08A); border-radius:3px; background:var(--pp0, #fff); font:13px Verdana; color:var(--pink, #2C2415);}
+.se-bgsel{flex:1; max-width:420px; padding:7px 8px; border:1px solid var(--ppb, #C9B08A); border-radius:3px; background:var(--pp0, #fff); font:13px var(--font-ui); color:var(--pink, #2C2415);}
 .se-bgsum{display:flex; flex-direction:column; gap:6px;}
-.se-suglist{margin:2px 0 6px 20px; font:12.5px/1.5 Georgia;}
+.se-suglist{margin:2px 0 6px 20px; font:12.5px/1.5 var(--font-ui);}
 .se-hr{border:none; border-top:1px solid var(--pp3, #D8C7A5); margin:4px 0;}
 /* Abilities */
 .se-abgrid{display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:8px;}
 .se-abcol{display:flex; flex-direction:column; align-items:stretch; gap:4px; text-align:center;}
-.se-abname{font:700 11px Verdana; letter-spacing:.02em;}
-.se-absel, .se-abin{padding:7px 6px; border:1px solid var(--ppb, #C9B08A); border-radius:3px; background:var(--pp0, #fff); font:15px Verdana; color:var(--pink, #2C2415); width:100%; min-width:0;}
-.se-abtot{font:700 12px Verdana; margin-top:2px;}
+.se-abname{font:700 11px var(--font-ui); letter-spacing:.02em;}
+.se-absel, .se-abin{padding:7px 6px; border:1px solid var(--ppb, #C9B08A); border-radius:3px; background:var(--pp0, #fff); font:15px var(--font-ui); color:var(--pink, #2C2415); width:100%; min-width:0;}
+.se-abtot{font:700 12px var(--font-ui); margin-top:2px;}
 .se-rollgrp{border-top:1px dashed var(--pp3, #E3D6BD); padding-top:8px; display:flex; flex-direction:column; gap:8px;}
-.se-rollv{font:700 20px Georgia; color:var(--pink2, #8A7550); min-height:26px;}
+.se-rollv{font:700 20px var(--font-ui); color:var(--pink2, #8A7550); min-height:26px;}
 .se-rolld{display:flex; justify-content:center; gap:1px;}
-.se-rollb{padding:7px 0; border:none; border-radius:3px; background:#8DB66F; color:#fff; font:700 11px Verdana; text-transform:uppercase; cursor:pointer;}
+.se-rollb{padding:7px 0; border:none; border-radius:3px; background:#8DB66F; color:#fff; font:700 11px var(--font-ui); text-transform:uppercase; cursor:pointer;}
 .se-rollb:hover{background:#6E9A52;}
 .se-rollacts{justify-content:flex-end; flex-wrap:wrap;}
 .se-calcs{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px;}
-.se-calc{border-collapse:collapse; width:100%; font:12.5px Verdana;}
+.se-calc{border-collapse:collapse; width:100%; font:12.5px var(--font-ui);}
 .se-calc th, .se-calc td{border-bottom:1px solid var(--pp3, #E3D6BD); padding:4px 7px; text-align:left;}
 .se-calc td{text-align:center; width:64px; border-left:1px solid var(--pp3, #E3D6BD);}
-.se-calch th{background:#2C2415; color:#F4ECDD; font:700 12px Verdana; letter-spacing:.04em; padding:7px;}
+.se-calch th{background:#2C2415; color:#F4ECDD; font:700 12px var(--font-ui); letter-spacing:.04em; padding:7px;}
 .se-calc tr.tot th, .se-calc tr.tot td{background:#C9DCF0; font-weight:700;}
 .se-calc tr.src th, .se-calc tr.src td{color:var(--pink2, #8A7550); font-size:11px; padding-left:18px; border-bottom-style:dotted;}
 .se-calc tr.in th{font-weight:400; border-bottom:none;}
 .se-calc tr.in td{border:none;}
 .se-calc tr.in input{width:56px; padding:4px; border:1px solid var(--ppb, #C9B08A); border-radius:3px; text-align:center; background:var(--pp0, #fff);}
 /* Equipment */
-.se-eqmode{display:flex; align-items:center; justify-content:center; gap:8px; font:12px Verdana;}
+.se-eqmode{display:flex; align-items:center; justify-content:center; gap:8px; font:12px var(--font-ui);}
 .se-eqmode small{font-size:10px; color:var(--pink2, #8A7550); text-transform:uppercase;}
-.se-eqm{border:none; background:none; font:700 13px Verdana; text-transform:uppercase; color:var(--pink2, #8A7550); padding:3px 4px; border-bottom:2px solid transparent; cursor:pointer;}
+.se-eqm{border:none; background:none; font:700 13px var(--font-ui); text-transform:uppercase; color:var(--pink2, #8A7550); padding:3px 4px; border-bottom:2px solid transparent; cursor:pointer;}
 .se-eqm.on{color:var(--pink, #2C2415); border-bottom-color:var(--acc);}
 .se-eqopt{border-top:1px dashed var(--pp3, #E3D6BD); padding-top:6px;}
 .se-eqalts{display:flex; flex-direction:column; gap:4px; margin-top:4px;}
-.se-eqalt{display:flex; align-items:center; gap:6px; font:12.5px Verdana; cursor:pointer;}
+.se-eqalt{display:flex; align-items:center; gap:6px; font:12.5px var(--font-ui); cursor:pointer;}
 .se-eqalt.on{font-weight:700;}
-.se-invic{width:28px; height:28px; flex:none; border-radius:4px; display:flex; align-items:center; justify-content:center; font:16px Verdana; color:#fff; background:#7FA86B;}
+.se-invic{width:28px; height:28px; flex:none; border-radius:4px; display:flex; align-items:center; justify-content:center; font:16px var(--font-ui); color:#fff; background:#7FA86B;}
 .se-ic-weapon{background:#D9652B;} .se-ic-armor{background:#4F92C9;} .se-ic-magic{background:#8E5BB5;} .se-ic-tool{background:#9C8350;} .se-ic-mount{background:#6B5B3E;}
-.se-tag{display:inline-block; margin-left:6px; padding:0 5px; border-radius:3px; background:var(--pp2, #E3DACA); font:400 10px Verdana; color:var(--pink3, #5A4A2E); vertical-align:2px;}
+.se-tag{display:inline-block; margin-left:6px; padding:0 5px; border-radius:3px; background:var(--pp2, #E3DACA); font:400 10px var(--font-ui); color:var(--pink3, #5A4A2E); vertical-align:2px;}
 .se-invright{display:flex; align-items:center; gap:6px;}
-.se-invtog{padding:3px 8px; border:1px solid #9CC49A; border-radius:3px; background:var(--pp0, #fff); color:#3F7A4A; font:700 9.5px Verdana; text-transform:uppercase; cursor:pointer;}
+.se-invtog{padding:3px 8px; border:1px solid #9CC49A; border-radius:3px; background:var(--pp0, #fff); color:#3F7A4A; font:700 9.5px var(--font-ui); text-transform:uppercase; cursor:pointer;}
 .se-invtog.on{background:#7FA86B; border-color:#7FA86B; color:#fff;}
-.se-qty{display:flex; align-items:center; gap:4px; font:12px Verdana;}
-.se-qty small{font:700 8.5px Verdana;} .se-qty b{font:700 15px Verdana; min-width:18px; text-align:center;}
-.se-qty button{width:20px; height:20px; border:1px solid var(--ppb, #C9B08A); border-radius:3px; background:var(--pp1, #F4ECDD); font:700 12px/16px Verdana; padding:0; cursor:pointer;}
+.se-qty{display:flex; align-items:center; gap:4px; font:12px var(--font-ui);}
+.se-qty small{font:700 8.5px var(--font-ui);} .se-qty b{font:700 15px var(--font-ui); min-width:18px; text-align:center;}
+.se-qty button{width:20px; height:20px; border:1px solid var(--ppb, #C9B08A); border-radius:3px; background:var(--pp1, #F4ECDD); font:700 12px/16px var(--font-ui); padding:0; cursor:pointer;}
 .se-invdet{padding:6px 12px 10px; border-top:1px solid var(--pp3, #EADFC9); display:flex; flex-direction:column; gap:6px;}
 .se-additem{display:flex; align-items:center; gap:10px; padding:5px 8px; border:1px solid var(--pp3, #E3D6BD); border-radius:3px; background:var(--pp0, #FFFDF8);}
 .se-ownitem{border-top:1px dashed var(--pp3, #E3D6BD); padding-top:8px;}
-.se-ownitem input, .se-ownitem select{padding:5px 6px; border:1px solid var(--ppb, #C9B08A); border-radius:3px; background:var(--pp0, #fff); font:12.5px Verdana; min-width:0;}
+.se-ownitem input, .se-ownitem select{padding:5px 6px; border:1px solid var(--ppb, #C9B08A); border-radius:3px; background:var(--pp0, #fff); font:12.5px var(--font-ui); min-width:0;}
 .se-coinrow{display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:8px;}
 /* the sheet: scores on top, inventory */
-.bz-abbig{font:700 24px Georgia; margin-top:2px;}
+.bz-abbig{font:700 24px var(--font-ui); margin-top:2px;}
 .bz-roll.off{cursor:default;} .bz-roll.off:hover{background:var(--pp1, #F4ECDD); color:var(--pink, #2C2415); border-color:var(--ppb, #C9B08A);}
 .bz-castb.on{background:var(--acc); color:var(--acc-ink, #F4ECDD);}
 .bz-inv td{vertical-align:middle;}
 .bz-gpt{align-self:flex-end;}
 .bz-carry{margin:6px 0;} .bz-carry.over{color:#9a3a2c;}
-.bz-facts{display:grid; grid-template-columns:110px 1fr; gap:2px 10px; font:12px Verdana; margin:0 0 10px;}
+.bz-facts{display:grid; grid-template-columns:110px 1fr; gap:2px 10px; font:12px var(--font-ui); margin:0 0 10px;}
 .bz-facts dt{color:var(--pink2, #8A7550); font-weight:700;} .bz-facts dd{margin:0;}
-.se-h{font:700 18px Georgia;}
+.se-h{font:700 18px var(--font-ui);}
 .se-grid{display:grid; gap:12px;}
-.se-hint{font:11px Verdana; color:var(--pink2, #8A7550); margin-top:3px;}
-.se-inline{display:flex; gap:10px; align-items:center; font:12px Verdana;}
-.se-check{display:flex; gap:7px; align-items:center; font:12.5px Verdana;}
+.se-hint{font:11px var(--font-ui); color:var(--pink2, #8A7550); margin-top:3px;}
+.se-inline{display:flex; gap:10px; align-items:center; font:12px var(--font-ui);}
+.se-check{display:flex; gap:7px; align-items:center; font:12.5px var(--font-ui);}
 .se-check input{width:auto;}
 .se-checkgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:6px 14px;}
 .se-checkgrid b{margin-left:auto;}
 .se-foot{display:flex; justify-content:space-between; border-top:1px solid var(--pp3, #D8C7A5); padding-top:10px;}
 .se-imgrow{display:flex; gap:16px; align-items:flex-start;}
 .se-imgside{display:flex; flex-direction:column; gap:8px; max-width:280px;}
-.se-imgempty{width:220px; height:220px; border:2px dashed var(--ppb, #C9B08A); border-radius:6px; display:flex; align-items:center; justify-content:center; font:12px Verdana; color:var(--pink2, #8A7550);}
+.se-imgempty{width:220px; height:220px; border:2px dashed var(--ppb, #C9B08A); border-radius:6px; display:flex; align-items:center; justify-content:center; font:12px var(--font-ui); color:var(--pink2, #8A7550);}
 .se-crop{position:relative; width:220px; height:220px; overflow:hidden; border-radius:6px; background:var(--pp2, #EAD9BC); cursor:grab; touch-action:none;}
 .se-crop img{position:absolute; max-width:none; user-select:none; -webkit-user-select:none; pointer-events:none;}
 .se-cropframe{position:absolute; inset:0; box-shadow:inset 0 0 0 2px #fff, inset 0 0 0 3px rgba(0,0,0,.35); border-radius:6px; pointer-events:none;}
@@ -1491,51 +1491,51 @@ details[open] > summary .se-chev{transform:rotate(-135deg); margin-top:4px;}
 .se-rl{width:104px; padding:7px; text-align:center; border:1px solid var(--ppb, #C9B08A); border-radius:6px; background:var(--pp0, #FBF6EC); cursor:pointer; color:var(--pink, #2C2415);}
 .se-rl.used{opacity:.45;}
 .se-rl.pick{border:2px solid var(--acc); opacity:1;}
-.se-rlt{font:700 24px Georgia;}
-.se-d6{display:inline-block; width:19px; height:19px; border:1.5px solid #5A4A2E; border-radius:4px; font:700 11px/16px Verdana; margin:1px; background:var(--pp0, #fff);}
+.se-rlt{font:700 24px var(--font-ui);}
+.se-d6{display:inline-block; width:19px; height:19px; border:1.5px solid #5A4A2E; border-radius:4px; font:700 11px/16px var(--font-ui); margin:1px; background:var(--pp0, #fff);}
 .se-d6.x{opacity:.35; text-decoration:line-through;}
-.se-asg{display:grid; grid-template-columns:110px repeat(6, 1fr); gap:6px; align-items:center; font:11.5px Verdana;}
+.se-asg{display:grid; grid-template-columns:110px repeat(6, 1fr); gap:6px; align-items:center; font:11.5px var(--font-ui);}
 .se-asgh{font-weight:700; text-align:center; font-size:10px; color:var(--pink2, #8A7550);}
 .se-asgl{color:var(--pink3, #6B5B3E);}
 .se-asgc{text-align:center; min-height:30px; display:flex; align-items:center; justify-content:center; gap:4px;}
-.se-asgc input{width:100%; text-align:center; font:700 16px Georgia; border:1px solid var(--ppb, #C9B08A); border-radius:5px; padding:4px 0; background:var(--pp0, #fff); color:var(--pink, #2C2415);}
+.se-asgc input{width:100%; text-align:center; font:700 16px var(--font-ui); border:1px solid var(--ppb, #C9B08A); border-radius:5px; padding:4px 0; background:var(--pp0, #fff); color:var(--pink, #2C2415);}
 .se-asgc.tot{background:var(--pp2, #EAD9BC); border-radius:5px; flex-direction:column; gap:0; padding:3px 0;}
-.se-asgc.tot b{font:700 17px Georgia;} .se-asgc.tot span{font-size:10px; color:var(--pink3, #6B5B3E);}
+.se-asgc.tot b{font:700 17px var(--font-ui);} .se-asgc.tot span{font-size:10px; color:var(--pink3, #6B5B3E);}
 .se-asgc.pts button{width:24px; height:24px; border:1px solid var(--ppb, #C9B08A); border-radius:4px; background:var(--pp2, #EAD9BC); font-weight:700; cursor:pointer;}
 .se-asgc.pts button:disabled{opacity:.35;}
-.se-asgc.pts b{font:700 16px Georgia; min-width:22px;}
-.se-drop{width:100%; padding:5px 0; border:1px solid var(--pp3, #D8C7A5); border-radius:5px; background:var(--pp0, #fff); font:700 16px Georgia; color:var(--pink, #2C2415); cursor:pointer;}
+.se-asgc.pts b{font:700 16px var(--font-ui); min-width:22px;}
+.se-drop{width:100%; padding:5px 0; border:1px solid var(--pp3, #D8C7A5); border-radius:5px; background:var(--pp0, #fff); font:700 16px var(--font-ui); color:var(--pink, #2C2415); cursor:pointer;}
 .se-drop.ready{border:2px dashed var(--acc);}
 .se-drop.old{color:#B8A684; font-weight:400;}
 .se-skilllist{display:grid; grid-template-columns:1fr 1fr; gap:2px 16px;}
-.se-skrow{display:flex; align-items:center; gap:7px; font:12px Verdana; padding:4px 4px; border:none; border-bottom:1px solid var(--pp3, #EADFC9); background:none; text-align:left; cursor:pointer; color:var(--pink, #2C2415);}
+.se-skrow{display:flex; align-items:center; gap:7px; font:12px var(--font-ui); padding:4px 4px; border:none; border-bottom:1px solid var(--pp3, #EADFC9); background:none; text-align:left; cursor:pointer; color:var(--pink, #2C2415);}
 .se-skrow:hover{background:var(--pp1, #F4ECDD);}
 .se-skrow b{margin-left:auto;}
 .se-atk5{grid-template-columns:2fr 70px 1.6fr 80px 1.6fr 28px !important;}
 .se-resrow{display:grid; grid-template-columns:2fr 70px 1.4fr 28px; gap:8px; margin-bottom:6px;}
-.se-resrow input, .se-resrow select, .se-atk5 input{background:var(--pp0, #FBF6EC); border:1px solid var(--ppb, #C9B08A); border-radius:4px; padding:4px 6px; font:13px Georgia; color:var(--pink, #2C2415); min-width:0;}
+.se-resrow input, .se-resrow select, .se-atk5 input{background:var(--pp0, #FBF6EC); border:1px solid var(--ppb, #C9B08A); border-radius:4px; padding:4px 6px; font:13px var(--font-ui); color:var(--pink, #2C2415); min-width:0;}
 @media (max-width:760px){ .se-edbody{grid-template-columns:28px minmax(0, 1fr) 28px; gap:4px;} .se-arrow{width:26px; font-size:20px;} .se-skilllist, .se-checkgrid{grid-template-columns:1fr;} .se-imgrow{flex-direction:column;} .se-abgrid{grid-template-columns:repeat(3, minmax(0, 1fr));} .se-calcs{grid-template-columns:1fr;} .se-coinrow{grid-template-columns:repeat(3, minmax(0, 1fr));} .se-ed .se-page{padding:10px;} }
 /* race and class pages */
 .se-racebar{gap:8px;}
-.se-search{flex:1; background:var(--pp0, #fff); border:1px solid var(--ppb, #C9B08A); border-radius:5px; padding:6px 9px; font:13px Georgia; color:var(--pink, #2C2415);}
+.se-search{flex:1; background:var(--pp0, #fff); border:1px solid var(--ppb, #C9B08A); border-radius:5px; padding:6px 9px; font:13px var(--font-ui); color:var(--pink, #2C2415);}
 .se-picks{display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:6px;}
 .se-pick{display:flex; flex-direction:column; align-items:flex-start; gap:1px; text-align:left; padding:7px 10px; border:1px solid var(--ppb, #C9B08A); border-radius:6px; background:var(--pp0, #FBF6EC); color:var(--pink, #2C2415); cursor:pointer;}
-.se-pick b{font:700 13.5px Georgia;}
-.se-pick span{font:10px Verdana; color:var(--pink2, #8A7550);}
+.se-pick b{font:700 13.5px var(--font-ui);}
+.se-pick span{font:10px var(--font-ui); color:var(--pink2, #8A7550);}
 .se-pick:hover{background:var(--pp2, #F1E6CF);}
 .se-pick.on{border:2px solid var(--acc); padding:6px 9px; background:var(--pp1, #F4ECDD);}
 .se-pick.applied b::after{content:" \2713"; color:#3F7A4A; font-size:11px;}
 .se-gives h3{margin-bottom:6px;}
 .se-gives > .se-inline{flex-wrap:wrap; margin-bottom:8px;}
-.se-gives select{background:var(--pp0, #fff); border:1px solid var(--ppb, #C9B08A); border-radius:4px; padding:3px 5px; font:12px Verdana; color:var(--pink, #2C2415);}
-.se-dl{display:grid; grid-template-columns:130px 1fr; gap:3px 10px; font:12px/1.45 Verdana; margin:4px 0 8px;}
+.se-gives select{background:var(--pp0, #fff); border:1px solid var(--ppb, #C9B08A); border-radius:4px; padding:3px 5px; font:12px var(--font-ui); color:var(--pink, #2C2415);}
+.se-dl{display:grid; grid-template-columns:130px 1fr; gap:3px 10px; font:12px/1.45 var(--font-ui); margin:4px 0 8px;}
 .se-dl dt{color:var(--pink2, #8A7550); font-weight:700; font-size:10px; letter-spacing:.05em; text-transform:uppercase; padding-top:2px;}
 .se-traits details, .bz-feat{border-bottom:1px solid var(--pp3, #EADFC9); padding:3px 0;}
-.se-traits summary, .bz-feat summary{cursor:pointer; font:700 12.5px Georgia; list-style-position:inside;}
-.se-traits p{font:12px/1.5 Georgia; margin:4px 0 6px 16px; white-space:pre-wrap; color:#3A2E1B;}
+.se-traits summary, .bz-feat summary{cursor:pointer; font:700 12.5px var(--font-ui); list-style-position:inside;}
+.se-traits p{font:12px/1.5 var(--font-ui); margin:4px 0 6px 16px; white-space:pre-wrap; color:#3A2E1B;}
 .bz-feat .bz-p{margin:4px 0 6px 16px; font-size:12px;}
-.se-lvtag{display:inline-block; min-width:20px; text-align:center; font:700 9px/15px Verdana; font-style:normal; background:var(--pp2, #EAD9BC); border-radius:8px; padding:0 4px; color:var(--pink3, #5A4A2E);}
-.se-warn{font:11.5px Verdana; color:#8A5A12; background:#FBEFD2; border:1px solid #E7C98A; border-radius:5px; padding:5px 8px; margin-top:4px;}
+.se-lvtag{display:inline-block; min-width:20px; text-align:center; font:700 9px/15px var(--font-ui); font-style:normal; background:var(--pp2, #EAD9BC); border-radius:8px; padding:0 4px; color:var(--pink3, #5A4A2E);}
+.se-warn{font:11.5px var(--font-ui); color:#8A5A12; background:#FBEFD2; border:1px solid #E7C98A; border-radius:5px; padding:5px 8px; margin-top:4px;}
 .se-ok{color:#3F7A4A;}
 .se-lvrow{align-items:flex-start; flex-wrap:wrap; gap:12px;}
 .se-lvrow > .se-field{min-width:140px;}
@@ -1544,22 +1544,22 @@ details[open] > summary .se-chev{transform:rotate(-135deg); margin-top:4px;}
 .se-abrow{flex-wrap:wrap; gap:8px;}
 .se-abrow input{width:52px; margin-left:3px; background:var(--pp0, #fff); border:1px solid var(--ppb, #C9B08A); border-radius:4px; padding:3px; text-align:center;}
 .se-linkbtn{background:none; border:none; color:var(--acc-text, var(--acc)); text-decoration:underline; cursor:pointer; font:inherit; padding:0;}
-.se-asgc input.se-asgi{font:13px Georgia; padding:2px 0; background:var(--pp0, #FBF6EC);}
+.se-asgc input.se-asgi{font:13px var(--font-ui); padding:2px 0; background:var(--pp0, #FBF6EC);}
 .se-skrow.cls{background:var(--pp0, #F7F0E1);}
 .se-hand, .se-hand b{color:#2F7FD0 !important;} .se-hand .bz-dot{border-color:#2F7FD0;} .se-hand .bz-dot.on, .se-hand .bz-dot.exp{background:#2F7FD0;}
-.se-skfrom{font:10px Verdana; color:var(--pink2, #8A7550); margin-left:4px;}
-.se-field .se-inline label{text-transform:none; font:12px Verdana; letter-spacing:0; color:var(--pink, #2C2415); display:flex; align-items:center; gap:4px;}
-.se-lvup p{font:13px/1.5 Georgia; margin:6px 0;}
+.se-skfrom{font:10px var(--font-ui); color:var(--pink2, #8A7550); margin-left:4px;}
+.se-field .se-inline label{text-transform:none; font:12px var(--font-ui); letter-spacing:0; color:var(--pink, #2C2415); display:flex; align-items:center; gap:4px;}
+.se-lvup p{font:13px/1.5 var(--font-ui); margin:6px 0;}
 .se-lvup .se-inline{gap:8px; margin-bottom:8px;}
 .se-classrows{display:flex; flex-direction:column; gap:8px;}
 .se-classrow{display:grid; grid-template-columns:minmax(150px, 1.3fr) 80px minmax(150px, 1.6fr) 28px; gap:10px; align-items:start; border:1px solid var(--ppb, #C9B08A); border-radius:6px; padding:8px 10px; background:var(--pp0, #FBF6EC);}
 .se-classname{display:flex; flex-direction:column; gap:3px;}
-.se-classname b{font:700 15px Georgia;}
+.se-classname b{font:700 15px var(--font-ui);}
 .se-pickwarn{color:#8A5A12 !important;}
-.se-lvsel{font:13px Georgia; padding:3px 5px; margin-left:6px;}
+.se-lvsel{font:13px var(--font-ui); padding:3px 5px; margin-left:6px;}
 .se-suggest{margin-top:4px; gap:6px;}
 .se-grid > *{min-width:0;}
-.se-suggest select{flex:1; width:0; min-width:0; font:12px Verdana; padding:3px; background:var(--pp0, #fff); border:1px solid var(--ppb, #C9B08A); border-radius:4px; color:var(--pink, #2C2415);}
+.se-suggest select{flex:1; width:0; min-width:0; font:12px var(--font-ui); padding:3px; background:var(--pp0, #fff); border:1px solid var(--ppb, #C9B08A); border-radius:4px; color:var(--pink, #2C2415);}
 .spl-all{display:block; margin-top:12px; padding:0; border:none; background:none; color:var(--accent); text-decoration:underline; font:inherit; cursor:pointer;}
 .off-import .off-kinds{display:flex; flex-wrap:wrap; gap:4px 14px; margin:8px 0 4px;}
 .off-list{max-height:42vh; overflow:auto; margin-top:8px;}
@@ -1581,13 +1581,13 @@ details[open] > summary .se-chev{transform:rotate(-135deg); margin-top:4px;}
 .bz-percls{text-align:center; margin:-2px 0 6px;}
 .bz-st .bz-small{font-size:8.5px; line-height:1.1;}
 .se-feats .se-featrow{border-top:1px solid var(--pp3, #EADFC9); padding:6px 0; display:flex; flex-direction:column; gap:4px;}
-.se-featrow summary{cursor:pointer; font:700 13px Georgia;}
-.se-featrow p{font:12px/1.5 Georgia; margin:4px 0 4px 14px; white-space:pre-wrap;}
-.se-featrow select{background:var(--pp0, #fff); border:1px solid var(--ppb, #C9B08A); border-radius:4px; padding:3px 5px; font:12px Verdana; color:var(--pink, #2C2415);}
+.se-featrow summary{cursor:pointer; font:700 13px var(--font-ui);}
+.se-featrow p{font:12px/1.5 var(--font-ui); margin:4px 0 4px 14px; white-space:pre-wrap;}
+.se-featrow select{background:var(--pp0, #fff); border:1px solid var(--ppb, #C9B08A); border-radius:4px; padding:3px 5px; font:12px var(--font-ui); color:var(--pink, #2C2415);}
 .se-feats .se-picks{margin-top:6px;}
-.se-builtin{font:12px/1.5 Verdana; background:#EEF3E4; border:1px solid #BFD0A6; border-radius:6px; padding:7px 10px; color:#2C2415;}
+.se-builtin{font:12px/1.5 var(--font-ui); background:#EEF3E4; border:1px solid #BFD0A6; border-radius:6px; padding:7px 10px; color:#2C2415;}
 .se-builtin b{font-weight:700;}
-.se-never{display:block; margin-top:3px; padding:0; border:none; background:none; font:10px Verdana; color:var(--pink2, #8A7550); text-decoration:underline; cursor:pointer;}
+.se-never{display:block; margin-top:3px; padding:0; border:none; background:none; font:10px var(--font-ui); color:var(--pink2, #8A7550); text-decoration:underline; cursor:pointer;}
 .se-fine{font-size:.85em; font-style:italic; opacity:.8;}
 .se-page > .se-builtin{margin-bottom:2px;}
 .off-step{display:block; margin:10px 0 2px; font-size:13px;}
@@ -1627,22 +1627,22 @@ details[open] > summary .se-chev{transform:rotate(-135deg); margin-top:4px;}
   border-bottom:1px solid var(--ppb, #D6C2A0);
   font-size:10.5px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--pink3, #6B5B3E);
 }
-.se-skgroup-h .sk-mod{margin-left:auto; font-size:13px; color:var(--pink, #2C2415); font-family:Georgia,serif;}
+.se-skgroup-h .sk-mod{margin-left:auto; font-size:13px; color:var(--pink, #2C2415); font-family:var(--font-ui);}
 .se-skill{display:flex; align-items:center; gap:8px; padding:2px 0; font-size:13px; break-inside:avoid;}
 .se-skill input[type=checkbox]{accent-color:#8A6D3B; width:14px; height:14px;}
-.se-skill .sk-mod{margin-left:auto; font-weight:700; width:34px; text-align:right; font-family:Georgia,serif;}
+.se-skill .sk-mod{margin-left:auto; font-weight:700; width:34px; text-align:right; font-family:var(--font-ui);}
 .se-skill .sk-ab{font-size:10px; color:var(--pink2, #8A7550); width:26px;}
 .se-stats3{display:grid; grid-template-columns:repeat(3,1fr); gap:10px;}
 .se-stat{text-align:center; background:var(--pp2, #EAD9BC); border:1px solid var(--ppb, #C9B08A); border-radius:5px; padding:8px 6px;}
 .se-stat label{display:block; font-size:9px; text-transform:uppercase; letter-spacing:.05em; color:var(--pink3, #6B5B3E); font-weight:700; margin-bottom:4px;}
-.se-stat input{width:100%; text-align:center; font-size:18px; font-weight:700; font-family:Georgia,serif; background:var(--pp0, #FBF6EC); border:1px solid var(--ppb, #C9B08A); border-radius:5px; padding:4px 0; color:var(--pink, #2C2415);}
+.se-stat input{width:100%; text-align:center; font-size:18px; font-weight:700; font-family:var(--font-ui); background:var(--pp0, #FBF6EC); border:1px solid var(--ppb, #C9B08A); border-radius:5px; padding:4px 0; color:var(--pink, #2C2415);}
 .se-atk-row{display:grid; grid-template-columns:2fr 1fr 2fr; gap:8px; margin-bottom:6px;}
 .se-atk-row input{background:var(--pp0, #FBF6EC); border:1px solid var(--ppb, #C9B08A); border-radius:4px; padding:4px 6px; font:inherit; font-size:13px; color:var(--pink, #2C2415);}
 .se-portrait-box{width:100%; aspect-ratio:1; background:var(--pp2, #EAD9BC); border:1px solid var(--ppb, #C9B08A); border-radius:5px; overflow:hidden; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--pink2, #8A7550); font-size:12px;}
 .se-portrait-box img{width:100%; height:100%; object-fit:cover;}
 /* spells tab */
 .se-spl-sum{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px;}
-.se-spl-sum .se-stat b{display:block; font-size:20px; font-family:Georgia,serif;}
+.se-spl-sum .se-stat b{display:block; font-size:20px; font-family:var(--font-ui);}
 .se-spl-sum .hint{grid-column:1/-1; font-size:12px; color:var(--pink2, #8A7550);}
 .se-spl-add{display:flex; gap:8px; align-items:center; position:relative; margin-bottom:6px;}
 .se-spl-add input{flex:1; background:var(--pp0, #FBF6EC); border:1px solid var(--ppb, #C9B08A); border-radius:4px; padding:7px 9px; font:inherit; font-size:14px; color:var(--pink, #2C2415);}
@@ -1656,7 +1656,7 @@ details[open] > summary .se-chev{transform:rotate(-135deg); margin-top:4px;}
 .se-spl-levels{columns:2; column-gap:14px;}
 .se-spl-lvl{break-inside:avoid; border:1px solid #C9B08A; border-radius:5px; background:#FBF6EC; margin-bottom:12px; overflow:hidden;}
 .se-spl-lh{display:flex; align-items:center; gap:8px; background:#5A4A2E; color:#F4ECDD; padding:5px 9px; font-size:12px;}
-.se-spl-lh b{font-family:Georgia,serif; font-size:14px; margin-right:auto;}
+.se-spl-lh b{font-family:var(--font-ui); font-size:14px; margin-right:auto;}
 .se-spl-lh input{width:38px; text-align:center; background:#FBF6EC; border:none; border-radius:3px; font:inherit; font-size:12px; padding:2px 0; color:#2C2415;}
 .se-pips{display:flex; gap:3px;}
 .se-pips button{width:14px; height:14px; border-radius:50%; border:1.5px solid #F4ECDD; padding:0;}
@@ -3492,6 +3492,8 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
 .sc-keys .sc-prev .pxel{transform:scaleX(-1);}
 .sc-bar{height:3px; border-radius:2px; background:color-mix(in srgb, var(--text) 14%, transparent); overflow:hidden; display:none;} .sc-bar i{display:block; height:100%; width:0; background:var(--accent);}
 .sp-card.now .sc-bar{display:block;}
+.sc-keys .sc-join{display:none; width:auto; max-width:100%; padding:0 11px; font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; background:color-mix(in srgb, var(--accent) 20%, transparent);}
+.sp-card.off .sc-keys button{display:none;} .sp-card.off .sc-keys .sc-join{display:block;}
 .sp-card.wait .sc-play{animation:scWait 1.4s ease-in-out infinite alternate;} @keyframes scWait{to{opacity:.45;}}
 @media (prefers-reduced-motion:reduce){ .sp-card.wait .sc-play{animation:none; opacity:.6;} }
 .sp-card.tall{flex-direction:column; gap:9px;}
@@ -5480,7 +5482,7 @@ body.pan-mode :is(#canvas, .side-canvas).panning, body.pan-mode :is(#canvas, .si
 .bz .bz-port{border:none; border-radius:12px; font-family:var(--font-serif); font-weight:400; font-size:30px; box-shadow:0 3px 0 var(--lip);}
 .bz .bz-name{font-family:var(--font-serif); font-weight:400; font-size:28px; letter-spacing:.01em;}
 .bz .bz-sec h4, .se-ed h3, .se-ed h4{font-family:var(--font-serif); font-weight:400; font-size:19px; color:var(--acc); border-bottom:none; padding-bottom:0; margin-bottom:6px;}
-.bz .bz-lab, .se-ed .bz-lab{font:700 9.5px Verdana,sans-serif; letter-spacing:.06em;}
+.bz .bz-lab, .se-ed .bz-lab{font:700 9.5px var(--font-ui); letter-spacing:.06em;}
 .bz .bz-ab .bz-lab{font-size:8.5px;}
 .bz .bz-roll.bz-abm, .bz .bz-v, .bz .bz-hpn, .bz .bz-ac, .bz .bz-tv{font-family:var(--font-serif); font-weight:400;}
 .bz .bz-roll.bz-abm{font-size:32px; line-height:1;}
@@ -5492,7 +5494,7 @@ body.pan-mode :is(#canvas, .side-canvas).panning, body.pan-mode :is(#canvas, .si
 .bz .bz-btn.heal, .bz .bz-btn.dmg{border:none; border-radius:8px; box-shadow:none;}
 .bz .bz-roll{border:none; border-radius:8px; background:var(--pp2, #EAD9BC); padding:2px 7px;}
 .bz .bz-roll.bz-abm{background:none;}
-.bz .bz-abs{border:none; border-radius:9px; background:var(--pp2, #EAD9BC); box-shadow:0 2px 0 var(--lip); font:700 11px Verdana;}
+.bz .bz-abs{border:none; border-radius:9px; background:var(--pp2, #EAD9BC); box-shadow:0 2px 0 var(--lip); font:700 11px var(--font-ui);}
 .bz .bz-pas b{border:none; border-radius:8px; background:var(--pp2, #EAD9BC);}
 .bz .bz-temp{border:none; border-radius:10px; background:var(--pp2, #EAD9BC);}
 .bz .bz-insp{border:none; border-radius:9px; background:var(--pp2, #EAD9BC); width:28px; height:28px;}
@@ -5537,13 +5539,78 @@ body.pan-mode :is(#canvas, .side-canvas).panning, body.pan-mode :is(#canvas, .si
 #sheetEditor .se-pageadd, #sheetEditor .se-imgempty{border:none; border-radius:12px; background:var(--pp2, #EAD9BC);}
 #sheetEditor .se-foot, #sheetEditor .se-prefs, #sheetEditor .se-hr, #sheetEditor .se-spl-empty{border-top:1.5px dashed var(--pp3, #E2D3B5);}
 #sheetEditor .bz-dot{width:11px; height:11px; border:none; border-radius:3px; background:var(--pp3, #DCC69E);}
-#sheetEditor .bz-dot.on{background:var(--acc);}
+#sheetEditor .bz-dot.on, #sheetEditor .bz-dot.exp{background:var(--acc);}
+#sheetEditor .bz-dot.half{background:linear-gradient(90deg, var(--acc) 50%, var(--pp3, #DCC69E) 50%);}
 #sheetEditor .se-step{font-family:var(--font-serif); font-weight:400; font-size:16px; letter-spacing:.02em; text-transform:none;}
 #sheetEditor .se-field.big input, #sheetEditor .se-namebar input{font-family:var(--font-serif); font-weight:400; font-size:24px;}
 #sheetEditor .se-cardh{font-family:var(--font-serif);}
 #sheetEditor .se-cardt b{font:400 19px var(--font-serif);}
 #sheetEditor .se-namepic{font-family:var(--font-serif); font-weight:400; font-size:30px;}
 #sheetEditor .se-namebar{border-bottom:1.5px dashed var(--pp3, #E2D3B5);}
+
+/* ---- the sheet with the user's drawings, and the editor in thirds ---- */
+.bz .bz-dot.exp{margin:0 3px;}
+.bz-hd{display:flex; align-items:center; gap:6px;} .bz-hd > .pxel{vertical-align:0;}
+.bz .bz-hpv .bz-hd, .bz .bz-temp .bz-hd, .bz-coin .bz-hd{justify-content:center; gap:3px;}
+.bz .bz-btn{gap:6px;} .bz .bz-tab{display:inline-flex; align-items:center; gap:6px;}
+.bz .bz-insp, .bz .bz-insp.on{width:34px; height:30px; padding:0; background:none; box-shadow:none; display:flex; align-items:center; justify-content:center;}
+.bz .bz-insp:not(.on) .pxel{opacity:.28; filter:grayscale(1);}
+.bz .bz-insp:hover .pxel{opacity:1;}
+/* the drawn button shape: raised, and pressed while held */
+.bz .bz-btn:not(.x), #sheetEditor .bz-btn:not(.x), #sheetEditor .se-arrow{--face:var(--pp2, #EAD9BC); position:relative; z-index:0; background:none !important; border:none; border-radius:0; box-shadow:none !important; padding:7px 12px 9px;}
+.bz .bz-btn.p, .bz .bz-btn.on, #sheetEditor .bz-btn.p, #sheetEditor .bz-btn.on{--face:var(--acc); color:var(--acc-ink, #F4ECDD);}
+.bz .bz-btn.heal, #sheetEditor .bz-btn.heal{--face:#cfe3c9; color:#2F6239;} .bz .bz-btn.dmg, #sheetEditor .bz-btn.dmg{--face:#efcfc8; color:#8A3022;}
+.bz .bz-btn.heal, .bz .bz-btn.dmg, #sheetEditor .bz-btn.heal, #sheetEditor .bz-btn.dmg{padding:3px 6px 5px;}
+#sheetEditor .se-edhead .bz-btn:not(.p){--face:#4A3D29; color:#F4ECDD;}
+.bz .bz-btn:not(.x)::before, #sheetEditor .bz-btn:not(.x)::before, #sheetEditor .se-arrow::before{content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(to top, color-mix(in srgb, var(--face) 74%, #2C2415) 3px, var(--face) 3px);
+  -webkit-mask-box-image:var(--px-btn) 6 fill / 6px / 0 round; image-rendering:pixelated;}
+.bz .bz-btn:not(.x):hover::before, #sheetEditor .bz-btn:not(.x):hover::before, #sheetEditor .se-arrow:not(.off):hover::before{filter:brightness(1.07);}
+.bz .bz-btn:not(.x):active, #sheetEditor .bz-btn:not(.x):active, #sheetEditor .se-arrow:not(.off):active{transform:translateY(2px);}
+.bz .bz-btn:not(.x):active::before, #sheetEditor .bz-btn:not(.x):active::before, #sheetEditor .se-arrow:not(.off):active::before{background:var(--face);}
+#sheetEditor .se-arrow{--face:var(--acc); color:var(--acc-ink, #F4ECDD); width:38px; height:38px; padding:0 0 2px; display:flex; align-items:center; justify-content:center;}
+#sheetEditor .se-arrow.off{color:var(--pink3, #6B5B3E); --face:var(--pp2, #EAD9BC); opacity:.5;} #sheetEditor .se-arrow.back .pxicon{transform:scaleX(-1);}
+/* editing: who they are on the left third, one step on the right two thirds */
+#seScroll:not(.bz-host){width:min(1220px,98vw);}
+#sheetEditor .se-edbody{grid-template-columns:minmax(230px, 1fr) 38px minmax(0, 2.4fr) 38px; gap:10px;}
+.se-side{position:sticky; top:50px; display:flex; flex-direction:column; gap:14px; padding:16px; border-radius:12px; background:var(--pp0, #FBF6EC); box-shadow:0 3px 0 var(--lip);}
+#sheetEditor .se-side .se-namebar{flex-direction:column; align-items:stretch; border-bottom:none; padding:0; gap:10px;}
+#sheetEditor .se-side .se-namepic{width:112px; height:112px; align-self:center; font-size:52px;} .se-side .se-namebar .se-field{max-width:none;}
+.se-glance{display:flex; flex-direction:column; gap:14px;}
+.se-facts{display:grid; grid-template-columns:auto minmax(0, 1fr); gap:4px 10px; margin:0; font:13px var(--font-ui);} .se-facts dt{color:var(--pink2, #8A7550);} .se-facts dd{margin:0; overflow-wrap:anywhere;} .se-facts dd.none{color:var(--pink2, #8A7550);}
+.se-gabs, .se-gnums{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px;}
+.se-gab, .se-gnum{display:flex; flex-direction:column; align-items:center; padding:5px 2px; border-radius:9px; background:var(--pp2, #EAD9BC); font:11px var(--font-ui); text-align:center;}
+.se-gab b, .se-gnum b{font:400 20px/1.1 var(--font-serif);} .se-gab small, .se-gab span, .se-gnum small{font-size:11px; color:var(--pink3, #6B5B3E);}
+.se-gnum{background:none; padding:0;} .se-gnum small{gap:3px; justify-content:center;}
+#sheetEditor .se-left h4{margin:0 0 6px; font-size:16px;}
+.se-leftb{display:flex; align-items:center; gap:8px; width:100%; padding:7px 9px; margin-top:4px; border:none; border-radius:9px; background:color-mix(in srgb, #C2833A 24%, var(--pp0, #FBF6EC)); color:inherit; font:13px var(--font-ui); cursor:pointer;}
+.se-leftb span:not(.pxicon){flex:1; text-align:left;} .se-leftb b{min-width:20px; text-align:center;} .se-leftb:hover{background:color-mix(in srgb, #C2833A 38%, var(--pp0, #FBF6EC));}
+/* each step: space between groups, one look for every card */
+#sheetEditor .se-page{padding:18px 20px; gap:14px;}
+#sheetEditor .se-page > .se-h{margin:8px 0 -4px;} #sheetEditor .se-page > .se-h:first-child{margin-top:0;}
+#sheetEditor .se-step{gap:7px;}
+#sheetEditor .se-pick{background:var(--pp2, #EAD9BC); box-shadow:0 2px 0 var(--lip);} #sheetEditor .se-pick:hover{background:var(--pp3, #DCC69E);}
+.se-cardart{width:26px; display:inline-flex; justify-content:center; flex:none;}
+#sheetEditor .se-card{border-left:none; background:color-mix(in srgb, var(--pp2, #EAD9BC) 34%, var(--pp0, #FFFDF8));} #sheetEditor .se-card > summary{background:none; min-height:48px;} #sheetEditor .se-card[open] > summary{border-bottom:none;}
+#sheetEditor .se-card.need{box-shadow:0 0 0 2px #C2833A, 0 5px 0 var(--lip);}
+#sheetEditor .se-cardb{padding:4px 16px 16px; gap:10px;}
+#sheetEditor .se-cardb > .se-prefs{border-top:none; padding-top:0; gap:16px;}
+#sheetEditor .se-csel, #sheetEditor .se-csel.empty{box-shadow:none;} #sheetEditor .se-csel.empty{outline:2px solid #C2833A;}
+#sheetEditor .se-abcol{padding:10px 6px; border-radius:12px; background:color-mix(in srgb, var(--pp2, #EAD9BC) 50%, var(--pp0, #FFFDF8));}
+#sheetEditor .se-abcol :is(input, select){text-align:center; background:var(--pp0, #FFFDF8);}
+.se-abmod{font:400 26px/1.1 var(--font-serif);}
+#sheetEditor .se-rollb{background:var(--acc); color:var(--acc-ink, #F4ECDD); border-radius:9px;}
+#sheetEditor .se-calch th{background:var(--acc); color:var(--acc-ink, #F4ECDD);} #sheetEditor .se-calc tr.tot :is(th, td){background:var(--pp2, #EAD9BC);}
+#sheetEditor .se-clstab.on{border-bottom-color:var(--acc);}
+#sheetEditor .se-spbtn.on{background:var(--acc); color:var(--acc-ink, #F4ECDD);}
+@media (max-width:900px){
+  #sheetEditor .se-edbody{grid-template-columns:34px minmax(0, 1fr) 34px; gap:8px 6px;} #sheetEditor .se-arrow{width:34px;}
+  .se-side{position:static; grid-column:1 / -1; padding:10px 12px;} #sheetEditor .se-side .se-namebar{flex-direction:row; align-items:center;} #sheetEditor .se-side .se-namepic{width:56px; height:56px; font-size:28px; align-self:auto;}
+  .se-facts, .se-gabs, .se-gnums{display:none;}
+  .se-glance{gap:0;} .se-left{display:flex; flex-wrap:wrap; gap:6px; align-items:center;} #sheetEditor .se-left h4{margin:0 4px 0 0;} .se-leftb{width:auto; margin:0; padding:5px 8px;}
+}
+@media (max-width:760px){   /* the buttons under each step do the arrows' job */
+  #sheetEditor .se-edbody{grid-template-columns:minmax(0, 1fr);} .se-arrowcol{display:none;} #sheetEditor .se-page{padding:14px 12px;} #sheetEditor .se-ed{padding-inline:8px;}
+}
 
 /* ---- the user's simple symbols (PX_SYMS): one shape, any color ---- */
 .pxel{display:inline-flex; align-items:center; justify-content:center; flex:none; font-style:normal; vertical-align:-3px;}
@@ -6427,10 +6494,11 @@ img.pic-waiting:not([src]){visibility:hidden;}
   <div class="mus-page" id="mpSpotify" hidden>
     <div id="spSetup">
       <span class="sp-brand"><svg viewBox="0 0 24 24" role="img" aria-label="Spotify"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>Needs Spotify Premium.</span>
-      <ol><li><a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Spotify dashboard</a>: Create app. Name it CORKBORK.</li>
-      <li>Redirect URI:<div class="sp-line"><input id="spBack" readonly aria-label="Redirect URI"><button type="button" class="mus-btn" id="spCopy">Copy</button></div></li>
-      <li>Tick Web API, then Save.</li>
-      <li>Client ID from the app&rsquo;s settings:<div class="sp-line"><input id="spId" aria-label="Client ID" autocomplete="off" spellcheck="false"></div></li></ol>
+      <ol><li><button type="button" class="mus-btn" id="spForm">Copy address and open Spotify</button></li>
+      <li>Create app. Type CORKBORK as the name and description.</li>
+      <li>Paste the address into Redirect URI:<div class="sp-line"><input id="spBack" readonly aria-label="Redirect URI"><button type="button" class="mus-btn" id="spCopy">Copy</button></div></li>
+      <li>Tick Web API and the terms, then Save.</li>
+      <li>Paste the Client ID here:<div class="sp-line"><input id="spId" aria-label="Client ID" autocomplete="off" spellcheck="false"></div></li></ol>
       <button type="button" class="mus-btn main" id="spConnect">Connect Spotify</button>
     </div>
     <div id="spOn" hidden>
@@ -7130,7 +7198,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b264";
+window.BUILD = "b265";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -11551,7 +11619,7 @@ function spellStats(sh){
 function sheetView(c){ return c.sheetView === "full" || c.sheetView === "beyond" ? c.sheetView : "simple"; }
 /* what the old single "Other proficiencies" box and the new split boxes print as */
 function sheetProfText(sh){
-  return [["Armour", "armor"], ["Weapons", "weapons"], ["Tools", "tools"], ["Languages", "languages"]]
+  return [["Armor", "armor"], ["Weapons", "weapons"], ["Tools", "tools"], ["Languages", "languages"]]
     .map(([l, k]) => [l, sheetProfList(sh, k).join(", ")]).filter(([, v]) => v).map(([l, v]) => l + ": " + v)
     .concat(String(sh.otherProfs || "").trim() ? [String(sh.otherProfs).trim()] : []).join("\n");
 }
@@ -26084,14 +26152,16 @@ const spOnline = () => !!spStore().refresh;
 const spBackUrl = () => new URL("spotify.html", location.origin + location.pathname).href;
 const spB64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const spRandom = () => spB64(crypto.getRandomValues(new Uint8Array(48)));
-async function spConnect(){
-  const id = $("#spId").value.trim();
+async function spConnect(pasted = false){
+  const said = $("#spId").value, id = /(?:^|[^0-9a-z])([0-9a-f]{32})(?![0-9a-z])/i.exec(said)?.[1] || said.trim();   /* text around it is fine */
+  if (pasted === true && !/^[0-9a-f]{32}$/i.test(id)) return;
   if (location.protocol === "file:"){ toast("Spotify needs CORKBORK opened from its web address."); return; }
   if (!/^[0-9a-f]{32}$/i.test(id)){ toast("That isn\u2019t a Client ID. It has 32 letters and numbers."); $("#spId").focus(); return; }
   spSave({...spStore(), id});
   /* opened before anything slow, or the browser blocks it */
   const win = window.open("", "corkbork-spotify", "popup,width=480,height=720");
-  if (!win){ toast("The browser blocked Spotify\u2019s sign-in window. Allow pop-ups for CORKBORK."); return; }
+  if (!win){ if (pasted !== true) toast("The browser blocked Spotify\u2019s sign-in window. Allow pop-ups for CORKBORK."); return; }
+  $("#spId").value = id;
   const verifier = spRandom(), state = spRandom();
   const challenge = spB64(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
   SP.login = {id, verifier, state};
@@ -26121,7 +26191,7 @@ async function spPass(stale){
     if (fresh()) return fresh();
     const s = spStore(); if (!s.refresh) return null;
     try { await spTokens({grant_type:"refresh_token", refresh_token:s.refresh, client_id:s.id}, s.id); }
-    catch (e){ if (e.code !== "invalid_grant") throw e; spForget(); SP.warn = ""; toast("Spotify signed CORKBORK out. Connect it again."); spPaint(); return null; }
+    catch (e){ if (e.code !== "invalid_grant") throw e; spForget(); SP.warn = ""; toast("Spotify signed CORKBORK out.", 7000, {label:"Connect Spotify", fn:() => mpShow("spotify")}); spPaint(); return null; }
     return spStore().access;
   };
   return navigator.locks ? navigator.locks.request("corkbork-spotify", renew) : renew();
@@ -26138,7 +26208,7 @@ async function spCall(method, path = "", body = null, again = false){
   return j;
 }
 function spForget(){ const {id} = spStore(); spSave(id ? {id} : {}); SP.now = null; SP.seq++; SP.lists = null; SP.meta.clear(); SAFE_STORE.del(SP_META); spRowsPaint(); clearTimeout(SP.timer); }
-const spWords = e => e.status === 429 ? "Spotify is limiting requests. Try again later." : e.reason === "PREMIUM_REQUIRED" ? "Spotify says this account doesn\u2019t have Premium." : e.status === 403 ? "Spotify refused: " + e.message : e.status ? "Spotify error: " + e.message : "Couldn\u2019t reach Spotify.";
+const spWords = e => e.status === 429 ? "Spotify is limiting requests. Try again later." : e.reason === "PREMIUM_REQUIRED" ? "Spotify says this account doesn\u2019t have Premium." : e.status === 403 && /not registered|allowlist/i.test(e.message) ? "Spotify doesn\u2019t know this account. Add its email under User Management in your Spotify app." : e.status === 403 ? "Spotify refused: " + e.message : e.status ? "Spotify error: " + e.message : "Couldn\u2019t reach Spotify.";
 async function spRead(hush = false){
   const seq = ++SP.seq, was = !!SP.now?.is_playing, j = await spCall("GET", "?additional_types=episode");
   if (seq !== SP.seq) return;
@@ -26209,7 +26279,10 @@ function spClock(){
 setInterval(() => { if (document.hidden || !state) return; if (SP.now?.is_playing && mpOpen() && mpTab() === "spotify") spClock(); if (SP.now) spMarkCards(); }, 500);
 $("#spConnect").addEventListener("click", spConnect);
 $("#spId").addEventListener("keydown", e => { if (e.key === "Enter") spConnect(); });
-$("#spCopy").addEventListener("click", async () => { const box = $("#spBack"); try { await navigator.clipboard.writeText(box.value); toast("Copied."); } catch (_) { box.focus(); box.select(); } });
+$("#spId").addEventListener("paste", () => setTimeout(spConnect, 0, true));
+async function spCopyBack(){ const box = $("#spBack"); try { await navigator.clipboard.writeText(box.value); toast("Copied."); } catch (_) { box.focus(); box.select(); } }
+$("#spCopy").addEventListener("click", spCopyBack);
+$("#spForm").addEventListener("click", () => { spCopyBack(); window.open("https://developer.spotify.com/dashboard", "_blank", "noopener"); });
 $("#spOff").addEventListener("click", () => { spForget(); SP.warn = ""; spPaint(); toast("Spotify disconnected."); });
 $("#spPlay").addEventListener("click", () => spDo(SP.now?.is_playing ? "pause" : "play"));
 $("#spNext").addEventListener("click", () => spDo("next"));
@@ -26279,6 +26352,8 @@ function buildMusicCard(el, c){
   key("sc-prev", "skip", 18, "Previous", () => spDo("previous"));
   key("sc-play", "play", 22, "Play", () => spIsNow(ref.uri) && SP.now?.is_playing ? spDo("pause") : spIsNow(ref.uri) ? spDo("play") : spPlay(ref));
   key("sc-next", "skip", 18, "Next", () => spDo("next"));
+  const join = document.createElement("button"); join.type = "button"; join.className = "sc-join"; join.textContent = "Connect Spotify";
+  for (const ev of ["pointerdown", "dblclick"]) join.addEventListener(ev, e => e.stopPropagation()); join.addEventListener("click", e => { e.stopPropagation(); mpShow("spotify"); }); keys.appendChild(join);
   if (tall){ const line = document.createElement("div"); line.className = "sc-line"; line.append(words, logo); main.append(line, bar, keys); box.append(spNoArt(), main); }
   else { main.append(words, bar, keys); box.append(spNoArt(), main, logo); }
   el.appendChild(box); spWordsOn(box, c); spMarkCard(box);
@@ -26287,22 +26362,31 @@ function buildMusicCard(el, c){
 /* is this the album, playlist or song being played? */
 function spIsNow(uri){ const n = SP.now; return !!n && (n.context?.uri === uri || n.item?.uri === uri || !n.context && n.item?.album?.uri === uri); }
 function spMarkCard(box){
-  const uri = box.dataset.uri, now = spIsNow(uri), on = now && !!SP.now.is_playing, sig = [now, on, SP.waiting === uri, now && SP.now.shuffle_state].join();
+  const uri = box.dataset.uri, now = spIsNow(uri), on = now && !!SP.now.is_playing, off = !spOnline(), sig = [off, now, on, SP.waiting === uri, now && SP.now.shuffle_state].join();
   if (now){ const it = SP.now.item; box.querySelector(".sc-bar i").style.width = it?.duration_ms ? spWhen() / it.duration_ms * 100 + "%" : "0"; }
   if (box.dataset.sig === sig) return; box.dataset.sig = sig;
-  box.classList.toggle("now", now); box.classList.toggle("wait", SP.waiting === uri); mpKey(box.querySelector(".sc-play"), on);
+  box.classList.toggle("off", off); box.classList.toggle("now", now); box.classList.toggle("wait", SP.waiting === uri); mpKey(box.querySelector(".sc-play"), on);
   for (const k of box.querySelectorAll(".sc-prev, .sc-next")) k.disabled = !now;
   box.querySelector(".sc-shuf")?.classList.toggle("on", now && !!SP.now.shuffle_state);
 }
 function spMarkCards(){ for (const box of document.querySelectorAll(".sp-card")) spMarkCard(box); }
-/* A device to play on. With Spotify closed everywhere, its app is opened and
-   given up to 25 seconds to show up. */
+/* A device to play on: what's playing now, then the installed app, then a
+   Spotify web page. With none listed, the app is opened. Spotify leaves an app
+   that's open but idle out of its list until something plays there once. */
 async function spDevice(uri = ""){
-  const find = async () => { const d = ((await spCall("GET", "/devices"))?.devices || []).filter(x => x.id && !x.is_restricted); return (d.find(x => x.is_active) || d.find(x => x.type === "Computer") || d[0])?.id; };
+  const web = x => /^web player/i.test(x.name || "");
+  const find = async () => {
+    const d = ((await spCall("GET", "/devices"))?.devices || []).filter(x => x.id && !x.is_restricted), on = d.find(x => x.is_active), app = d.find(x => x.type === "Computer" && !web(x));
+    return (on && (!web(on) || SP.now?.is_playing) ? on : app || on || d[0])?.id;
+  };
   let id = await find(); if (id) return id;
-  spLaunch(uri || "spotify:"); toast("Opening Spotify\u2026", 6000);
-  for (const end = Date.now() + (window.__spWaitMs ?? 25000); Date.now() < end;){ await new Promise(r => setTimeout(r, window.__spStepMs ?? 2000)); id = await find(); if (id) return id; }
-  throw Object.assign(new Error("no device"), {status:404, words:"Spotify didn\u2019t open. Open it, then press play again."});
+  const open = () => spLaunch(uri || "spotify:"), from = Date.now(), hint = window.__spHintMs ?? 10000; let said = false;
+  open(); toast("Opening Spotify\u2026", hint);
+  while (Date.now() - from < (window.__spWaitMs ?? 45000)){
+    await new Promise(r => setTimeout(r, window.__spStepMs ?? 2000)); id = await find(); if (id){ if (said) toast("Spotify found."); return id; }
+    if (!said && Date.now() - from >= hint){ said = true; toast("Press play once in Spotify.", 40000, {label:"Open Spotify", fn:open}); }
+  }
+  throw Object.assign(new Error("no device"), {status:404, words:"Spotify didn\u2019t answer. Press play once in Spotify, then here."});
 }
 /* through a frame, so the browser doesn't treat it as leaving the page */
 function spLaunch(uri){
@@ -26311,7 +26395,7 @@ function spLaunch(uri){
   const f = document.createElement("iframe"); f.hidden = true; f.src = uri; document.body.appendChild(f); setTimeout(() => f.remove(), 4000);
 }
 async function spPlay(ref, shuffle = null){
-  if (!spOnline()){ window.open(ref.link, "_blank", "noopener"); toast("Opened in Spotify.", 7000, {label:"Connect Spotify", fn:() => mpShow("spotify")}); return; }
+  if (!spOnline()){ mpShow("spotify"); return; }
   if (SP.busy) return; SP.busy = true; SP.waiting = ref.uri; SP.warn = ""; SP.sent = Date.now(); spMarkCards();
   try {
     const dev = await spDevice(ref.uri), q = "?device_id=" + encodeURIComponent(dev), one = /^(track|episode)$/.test(ref.kind), n = spKnown(ref.uri)?.n || 0;
@@ -29123,11 +29207,14 @@ function pxIconsApply(force){
     cv.classList.toggle("px-soft", tooBig);
     cv.style.setProperty("--lift", -2 / scale + "px");
     const x = cv.getContext("2d"); x.clearRect(0, 0, cv.width, cv.height);
+    /* on a D&D sheet: the color of the words beside it, and the sheet's own accent made brighter. Pictures (hearts, fire, eyes) stay as drawn. */
+    const onSheet = !!el.closest(".bz, .se-ed") && getComputedStyle(el), asDrawn = PX_FIXED.has(key) || onSheet && (!!BOARD_ART[key] || PX_BOARD_RAW.has(key));
+    const inkC = onSheet ? onSheet.color : text, accC = onSheet ? boardTint(cssRgb3(onSheet.getPropertyValue("--acc").trim() || "#5A4A2E"), false) : acc;
     for (let i = 0; i < data.w * data.h; i++){
       const r = data.d[i * 4], g = data.d[i * 4 + 1], b = data.d[i * 4 + 2], a = data.d[i * 4 + 3];
       if (a < 24) continue;
       /* near-black: the theme's text color; pure red: its accent; any other color stays as drawn */
-      x.globalAlpha = a / 255; x.fillStyle = el.dataset.pxink && PX_BOARD_RAW.has(key) ? "rgb(" + r + "," + g + "," + b + ")" : el.dataset.pxink ? (r < 80 && g < 80 && b < 80 ? PX_BOARD_INK : r > 110 && g < 80 && b < 80 && !PX_FIXED.has(key) ? pxRedOn(el, acc) : "rgb(" + r + "," + g + "," + b + ")") : PX_FIXED.has(key) ? "rgb(" + r + "," + g + "," + b + ")" : r > 110 && g < 80 && b < 80 ? acc : r < 80 && g < 80 && b < 80 ? text : "rgb(" + r + "," + g + "," + b + ")";
+      x.globalAlpha = a / 255; x.fillStyle = el.dataset.pxink && PX_BOARD_RAW.has(key) ? "rgb(" + r + "," + g + "," + b + ")" : el.dataset.pxink ? (r < 80 && g < 80 && b < 80 ? PX_BOARD_INK : r > 110 && g < 80 && b < 80 && !PX_FIXED.has(key) ? pxRedOn(el, acc) : "rgb(" + r + "," + g + "," + b + ")") : asDrawn ? "rgb(" + r + "," + g + "," + b + ")" : r > 110 && g < 80 && b < 80 ? accC : r < 80 && g < 80 && b < 80 ? inkC : "rgb(" + r + "," + g + "," + b + ")";
       x.fillRect((i % data.w) * k, Math.floor(i / data.w) * k, k, k);
     }
   }
@@ -35042,6 +35129,11 @@ function boardImageIds(){
 const bzTabs = new Map();   /* card id -> open tab, kept while the app runs */
 const BZ_TABS = ["Actions", "Spells", "Inventory", "Features & Traits", "Background", "Notes"];
 function bzEl(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+/* a heading with one of the user's drawings in front */
+function bzHead(tag, cls, text, art, size = 18){ const h = bzEl(tag, (cls ? cls + " " : "") + "bz-hd", text); if (art) h.prepend(pxEl(art, size)); return h; }
+const COIN_COLORS = {cp:"#B4693A", sp:"#8E99A3", ep:"#7FA08A", gp:"#D9A02B", pp:"#7C8FC0"};
+function coinLabel(k){ const l = bzEl("span", "bz-lab bz-hd", k.toUpperCase()), d = pxEl("dot", 14, "current"); d.style.color = COIN_COLORS[k]; l.prepend(d); return l; }
+const BZ_TAB_ART = {Actions:"fire", Spells:"magicFire", Inventory:"tanFolder", "Features & Traits":"ribbon", Background:"doc", Notes:"note"};
 function bzStop(el){ el.addEventListener("pointerdown", e => e.stopPropagation()); el.addEventListener("dblclick", e => e.stopPropagation()); return el; }
 /* write one change to a sheet and redraw wherever it shows */
 function sheetPatch(cardId, patch, {undo = true} = {}){
@@ -35242,9 +35334,9 @@ function buildBeyondSheet(c, host, {face = false} = {}){
   const subParts = [sh.race, multi ? sh.charClass : [sh.charClass, lv || ""].filter(Boolean).join(" ") || sh.classLevel, sh.subclass].filter(x => String(x || "").trim());
   who.append(bzEl("div", "bz-sub", subParts.join(" · ") || "D&D 5e"));
   head.append(pic, who, bzEl("div", "bz-gap"));
-  const btn = (text, fn, cls, title) => { const b = bzStop(bzEl("button", "bz-btn" + (cls ? " " + cls : ""), text)); if (title) b.title = title; b.addEventListener("click", e => { e.stopPropagation(); fn(); }); return b; };
+  const btn = (text, fn, cls, title, art) => { const b = bzStop(bzEl("button", "bz-btn" + (cls ? " " + cls : ""), text)); if (art) b.prepend(pxEl(art, 16)); if (title) b.title = title; b.addEventListener("click", e => { e.stopPropagation(); fn(); }); return b; };
   const play = bzEl("div", "bz-grp");
-  play.append(btn("☾ Short rest", () => shortRestDialog(id), "", "Spend hit dice to heal; short-rest uses come back"), btn("☾ Long rest", () => longRest(id), "", "Hit points, spell slots and uses back, and half your hit dice"));
+  play.append(btn("Short rest", () => shortRestDialog(id), "", "Spend hit dice to heal; short-rest uses come back", "hourglass"), btn("Long rest", () => longRest(id), "", "Hit points, spell slots and uses back, and half your hit dice", "clock"));
   const out = bzEl("div", "bz-grp");
   const arr = btn(bzArrange.has(id) ? "Done arranging" : "Arrange", () => { bzArrange.has(id) ? bzArrange.delete(id) : bzArrange.add(id); invalidateCardEls(id); if (seCardId === id && $("#sheetEditor").classList.contains("open")) renderSheetEditor(); renderBoard(); },
     bzArrange.has(id) ? "on" : "", "Drag the boxes to move them; the layout is kept with this sheet");
@@ -35255,10 +35347,9 @@ function buildBeyondSheet(c, host, {face = false} = {}){
     out.append(sheetViewSwitch(c));
     out.append(btn("Open", () => openSheet(id), "o", "Open the sheet full screen"));
   } else {
-    out.append(btn("✎ Edit character", () => { seMode = "edit"; renderSheetEditor(); }, "p"));
-    const camp = btn("Campaign", () => { closeSheet(); openCampaign(findCardBoard(id)); }, "o", "Initiative, hit points and dice for everyone on this board");
-    const pdf = btn("Print / PDF", () => exportSheetPdf(id), "o", "Save a printable PDF");
-    pdf.insertAdjacentHTML("afterbegin", '<svg class="bz-ic" viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg> ');
+    out.append(btn("Edit character", () => { seMode = "edit"; renderSheetEditor(); }, "p", "", "feather"));
+    const camp = btn("Campaign", () => { closeSheet(); openCampaign(findCardBoard(id)); }, "o", "Initiative, hit points and dice for everyone on this board", "sheet");
+    const pdf = btn("Print / PDF", () => exportSheetPdf(id), "o", "Save a printable PDF", "doc");
     out.append(camp, pdf, btn("✕", closeSheet, "x", "Close (Esc)"));
   }
   head.append(play, bzEl("span", "bz-sep"), out);
@@ -35283,7 +35374,7 @@ function buildBeyondSheet(c, host, {face = false} = {}){
   const insp = bzEl("div", "bz-box bz-st"); insp.append(bzEl("div", "bz-lab", "Inspiration"));
   const ib = bzStop(bzEl("button", "bz-insp" + (sh.inspiration ? " on" : ""))); ib.title = sh.inspiration ? "Inspired (tap to use)" : "Not inspired (tap to give)";
   ib.addEventListener("click", e => { e.stopPropagation(); sheetPatch(id, {inspiration:sh.inspiration ? 0 : 1}); });
-  insp.appendChild(ib); top.appendChild(insp);
+  ib.appendChild(pxEl("crown", 26)); insp.appendChild(ib); top.appendChild(insp);
   /* HP: type an amount, then Heal or Damage; temp HP has its own box */
   const hp = sheetHp(sh), hpBox = bzEl("div", "bz-box bz-hp");
   const hb = bzEl("div", "bz-hpb");
@@ -35292,12 +35383,12 @@ function buildBeyondSheet(c, host, {face = false} = {}){
   const heal = btn("Heal", () => { const n = Math.abs(parseInt(amt.value, 10)) || 0; if (n) sheetHpChange(id, n); }, "heal");
   const dmg = btn("Damage", () => { const n = Math.abs(parseInt(amt.value, 10)) || 0; if (n) sheetHpChange(id, -n); }, "dmg");
   hb.append(heal, amt, dmg);
-  const hv = bzEl("div", "bz-hpv"); hv.append(bzEl("div", "bz-lab", "Hit points"));
+  const hv = bzEl("div", "bz-hpv"); hv.append(bzHead("div", "bz-lab", "Hit points", "loveHeart", 13));
   const nums = bzEl("div", "bz-hpn"); const curS = bzEl("span", "bz-hpc" + (hp.max && hp.cur <= hp.max / 4 ? " low" : ""), hp.max || sh.curHp !== "" ? hp.cur : "—");
   nums.append(curS, bzEl("span", "bz-hps", "/"), bzEl("span", "", hp.max || "—"));
   hv.appendChild(nums);
   const tmp = bzStop(bzEl("button", "bz-temp")); tmp.title = "Temporary hit points: tap to set. Damage uses them first.";
-  tmp.append(bzEl("div", "bz-lab", "Temp"), bzEl("div", "bz-tv", hp.temp || "—"));
+  tmp.append(bzHead("div", "bz-lab", "Temp", "paleHeart", 13), bzEl("div", "bz-tv", hp.temp || "—"));
   tmp.addEventListener("click", async e => {
     e.stopPropagation();
     const v = await askOpen({title:"Temporary hit points", build(body){ const i = document.createElement("input"); i.type = "number"; i.min = 0; i.value = hp.temp || ""; i.style.width = "100%"; body.appendChild(i); return {focus:() => i.focus(), i}; },
@@ -35332,20 +35423,20 @@ function buildBeyondSheet(c, host, {face = false} = {}){
   const ia = bzEl("div", "bz-box bz-sec bz-ia");
   const i1 = bzEl("div"); i1.append(bzEl("div", "bz-lab", "Initiative"), rollBtn(fmtMod(initBonus(sh)), fmtMod(initBonus(sh)), "Initiative", ""));
   const acS = acCompute(sh), i2 = bzEl("div"), acEl = bzEl("div", "bz-ac", acS.value);
-  acEl.title = "Armour class: " + acS.why;
-  if (acS.guess){ acEl.classList.add("bz-acguess"); acEl.title = "No armour on the sheet: " + acS.why + ". Wear armour on Equipment, or type your AC (Class › Adjust by Hand)."; }
-  i2.append(bzEl("div", "bz-lab", "Armour class"), acEl);
-  if (acS.guess) i2.append(bzEl("div", "bz-small", "no armour"));
+  acEl.title = "Armor class: " + acS.why;
+  if (acS.guess){ acEl.classList.add("bz-acguess"); acEl.title = "No armor on the sheet: " + acS.why + ". Wear armor on Equipment, or type your AC (Class › Adjust by Hand)."; }
+  i2.append(bzEl("div", "bz-lab", "Armor class"), acEl);
+  if (acS.guess) i2.append(bzEl("div", "bz-small", "no armor"));
   else if (acS.armor && itemStats(acS.armor).st) i2.append(bzEl("div", "bz-small", "stealth disadv."));
   ia.append(i1, i2); ia.dataset.bz = "ia"; left.appendChild(ia);
-  const saves = bzEl("div", "bz-box bz-sec"); saves.append(bzEl("h4", "", "Saving throws"));
+  const saves = bzEl("div", "bz-box bz-sec"); saves.append(bzHead("h4", "", "Saving throws", "bang"));
   const sg = bzEl("div", "bz-saves");
   for (const ab of SHEET_ABILITIES){
     const r = bzEl("div", "bz-save"); r.append(bzEl("i", "bz-dot" + (saveProf(sh, ab) ? " on" : "")), bzEl("span", "", ab));
     r.append(rollBtn(fmtMod(saveBonus(sh, ab)), fmtMod(saveBonus(sh, ab)), ABILITY_FULL[ab], "save")); sg.appendChild(r);
   }
   saves.appendChild(sg); saves.dataset.bz = "saves"; left.appendChild(saves);
-  const senses = bzEl("div", "bz-box bz-sec"); senses.append(bzEl("h4", "", "Senses"));
+  const senses = bzEl("div", "bz-box bz-sec"); senses.append(bzHead("h4", "", "Senses", "eye"));
   for (const [sk, lab] of [["Perception", "Passive Perception"], ["Investigation", "Passive Investigation"], ["Insight", "Passive Insight"]]){
     const r = bzEl("div", "bz-pas"); r.append(bzEl("b", "", passiveScore(sh, sk)), bzEl("span", "", lab)); senses.appendChild(r);
   }
@@ -35358,9 +35449,9 @@ function buildBeyondSheet(c, host, {face = false} = {}){
     }
   }
   senses.dataset.bz = "senses"; left.appendChild(senses);
-  const profs = bzEl("div", "bz-box bz-sec bz-profs"); profs.append(bzEl("h4", "", "Proficiencies"));
+  const profs = bzEl("div", "bz-box bz-sec bz-profs"); profs.append(bzHead("h4", "", "Proficiencies", "tags"));
   let anyProf = false;
-  for (const [lab, k] of [["Armour", "armor"], ["Weapons", "weapons"], ["Tools", "tools"], ["Languages", "languages"]]){
+  for (const [lab, k] of [["Armor", "armor"], ["Weapons", "weapons"], ["Tools", "tools"], ["Languages", "languages"]]){
     const v = sheetProfList(sh, k).join(", ");
     if (!v) continue; anyProf = true;
     profs.append(bzEl("div", "bz-lab", lab), bzEl("div", "bz-pt", v));
@@ -35369,7 +35460,7 @@ function buildBeyondSheet(c, host, {face = false} = {}){
   if (!anyProf) profs.append(bzEl("div", "bz-empty", "Add them in Edit character › Abilities › Saving Throws, Skills & Proficiencies."));
   profs.dataset.bz = "profs"; left.appendChild(profs);
 
-  const skills = bzEl("div", "bz-box bz-sec bz-skills"); skills.append(bzEl("h4", "", "Skills"));
+  const skills = bzEl("div", "bz-box bz-sec bz-skills"); skills.append(bzHead("h4", "", "Skills", "todos"));
   for (const [name, ab] of SHEET_SKILLS){
     const lvl = skillProfLevel(sh, name), r = bzEl("div", "bz-sk");
     r.append(bzEl("i", "bz-dot" + (lvl >= 2 ? " exp" : lvl >= 1 ? " on" : lvl > 0 ? " half" : "")), bzEl("span", "bz-ska", ab), bzEl("span", "bz-skn", name));
@@ -35385,8 +35476,8 @@ function buildBeyondSheet(c, host, {face = false} = {}){
   const tabBar = bzEl("div", "bz-tabs"), panel = bzEl("div", "bz-panel");
   const cur = bzTabs.get(id) || "Actions";
   for (const t of BZ_TABS){
-    const b = bzStop(bzEl("button", "bz-tab" + (t === cur ? " on" : ""), t));
-    b.addEventListener("click", e => { e.stopPropagation(); bzTabs.set(id, t); for (const x of tabBar.children) x.classList.toggle("on", x === b); panel.textContent = ""; bzRenderTab(t, c, sh, panel); });
+    const b = bzStop(bzEl("button", "bz-tab" + (t === cur ? " on" : ""), t)); b.prepend(pxEl(BZ_TAB_ART[t], 18));
+    b.addEventListener("click", e => { e.stopPropagation(); bzTabs.set(id, t); for (const x of tabBar.children) { x.classList.toggle("on", x === b); x.querySelector("canvas.pxicon")?.remove(); } pxIconsSoon(); panel.textContent = ""; bzRenderTab(t, c, sh, panel); });
     tabBar.appendChild(b);
   }
   bzRenderTab(cur, c, sh, panel);
@@ -35412,7 +35503,7 @@ function bzRenderTab(tab, c, sh, panel){
   if (tab === "Inventory"){
     const coins = bzEl("div", "bz-coins");
     for (const k of ["cp", "sp", "ep", "gp", "pp"]){
-      const w = bzEl("label", "bz-coin"); w.append(bzEl("span", "bz-lab", k.toUpperCase()));
+      const w = bzEl("label", "bz-coin"); w.append(coinLabel(k));
       const i = bzStop(bzEl("input")); i.type = "number"; i.min = 0; i.value = sh.coins?.[k] || "";
       i.addEventListener("keydown", e => e.stopPropagation());
       i.addEventListener("change", () => sheetPatch(id, {coins:{...(sh.coins || {}), [k]:Math.max(0, parseInt(i.value, 10) || 0)}}));
@@ -35900,7 +35991,7 @@ function acSuggest(sh, {shield = false} = {}){
 /* speed a class adds: a monk unarmoured, a barbarian out of heavy armour */
 function speedBonus(sh){
   const gs = classGrantsOf(sh), monk = gs.find(g => g.id === "monk" && g.level >= 2), barb = gs.find(g => g.id === "barbarian" && g.level >= 5);
-  if (monk){ const ft = monk.level >= 18 ? 30 : monk.level >= 14 ? 25 : monk.level >= 10 ? 20 : monk.level >= 6 ? 15 : 10; return {ft, when:"unarmoured", why:"Unarmored Movement: +" + ft + " ft while you wear no armour and carry no shield"}; }
+  if (monk){ const ft = monk.level >= 18 ? 30 : monk.level >= 14 ? 25 : monk.level >= 10 ? 20 : monk.level >= 6 ? 15 : 10; return {ft, when:"unarmored", why:"Unarmored Movement: +" + ft + " ft while you wear no armour and carry no shield"}; }
   if (barb) return {ft:10, when:"no heavy armour", why:"Fast Movement: +10 ft while you aren't wearing heavy armour"};
   return null;
 }
@@ -37179,7 +37270,7 @@ function seClassHandCard(sh){
   const spF = seSelect("Spellcasting ability", sh.spellAbility || "", [["", "— none —"], ...["INT", "WIS", "CHA", "STR", "DEX", "CON"].map(a => [a, ABILITY_FULL[a]])], v => seSet({spellAbility:v}), {hint:gs.some(g => g.spell) ? "Set by your class; change it only for a homebrew rule." : ""});
   b.append(seGrid("1fr 1fr", pbF, spF));
   const acS = acCompute({...sh, ac:""});
-  b.append(seGrid("1fr 1fr 1fr", seField("Armour class (blank = worked out)", sh.ac, v => seSet({ac:v}), {type:"number", placeholder:String(acS.value), hint:"Worked out: " + acS.value + " (" + acS.why + "). Wear armour on Equipment, or type your AC."}),
+  b.append(seGrid("1fr 1fr 1fr", seField("Armor class (blank = worked out)", sh.ac, v => seSet({ac:v}), {type:"number", placeholder:String(acS.value), hint:"Worked out: " + acS.value + " (" + acS.why + "). Wear armor on Equipment, or type your AC."}),
     seField("Initiative (blank = from DEX)", sh.initiative, v => seSet({initiative:v}), {placeholder:fmtMod(initBonus({...sh, initiative:""}))}),
     seField("Hit dice", sh.hitDice, v => seSet({hitDice:v}), {placeholder:"3d8", hint:gs.length ? "Set by your classes." : ""})));
   if (sheetJack(sh)) b.appendChild(bzEl("div", "se-hint se-ok", "Jack of All Trades (" + (gs.find(g => g.jack || (g.features || []).some(f => /^jack of all trades\b/i.test(f.n)) || g.custom)?.name || "Bard") + "): half your proficiency bonus, rounded down, on every ability check you aren't proficient in, initiative included."));
@@ -38559,6 +38650,7 @@ async function importOfficialDialog({only = null} = {}){
 /* ---------------- D&D sheet: the window (viewer, or editor pages) ---------- */
 let seCardId = null, sePage = "home", seMode = "view", seLastView = "";
 /* the steps, in D&D Beyond's order; Home holds the character's preferences */
+const SE_STEP_ART = {home:"home", class:"sheet", background:"doc", race:"goblin", abilities:"table", equipment:"tanFolder"};
 const SE_STEPS = [["home", "Home"], ["class", "1. Class"], ["background", "2. Background"], ["race", "3. Race"], ["abilities", "4. Abilities"], ["equipment", "5. Equipment"]];
 /* the nine pages before b142, by number, and a few names, to the steps they moved into */
 const SE_OLD_PAGES = ["home", "race", "class", "abilities", "abilities", "class", "equipment", "background", "background"];
@@ -38589,6 +38681,7 @@ function seSet(patch){
   patchCard(seCardId, { sheet: { ...c.sheet, ...patch } });
   invalidateCardEls(seCardId);
   markDirty();
+  seGlanceSoon();
 }
 function seField(label, value, oninput, opts={}){
   const f = document.createElement("div"); f.className = "se-field" + (opts.big ? " big" : "");
@@ -38625,6 +38718,11 @@ function seGrid(cols, ...kids){ const g = document.createElement("div"); g.class
    level" under it, and a ! while a choice in it is still to make. Open or shut
    is remembered while the app runs, since every change redraws the page. */
 const seOpenState = new Map();
+/* the drawing on each card, by its id (the part after a class's or race's own key) */
+const SE_ART = {image:"photos", colour:"color", "prefs:content":"card", "prefs:rules":"settings", "prefs:show":"visible", "race:asi":"chunkyArrow", "race:lang":"note", "race:hand":"feather", hp:"loveHeart", prof:"tags", known:"magicFire", add:"magicFire",
+  feats:"crown", resources:"hourglass", allspells:"magicFire", classhand:"feather", "bg:feature":"ribbon", "bg:suggested":"smile", details:"dog", physical:"eye", personal:"loveHeart", notes:"note",
+  "abil:race":"chunkyArrow", "abil:rolls":"shuffle", "abil:calc":"table", "abil:skills":"todos", "eq:other":"tags", "eq:start":"tanFolder", "eq:inv":"list", "eq:add":"bringIn", "eq:coins":"dot", "eq:attacks":"fire"};
+function seCardArt(id){ return SE_ART[id] || SE_ART[id.split(":").pop()] || (/asi/.test(id) ? "chunkyArrow" : "ribbon"); }
 function seCard(id, {title, sub = "", need = false, open = false, cls = ""} = {}){
   const key = seCardId + "|" + id, d = bzEl("details", "se-card" + (need ? " need" : "") + (cls ? " " + cls : ""));
   d.dataset.card = id;
@@ -38632,6 +38730,7 @@ function seCard(id, {title, sub = "", need = false, open = false, cls = ""} = {}
   const s = bzEl("summary", "se-cardh");
   if (need) s.appendChild(seNeedMark("A choice here is still to make"));
   const t = bzEl("div", "se-cardt"); t.append(bzEl("b", "", title)); if (sub) t.append(bzEl("small", "", sub));
+  const art = seCardArt(id); if (art){ const a = bzEl("span", "se-cardart"); a.appendChild(art === "dot" ? pxEl(art, 24, "current") : pxEl(art, 24)); if (art === "dot") a.style.color = COIN_COLORS.gp; s.appendChild(a); }
   s.append(t, bzEl("span", "se-chev"));
   d.addEventListener("toggle", () => seOpenState.set(key, d.open));
   const body = bzEl("div", "se-cardb"); d.append(s, body);
@@ -38651,6 +38750,28 @@ function seStepNeeds(sh){
   try { out.race = racePageNeeds(sh); } catch (_) { out.race = 0; }
   return out;
 }
+/* the character so far, beside every step: what they are, their numbers, and what's left to choose */
+function seGlance(host){
+  const sh = seData(); if (!sh || !host) return;
+  host.textContent = "";
+  const lv = sheetLevel(sh), cls = classRows(sh).length > 1 ? sh.charClass : [sh.charClass, lv || ""].filter(Boolean).join(" ");
+  const facts = bzEl("dl", "se-facts");
+  for (const [k, v] of [["Race", sh.race], ["Class", String(sh.charClass || "").trim() ? cls : sh.classLevel], ["Background", sh.background]]) facts.append(bzEl("dt", "", k), bzEl("dd", String(v || "").trim() ? "" : "none", String(v || "").trim() || "Not chosen"));
+  const abs = bzEl("div", "se-gabs");
+  for (const ab of SHEET_ABILITIES){ const b = bzEl("div", "se-gab"); b.append(bzEl("small", "", ab), bzEl("b", "", fmtMod(sheetMod(sh, ab))), bzEl("span", "", sheetScore(sh, ab))); b.title = ABILITY_FULL[ab]; abs.appendChild(b); }
+  const hp = sheetHp(sh), nums = bzEl("div", "se-gnums");
+  for (const [k, v, art] of [["Hit points", hp.max || "—", "loveHeart"], ["Armor class", acCompute(sh).value, ""], ["Speed", String(sh.speed || "—").replace(/\s*ft\.?$/i, ""), ""]]){ const b = bzEl("div", "se-gnum"); b.append(bzEl("b", "", v), bzHead("small", "", k, art, 12)); nums.appendChild(b); }
+  host.append(facts, abs, nums);
+  const needs = seStepNeeds(sh), left = SE_STEPS.filter(s => needs[s[0]]), todo = bzEl("div", "se-left");
+  todo.appendChild(bzEl("h4", "", left.length ? "Still to choose" : "Nothing left to choose"));
+  for (const [id, label] of left){
+    const b = bzEl("button", "se-leftb"); b.append(pxEl(SE_STEP_ART[id], 18), bzEl("span", "", label.replace(/^\d+\.\s*/, "")), bzEl("b", "", needs[id]));
+    b.addEventListener("click", () => seGo(id)); todo.appendChild(b);
+  }
+  host.appendChild(todo);
+}
+let seGlanceWait = 0;
+function seGlanceSoon(){ if (seMode !== "edit" || seGlanceWait) return; seGlanceWait = requestAnimationFrame(() => { seGlanceWait = 0; seGlance(document.querySelector("#sheetEditor .se-glance")); }); }
 function seGo(id){ sePage = id; renderSheetEditor(); }
 function renderSheetEditor(){
   const sh = seData(); if (!sh) return;
@@ -38668,7 +38789,7 @@ function renderSheetEditor(){
   const head = bzEl("div", "se-edhead"), steps = bzEl("nav", "se-steps"), needs = seStepNeeds(sh);
   for (const [id, label] of SE_STEPS){
     const b = bzEl("button", "se-step" + (id === sePage ? " on" : ""));
-    if (id === "home") b.append(pxEl("home", 18));
+    b.append(pxEl(SE_STEP_ART[id], 20));
     b.append(label);
     if (needs[id]) b.appendChild(seNeedMark(needs[id] + " choice" + (needs[id] > 1 ? "s" : "") + " to make"));
     b.addEventListener("click", () => seGo(id));
@@ -38683,7 +38804,7 @@ function renderSheetEditor(){
   /* the page, between the ‹ › arrows */
   const at = SE_STEPS.findIndex(s => s[0] === sePage), body = bzEl("div", "se-edbody");
   const arrow = (dir) => {
-    const to = SE_STEPS[at + dir], b = bzEl("button", "se-arrow" + (to ? "" : " off"), dir < 0 ? "‹" : "›");
+    const to = SE_STEPS[at + dir], b = bzEl("button", "se-arrow" + (to ? "" : " off") + (dir < 0 ? " back" : "")); b.appendChild(pxEl("chunkyArrow", 20, "current")); b.setAttribute("aria-label", to ? to[1].replace(/^\d+\.\s*/, "") : dir < 0 ? "Back" : "Next");
     if (to){ b.title = to[1].replace(/^\d+\.\s*/, ""); b.addEventListener("click", () => seGo(to[0])); } else b.disabled = true;
     const col = bzEl("div", "se-arrowcol"); col.appendChild(b); return col;
   };
@@ -38694,7 +38815,9 @@ function renderSheetEditor(){
   if (sh.portrait){ const im = bzEl("img"); picSrc(im, sh.portrait); im.alt = ""; pic.appendChild(im); } else pic.textContent = (sh.name || "?").trim().charAt(0).toUpperCase() || "?";
   pic.addEventListener("click", () => { seOpenState.set(seCardId + "|image", true); seGo("home"); });
   nb.append(pic, seField("Character Name", sh.name, v => seSet({name:v}), {big:true}));
-  page.appendChild(nb);
+  /* a third for who this is, two thirds for the step being edited */
+  const side = bzEl("aside", "se-side"), glance = bzEl("div", "se-glance");
+  side.append(nb, glance); seGlance(glance);
   ({home:seHome, class:seClass, background:seBackground, race:seRace, abilities:seAbilities, equipment:seEquipment})[sePage](page, sh);
   const foot = bzEl("div", "se-foot");
   if (at > 0){ const b = bzEl("button", "bz-btn", "‹ " + SE_STEPS[at - 1][1].replace(/^\d+\.\s*/, "")); b.addEventListener("click", () => seGo(SE_STEPS[at - 1][0])); foot.appendChild(b); }
@@ -38702,7 +38825,7 @@ function renderSheetEditor(){
   if (at < SE_STEPS.length - 1){ const b = bzEl("button", "bz-btn", SE_STEPS[at + 1][1].replace(/^\d+\.\s*/, "") + " ›"); b.addEventListener("click", () => seGo(SE_STEPS[at + 1][0])); foot.appendChild(b); }
   else { const b = bzEl("button", "bz-btn p", "Done editing"); b.addEventListener("click", () => { seMode = "view"; renderSheetEditor(); }); foot.appendChild(b); }
   page.appendChild(foot);
-  body.append(arrow(-1), page, arrow(1));
+  body.append(side, arrow(-1), page, arrow(1));
   wrap.append(head, body);
   scroll.appendChild(wrap);
   scroll.scrollTop = same ? keep : 0;
@@ -38749,8 +38872,10 @@ function seHome(page, sh){
   colourRow("Accent", "accent", "#5A4A2E", ["#5A4A2E", ...SHEET_ACCENTS]);
   page.appendChild(col.el);
 
-  const box = bzEl("div", "se-prefs");
-  box.appendChild(bzEl("h3", "se-h", "Character Preferences"));
+  page.appendChild(bzEl("h3", "se-h", "Character Preferences"));
+  let box;
+  const group = (id, title, sub, open) => { const k = seCard(id, {title, sub, open}); box = bzEl("div", "se-prefs"); k.body.appendChild(box); page.appendChild(k.el); };
+  group("prefs:content", "Content", "Which books and homebrew the pickers offer", !p.srcSrd && !p.srcOfficial && !p.srcHomebrew);
   const sec = (title, desc) => { const s = bzEl("div", "se-pref"); s.append(bzEl("h4", "", title)); if (desc) s.append(bzEl("div", "se-hint", desc)); box.appendChild(s); return s; };
   const check = (host, k, label, desc, after) => {
     const l = bzEl("label", "se-check se-pcheck"), c = document.createElement("input"); c.type = "checkbox"; c.checked = !!p[k];
@@ -38769,6 +38894,7 @@ function seHome(page, sh){
   check(src, "srcOfficial", "Official books you imported", "Player’s Handbook, Xanathar’s, Tasha’s and the rest, from Import official content.");
   check(src, "srcHomebrew", "Homebrew and your own", "From dandwiki, pasted, or made here. Talk to your DM before using homebrew.");
   if (!p.srcSrd && !p.srcOfficial && !p.srcHomebrew) src.appendChild(bzEl("div", "se-warn", "With no sources ticked, the pickers are empty and you can't finish a character."));
+  group("prefs:rules", "Rules", "Leveling, hit points, prerequisites, weight", false);
   const opt = sec("Optional Features", "Allow or restrict optional rules for this character.");
   check(opt, "origin", "Customize Your Origin", "Tasha’s rule: move your race’s ability score increases to other scores (set them on the Race page).", on => {
     const g = sheetGrants(seData()).race;
@@ -38779,12 +38905,12 @@ function seHome(page, sh){
   const req = sec("Use Prerequisites", "On: choices whose prerequisites you don't meet can't be picked. Off: they can, with a note.");
   check(req, "reqFeats", "Feats");
   check(req, "reqMulti", "Multiclass Requirements");
-  check(sec("Show Level-Scaled Spells", "On the sheet's Spells tab, list the spells you could cast with a higher slot under that slot's level too."), "scaledSpells", "Show Level-Scaled Spells");
   pick(sec("Encumbrance Type", "The standard carrying rules, none, or the variant rule that slows you as you carry more."), "encumbrance", [["standard", "Use Encumbrance"], ["none", "No Encumbrance"], ["variant", "Variant Encumbrance"]]);
   check(sec("Ignore Coin Weight", "Coins don't count against what you carry (50 coins weigh 1 lb)."), "ignoreCoins", "Ignore Coin Weight");
+  group("prefs:show", "Sheet display", "Scores or modifiers, dice, spell list", false);
   pick(sec("Ability Score/Modifier Display", "Which is big on the sheet: the modifier or the score."), "abDisplay", [["mods", "Modifiers Top"], ["scores", "Scores Top"]]);
   check(sec("Dice Rolling", "Tap a number on the sheet to roll it."), "dice", "Enable Dice Rolling");
-  page.appendChild(box);
+  check(sec("Show Level-Scaled Spells", "On the sheet's Spells tab, list the spells you could cast with a higher slot under that slot's level too."), "scaledSpells", "Show Level-Scaled Spells");
 }
 /* a square window over the picture: drag to move, slider to zoom; makes a 256px headshot */
 function seCropper(src, sh){
@@ -38905,6 +39031,7 @@ function seAbilities(page, sh){
       i.addEventListener("keydown", e => e.stopPropagation());
       col.appendChild(i);
     }
+    if (m !== "array" || arr[ab]) col.appendChild(bzEl("div", "se-abmod", fmtMod(sheetMod(sh, ab))));
     col.appendChild(bzEl("div", "se-abtot", "TOTAL: " + (m === "array" && !arr[ab] ? "--" : sheetScore(sh, ab))));
     grid.appendChild(col);
   }
@@ -38935,8 +39062,8 @@ function seAbilities(page, sh){
   const asiOpen = asiSlots(sh).filter(s => !asiDone(sh, s.id)).length;
   if (asiOpen) page.appendChild(bzEl("div", "se-hint", asiOpen + " Ability Score Improvement" + (asiOpen > 1 ? "s" : "") + " to choose on the Class page."));
   /* the breakdown */
-  page.appendChild(bzEl("h3", "se-h", "Score Calculations"));
-  page.appendChild(bzEl("div", "se-hint", "Calculations, including the base scores you set above and every bonus, are below. You can also set your own modifier or override any score."));
+  const ck = seCard("abil:calc", {title:"Score Calculations", sub:"Every bonus, your own modifier, override a score", open:false});
+  ck.body.appendChild(bzEl("div", "se-hint", "Calculations, including the base scores you set above and every bonus, are below. You can also set your own modifier or override any score."));
   const calc = bzEl("div", "se-calcs");
   for (const ab of SHEET_ABILITIES){
     const pr = scoreParts(sh, ab), t = bzEl("table", "se-calc");
@@ -38959,7 +39086,7 @@ function seAbilities(page, sh){
     inRow("Override Score", pr.override, v => { const cur = seData(), o = {...(cur.abilityOverride || {})}; if (v > 0) o[ab] = v; else delete o[ab]; seSet({abilityOverride:o}); }, "–");
     calc.appendChild(t);
   }
-  page.appendChild(calc);
+  ck.body.appendChild(calc); page.appendChild(ck.el);
   const champ = classGrantsOf(sh).some(g => g.id === "barbarian" && g.level >= 20);
   const over = SHEET_ABILITIES.filter(a => sheetScore(sh, a) > (champ && (a === "STR" || a === "CON") ? 24 : 20) && !(parseInt(sh.abilityOverride?.[a], 10) > 0) && !itemEffects(sh).set[a]);
   if (over.length) page.appendChild(bzEl("div", "se-warn", over.join(", ") + (over.length > 1 ? " are" : " is") + " over 20, the most a player character's scores usually go" + (champ ? " (24 for STR and CON with Primal Champion)" : "") + "."));
@@ -39198,7 +39325,7 @@ function seInventoryCard(sh){
   if (!inv.length) b.appendChild(bzEl("div", "se-hint", "Nothing yet. Add your starting equipment above, or items below."));
   for (const it of inv) b.appendChild(seInvRow(sh, it));
   const ac = acCompute(sh);
-  b.appendChild(bzEl("div", "se-hint", "Armour class: " + ac.value + " (" + ac.why + ")."));
+  b.appendChild(bzEl("div", "se-hint", "Armor class: " + ac.value + " (" + ac.why + ")."));
   return k.el;
 }
 function seInvRow(sh, it){
@@ -40377,7 +40504,7 @@ async function buildSheetPdf(sh, {paper = "letter", color = false} = {}){
   const cbH = 232;
   doc.rect(c2, y0, w2, cbH, {r:6, lw:1.2, fill:.95});
   const tw = (w2 - 12 - 10) / 3;
-  [["Armour class", acCompute(sh).value], ["Initiative", fmtMod(initBonus(sh))], ["Speed", sh.speed]].forEach(([lab, v], i) => {
+  [["Armor class", acCompute(sh).value], ["Initiative", fmtMod(initBonus(sh))], ["Speed", sh.speed]].forEach(([lab, v], i) => {
     const x = c2 + 6 + i * (tw + 5);
     doc.rect(x, y0 + 6, tw, 46, {r:i ? 5 : 8, lw:1, fill:1});
     doc.text(String(v || ""), x + tw / 2, y0 + 30, {f:"TB", size:17, align:"center"});
@@ -45208,6 +45335,13 @@ addEventListener("keydown", e => {
 }, true);
 
 const PATCH_NOTES = [
+  ["b265", [
+    "Spotify cards show Connect Spotify until it's connected. Shorter setup.",
+    "Spotify plays in the installed app, not a web page.",
+    "D&D sheet: your drawings on tabs, headings, buttons, coins, hit points and inspiration.",
+    "D&D editing: the character on the left, one step on the right, with a list of what's left to choose.",
+    "D&D sheet text uses the main text font.",
+  ]],
   ["b264", [
     "Small board icons use the painted squares: top bar, search, Edit board, phone list, widgets.",
     "Simple, Full and Beyond on D&D sheets use the main text font.",
@@ -45234,17 +45368,6 @@ const PATCH_NOTES = [
     "Fixed albums falling into their own boards. Lost ones come back in Unsorted.",
     "Sync & backups: shorter text.",
     "Fixed a red error when you clicked into the app while it was loading.",
-  ]],
-  ["b259", [
-    "Unsorted: boards are at the top.",
-    "Unsorted: pictures are smaller and wider.",
-    "Tags are ribbons at the bottom left. Hover to spread them, click one to remove it.",
-    "Tag lists are grouped and fold.",
-    "New tag colors: white, grays, black.",
-    "Small play and pause icons on timer buttons. Shuffle on Arrange, Refresh and Reroll.",
-  ]],
-  ["b258", [
-    "Fixed gradients and Shiny not showing on boards.",
   ]],
 ];
 function renderPatchNotes(){
