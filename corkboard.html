@@ -1731,7 +1731,7 @@ details[open] > summary .se-chev{transform:rotate(-135deg); margin-top:4px;}
 /* note color decorations */
 .card .nstrip{height:5px; flex:none;}
 /* rich text content */
-.note-text, .note-edit{padding:10px; overflow:hidden; flex:1; line-height:1.45; white-space:pre-wrap;
+.note-text, .note-edit{padding:10px; overflow:hidden; flex:1; line-height:1.45; white-space:pre-wrap; overflow-wrap:anywhere;
   font-size:calc(14px * var(--fscale, 1) * var(--ts, 1));}
 .note-text h2, .note-edit h2, .h-text h2{font-family:var(--font-serif); font-size:19px; font-weight:700; margin:2px 0; white-space:normal;}
 .note-text h3, .note-edit h3, .h-text h3{font-family:var(--font-serif); font-size:16px; font-weight:700; margin:2px 0; white-space:normal;}
@@ -2418,6 +2418,16 @@ body.focus-mode #drawBar{display:none;}
 .card.type-link:has(> .vthumb, > .thumb, > .linkpost) > .ltitle{flex:none; padding-bottom:0; margin-bottom:2px; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;}
 .card.type-link:has(> .vthumb, > .thumb, > .linkpost) > .lnote{flex:0 1000 auto; min-height:0; padding-bottom:0; margin-bottom:6px;}
 .card.type-link > .vthumb, .card.type-link > img.thumb{flex:1 0 45% !important;}
+/* P-107: a post's picture gives the card its shape, whole, like an image card; the text above it stays short */
+.card.type-link.pic-fit > .vthumb, .card.type-link.pic-fit > img.thumb{flex:none !important; width:100%; height:auto; aspect-ratio:var(--pr);}
+.card.type-link.pic-fit > .lnote{flex:none !important; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3;}
+.card.type-link.pic-link .rsz, .card.type-link .rsz-free{width:22px; height:22px; border-radius:6px; background:color-mix(in srgb, var(--surface) 88%, transparent); z-index:4;}
+.card.type-link .rsz-free{position:absolute; right:24px; bottom:0; cursor:move; display:grid; place-items:center; opacity:0; pointer-events:none; touch-action:none;}
+.card.type-link .rsz-free .pxel{transform:rotate(90deg); pointer-events:none;}
+.card.type-link.selected .rsz-free{opacity:1; pointer-events:auto;}
+.card.is-pinned .rsz-free{display:none;}
+.card.type-link.pic-link .rsz::after{right:6px; bottom:6px; opacity:.9;}
+@media (pointer:coarse){ .card.type-link.pic-link .rsz, .card.type-link .rsz-free{width:32px; height:32px;} .card.type-link .rsz-free{right:36px;} }
 .card.type-link .linkpost{flex:none; align-self:flex-start; margin:4px 10px 8px; padding:4px 10px; font-size:12px; border:1px solid var(--border); border-radius:6px; background:var(--canvas); color:var(--text);}
 .card.type-link .linkpost:hover{border-color:var(--accent);}
 
@@ -5740,6 +5750,8 @@ img.pic-waiting:not([src]){visibility:hidden;}
 .ph-tg input:checked + i::after{transform:translateX(14px);}
 /* b231: Photos › Tags: each switch in its tag's color; a smaller type marks the group */
 #phTagWrap .ph-tg input:checked + i{background:var(--tagc, var(--accent));}
+#phTagWrap .ph-gray input:checked + i{box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--text) 55%, transparent);}
+#phTagWrap .ph-pale input:checked + i::after{background:#2B2B2B;} #phTagWrap .ph-dark input:checked + i::after{background:#FFFFFF;}
 #phTagWrap .ph-tg{font-size:11.5px; padding-top:4px; padding-bottom:4px;}
 #phTagHead{font-size:11.5px;}
 </style>
@@ -7241,7 +7253,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b267";
+window.BUILD = "b268";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -9394,6 +9406,7 @@ function fitAutoHeights(){
     /* a list always fits its items: it grows past a size you gave it, and
        otherwise fits exactly, so nothing is cut off or unreachable (U-029) */
     if (c.type === "todo"){ notes.push({id, c, el, growOnly:c.autoH === false}); continue; }
+    if (c.type === "link"){ if (linkFitsNow(c)) notes.push({id, c, el}); continue; }
     if (!AUTO_H_TYPES[c.type] || c.autoH === false) continue;
     if (activeEditor && activeEditor.cardId === id) continue;
     notes.push({id, c, el});
@@ -9612,8 +9625,9 @@ function buildCardEl(c){
     }
     queueLinkPreview(c);
     if (c.note){ const n = document.createElement("div"); n.className="lnote"; n.textContent = c.note; el.appendChild(n); }
-    if (c.thumbDataUrl){
-      const th = document.createElement("img"); th.className="thumb"; picSrc(th, c.thumbDataUrl); th.alt="";
+    if (previews && googleDocSrc(c.url)) addPostButton(el, c);
+    else if (c.thumbDataUrl){
+      const th = document.createElement("img"); th.className="thumb"; linkPicShape(c, el, th, c.thumbDataUrl); picSrc(th, c.thumbDataUrl); th.alt="";
       th.loading = "lazy"; th.decoding = "async"; el.appendChild(th);
     } else if (previews && c.embedUrl && !yt && !vim){
       const fr = document.createElement("iframe"); fr.className = "siteembed"; fr.src = safeEmbedUrl(c.embedUrl) || "about:blank";
@@ -9628,7 +9642,7 @@ function buildCardEl(c){
       el.appendChild(fr);
     } else if (previews && (yt || c.thumbUrl)){
       const v = document.createElement("div"); v.className = "vthumb";
-      const img = document.createElement("img"); img.alt = ""; img.referrerPolicy = "no-referrer";
+      const img = document.createElement("img"); img.alt = ""; img.referrerPolicy = "no-referrer"; if (!yt) linkPicShape(c, el, img, c.thumbUrl);
       img.src = yt ? ("https://i.ytimg.com/vi/" + yt + "/hqdefault.jpg") : c.thumbUrl;
       /* b225: offline, a video keeps a plain dark frame with its play button instead of a blank box */
       img.addEventListener("error", () => { if (yt){ img.remove(); v.classList.add("noimg"); } else { v.remove(); if (!el.querySelector(":scope > .linkpost")) addPostButton(el, c); linkPicFailed(c.id); } });
@@ -9653,6 +9667,10 @@ function buildCardEl(c){
       else v.append(img);
       el.appendChild(v);
     } else if (previews) addPostButton(el, c);
+    if (linkKeepsShape(c)){
+      el.classList.add("pic-link");
+      if (!shareReadOnly()){ const fr = document.createElement("div"); fr.className = "rsz-free"; fr.title = "Free resize"; fr.appendChild(pxEl("arrow", 16)); el.appendChild(fr); }
+    }
   }
   else if (c.type === "todo") buildTodo(c, el);
   else if (c.type === "column") buildColumn(c, el);
@@ -11307,6 +11325,8 @@ function buildColumnChild(col, k){
       picSrc(img, linkThumbSrc(k));
       img.alt = "";
       img.addEventListener("error", () => { v.remove(); linkPicFailed(k.id); });
+      /* P-107: the whole picture here too */
+      if (PIC_HOST.test(linkHost(k))) img.addEventListener("load", () => { if (img.naturalWidth) v.style.paddingTop = clamp(100 * img.naturalHeight / img.naturalWidth, 20, 250) + "%"; });
       if (yt){
         const play = document.createElement("div"); play.className = "play"; play.style.cssText =
           "position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.65);";
@@ -13214,7 +13234,7 @@ function safeWebUrl(value){
    sources, links, styles and HTML, so each kind is held to what it should
    be: a data: URL, a web address on an allow-list, a colour, clean HTML. */
 const EMBED_HOSTS = ["youtube.com","youtube-nocookie.com","player.vimeo.com","instagram.com","www.instagram.com","open.spotify.com","w.soundcloud.com",
-  "embed.reddit.com","platform.twitter.com","assets.pinterest.com","www.tiktok.com"];
+  "embed.reddit.com","platform.twitter.com","assets.pinterest.com","www.tiktok.com","docs.google.com","drive.google.com"];
 function safeEmbedUrl(src){
   const u = safeWebUrl(src); if (!u) return "";
   const host = new URL(u).hostname.toLowerCase();
@@ -13271,7 +13291,8 @@ function normalizePreviewPayload(j, provider){
 const BLOCKED_LINK_TITLE = /^(just a moment|attention required|please wait|access denied|checking your browser|one moment|ddos-guard|security check|blocked$|whoa there, pardner|403 forbidden|reddit - (please wait|prove your humanity))/i;
 /* U-088: sites whose posts often come back without a picture, and their own official embeds */
 const POST_HOST = /(^|\.)(reddit\.com|redd\.it|instagram\.com|x\.com|twitter\.com|pinterest\.[a-z.]{2,6}|pin\.it|tumblr\.com|tiktok\.com)$/i;
-function isPostLink(url){ try { return POST_HOST.test(new URL(url).hostname); } catch (_) { return false; } }
+const GOOGLE_HOST = /^(docs|drive)\.google\.com$/i;
+function isPostLink(url){ try { const h = new URL(url).hostname; return POST_HOST.test(h) || GOOGLE_HOST.test(h); } catch (_) { return false; } }
 function postEmbedUrl(url){
   let u; try { u = new URL(url); } catch (_) { return ""; }
   const h = u.hostname.toLowerCase(), at = re => (re.exec(u.pathname) || [])[1];
@@ -13284,11 +13305,83 @@ function postEmbedUrl(url){
   if (on("tiktok.com")) return (m = at(/\/video\/(\d+)/)) ? "https://www.tiktok.com/embed/v2/" + m : "";
   return "";
 }
+/* U-093: Google's own view of a document, spreadsheet, slides, form, Drive file or
+   folder. It shows what the person signed in to Google in this browser may open. */
+function googleDocSrc(url){
+  let u; try { u = new URL(url); } catch (_) { return ""; }
+  const p = u.pathname, key = u.searchParams.get("resourcekey"), rk = key ? "?resourcekey=" + encodeURIComponent(key) : ""; let m;
+  if (u.hostname === "docs.google.com"){
+    if ((m = /\/(document|spreadsheets|presentation)\/(?:u\/\d+\/)?d\/e\/([\w-]+)/.exec(p))) return "https://docs.google.com/" + m[1] + "/d/e/" + m[2] + ({document:"/pub?embedded=true", spreadsheets:"/pubhtml?widget=true", presentation:"/embed"})[m[1]];
+    if ((m = /\/(document|spreadsheets|presentation)\/(?:u\/\d+\/)?d\/([\w-]{10,})/.exec(p))) return "https://docs.google.com/" + m[1] + "/d/" + m[2] + "/preview" + rk;
+    if ((m = /\/forms\/(?:u\/\d+\/)?d\/(e\/)?([\w-]{10,})/.exec(p))) return "https://docs.google.com/forms/d/" + (m[1] || "") + m[2] + "/viewform?embedded=true";
+  }
+  if (u.hostname === "drive.google.com"){
+    if ((m = /\/folders\/([\w-]{10,})/.exec(p))) return "https://drive.google.com/embeddedfolderview?id=" + m[1] + (key ? "&resourcekey=" + encodeURIComponent(key) : "") + "#grid";
+    const id = (/\/file\/(?:u\/\d+\/)?d\/([\w-]{10,})/.exec(p) || [])[1] || (/^\/(open|uc)$/.test(p) && u.searchParams.get("id")) || "";
+    if (/^[\w-]{10,}$/.test(id)) return "https://drive.google.com/file/d/" + id + "/preview" + rk;
+  }
+  return "";
+}
+function googleDocKind(url){
+  try { const u = new URL(url); if (u.hostname === "drive.google.com") return /\/folders\//.test(u.pathname) ? "Google Drive folder" : "Google Drive file";
+    return ({document:"Google Doc", spreadsheets:"Google Sheet", presentation:"Google Slides", forms:"Google Form"})[u.pathname.split("/")[1]] || "Google Docs"; } catch (_) { return "Google Docs"; }
+}
+const linkEmbedSize = url => !googleDocSrc(url) ? POST_SIZE : /\/(presentation|file)\//.test(url) ? {w:480, h:360} : {w:480, h:560};
+/* ---- P-107: cards for posts keep their picture's shape ---- */
+const PIC_HOST = /(^|\.)(reddit\.com|redd\.it|instagram\.com|artstation\.com|x\.com|twitter\.com|pinterest\.[a-z.]{2,6}|pin\.it|tumblr\.com|tiktok\.com)$/i;
+const linkRatio = new Map();   /* picture address -> width / height, once it has loaded */
+const linkPicSrc = c => c.thumbDataUrl || c.thumbUrl || "";
+function linkKeepsShape(c){
+  return c?.type === "link" && PIC_HOST.test(linkHost(c)) && c.showPreview !== false && state.settings?.linkPreviews !== false && !(!linkPicSrc(c) && postIsLive(c));
+}
+const linkFitsNow = c => !c.freeResize && linkKeepsShape(c) && (linkRatio.has(linkPicSrc(c)) || !linkPicSrc(c) && !!c.previewTried);
+function linkPicShape(c, el, img, src){
+  if (c.freeResize || !linkKeepsShape(c)) return;
+  const set = () => { el.style.setProperty("--pr", linkRatio.get(src)); el.classList.add("pic-fit"); };
+  if (linkRatio.has(src)) set();
+  img.addEventListener("load", () => {
+    if (!img.naturalWidth || img.classList.contains("pic-waiting") || el.classList.contains("pic-fit")) return;
+    linkRatio.set(src, img.naturalWidth / img.naturalHeight); set(); linkFitSoon();   /* every copy of the card, not just the first to load */
+  });
+}
+let linkFitQueued = false;
+function linkFitSoon(){ if (linkFitQueued) return; linkFitQueued = true; requestAnimationFrame(() => { linkFitQueued = false; renderBoard(); }); }
+/* ---- P-108: the picture itself, at the largest size the site gives out ---- */
+function linkOriginals(src){
+  let u; try { u = new URL(src); } catch (_) { return []; }
+  const h = u.hostname, p = u.pathname;
+  if (h === "i.redd.it") return [src];
+  if (h === "preview.redd.it"){ const m = /([a-z0-9]{8,}\.(?:jpe?g|png|gif|webp))$/i.exec(p.replace(/^.*-v0-/, "/")); return m ? ["https://i.redd.it/" + m[1]] : []; }
+  if (h === "i.pinimg.com") return /^\/originals\//.test(p) ? [src] : [src.replace(/\.com\/[^/]+\//, ".com/originals/")];
+  if (h === "pbs.twimg.com" && /^\/media\//.test(p)){ const m = /^\/media\/([\w-]+)(?:\.(\w+))?/.exec(p); return m ? ["https://pbs.twimg.com/media/" + m[1] + "?format=" + (u.searchParams.get("format") || m[2] || "jpg") + "&name=orig"] : []; }
+  return [];
+}
+/* bigger than the preview, though not the file the artist uploaded */
+function linkLarger(src){ return /\.artstation\.com\/.*\/(large|medium|small|smaller_square)\//.test(src) ? [src.replace(/\/(large|medium|small|smaller_square)\//, "/4k/"), src.replace(/\/(medium|small|smaller_square)\//, "/large/")] : []; }
+async function downloadLinkPicture(c){
+  const src = c.thumbUrl, server = typeof shareServerUrl === "function" ? shareServerUrl() : ""; if (!src) return;
+  toast("Downloading picture\u2026");
+  const get = async url => {
+    const good = async r => { const b = r.ok ? await r.blob() : null; return b && /^image\//.test(b.type) ? b : null; };
+    try { const b = await good(await fetch(url, {referrerPolicy:"no-referrer", credentials:"omit"})); if (b) return b; } catch (_) {}
+    if (server) try { return await good(await fetch(server + "/image", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({url})})); } catch (_) {}
+    return null;
+  };
+  let blob = null, original = false;
+  for (const url of linkOriginals(src)) if ((blob = await get(url))){ original = true; break; }
+  if (!blob) for (const url of [...linkLarger(src), src]) if ((blob = await get(url))) break;
+  if (!blob && c.thumbDataUrl) try { blob = await dataUrlToBlob(isAssetToken(c.thumbDataUrl) ? await storedPicture(c.thumbDataUrl) : c.thumbDataUrl); } catch (_) {}
+  if (!blob){ toast("Couldn't download that picture."); return; }
+  const ext = ({"image/jpeg":"jpg", "image/png":"png", "image/webp":"webp", "image/gif":"gif", "image/avif":"avif"})[blob.type] || "jpg";
+  downloadBlob(blob, ((c.title || linkHost(c)).replace(/[\\/:*?"<>|\s]+/g, " ").trim().slice(0, 80) || "picture") + "." + ext);
+  toast(original ? "Original image downloaded." : "Downloaded the largest size " + linkHost(c) + " gives out.");
+}
 /* what the site calls itself on a sign-in or refusal page, not the post's title */
-const SITE_LINK_TITLE = /^((log|sign) ?in\b.*|instagram|x|twitter|tumblr|pinterest|tiktok|tiktok - make your day|reddit|reddit - (dive into anything|the heart of the internet))$/i;
+const SITE_LINK_TITLE = /^((log|sign) ?in\b.*|instagram|x|twitter|tumblr|pinterest|tiktok|tiktok - make your day|reddit|reddit - (dive into anything|the heart of the internet)|google (docs|sheets|slides|forms|drive)(: .*)?|page not found|file not found)$/i;
 const linkTitleIsJunk = c => BLOCKED_LINK_TITLE.test(c.title || "") || (SITE_LINK_TITLE.test((c.title || "").trim()) && isPostLink(c.url));
 /* a Reddit address carries the subreddit and most of the title */
 function titleFromPostUrl(url){
+  if (googleDocSrc(url)) return googleDocKind(url);
   const m = /reddit\.com\/(r\/\w+)\/(?:comments\/\w+\/([^/?#]+)|s\/)/i.exec(url || ""); if (!m) return "";
   let t = ""; try { t = decodeURIComponent(m[2] || "").replace(/_+/g, " ").trim(); } catch (_) {}
   return t ? t[0].toUpperCase() + t.slice(1) : m[1];
@@ -13296,23 +13389,26 @@ function titleFromPostUrl(url){
 /* No picture to be had: the site's own post, live on the card. Each one is a
    whole web page, so a board starts only a few by itself. */
 const POST_SIZE = {w:340, h:480}, POSTS_LIVE_MAX = 6;
-const linkPostSrc = c => safeEmbedUrl(postEmbedUrl(c.url) || postEmbedUrl(c.postUrl || ""));
+const linkPostSrc = c => safeEmbedUrl(googleDocSrc(c.url) || postEmbedUrl(c.url) || postEmbedUrl(c.postUrl || ""));
 const postsPressed = new Set();
-const firstPosts = id => (Object.values(state.boards).find(b => b.cardIds?.includes(id))?.cardIds || []).filter(i => { const c = card(i); return c?.postOpen && c.type === "link" && !c.thumbUrl && !c.thumbDataUrl; }).slice(0, POSTS_LIVE_MAX);
+/* a card with room for the post shows it instead of an empty box */
+const wantsPost = c => c.postOpen ?? (!!c.previewTried && c.h >= 240);
+const postIsLive = c => !!linkPostSrc(c) && wantsPost(c) && (postsPressed.has(c.id) || firstPosts(c.id).includes(c.id));
+const firstPosts = id => (Object.values(state.boards).find(b => b.cardIds?.includes(id))?.cardIds || []).filter(i => { const c = card(i); return c?.type === "link" && wantsPost(c) && !!linkPostSrc(c) && (!linkPicSrc(c) || !!googleDocSrc(c.url)); }).slice(0, POSTS_LIVE_MAX);
 function addPostButton(el, c){
   const src = linkPostSrc(c); if (!src) return;
-  const live = c.postOpen && (postsPressed.has(c.id) || firstPosts(c.id).includes(c.id));
-  const btn = document.createElement("button"); btn.type = "button"; btn.className = "linkpost"; btn.textContent = live ? "Hide post" : "Show post";
+  const live = postIsLive(c), POST = linkEmbedSize(c.url), what = googleDocSrc(c.url) ? "document" : "post";
+  const btn = document.createElement("button"); btn.type = "button"; btn.className = "linkpost"; btn.textContent = (live ? "Hide " : "Show ") + what;
   for (const t of ["pointerdown", "dblclick"]) btn.addEventListener(t, e => e.stopPropagation());
   btn.addEventListener("click", e => {
     e.stopPropagation(); const cc = card(c.id); if (!cc) return;
-    const size = live ? (cc.h === POST_SIZE.h ? {h:defaultSize("link").h} : {}) : {w:Math.max(cc.w, POST_SIZE.w), h:Math.max(cc.h, POST_SIZE.h)};
+    const size = live ? (cc.h === POST.h ? {h:defaultSize("link").h} : {}) : {w:Math.max(cc.w, POST.w), h:Math.max(cc.h, POST.h)};
     live ? postsPressed.delete(c.id) : postsPressed.add(c.id);
     pushUndo(); patchCard(c.id, {postOpen:!live, ...size}); markDirty(); renderBoard();
   });
   el.appendChild(btn); if (!live) return;
   const fr = document.createElement("iframe"); fr.className = "siteembed"; fr.title = "Post"; fr.loading = "lazy"; fr.src = src;
-  fr.sandbox = "allow-scripts allow-same-origin allow-popups allow-forms"; fr.allow = "fullscreen; encrypted-media";
+  fr.sandbox = "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms allow-storage-access-by-user-activation"; fr.allow = "fullscreen; encrypted-media; storage-access";
   fr.addEventListener("pointerdown", e => e.stopPropagation()); el.appendChild(fr);
 }
 /* A picture that won't load: the site refuses pictures shown elsewhere, or its
@@ -13393,11 +13489,13 @@ async function lookupLinkMetadata(url){
       if (r.ok){
         const j = await r.json();
         /* U-088: a post without its picture isn't finished; the services below may have one */
-        if (j && isPost && !safeWebUrl(j.image)) post = {title:decodeHtmlText(j.title || ""), author:decodeHtmlText(j.author || ""), authorUrl:"", thumbUrl:"", previewProvider:j.site || "", description:decodeHtmlText(j.description || ""), postUrl:safeWebUrl(j.url)};
+        if (j && isPost && (googleDocSrc(url) || !safeWebUrl(j.image))) post = {title:decodeHtmlText(j.title || ""), author:decodeHtmlText(j.author || ""), authorUrl:"", thumbUrl:"", previewProvider:j.site || "", description:decodeHtmlText(j.description || ""), postUrl:safeWebUrl(j.url)};
         else if (j && !j.blocked && !BLOCKED_LINK_TITLE.test(j.title || "") && (j.image || j.title)) return {title:decodeHtmlText(j.title || ""), author:decodeHtmlText(j.author || ""), authorUrl:"", thumbUrl:safeWebUrl(j.image), previewProvider:j.site || "", description:decodeHtmlText(j.description || ""), postUrl:safeWebUrl(j.url)};
       }
     } catch (_) { /* fall back to the services below */ }
   }
+  /* a document's address is private: only our own server is asked, never the services below */
+  if (googleDocSrc(url)) return {author:"", authorUrl:"", description:"", previewProvider:"Google", postUrl:"", ...post, thumbUrl:"", title:post?.title && !SITE_LINK_TITLE.test(post.title) ? post.title.replace(/ - Google (Docs|Sheets|Slides|Forms|Drive)$/i, "") : googleDocKind(url)};
   for (const [provider, api] of endpoints){
     try {
       const r = await fetch(api); if (!r.ok) continue;
@@ -13448,7 +13546,7 @@ async function fetchLinkMetadata(c, force=false){
   const existing = card(c.id); if (!existing) return null;
   const hostTitle = (() => { try { return new URL(existing.url).hostname; } catch (_) { return existing.url; } })();
   const patch = {};
-  if (meta.title && (!existing.title || existing.title === hostTitle || force)) patch.title = meta.title;
+  if (meta.title && (!existing.title || existing.title === hostTitle || googleDocSrc(existing.url) && existing.title === googleDocKind(existing.url) || force)) patch.title = meta.title;
   if (meta.author && (!existing.author || force)) patch.author = meta.author;
   if (meta.authorUrl && (!existing.authorUrl || force)) patch.authorUrl = meta.authorUrl;
   if (meta.thumbUrl && (!existing.thumbUrl || force)){
@@ -13563,6 +13661,10 @@ function addCard(type, wx, wy, extra={}, toUnsorted=false){
     c.portraitY = c.portraitY || 0;
   }
   if (type === "link" && ytVideoId(c.url || "") && state.settings?.linkPreviews !== false) c.h = Math.max(c.h, 235);
+  if (type === "link" && googleDocSrc(c.url || "") && state.settings?.linkPreviews !== false && !extra.h){
+    const z = linkEmbedSize(c.url); if (!toUnsorted && wx != null){ c.x = Math.round(wx - z.w / 2); c.y = Math.round(wy - z.h / 2); }
+    Object.assign(c, z, {postOpen:true}); if (!c.title || c.title === "docs.google.com" || c.title === "drive.google.com") c.title = googleDocKind(c.url);
+  }
   if (type === "board" && !c.boardId){
     const bid = uid("b");
     state.boards[bid] = { id: bid, title: c.title || "Untitled board", parentId: currentBoardId,
@@ -13752,7 +13854,7 @@ function resizeDirs(c){
   if (!c || c.pinned || c.type === "line" || c.type === "board" || shareReadOnly()) return [];
   if (c.type === "todo" || c.type === "column") return ["e", "w"];
   if (c.type === "grid") return albumFree.has(c.id) ? ["e", "w"] : [];
-  if (c.type === "heading" || c.type === "image" && !c.freeResize || c.type === "widget" && WIDGET_SCALED.has(c.widget)) return RSZ_CORNERS;
+  if (c.type === "heading" || c.type === "image" && !c.freeResize || !c.freeResize && linkKeepsShape(c) || c.type === "widget" && WIDGET_SCALED.has(c.widget)) return RSZ_CORNERS;
   return [...RSZ_SIDES, ...RSZ_CORNERS];
 }
 function placeResizeHandles(){
@@ -14574,7 +14676,17 @@ $("#docFindNext").addEventListener("click", docFindNext);
 $("#docFindRep").addEventListener("click", () => docReplace(false));
 $("#docFindAll").addEventListener("click", () => docReplace(true));
 $("#docFindX").addEventListener("click", () => { docFindClose(); docEd().focus(); });
+/* U-093: a note that holds only a web address can be a link card */
+function noteLink(c){ const t = String(c?.text || "").trim(); return c?.type === "note" && !c.locked && !c.ink?.s?.length && /^https?:\/\/\S+$/i.test(t) && !/<img\b/i.test(c.html || "") ? safeWebUrl(t) : ""; }
+function noteToLink(id){
+  const c = card(id), url = noteLink(c); if (!url) return;
+  let title = url; try { title = new URL(url).hostname; } catch (_) {}
+  const doc = googleDocSrc(url) && state.settings?.linkPreviews !== false, z = doc ? linkEmbedSize(url) : defaultSize("link");
+  patchCard(id, {type:"link", url, title:doc ? googleDocKind(url) : title, note:"", text:"", html:"", thumbDataUrl:null, w:z.w, h:ytVideoId(url) ? 235 : z.h, ...(doc ? {postOpen:true} : {})});
+  invalidateCardEls(id);
+}
 function editNote(c, el, at){
+  const wasEmpty = c.type === "note" && !String(c.text || "").trim();
   editing = true;
   const tray = !!el.closest("#drawerList");   /* typed in the Unsorted tray, where its size on the board doesn't apply */
   const old = el.querySelector(c.type === "heading" ? ".h-text, .dp-heading" : ".note-text, .dp-note"); if (old) old.remove();
@@ -14645,7 +14757,7 @@ function editNote(c, el, at){
         const need = measureAutoHeight(el);
         if (need && Math.abs(need - cc.h) >= AUTO_H_SLOP) patch.h = need;
       }
-      if (Object.keys(patch).length){ pushUndo(); patchCard(c.id, patch); markDirty(); }
+      if (Object.keys(patch).length){ pushUndo(); patchCard(c.id, patch); if (wasEmpty && !tray) noteToLink(c.id); markDirty(); }
       else if (tray && old) ed.replaceWith(old);
     }
     if (tray && cancelled && old) ed.replaceWith(old);
@@ -18173,6 +18285,7 @@ function openCtx(x, y, c, host = null){
   /* with a mouse a double-click opens it, so the row is only for touch */
   if (c.type === "image" && !matchMedia("(hover: hover) and (pointer: fine)").matches) add("View full size", () => openLightbox(c.id));
   if (host?.smart) add("Go to where it is", () => goToCard(c.id));
+  if (c.type === "note" && noteLink(c) && !shareReadOnly()) add("Turn into a link card", () => { pushUndo(); noteToLink(c.id); markDirty(); renderBoard(); });
   if (c.type === "image" && cardCanOpen(c)) add("Download image", () => downloadStoredImage(c));
   if ((c.type === "image" && cardCanOpen(c)) || (c.type === "file" && VIDEO_EXT.has(fileExt(c.fileName)) && cardCanOpen(c))){
     const ids = selection.has(c.id) && selection.size > 1 ? [...selection] : [c.id];
@@ -18190,6 +18303,7 @@ function openCtx(x, y, c, host = null){
     flip("showPreview", "Preview");
     flip("showInfo", "Link info");
     flip("showCaption", "Caption");
+    if (c.thumbUrl && !ytVideoId(c.url) && !googleDocSrc(c.url)) add(linkOriginals(c.thumbUrl).length ? "Download original image" : "Download preview image", () => downloadLinkPicture(card(c.id)));
     add("Refresh title and preview", async () => {
       toast("Looking up link details…");
       const changed = await fetchLinkMetadata(c, true);
@@ -18387,14 +18501,27 @@ function writeClip(e, payload){
 document.addEventListener("copy", e => {
   if (isTextEntry() || hasTextSelection()) return;   /* let text copy normally */
   const payload = clipPayload(); if (!payload) return;
-  writeClip(e, payload);
+  writeClip(e, payload); showCut();
   toast(payload.items.length === 1 ? "Copied." : "Copied " + payload.items.length + " cards.");
 });
+/* U-104: a board, and a card with things attached or in its Unsorted, holds more
+   than the clipboard does. Deleting it on cut lost everything inside. It stays
+   where it is, faded, until it's pasted; the paste moves it. */
+function cutMoves(id){
+  const deep = cid => { const c = card(cid); return !!c && (c.type === "board" ? !c.shortcut : !!(c.attachedIds?.length || c.unsortedIds?.length) || (c.childIds || []).some(deep)); };
+  return deep(id);
+}
+const cutFade = document.createElement("style"); document.head.appendChild(cutFade);
+function showCut(ids = []){ cutFade.textContent = ids.map(id => ':is(.card, .gcell)[data-id="' + CSS.escape(id) + '"]').join(",") + (ids.length ? "{opacity:.45}" : ""); }
+tabChannel?.addEventListener("message", e => { if (e.data?.type === "cut-moved") showCut(); });
 document.addEventListener("cut", e => {
   if (isTextEntry() || hasTextSelection()) return;
   const payload = clipPayload(); if (!payload) return;
+  const moves = payload.items.map(c => c.id).filter(cutMoves);
+  if (moves.length) payload.moves = moves;
   writeClip(e, payload);
-  deleteCards([...selection], true);   /* cut already keeps a copy: no prompt */
+  showCut(moves);
+  deleteCards([...selection].filter(id => !moves.includes(id)), true);   /* cut already keeps a copy: no prompt */
   toast(payload.items.length === 1 ? "Cut." : "Cut " + payload.items.length + " cards.");
 });
 function pasteClipboard(clip){
@@ -18403,10 +18530,22 @@ function pasteClipboard(clip){
     clip = {...clip, items:(clip.items || []).map(scrubCard), kids:Object.fromEntries(Object.entries(clip.kids || {}).map(([k, v]) => [k, scrubCard(v)]))};
     /* repeat pastes of the same clip keep stepping, a fresh clip restarts */
     const same = cardClipboard && cardClipboard.token === clip.token;
-    cardClipboard = { ...clip, pastes: same ? cardClipboard.pastes : 0 };
+    cardClipboard = { ...clip, pastes: same ? cardClipboard.pastes : 0, moved: same && cardClipboard.moved };
   }
   if (!cardClipboard?.items.length) return;
+  /* the first paste of a cut board moves the board itself; later ones make shortcuts */
+  const moving = new Set(cardClipboard.moved || !Array.isArray(cardClipboard.moves) ? [] : cardClipboard.moves);
+  if (moving.size){
+    if (currentBoardId === TRASH_ID || shareReadOnly()){ toast("Can't paste here."); return; }
+    if ([...moving].some(id => !card(id))){ toast("What you cut isn't there anymore."); return; }
+    if (boardsCarried([...moving]).some(k => boardInside(currentBoardId, k.boardId))){ toast("A board can't go inside itself."); return; }
+  }
   pushUndo();
+  if (moving.size){
+    detachEverywhere([...moving]);
+    for (const k of boardsCarried([...moving])) board(k.boardId).parentId = currentBoardId;
+    cardClipboard.moved = true; showCut(); tabChannel?.postMessage({type:"cut-moved", id:TAB_ID});
+  }
   cardClipboard.pastes++;
   const off = cardClipboard.pastes * 16;
   /* keep the group's relative layout, centered on the current view */
@@ -18420,6 +18559,11 @@ function pasteClipboard(clip){
   const newIds = [];
   let z = maxZ();
   for (const snap of cardClipboard.items){
+    if (moving.has(snap.id)){
+      patchCard(snap.id, {x:Math.round(snap.x + dx), y:Math.round(snap.y + dy), z:++z});
+      cur().cardIds.push(snap.id); newIds.push(snap.id); invalidateCardEls(snap.id);
+      continue;
+    }
     const id = uid("c");
     const nc = cloneCardShallow(snap);
     nc.id = id; nc.x = Math.round(snap.x + dx); nc.y = Math.round(snap.y + dy);
@@ -19594,7 +19738,7 @@ function onCanvasPointerDown(e){
   if (pinch) return;
 
   if (cardEl){
-    if (e.target.closest(".rsz, .rsz-e, .rsz-h") && !(touchHolds(e) && !selection.has(cardEl.dataset.id))) startResize(e, cardEl);
+    if (e.target.closest(".rsz, .rsz-e, .rsz-h, .rsz-free") && !(touchHolds(e) && !selection.has(cardEl.dataset.id))) startResize(e, cardEl);
     else startCardDrag(e, cardEl);
     return;
   }
@@ -21128,6 +21272,13 @@ function nudgeSelection(key, by){
   for (const id of all) patchCard(id, {x:Math.round(card(id).x + dx), y:Math.round(card(id).y + dy)});
   markDirty(); renderBoard();
 }
+/* the picture's own shape: its saved size, unless what's on screen says that is out of date */
+function pictureRatio(c, el){
+  const i = el?.querySelector("img.pic"), saved = c.naturalW && c.naturalH ? c.naturalW / c.naturalH : 0;
+  const seen = i && !i.classList.contains("pic-waiting") && i.complete && i.naturalWidth > 1 && i.naturalHeight > 1 ? i.naturalWidth / i.naturalHeight : 0;
+  return seen && (!saved || Math.abs(seen / saved - 1) > .05) ? seen : saved || c.w / c.h;
+}
+const captionHeight = el => el?.querySelector(":scope > .caption")?.offsetHeight || 0;
 /* resize */
 function startResize(e, cardEl){
   e.stopPropagation();
@@ -21145,7 +21296,8 @@ function startResize(e, cardEl){
   const dir = e.target.dataset?.d || (e.target.classList?.contains("rsz-e") ? "e" : "se");
   const xOnly = dir === "e" || dir === "w", yOnly = dir === "n" || dir === "s", west = dir.includes("w"), north = dir.includes("n");
   let h0 = c.h;
-  const natRatio = c.naturalW && c.naturalH ? c.naturalW / c.naturalH : (w0 / h0);
+  const natRatio = c.type === "image" ? pictureRatio(c, cardEl) : c.naturalW && c.naturalH ? c.naturalW / c.naturalH : (w0 / h0);
+  const capH = c.type === "image" ? captionHeight(cardEl) : 0;   /* U-101: the caption's line isn't part of the picture */
   const isCol = c.type === "column" || c.type === "grid";
   const minW = isCol ? 160 : 120;
   /* b206: drag a column shorter than its cards and it squishes them into
@@ -21158,7 +21310,10 @@ function startResize(e, cardEl){
     else { const mh = cardEl.style.minHeight; cardEl.style.minHeight = "0px"; colNat = cardEl.offsetHeight; cardEl.style.minHeight = mh; }
     if (!c.squish) h0 = Math.max(h0, colNat);
   }
-  const follows = xOnly && !!AUTO_H_TYPES[c.type] && c.autoH !== false;
+  /* P-107: a post's own corner keeps the picture's shape, the one beside it doesn't */
+  const picLink = linkKeepsShape(c), picFree = picLink && (!!e.target.closest?.(".rsz-free") || !!c.freeResize && !e.target.closest?.(".rsz"));
+  if (picLink){ if (picFree) cardEl.classList.remove("pic-fit"); else if (linkRatio.has(linkPicSrc(c))) cardEl.classList.add("pic-fit"); }
+  const follows = picLink && !picFree || xOnly && !!AUTO_H_TYPES[c.type] && c.autoH !== false;
   try { cardEl.setPointerCapture(e.pointerId); } catch (_) {}
   const gen = gestureGen;
   const move = ev => { if (ev.pointerType === "mouse" && !(ev.buttons & 1)){ up(ev); return; }
@@ -21181,7 +21336,7 @@ function startResize(e, cardEl){
     /* An image keeps its proportions unless it has been double-clicked into
        free-resize, which is the same gesture that opens a note for editing.
        Shift still forces proportions back on while free. */
-    if (c.type === "image" && !c.freeResize && !ev.shiftKey) h = w / natRatio;
+    if (c.type === "image" && (!c.freeResize || ev.shiftKey)) h = w / natRatio + capH;
     /* an album scales as a whole (its board icons grow with it) unless it was
        double-clicked into arrange mode, where only the grid's box changes */
     if (c.type === "grid" && !albumFree.has(id)){
@@ -21239,9 +21394,11 @@ function startResize(e, cardEl){
     cardEl.removeEventListener("pointerup", up);
     clearGuides();
     if (gen !== gestureGen){ cardEl._w = cardEl._h = cardEl._fscale = undefined; invalidateCardEls(id); renderBoard(); return; }
+    if (picLink && !cardEl._w && picFree !== !!c.freeResize){ pushUndo(); patchCard(id, {freeResize:picFree}); markDirty(); renderBoard(); return; }
     if (cardEl._w){
       pushUndo();
       const patch = { w: Math.round(cardEl._w), h: Math.round(cardEl._h) };
+      if (picLink) patch.freeResize = picFree;
       if (west) patch.x = Math.round(c.x + w0 - cardEl._w);
       if (north) patch.y = Math.round(c.y + h0 - cardEl._h);
       if (cardEl._fscale) patch.fontScale = Number(cardEl._fscale.toFixed(3));
@@ -21270,6 +21427,7 @@ function startGroupResize(e, primaryId){
   for (const id of ids){
     const c = card(id);
     start[id] = { x: c.x, y: c.y, w: c.w, h: c.h, f: c.fontScale || 1 };
+    if (c.type === "image" && !c.freeResize){ const el = worldEl.querySelector(`.card[data-id="${id}"]`); start[id].ratio = pictureRatio(c, el); start[id].cap = captionHeight(el); }
     gx1 = Math.min(gx1, c.x); gy1 = Math.min(gy1, c.y);
   }
   const p = card(primaryId);
@@ -21278,6 +21436,8 @@ function startGroupResize(e, primaryId){
   const cardEl0 = worldEl.querySelector(`.card[data-id="${primaryId}"]`);
   try { cardEl0.setPointerCapture(e.pointerId); } catch (_) {}
   let last = null;
+  /* U-101: a picture in the group keeps its shape too */
+  const sizeOf = (s0, f) => { const w = Math.max(60, s0.w * f.fx); return {w, h:s0.ratio && f.fx === f.fy ? w / s0.ratio + s0.cap : Math.max(40, s0.h * f.fy)}; };
   const move = ev => { if (ev.pointerType === "mouse" && !(ev.buttons & 1)){ up(ev); return; }
     const z = uiz();
     const dw = (ev.clientX - sx)/(z*zoom), dh = (ev.clientY - sy)/(z*zoom);
@@ -21288,7 +21448,7 @@ function startGroupResize(e, primaryId){
     for (const id of ids){
       const s0 = start[id], el = worldEl.querySelector(`.card[data-id="${id}"]`);
       if (!el) continue;
-      const w = Math.max(60, s0.w * fx), h = Math.max(40, s0.h * fy);
+      const {w, h} = sizeOf(s0, last);
       el.style.left = (gx1 + (s0.x - gx1) * fx) + "px";
       el.style.top  = (gy1 + (s0.y - gy1) * fy) + "px";
       el.style.width = w + "px";
@@ -21310,8 +21470,8 @@ function startGroupResize(e, primaryId){
       const patch = {
         x: Math.round(gx1 + (s0.x - gx1) * last.fx),
         y: Math.round(gy1 + (s0.y - gy1) * last.fy),
-        w: Math.round(Math.max(60, s0.w * last.fx)),
-        h: Math.round(Math.max(40, s0.h * last.fy))
+        w: Math.round(sizeOf(s0, last).w),
+        h: Math.round(sizeOf(s0, last).h)
       };
       if (cc.type === "board"){ patch.h = patch.w; }
       if (cc.type === "note") patch.fontScale = Number((s0.f * Math.sqrt(last.fx * last.fy)).toFixed(3));
@@ -25366,20 +25526,38 @@ function phPrefs(){ return Object.assign({pic:true, gif:true, video:true, link:f
    to look at while making something, not memories); every other tag starts shown.
    Choices are kept in settings and sync with the workspace. */
 function phIsReferenceTag(l){ return /^reference( photos?)?$/i.test(String(l?.name || "").trim()); }
-function phTagOn(lid){
-  const v = state.settings?.photosTags?.[lid];
-  return typeof v === "boolean" ? v : !phIsReferenceTag(state.labels?.[lid]);
+/* U-096: a tag nobody has switched goes by the tag it's inside. The Library
+   doesn't hide reference tags by itself: what's in there was put there. */
+function phTagOn(lid, depth = 0){
+  const v = state.settings?.photosTags?.[lid], l = state.labels?.[lid];
+  if (typeof v === "boolean") return v;
+  if (PH.view !== "library" && phIsReferenceTag(l)) return false;
+  return !(l?.parentId && state.labels[l.parentId] && depth < 20) || phTagOn(l.parentId, depth + 1);
 }
+/* a tag, or one it's inside, is picked in the Tags menu */
+function phPicked(lid){
+  for (let l = state.labels?.[lid], n = 0; l && n < 20; l = state.labels[l.parentId], n++) if (PH.tags.includes(l.id)) return true;
+  return false;
+}
+/* these tags and every tag they're inside */
+function phWithParents(tags){
+  const out = new Set(); for (const t of tags) for (let l = state.labels?.[t]; l && !out.has(l.id); l = state.labels[l.parentId]) out.add(l.id);
+  return out;
+}
+/* switching a tag takes the tags inside it along; off also drops it from the Tags menu's picks */
 function phSetTag(lid, on){
-  state.settings = Object.assign({}, state.settings, {photosTags:Object.assign({}, state.settings?.photosTags, {[lid]:!!on})});
+  const fam = tagFamily(lid), next = {...state.settings?.photosTags};
+  for (const t of fam) next[t] = !!on;
+  if (!on) PH.tags = PH.tags.filter(t => !fam.has(t));
+  state.settings = Object.assign({}, state.settings, {photosTags:next});
   markDirty(); phRefresh();
 }
 function phRenderTagSwitches(items){
   const wrap = $("#phTagWrap"); if (!wrap) return;
-  const ids = [...new Set(items.flatMap(it => it.tags))].filter(t => state.labels?.[t])
+  const used = phWithParents(new Set(items.flatMap(it => it.tags))), ids = [...used]
     .sort((a, b) => tagPath(state.labels[a]).localeCompare(tagPath(state.labels[b])));
   $("#phTagHead").hidden = wrap.hidden = !ids.length;
-  const key = ids.map(t => t + ":" + phTagOn(t) + ":" + state.labels[t].name + ":" + (state.labels[t].color || "")).join("|");
+  const key = ids.map(t => t + ":" + phTagOn(t) + ":" + tagPath(state.labels[t]) + ":" + (state.labels[t].color || "")).join("|");
   if (wrap.dataset.key === key) return;
   wrap.dataset.key = key; wrap.innerHTML = "";
   for (const t of ids){
@@ -25387,7 +25565,12 @@ function phRenderTagSwitches(items){
     const name = document.createElement("span"); name.textContent = state.labels[t].name; lab.title = state.labels[t].parentId ? tagPath(state.labels[t]) : "";
     const inp = document.createElement("input"); inp.type = "checkbox"; inp.checked = phTagOn(t); inp.dataset.tag = t;
     /* b231: the switch wears the tag's own color (no color: the accent) */
-    lab.style.setProperty("--tagc", safeCssColor(state.labels[t].color) || "var(--accent)");
+    const color = safeCssColor(state.labels[t].color);
+    lab.style.setProperty("--tagc", color || "var(--accent)");
+    /* a white, gray or black switch looked the same on and off */
+    const g = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(color || "")?.slice(1).map(x => parseInt(x, 16));
+    if (g && Math.max(...g) - Math.min(...g) < 40) lab.classList.add("ph-gray", g[1] > 110 ? "ph-pale" : "ph-dark");
+    for (let l = state.labels[state.labels[t].parentId], n = 0; l && n < 6; l = state.labels[l.parentId], n++) lab.style.paddingLeft = 22 + n * 12 + "px";
     inp.addEventListener("change", () => phSetTag(t, inp.checked));
     lab.append(name, inp, document.createElement("i")); wrap.appendChild(lab);
   }
@@ -25493,23 +25676,26 @@ function phLibItems(){
     .map(it => ({id:"lib:" + it.id, lib:it, kind:it.kind === "video" ? "video" : (/gif/i.test(it.type || "") ? "gif" : "pic"),
       src:it.thumb || null, w:it.w || 4, h:it.h || 3, at:it.addedAt || 0, bid:null, tags:tags.get(it.id) || [], name:it.name || ""}));
 }
+/* the Tags menu and the switches; a picked tag covers the tags inside it, like tag filters elsewhere */
+function phTagsPass(it){
+  if (PH.tags.length && !it.tags.some(phPicked)) return false;
+  /* a tag switched off hides its photos, unless you're looking at that tag on purpose */
+  return !it.tags.some(t => !phPicked(t) && !phTagOn(t));
+}
 function phMatches(it, prefs){
   if (!prefs[it.kind]) return false;
   if (it.shared && !prefs.shared) return false;
   if (it.priv && !prefs.priv) return false;
   if (PH.board && it.bid !== PH.board) return false;
-  if (PH.tags.length && !PH.tags.some(t => it.tags.includes(t))) return false;
-  /* a tag switched off hides its photos, unless you're looking at that tag on purpose */
-  if (it.tags.some(t => !PH.tags.includes(t) && !phTagOn(t))) return false;
+  if (!phTagsPass(it)) return false;
   if (PH.q){
     const hay = (it.name + " " + (board(it.bid)?.title || "") + " " + it.tags.map(t => state.labels?.[t]?.name || "").join(" ")).toLowerCase();
     if (!PH.q.split(/\s+/).every(w => hay.includes(w))) return false;
   }
   return true;
 }
-/* the Library shows everything in it until you search or pick a tag */
-function phLibMatches(it){
-  if (PH.tags.length && !PH.tags.some(t => it.tags.includes(t))) return false;
+function phLibMatches(it, prefs){
+  if (!prefs[it.kind] || !phTagsPass(it)) return false;
   const hay = (it.name + " " + it.tags.map(t => state.labels[t].name).join(" ")).toLowerCase();
   return !PH.q || PH.q.split(/\s+/).every(w => hay.includes(w));
 }
@@ -25538,7 +25724,7 @@ function phGroups(list){
 }
 function phCurrentList(){
   const prefs = phPrefs();
-  const base = PH.view === "library" ? phLibItems().filter(it => (prefs[it.kind] !== false || it.kind === "pic") && phLibMatches(it)) : phCollect().filter(it => phMatches(it, prefs));
+  const base = PH.view === "library" ? phLibItems().filter(it => phLibMatches(it, prefs)) : phCollect().filter(it => phMatches(it, prefs));
   base.sort((a, b) => PH.sort === "old" ? a.at - b.at : b.at - a.at);
   return base;
 }
@@ -25691,7 +25877,7 @@ function phRenderCovers(){
     for (const [bid, its] of rows) host.appendChild(phCoverEl(board(bid)?.title || "Untitled board", n(its.length), its.find(x => x.src), null, () => { PH.board = bid; phSetView("all"); }));
   } else if (PH.view === "tags"){
     for (const {l} of tagsInOrder()){
-      const its = all.filter(it => it.tags.includes(l.id)); if (!its.length) continue;
+      const fam = tagFamily(l.id), its = all.filter(it => it.tags.some(t => fam.has(t))); if (!its.length) continue;
       host.appendChild(phCoverEl(l.name, n(its.length), its.find(x => x.src), safeCssColor(l.color) || "#8A8F98", () => { if (!PH.tags.includes(l.id)) PH.tags = [...PH.tags, l.id]; phSetView("all"); }));
     }
   } else if (PH.view === "albums"){
@@ -25723,7 +25909,7 @@ function phRenderNav(){
   const prefs = phPrefs(), all = phCollect().filter(it => phMatches(it, prefs));
   const counts = {
     all:all.length, boards:new Set(all.map(it => it.bid)).size,
-    tags:new Set(all.flatMap(it => it.tags)).size,
+    tags:phWithParents(new Set(all.flatMap(it => it.tags))).size,
     albums:Object.values(state.cards).filter(c => c?.type === "grid" && !c.linkTo).length,
     library:phLibItems().length};
   for (const b of document.querySelectorAll(".ph-nav")){
@@ -25731,8 +25917,10 @@ function phRenderNav(){
     b.querySelector("span").textContent = (counts[b.dataset.v] || 0).toLocaleString();
   }
   for (const i of document.querySelectorAll("#phShowWrap input")) i.checked = !!prefs[i.dataset.k];
-  phRenderTagSwitches(phCollect());
-  $("#phPrivRow").hidden = !!state.settings?.photosHidePrivate;
+  const inLib = PH.view === "library"; phRenderTagSwitches(inLib ? phLibItems() : phCollect());
+  /* only the switches that do something in the Library */
+  for (const k of ["link", "shared"]) $('#phShowWrap [data-k="' + k + '"]').closest("label").hidden = inLib;
+  $("#phPrivRow").hidden = inLib || !!state.settings?.photosHidePrivate;
 }
 function phRefresh(keepScroll = true){
   if (!$("#photos").classList.contains("open")) return;
@@ -25747,7 +25935,7 @@ function phRefresh(keepScroll = true){
     PH.list = phCurrentList();
     phLayout();
     $("#phEmpty").hidden = !!PH.list.length;
-    if (!PH.list.length) $("#phEmpty").textContent = PH.view === "library" && !PH.q && !PH.tags.length ? "Your Library is empty." : PH.q || PH.tags.length || PH.board ? "No matches." : "No pictures yet.";
+    if (!PH.list.length) $("#phEmpty").textContent = PH.view === "library" && !Object.keys(state.library || {}).length ? "Your Library is empty." : PH.q || PH.tags.length || PH.board || PH.view === "library" ? "No matches." : "No pictures yet.";
     for (const id of [...PH.sel]) if (!PH.list.some(it => it.id === id)) PH.sel.delete(id);
     sc.scrollTop = at; phScrubBuild(); phPaint();
   } else { PH.blocks = []; PH.list = []; phRenderCovers(); $("#phScrub").hidden = true; }
@@ -25889,7 +26077,7 @@ $("#phClose").addEventListener("click", closePhotos);
 /* Tags: every tag with its own switch; the menu stays open while you flip them */
 function phTagMenuFill(){
   const pop = $("#phTagPop"); pop.innerHTML = ""; pop.classList.add("ph-tagsel");
-  const prefs = phPrefs(), all = PH.view === "library" ? phLibItems() : phCollect().filter(it => prefs[it.kind]);
+  const prefs = phPrefs(), all = (PH.view === "library" ? phLibItems() : phCollect()).filter(it => prefs[it.kind]);
   const top = document.createElement("button"); top.type = "button"; top.className = "pt-all";
   top.textContent = PH.tags.length ? "Show all" : "All tags shown";
   top.disabled = !PH.tags.length;
@@ -25898,7 +26086,7 @@ function phTagMenuFill(){
   const rows = tagsInOrder();
   if (!rows.length){ const s = document.createElement("div"); s.className = "ctx-head"; s.textContent = "No tags yet."; pop.appendChild(s); return; }
   for (const {l, depth} of rows){
-    const n = all.filter(it => it.tags.includes(l.id)).length;
+    const fam = tagFamily(l.id), n = all.filter(it => it.tags.some(t => fam.has(t))).length;
     const row = document.createElement("label"); row.className = "ph-tg pt-row"; if (!n) row.classList.add("pt-none");
     row.style.paddingLeft = (10 + depth * 14) + "px";
     const d = document.createElement("span"); d.className = "ctx-dot"; d.style.background = safeCssColor(l.color) || "#8A8F98";
@@ -45806,6 +45994,14 @@ addEventListener("keydown", e => {
 }, true);
 
 const PATCH_NOTES = [
+  ["b268", [
+    "Fixed: cutting a board deleted what was inside.",
+    "Pictures keep their shape when resized.",
+    "Google Docs, Sheets, Slides and Drive links show the document.",
+    "Reddit, Instagram and ArtStation cards show the whole picture. Second corner handle resizes freely.",
+    "Download image on link cards.",
+    "Photos: tag switches include nested tags and work in the Library.",
+  ]],
   ["b267", [
     "Unsorted: tasks can be checked off. Lists, notes and column names can be edited.",
     "Unsorted: drag onto boards, albums, columns and cards.",
@@ -45831,15 +46027,6 @@ const PATCH_NOTES = [
     "D&D editing: the character on the left, one step on the right, with a list of what's left to choose.",
     "D&D sheet text uses the main text font.",
     "Fixed: half and expertise marks didn't show on the open D&D sheet.",
-  ]],
-  ["b264", [
-    "Small board icons use the painted squares: top bar, search, Edit board, phone list, widgets.",
-    "Simple, Full and Beyond on D&D sheets use the main text font.",
-  ]],
-  ["b263", [
-    "Fixed: slow uploads were called stuck.",
-    "Fixed: uploads over 5 minutes started over.",
-    "Sync shows how much of your boards has been sent.",
   ]],
 ];
 function renderPatchNotes(){
