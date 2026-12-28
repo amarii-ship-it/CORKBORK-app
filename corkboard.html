@@ -2208,6 +2208,7 @@ body.focus-mode #focusExit{display:flex;}
 .card.drag-across{opacity:.85; z-index:2147482000 !important;}
 .view-drop{box-shadow:inset 0 0 0 2px var(--accent);}
 .card.dragging{box-shadow:0 6px 18px rgba(0,0,0,.45); transform:scale(1.02);}
+.card.lifted, .colchild.lifted, .gcell.lifted{scale:1.04; box-shadow:0 8px 22px rgba(0,0,0,.32); outline:2px solid var(--accent); outline-offset:2px; transition:scale .1s ease;}
 /* being dropped INTO something: shrink, tilt and fade, so a drop that lands
    inside a board reads differently from one that lands beside it */
 .card.depositing, .card.dragging.depositing{
@@ -6753,7 +6754,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b251";
+window.BUILD = "b252";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -10786,7 +10787,11 @@ function startChildDrag(e, dEl, colId, kidId){
   let longpress = null;
   if (e.pointerType === "touch")
     longpress = setTimeout(() => { if (!moved){ openChildCtx(sx, sy, colId, kidId); cleanup(); } }, 550);
+  let waiting = touchHolds(e);
+  const liftT = waiting ? setTimeout(() => { waiting = false; dEl.classList.add("lifted"); }, LIFT_HOLD) : 0;
   const move = ev => {
+    if (ev.pointerId !== e.pointerId) return;
+    if (waiting){ if (!swiped(e, ev)) return; cleanup(); if (!pinch) startPan(e); return; }
     if (!moved && Math.hypot(ev.clientX-sx, ev.clientY-sy) > 5){
       moved = true; dEl.classList.add("drag-src");
       ghostShow("Move", card(kidId)?.type);
@@ -10830,7 +10835,7 @@ function startChildDrag(e, dEl, colId, kidId){
     try { dEl.releasePointerCapture(e.pointerId); } catch(err){}
     dEl.removeEventListener("pointermove", move);
     dEl.removeEventListener("pointerup", up);
-    dEl.classList.remove("drag-src");
+    dEl.classList.remove("drag-src", "lifted"); clearTimeout(liftT);
     ghost.style.display = "none";
     clearTimeout(longpress);
     clearColumnHighlights();
@@ -18494,11 +18499,24 @@ let pinch = null;
    pinch and the pan fought and the board jumped about. Fingers are tracked
    in the capture phase, so a finger on a widget button still counts. */
 let gestureGen = 0;
-/* b241: on an iPad moving the board takes two fingers, so a hand sliding over a
-   picture doesn't pick it up. One finger on the bare board selects, like a
-   mouse. Settings has the one-finger way; phones keep it (this device only). */
+/* One finger on the bare board moves it, on every device. Two is a choice in
+   Settings (this device only); then one finger selects, like a mouse. b241 made
+   two the iPad's default; the user took that back in b252: too much work. */
+const panFingers = () => SAFE_STORE.get("cb_panFingers") === "2" ? 2 : 1;
+/* b252, iPad: a finger swiping across a card moves the board. A short hold picks
+   the card up; a selected card needs no hold. Mouse, pen and phones: no hold. */
 const IS_IPAD = /iPad/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-const panFingers = () => { const v = SAFE_STORE.get("cb_panFingers"); return v === "1" ? 1 : v === "2" ? 2 : IS_IPAD ? 2 : 1; };
+const LIFT_HOLD = 150;   /* milliseconds */
+const LIFT_SLOP = 8;     /* pixels a finger may drift during the hold */
+const touchHolds = e => IS_IPAD && e.pointerType === "touch" && panFingers() === 1;
+const swiped = (e, ev) => Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) > LIFT_SLOP;
+/* a card that can't be moved: a swipe over it still moves the board */
+function swipeMovesBoard(e){
+  const stop = () => { removeEventListener("pointermove", move); removeEventListener("pointerup", end); removeEventListener("pointercancel", end); };
+  const move = ev => { if (ev.pointerId !== e.pointerId) return; if (pinch) return stop(); if (swiped(e, ev)){ stop(); startPan(e); } };
+  const end = ev => { if (ev.pointerId === e.pointerId) stop(); };
+  addEventListener("pointermove", move); addEventListener("pointerup", end); addEventListener("pointercancel", end);
+}
 /* a card already being carried stays under its finger while others move the board */
 const holdingCard = () => !!(drag?.moved && drag.touch && performance.now() - drag.since > 300);
 function pinchPoints(){
@@ -18558,7 +18576,7 @@ function onCanvasPointerDown(e){
   if (pinch) return;
 
   if (cardEl){
-    if (e.target.closest(".rsz, .rsz-e, .rsz-h")) startResize(e, cardEl);
+    if (e.target.closest(".rsz, .rsz-e, .rsz-h") && !(touchHolds(e) && !selection.has(cardEl.dataset.id))) startResize(e, cardEl);
     else startCardDrag(e, cardEl);
     return;
   }
@@ -19792,7 +19810,7 @@ function startCardDrag(e, cardEl){
   if (e.pointerType === "mouse" && !e.target.closest?.(".chead")) e.preventDefault();
   const id = cardEl.dataset.id, c = card(id);
   /* a view-only shared board: select, don't move */
-  if (shareReadOnly()){ setSelection([id]); return; }
+  if (shareReadOnly()){ setSelection([id]); if (touchHolds(e)) swipeMovesBoard(e); return; }
   const headerGesture = c.type === "column" && !!e.target.closest?.(".chead");
   if (arrowMode){ e.stopPropagation(); arrowClickCard(id); return; }
   const already = selection.has(id);
@@ -19807,6 +19825,7 @@ function startCardDrag(e, cardEl){
   memberIds = memberIds.filter(mid => !card(mid)?.pinned);
   if (!isShiftRemove && c.pinned){
     setSelection(startSel);
+    if (touchHolds(e)) swipeMovesBoard(e);
     if (e.pointerType === "touch"){
       const lp = setTimeout(() => openCtx(e.clientX, e.clientY, c), 550);
       const stop = () => { clearTimeout(lp); removeEventListener("pointerup", stop, true); removeEventListener("pointermove", far, true); };
@@ -19847,7 +19866,15 @@ function startCardDrag(e, cardEl){
      its pointer capture): end the drag where it last was, instead of
      following the mouse */
   const mine = drag;
-  const move = ev => { if (ev.pointerId !== e.pointerId) return; if (drag !== mine){ stopListening(); return; } if (ev.pointerType === "mouse" && !(ev.buttons & 1)){ if (drag?.moved) up(lastEv); else { if (drag) setDepositing(drag.members.map(m => m.id), false); cancel(); } return; } moveEv = lastEv = ev; if (!moveRaf) moveRaf = requestAnimationFrame(flushMove); };
+  let liftT = 0, waiting = touchHolds(e) && !already;
+  const lifted = on => mine.els.forEach(el => el.classList.toggle("lifted", on));
+  if (waiting) liftT = setTimeout(() => { waiting = false; if (drag === mine) lifted(true); }, LIFT_HOLD);
+  const move = ev => { if (ev.pointerId !== e.pointerId) return; if (drag !== mine){ stopListening(); return; }
+    if (waiting){
+      if (!swiped(e, ev)) return;
+      stopListening(); drag = null; try { cardEl.releasePointerCapture(e.pointerId); } catch (_) {}
+      startPan(e); return;
+    } if (ev.pointerType === "mouse" && !(ev.buttons & 1)){ if (drag?.moved) up(lastEv); else { if (drag) setDepositing(drag.members.map(m => m.id), false); cancel(); } return; } moveEv = lastEv = ev; if (!moveRaf) moveRaf = requestAnimationFrame(flushMove); };
   const flushMove = () => {
     cancelAnimationFrame(moveRaf); moveRaf = 0;
     const ev = moveEv; moveEv = null; if (ev) step(ev);
@@ -19934,7 +19961,7 @@ function startCardDrag(e, cardEl){
     highlightCrumbAt(ev);          /* a crumb is a valid destination too */
   };
   const stopListening = () => {
-    cancelAnimationFrame(moveRaf); moveRaf = 0; moveEv = null; clearTimeout(mine.longpress);
+    cancelAnimationFrame(moveRaf); moveRaf = 0; moveEv = null; clearTimeout(mine.longpress); clearTimeout(liftT); lifted(false);
     removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", lost);
   };
   /* the device took the touch away: the card goes back where it was */
@@ -42769,6 +42796,10 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b252", [
+    "iPad: one finger moves the board again.",
+    "iPad: short hold picks up a card. Selected cards move right away.",
+  ]],
   ["b251", [
     "Fixed an error when you undo a note you just made.",
   ]],
@@ -42793,17 +42824,6 @@ const PATCH_NOTES = [
     "Done: 12 achievements with their own stickers. Some stickers come only at night, some only by day.",
     "Finishing a list of 15 or more gets a bigger celebration. A sound for it is in Settings \u203a Help.",
     "Update archive folder removes old copies after a rename or delete. It never touches files you added or changed.",
-  ]],
-  ["b247", [
-    "New hand-drawn board icons. The old set is gone.",
-    "Boards with no chosen icon get one from their name. No match: its first letter.",
-    "PDF reader: draw on pages, sign, and leave notes.",
-    "PDF reader: Download a copy puts your highlights, drawings, notes and answers in the file.",
-    "New tool: Shape. Rectangle, rounded, circle, triangle or diamond, to group things on a board.",
-    "Press [?] to change the key for any tool. Line, arrow, shape, document and others can have one too.",
-    "Search: show only boards, lists, pictures or any other kind, or only what's on this board.",
-    "Opening a copy of a workspace shows what's in it and what you'd lose before it replaces anything.",
-    "Settings \u203a Cloud sync: limit the space Drive files use on this device.",
   ]],
 ];
 function renderPatchNotes(){
