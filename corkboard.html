@@ -2203,6 +2203,10 @@ body.focus-mode #focusExit{display:flex;}
   touch-action:none; display:flex; flex-direction:column;
 }
 .card.selected{outline:1px solid var(--accent); outline-offset:0;}
+.card.drag-away{visibility:hidden !important;}
+.card.drag-across, .card.drag-across *{pointer-events:none !important;}
+.card.drag-across{opacity:.85; z-index:2147482000 !important;}
+.view-drop{box-shadow:inset 0 0 0 2px var(--accent);}
 .card.dragging{box-shadow:0 6px 18px rgba(0,0,0,.45); transform:scale(1.02);}
 /* being dropped INTO something: shrink, tilt and fade, so a drop that lands
    inside a board reads differently from one that lands beside it */
@@ -6749,7 +6753,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b250";
+window.BUILD = "b251";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -6854,8 +6858,68 @@ function openSideView(boardId){
 function closeSideView(v){
   if (!v || v === VIEWS[0] || !VIEWS.includes(v)) return;
   if (v === activeView) activateView(VIEWS[0]);
+  clearAcross(); for (const el of [$("#marquee"), dropPreviewEl]) if (v.canvas.contains(el)) VIEWS[0].canvas.appendChild(el);
+  if (v.world.contains(guidesEl)) VIEWS[0].world.prepend(guidesEl);
   VIEWS.splice(VIEWS.indexOf(v), 1); viewSizes?.unobserve(v.canvas); v.canvas.remove(); VIEWS[0].canvas.classList.remove("view-active");
   renderBoard();
+}
+/* the view under the pointer */
+function viewUnder(ev){
+  return VIEWS.find(v => { const r = v.canvas.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom; }) || null;
+}
+/* Cards dragged out of one view and over another. While they're there the other
+   view shows copies at its own zoom; dropAcross() moves the cards for real. */
+let acrossEls = [], acrossView = null;
+function clearAcross(){
+  for (const x of acrossEls) x.el.remove(); acrossEls = [];
+  if (acrossView){ acrossView.canvas.classList.remove("view-drop"); withView(acrossView, () => { clearDropHighlights(); clearColumnHighlights(); }); }
+  acrossView = null;
+}
+function dragAcross(ev, over, g0, members, els){
+  if (acrossView !== over){
+    clearAcross(); acrossView = over; over.canvas.classList.add("view-drop"); clearGuides();
+    for (const m of members.slice(0, 60)){
+      const from = els.get(m.id); if (!from) continue;
+      const el = from.cloneNode(true); delete el.dataset.id; el.classList.add("drag-across"); el.classList.remove("culled", "depositing"); el.removeAttribute("id");
+      over.world.appendChild(el); acrossEls.push({el, m});
+    }
+  }
+  withView(over, () => {
+    const g = screenToWorld(ev.clientX, ev.clientY), ids = members.map(m => m.id);
+    for (const {el, m} of acrossEls){ el.style.left = (m.x + g.x - g0.x) + "px"; el.style.top = (m.y + g.y - g0.y) + "px"; }
+    clearDropHighlights(); clearColumnHighlights();
+    const t = boardDropAt(ev, ids) || entityDropAt(ev, ids);
+    if (t) t.classList.add("droptgt");
+    else if (!members.some(m => isContainer(card(m.id)))) highlightColumnAt(ev, ids, members.every(m => albumTakes(card(m.id))));
+  });
+}
+function dropAcross(ev, over, g0, members){
+  const ids = members.map(m => m.id), bid = over.boardId, same = bid === currentBoardId;
+  const back = why => { for (const id of ids) invalidateCardEls(id); renderBoard(); if (why) toast(why); };
+  if (shareReadOnly(bid)) return back("You can only look at that board.");
+  if (bid === TRASH_ID){ selection.clear(); moveToTrash(ids); return; }
+  if (ids.some(id => { const c = card(id); return c.type === "board" && !c.shortcut && c.boardId && boardInside(bid, c.boardId); })) return back("A board can't go inside itself.");
+  const at = withView(over, () => ({tile:boardDropAt(ev, ids), ent:entityDropAt(ev, ids), g:screenToWorld(ev.clientX, ev.clientY),
+    col:members.some(m => isContainer(card(m.id))) ? null : columnElAt(ev, ids, members.every(m => albumTakes(card(m.id))))}));
+  if (at.tile){ const to = card(at.tile.dataset.id).boardId; for (const id of ids) invalidateCardEls(id); moveCardsIntoBoard(ids, to); activateView(over); return; }
+  if (at.ent){ for (const id of ids) invalidateCardEls(id); attachCardsToEntity(ids, at.ent.dataset.id); activateView(over); return; }
+  pushUndo();
+  /* arrows between cards that travel together go with them */
+  const set = new Set(ids), arrows = same || at.col ? [] : (cur().connectors || []).filter(cn => set.has(cn.from) && set.has(cn.to));
+  if (!same || at.col) detachEverywhere(ids);
+  if (at.col) withView(over, () => containerInsert(at.col, ids, ev, null));
+  else {
+    const b = board(bid), snap = snapLevel(ev) === "strong", lead = members[0], dx = at.g.x - g0.x, dy = at.g.y - g0.y;
+    const s = snap ? snapToCorks(lead.x + dx, lead.y + dy) : {x:lead.x + dx, y:lead.y + dy};
+    if (!same){
+      b.cardIds = [...b.cardIds, ...ids]; if (arrows.length) b.connectors = [...(b.connectors || []), ...arrows];
+      for (const id of ids){ const c = card(id); if (c.type === "board" && !c.shortcut && board(c.boardId)) board(c.boardId).parentId = bid; }
+    }
+    for (const m of members) patchCard(m.id, {x:Math.round(m.x + s.x - lead.x), y:Math.round(m.y + s.y - lead.y)});
+  }
+  for (const id of ids) invalidateCardEls(id);
+  selection.clear(); activateView(over); selection = new Set(at.col ? [] : ids);
+  markDirty(); renderAll();
 }
 /* each view's own size, kept as it changes: a side is narrower than the window */
 const viewSizes = typeof ResizeObserver === "function" ? new ResizeObserver(list => {
@@ -8712,7 +8776,7 @@ function drawView(){
   renderStickLinks();
   placeResizeHandles();
   if (tagFilter || document.body.classList.contains("tag-filtering")) applyTagFilter();
-  if (shareSessions.size) shareDecorate();
+  if (shareSessions.size) shareDecorateView();
 }
 
 /* ---------------- auto height ----------------
@@ -13614,7 +13678,7 @@ function editNote(c, el, at){
     /* the redraw must rebuild this card: with nothing typed the card is
        unchanged, so the cached element (typing box still inside) came back */
     invalidateCardEls(c.id);
-    if (!cancelled){
+    if (!cancelled && card(c.id)){   /* undo can take a new note away while its typing box is still open */
       const html = sanitizeHtml(ed.innerHTML);
       const cc = card(c.id);
       const patch = {};
@@ -17471,6 +17535,7 @@ function dropPreviewShow(ev, type){
   if (!onCanvas){ dropPreviewHide(); return; }
   /* match where addCard() will actually put it: centred on the cursor */
   const w = sz.w * zoom, h = sz.h * zoom;
+  if (dropPreviewEl.parentNode !== canvasEl) canvasEl.appendChild(dropPreviewEl);
   dropPreviewEl.style.left = (cx - w/2) + "px";
   dropPreviewEl.style.top  = (cy - h/2) + "px";
   dropPreviewEl.style.width = w + "px";
@@ -18199,12 +18264,13 @@ function updateConnectorsDuringDrag(){
   });
 }
 function clearGuides(){ if (guidesEl.firstChild) guidesEl.textContent = ""; }
+function guidesHere(){ if (guidesEl.parentNode !== worldEl) worldEl.prepend(guidesEl); return guidesEl; }
 function drawGuide(vertical, at, from, to){
   const g = document.createElement("div");
   g.style.cssText = "position:absolute;background:var(--accent);opacity:.22;" +
     (vertical ? `left:${at}px;top:${from}px;width:${1.2/zoom}px;height:${to-from}px;`
               : `top:${at}px;left:${from}px;height:${1.2/zoom}px;width:${to-from}px;`);
-  guidesEl.appendChild(g);
+  guidesHere().appendChild(g);
 }
 /* b243: the space between two cards, with its size. `across` is a side-to-side gap */
 function drawGap(across, from, to, at){
@@ -18212,7 +18278,7 @@ function drawGap(across, from, to, at){
   const g = document.createElement("div"); g.className = "gapguide" + (across ? "" : " tall"); g.style.setProperty("--k", 1 / zoom);
   g.style.cssText += across ? `;left:${from}px;top:${at}px;width:${to - from}px` : `;top:${from}px;left:${at}px;height:${to - from}px`;
   const n = document.createElement("span"); n.textContent = Math.round(to - from); g.appendChild(n);
-  guidesEl.appendChild(g);
+  guidesHere().appendChild(g);
 }
 /* equal spacing along one axis: halfway between two cards, or as far from the
    next card as that one is from the one after it. Works on {a, z} spans (near
@@ -18449,7 +18515,8 @@ function startPinch(){
   if (drag){
     clearTimeout(drag.longpress);
     /* the dragged elements were moved by hand; rebuild them from the data */
-    drag.els && drag.els.forEach((el, id) => { el.classList.remove("dragging"); invalidateCardEls(id); });
+    drag.els && drag.els.forEach((el, id) => { el.classList.remove("dragging", "drag-away"); invalidateCardEls(id); });
+    clearAcross();
     drag = null; clearGuides(); renderBoard();
   }
   if (marq){ marq = null; $("#marquee").style.display = "none"; }
@@ -19647,7 +19714,8 @@ let marq = null;
 function cancelGestures(){
   if (drag){
     clearTimeout(drag.longpress);
-    drag.els && drag.els.forEach((el, id) => { el.classList.remove("dragging"); invalidateCardEls(id); });
+    drag.els && drag.els.forEach((el, id) => { el.classList.remove("dragging", "drag-away"); invalidateCardEls(id); });
+    clearAcross();
     drag = null;
     clearGuides(); clearColumnHighlights(); clearDropHighlights();
     $("#drawer").classList.remove("droptarget");
@@ -19663,7 +19731,7 @@ addEventListener("blur", cancelGestures);
 document.addEventListener("visibilitychange", () => { if (document.hidden) cancelGestures(); });
 
 function startMarquee(e){
-  const mEl = $("#marquee");
+  const mEl = $("#marquee"); if (mEl.parentNode !== canvasEl) canvasEl.appendChild(mEl);
   const r = canvasEl.getBoundingClientRect(), z = uiz();
   const toCss = ev => ({ x: (ev.clientX - r.left)/z, y: (ev.clientY - r.top)/z });
   const p0 = toCss(e);
@@ -19800,6 +19868,12 @@ function startCardDrag(e, cardEl){
     if (!drag.moved) return;
     drag.snapPos = null;
     for (const el of worldEl.querySelectorAll(".sticklink")) el.remove();
+    const over = VIEWS.length > 1 && !overDrawer(ev) ? viewUnder(ev) : null;
+    if (over && over !== view){
+      drag.align = drag.blockSnap = null; clearDropHighlights(); clearColumnHighlights(); clearCrumbHighlights();
+      drag.els.forEach(el => el.classList.add("drag-away")); dragAcross(ev, over, g0, drag.members, drag.els); return;
+    }
+    if (acrossView){ clearAcross(); drag.els.forEach(el => el.classList.remove("drag-away")); }
     /* Snap on (the # button) → line up with other cards' edges and centres
        while dragging, with guides; anything not lined up settles onto the
        cork grid when dropped. Ctrl/Cmd flips it for one drag. No modifier is
@@ -19885,8 +19959,12 @@ function startCardDrag(e, cardEl){
       setSelection(startSel);
       drag = null; return;
     }
-    drag.els.forEach(el => el.classList.remove("dragging"));
+    drag.els.forEach(el => el.classList.remove("dragging", "drag-away"));
     clearColumnHighlights(); clearDropHighlights();
+    if (acrossView){
+      const to = acrossView, ms = drag.members; clearAcross(); clearGuides(); drag = null; shareHere(null);
+      dropAcross(ev, to, g0, ms); return;
+    }
     const draggedIds = drag.members.map(m => m.id);
     /* into a board or an entity card? resolved before columns so a board
        sitting inside a column region still wins the drop */
@@ -20744,7 +20822,7 @@ document.querySelectorAll(".tool[data-type]").forEach(btn => {
           const over = cr && ev.clientX >= cr.left && ev.clientX <= cr.right &&
                              ev.clientY >= cr.top  && ev.clientY <= cr.bottom;
           cpEl && cpEl.classList.toggle("cp-droptgt", !!over);
-        } else dropPreviewShow(ev, type);
+        } else withView(viewUnder(ev) || view, () => dropPreviewShow(ev, type));
       }
     };
     const up = ev => {
@@ -20767,8 +20845,7 @@ document.querySelectorAll(".tool[data-type]").forEach(btn => {
       }
       /* b182: a click only picks the tool; double-click or drag to make one */
       if (!moved){ toolClickHint(); return; }
-      const r = canvasEl.getBoundingClientRect();
-      const onCanvas = ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
+      const over = viewUnder(ev), onCanvas = !!over; if (over) activateView(over);
       const p = moved && onCanvas ? screenToWorld(ev.clientX, ev.clientY) : viewCenterWorld();
       if (moved && !onCanvas) return;                 // dragged but dropped off-canvas: cancel
       createFromTool(type, p);
@@ -41754,17 +41831,19 @@ async function shareOnLive(s, m){
     let p; try { p = JSON.parse(await shareDecText(s.keys, d)); } catch (_) { continue; }
     const id = k.slice(2);
     if (activeEditor?.cardId === id || drag?.members?.some(x => x.id === id)) continue;
-    const el = elForCard(id); if (!el) continue;
-    if (Number.isFinite(p.x) && Number.isFinite(p.y)){ el.style.left = p.x + "px"; el.style.top = p.y + "px"; moved = true; }
-    if (typeof p.html === "string"){
-      const box = el.querySelector(".note-text, .h-text");
-      if (box) box.innerHTML = htmlOnScreen(sanitizeHtml(p.html));
+    for (const el of VIEWS.map(v => withView(v, () => elForCard(id)))){
+      if (!el) continue;
+      if (Number.isFinite(p.x) && Number.isFinite(p.y)){ el.style.left = p.x + "px"; el.style.top = p.y + "px"; moved = true; }
+      if (typeof p.html === "string"){
+        const box = el.querySelector(".note-text, .h-text");
+        if (box) box.innerHTML = htmlOnScreen(sanitizeHtml(p.html));
+      }
+      el.classList.add("peer-live");
+      if (peer) sharePeerTag(el, peer);
+      s.liveTouched.set(id, Date.now());
     }
-    el.classList.add("peer-live");
-    if (peer) sharePeerTag(el, peer);
-    s.liveTouched.set(id, Date.now());
   }
-  if (moved) drawConnectors();
+  if (moved) for (const v of VIEWS) withView(v, drawConnectors);
   clearTimeout(s.liveSweep);
   s.liveSweep = setTimeout(() => shareSweepLive(s), 2600);
 }
@@ -41774,7 +41853,7 @@ function shareSweepLive(s){
   for (const [id, at] of s.liveTouched || []){
     if (Date.now() - at < 2500) continue;
     s.liveTouched.delete(id); invalidateCardEls(id); any = true;
-    const el = elForCard(id); if (el){ el.classList.remove("peer-live"); el.querySelector(":scope > .peer-tag")?.remove(); }
+    for (const v of VIEWS){ const el = withView(v, () => elForCard(id)); if (el){ el.classList.remove("peer-live"); el.querySelector(":scope > .peer-tag")?.remove(); } }
   }
   if (any && !drag) renderBoard();
   if (s.liveTouched?.size){ clearTimeout(s.liveSweep); s.liveSweep = setTimeout(() => shareSweepLive(s), 1000); }
@@ -41801,7 +41880,8 @@ function sharePeerTag(el, p){
   const dot = document.createElement("i"); dot.textContent = (p.name || "?").trim().charAt(0).toUpperCase();
   tag.replaceChildren(dot, document.createTextNode(p.name));
 }
-function shareDecorate(){
+function shareDecorate(){ for (const v of VIEWS) withView(v, shareDecorateView); }
+function shareDecorateView(){
   for (const el of worldEl.querySelectorAll(".card.peer-editing, .card.peer-live, .card.peer-touched")){
     const keep = el.classList.contains("peer-live") || el.classList.contains("peer-touched");
     el.classList.remove("peer-editing");
@@ -41831,7 +41911,7 @@ function shareTouched(s, rows){
   if (!s.touched.size) return;
   clearTimeout(s.touchTimer);
   s.touchTimer = setTimeout(() => {
-    for (const el of worldEl.querySelectorAll(".card.peer-touched")){ el.classList.remove("peer-touched"); if (!el.classList.contains("peer-editing") && !el.classList.contains("peer-live")) el.querySelector(":scope > .peer-tag")?.remove(); }
+    for (const v of VIEWS) for (const el of v.world.querySelectorAll(".card.peer-touched")){ el.classList.remove("peer-touched"); if (!el.classList.contains("peer-editing") && !el.classList.contains("peer-live")) el.querySelector(":scope > .peer-tag")?.remove(); }
     s.touched.clear(); shareDecorate();
   }, 2300);
 }
@@ -42689,6 +42769,9 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b251", [
+    "Fixed an error when you undo a note you just made.",
+  ]],
   ["b250", [
     "New board icons: mourn, borb, smile, smile-tongue, folder, mel, little bird, little bird exposed and athena.",
     "The backup folder's readable text files update by themselves too.",
@@ -42720,7 +42803,6 @@ const PATCH_NOTES = [
     "Press [?] to change the key for any tool. Line, arrow, shape, document and others can have one too.",
     "Search: show only boards, lists, pictures or any other kind, or only what's on this board.",
     "Opening a copy of a workspace shows what's in it and what you'd lose before it replaces anything.",
-    "Select several pictures to edit their caption, artist, source and tags together.",
     "Settings \u203a Cloud sync: limit the space Drive files use on this device.",
   ]],
 ];
