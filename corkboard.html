@@ -1968,7 +1968,6 @@ body.focus-mode #focusExit{display:flex;}
 .setup-steps li{display:flex; align-items:center; gap:14px; padding:13px 0;}
 .setup-steps li + li{border-top:2px dashed color-mix(in srgb, var(--text) 12%, transparent);}
 .su-ic{width:36px; height:36px; flex:none; align-self:flex-start; display:flex; align-items:center; justify-content:center; font-style:normal;}
-.su-ph{width:32px; height:32px; display:block;}
 .su-main{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; font-size:13px; line-height:1.4;}
 .su-main > b{font-family:var(--font-serif); font-weight:var(--hw,700); font-size:18px; line-height:1.15;}
 .su-sub{color:var(--text-dim);}
@@ -2568,6 +2567,7 @@ body.in-card #zoomCtl{z-index:170;}
    and it opens no panel, so the button itself has to carry the state. */
 #topbar #btnSnap.on{color:var(--accent);}
 #topbar #btnSnap.on svg{stroke:var(--accent);}
+#btnSnap .pxicon{opacity:.4;} #btnSnap.on .pxicon{opacity:1;}
 /* Zoom and Snap are MODES, not actions: they carry state and should not look
    like the plain buttons beside them. */
 /* plain icons like their neighbours; Snap shows "on" in the accent colour */
@@ -2978,7 +2978,7 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
 .gcell.drag-src{opacity:.35;}
 /* b208: Photos, every picture in CORKBORK in one window */
 #btnPhotos svg{width:20px; height:20px;}
-#btnPcf svg{width:18px; height:18px;} #btnPcf[hidden]{display:none;}
+#btnPcf[hidden]{display:none;}
 #btnPhotos.on, #btnPcf.on{color:var(--accent); background:color-mix(in srgb, var(--accent) 16%, transparent);}
 #photos, #pcf{position:fixed; inset:0; z-index:8900; display:none; background:var(--canvas); color:var(--text); font-family:var(--font-ui);}
 #photos.open, #pcf.open{display:flex;}
@@ -3080,8 +3080,7 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
 .pcf-row:hover{background:color-mix(in srgb, var(--text) 7%, transparent);}
 .pcf-row.on{background:color-mix(in srgb, var(--accent) 18%, transparent); color:var(--accent); font-weight:700;}
 .pcf-nav{flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:10px; padding:8px 0 8px 10px; font-size:14.5px; text-align:left;}
-.pcf-nav svg, .pcf-ic svg{image-rendering:pixelated;}
-.pcf-nav svg{width:16px; height:16px; flex:0 0 auto;}
+.pcf-nav .pcf-art{width:20px; height:20px; flex:0 0 auto;}
 .pcf-nav span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 .pcf-dots{flex:0 0 auto; width:30px; height:30px; border-radius:8px; color:var(--text-dim); line-height:1;}
 .pcf-dots:hover{color:var(--text); background:color-mix(in srgb, var(--text) 8%, transparent);}
@@ -3105,16 +3104,16 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
 .pcf-it:hover{background:color-mix(in srgb, var(--text) 6%, transparent);}
 .pcf-it.sel{background:color-mix(in srgb, var(--accent) 18%, transparent);}
 .pcf-ic{width:72px; height:64px; flex:0 0 auto; display:grid; place-items:center; position:relative;}
-.pcf-ic > svg{width:48px; height:48px;}
 .pcf-ic img{max-width:72px; max-height:64px; border-radius:4px; display:block;}
-.pcf-ic em{position:absolute; left:0; right:0; bottom:16px; font-style:normal; font-size:10px; font-weight:700; line-height:1; color:#1B479E; text-align:center;}
+.pcf-ic .pcf-art{width:64px; height:64px; border-radius:0; image-rendering:pixelated;}
+.pcf-ic em{position:absolute; left:0; right:0; bottom:0; width:max-content; margin:auto; padding:2px 5px; border-radius:4px; background:var(--text); font-style:normal; font-size:10px; font-weight:700; line-height:1; color:var(--surface); text-align:center;}
 .pcf-nm{font-size:13px; line-height:1.3; max-width:100%; overflow:hidden; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;}
 .pcf-dt, .pcf-sz{display:none; font-size:12.5px; color:var(--text-dim); white-space:nowrap;}
 #pcfItems.list{display:flex; flex-direction:column;}
 #pcfItems.list .pcf-it{flex-direction:row; text-align:left; gap:10px; padding:4px 10px; border-radius:7px; contain-intrinsic-size:auto 34px;}
 #pcfItems.list .pcf-ic{width:26px; height:26px;}
 #pcfItems.list .pcf-ic img{max-width:26px; max-height:26px;}
-#pcfItems.list .pcf-ic > svg{width:20px; height:20px;}
+#pcfItems.list .pcf-ic .pcf-art{width:24px; height:24px; image-rendering:auto;}
 #pcfItems.list .pcf-ic em{display:none;}
 #pcfItems.list .pcf-nm{flex:1 1 auto; display:block; white-space:nowrap; text-overflow:ellipsis;}
 #pcfItems.list .pcf-dt{display:block; flex:0 0 150px;}
@@ -3126,8 +3125,8 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
 #pcfSel{position:absolute; left:50%; bottom:18px; transform:translateX(-50%); display:flex; align-items:center; gap:10px; padding:8px 10px 8px 16px; border-radius:12px; background:var(--surface-hi); box-shadow:0 8px 26px rgba(0,0,0,.28); font-size:13.5px; white-space:nowrap;}
 #pcfWhere{position:fixed; z-index:9300; display:none; max-width:min(420px, calc(100vw - 20px)); padding:8px 11px; border-radius:8px; background:var(--surface-hi); color:var(--text); box-shadow:0 6px 20px rgba(0,0,0,.3); font-size:12.5px; line-height:1.5; pointer-events:none; overflow-wrap:anywhere;}
 #pcfWhere b{font-weight:700;}
-.btile .pcf-mark{position:absolute; inset:-3px -3px auto auto; width:11px; height:11px; z-index:3; display:block; image-rendering:pixelated;}
-.pcf-mark svg{display:block; width:100%; height:100%;}
+.btile .pcf-mark{position:absolute; inset:-4px -4px auto auto; width:12px; height:12px; z-index:3; display:block;}
+.btile .pcf-mark img{position:static; display:block; width:100%; height:100%; margin:0; transform:none;}
 .card.pcf-away .btile, .card.pcf-away .pic-box, .card.pcf-away.type-file > *{opacity:.42; filter:grayscale(1);}
 #pcfAsk label{display:block; font-size:13px; color:var(--text-dim); margin-top:10px;}
 #pcfAsk input{display:block; width:100%; margin-top:4px;}
@@ -5118,7 +5117,7 @@ img.pic-waiting:not([src]){visibility:hidden;}
   </button>
   <span class="barsep"></span>
   <div class="barSet">
-  <button class="barbtn iconbtn" id="btnSnap" title="Snapping (S)">
+  <button class="barbtn iconbtn" id="btnSnap" data-pxkey="snapStrong" data-pxsize="32" title="Snapping (S)">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9h16 M4 15h16 M9 4v16 M15 4v16"/></svg>
   </button>
   <button class="barbtn iconbtn small" id="btnRecenter" title="Center the view on this board's content">
@@ -5172,8 +5171,7 @@ img.pic-waiting:not([src]){visibility:hidden;}
   <button class="barbtn iconbtn" id="btnLabels" title="Tags">
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12.3 2.8H20a1.2 1.2 0 0 1 1.2 1.2v7.7a2 2 0 0 1-.6 1.4l-8.2 8.2a2 2 0 0 1-2.8 0L4 15.7a2 2 0 0 1 0-2.8l8.3-8.3a2 2 0 0 1 0 0z"/><circle cx="16.4" cy="7.6" r="1.5"/></svg>
   </button>
-  <button class="barbtn iconbtn" id="btnPcf" title="Computer files" hidden>
-    <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2F6FE4" d="M0 1h16v9H0zM6 11h4v2H6zM3 13h10v1H3z"/><path fill="#BFD4FF" d="M1 2h14v7H1z"/><path fill="#1B479E" d="M0 10h16v1H0zM3 14h10v1H3z"/></svg>
+  <button class="barbtn iconbtn" id="btnPcf" title="Computer files" data-pxkey="placeholder" data-pxsize="22" hidden>
   </button>
   <button class="barbtn iconbtn" id="btnPhotos" title="Photos">
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><circle cx="9" cy="9.6" r="1.7"/><path d="M4 17.2l4.6-4.4 3.3 3 3.1-3.2 5.4 5"/></svg>
@@ -5330,7 +5328,7 @@ img.pic-waiting:not([src]){visibility:hidden;}
         <div class="shortcut-row"><span>Undo / redo</span><kbd>Ctrl+Z / Y</kbd></div>
         <div class="shortcut-row"><span>Search</span><kbd>Ctrl+K</kbd></div>
         <div class="shortcut-row"><span>Fit view</span><kbd>Z</kbd></div>
-        <div class="shortcut-row"><span>Toggle snapping</span><kbd>S</kbd></div>
+        <div class="shortcut-row"><span>Snapping: off, subtle, strong</span><kbd>S</kbd></div>
         <div class="shortcut-row"><span>Draw</span><kbd>P</kbd></div>
         <div class="shortcut-row"><span>Focus mode</span><kbd>F</kbd></div>
         <div class="shortcut-row"><span>Zoom</span><kbd>Ctrl++ / −</kbd></div>
@@ -6113,13 +6111,13 @@ img.pic-waiting:not([src]){visibility:hidden;}
       <li id="setupFolderStep"><i class="su-ic" data-pxkey="folder" data-pxsize="32"></i><div class="su-main"><b>Backup folder</b><span class="su-sub">Pick a folder on this computer. CORKBORK makes its backup folder inside.</span></div>
         <div class="setup-act"><span id="setupFolderState" class="su-state"></span><button id="firstRunArchive">Choose folder</button></div></li>
       <li id="firstRunNoFolder" style="display:none;"><i class="su-ic" data-pxkey="folder" data-pxsize="32"></i><div class="su-main"><b>Saved in this browser</b><span class="su-sub">iPads and phones can't use a backup folder.</span></div></li>
-      <li id="setupDriveStep"><i class="su-ic"><svg class="su-ph" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2F6FE4" d="M5 2h4v1h-4zM4 3h1v1h-1zM9 3h2v1h-2zM3 4h1v1h-1zM10 4h2v1h-2zM2 5h2v1h-2zM11 5h2v1h-2zM1 6h1v1h-1zM12 6h2v1h-2zM0 7h1v1h-1zM13 7h2v1h-2zM0 8h1v1h-1zM14 8h1v1h-1zM0 9h1v1h-1zM14 9h1v1h-1zM0 10h16v1h-16z"/><path fill="#BFD4FF" d="M5 3h4v1h-4zM4 4h6v1h-6zM4 5h7v1h-7zM2 6h10v1h-10zM1 7h12v1h-12zM1 8h13v1h-13zM1 9h13v1h-13z"/><path fill="#1B479E" d="M0 11h16v1h-16z"/></svg></i><div class="su-main"><b>Google Drive</b><span class="su-sub">Same boards on every device.</span><small class="su-psst">this is important</small></div>
+      <li id="setupDriveStep"><i class="su-ic" data-pxkey="placeholder" data-pxsize="32"></i><div class="su-main"><b>Google Drive</b><span class="su-sub">Same boards on every device.</span><small class="su-psst">this is important</small></div>
         <div class="setup-act"><span id="setupDriveState" class="su-state"></span><button id="setupDrive">Connect</button></div></li>
       <li id="setupFontStep"><i class="su-ic" data-pxkey="heading" data-pxsize="32"></i><div class="su-main"><b>Font</b>
         <div class="su-fonts" id="setupFonts" role="group" aria-label="Font"></div></div></li>
       <li><i class="su-ic" data-pxkey="mood" data-pxsize="32"></i><div class="su-main"><b>Your name</b><span class="su-sub">Shown to people you share boards with.</span>
         <div class="me-picker" id="setupMe"></div></div></li>
-      <li id="setupInstallStep"><i class="su-ic"><svg class="su-ph" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2F6FE4" d="M0 1h16v1h-16zM0 2h1v1h-1zM15 2h1v1h-1zM0 3h1v1h-1zM15 3h1v1h-1zM0 4h1v1h-1zM15 4h1v1h-1zM0 5h1v1h-1zM15 5h1v1h-1zM0 6h1v1h-1zM15 6h1v1h-1zM0 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM15 8h1v1h-1zM0 9h16v1h-16zM6 11h4v1h-4zM6 12h4v1h-4zM3 13h10v1h-10z"/><path fill="#BFD4FF" d="M1 2h14v1h-14zM1 3h14v1h-14zM1 4h14v1h-14zM1 5h14v1h-14zM1 6h14v1h-14zM1 7h14v1h-14zM1 8h14v1h-14z"/><path fill="#1B479E" d="M0 10h16v1h-16zM3 14h10v1h-10z"/></svg></i><div class="su-main"><b>Install the app</b><span class="su-sub" id="setupInstallHint"></span></div>
+      <li id="setupInstallStep"><i class="su-ic" data-pxkey="placeholder" data-pxsize="32"></i><div class="su-main"><b>Install the app</b><span class="su-sub" id="setupInstallHint"></span></div>
         <div class="setup-act"><button id="setupInstall" style="display:none;">Install</button></div></li>
     </ol>
     <button id="setupPersonalize" class="su-more">Theme and size</button>
@@ -6291,7 +6289,7 @@ img.pic-waiting:not([src]){visibility:hidden;}
           <div class="tool-row" data-t="comment"><b>Comment</b><kbd>—</kbd><span>A comment on the board.</span></div>
         </div>
         <div class="meta"><b>Everywhere:</b> <kbd>Ctrl+K</kbd> search · <kbd>Ctrl+Z</kbd> undo · <kbd>Delete</kbd> remove ·
-          <kbd>Z</kbd> fit everything · <kbd>S</kbd> snap to grid · <kbd>F</kbd> focus mode · <kbd>?</kbd> all shortcuts.
+          <kbd>Z</kbd> fit everything · <kbd>S</kbd> snapping · <kbd>F</kbd> focus mode · <kbd>?</kbd> all shortcuts.
           Right-click any card for more, such as making a board private.</div>
         </details>
       </div>
@@ -6326,7 +6324,9 @@ img.pic-waiting:not([src]){visibility:hidden;}
         <h2 class="set-title">Board &amp; canvas</h2>
         <div class="set-label">Moving cards</div>
         <div class="set-card">
-          <label class="set-row"><div class="set-t"><b>Enable snapping</b></div><input type="checkbox" id="snapToggle"></label>
+          <div class="set-row"><div class="set-t"><b>Snapping</b><span>Subtle: cards lock when they're close together. Strong: they lock to every card and the grid.</span></div>
+            <div class="mp-seg set-seg" data-for="snapModeSel"></div>
+            <select id="snapModeSel" hidden><option value="off">Off</option><option value="soft">Subtle</option><option value="strong">Strong</option></select></div>
           <label class="set-row"><div class="set-t"><b>Sticky blocks</b><span>Cards dropped next to a block will stick together.</span></div><input type="checkbox" id="blockSnapToggle"></label>
           <label class="set-row"><div class="set-t"><b>Workspace borders</b></div><input type="checkbox" id="boundedPanToggle"></label>
         </div>
@@ -6503,7 +6503,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b238";
+window.BUILD = "b239";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -15570,7 +15570,7 @@ function fitBarTitle(){
 /* Least-needed first. Settings, the bug list, zoom and the cloud status
    always stay in the bar. */
 const BAR_FOLD_ORDER = ["#btnTags", "#btnBoardFolder", "#btnLabels", "#btnShortcuts", "#btnRecenter", "#btnTextBar", "#btnSnap", "#btnFavs", "#btnPcf", "#btnPhotos", "#btnSearch"];
-const BAR_LABELS = {btnBoardFolder:"Board folder", btnRecenter:"Center view", btnSnap:"Snap to grid", btnTextBar:"Text formatting", btnFavs:"Favorites", btnSearch:"Search"};
+const BAR_LABELS = {btnBoardFolder:"Board folder", btnRecenter:"Center view", btnSnap:"Snapping", btnTextBar:"Text formatting", btnFavs:"Favorites", btnSearch:"Search"};
 function barItemLabel(el){
   if (BAR_LABELS[el.id]) return BAR_LABELS[el.id];
   return (el.getAttribute("aria-label") || el.title || el.textContent || "").split(/ \u2014 | \(| — /)[0].trim();
@@ -17480,10 +17480,79 @@ function drawGuide(vertical, at, from, to){
    Now there is a single state: the toggle says whether snapping is on, and
    holding Ctrl inverts it for the current gesture. Grid snap, align guides,
    block magnetism and board size steps all read this one answer. */
-function snapOn(ev){
-  const base = state?.settings?.snap !== false;
-  const invert = !!(ev && (ev.ctrlKey || ev.metaKey));
-  return base !== invert;
+/* b239: "off", "soft" (the button's subtle mode) or "strong". settings.snap stays
+   the on/off switch older versions read; settings.snapMode says which kind. */
+function snapMode(){ const s = state?.settings; return s?.snap === false ? "off" : s?.snapMode === "soft" ? "soft" : "strong"; }
+function snapLevel(ev){
+  const m = snapMode();
+  if (!(ev && (ev.ctrlKey || ev.metaKey))) return m;
+  return m !== "off" ? "off" : state?.settings?.snapMode === "soft" ? "soft" : "strong";
+}
+function snapOn(ev){ return snapLevel(ev) !== "off"; }
+/* ---- subtle snapping ----
+   For lining up a small group of pictures by hand. Only a card right beside the
+   moving one counts, only its matching edges (left to left, top to top) and one
+   gap (the gap its neighbors already have, else 12), and only within a few
+   pixels. Nothing in the distance, no centers, no grid on drop. */
+const SOFT_REACH = 28, SOFT_GAP = 12;
+function softNear(box, skip){
+  const reach = SOFT_REACH / zoom, out = [];
+  for (const id of cur().cardIds){
+    if (skip.has(id)) continue;
+    const o = card(id); if (!o || !Number.isFinite(o.h)) continue;
+    const gx = Math.max(o.x - (box.x + box.w), box.x - (o.x + o.w)), gy = Math.max(o.y - (box.y + box.h), box.y - (o.y + o.h));
+    /* beside it, not far off and not lying over it */
+    if (gx <= reach && gy <= reach && Math.max(gx, gy) > -reach / 2) out.push({o, side:gx >= gy});
+  }
+  return out;
+}
+/* the gap already used between o and a card next to it */
+function softGap(o, side, skip){
+  let best = null;
+  for (const id of cur().cardIds){
+    if (skip.has(id) || id === o.id) continue;
+    const n = card(id); if (!n || !Number.isFinite(n.h)) continue;
+    const across = side ? Math.min(o.y + o.h, n.y + n.h) - Math.max(o.y, n.y) : Math.min(o.x + o.w, n.x + n.w) - Math.max(o.x, n.x);
+    if (across <= 0) continue;
+    const g = side ? Math.max(n.x - (o.x + o.w), o.x - (n.x + n.w)) : Math.max(n.y - (o.y + o.h), o.y - (n.y + n.h));
+    if (g >= 0 && g <= 40 && (best === null || g < best)) best = g;
+  }
+  return best === null ? SOFT_GAP : best;
+}
+function computeSoftSnap(dragIds, nx, ny, w, h, px=4){
+  clearGuides();
+  const T = px / zoom, skip = new Set(dragIds), box = {x:nx, y:ny, w, h};
+  let bx = null, by = null;
+  const tryX = (d, at, o) => { if (Math.abs(d) < T && (!bx || Math.abs(d) < Math.abs(bx.d))) bx = {d, at, o}; };
+  const tryY = (d, at, o) => { if (Math.abs(d) < T && (!by || Math.abs(d) < Math.abs(by.d))) by = {d, at, o}; };
+  for (const {o, side} of softNear(box, skip)){
+    const g = softGap(o, side, skip);
+    if (side){
+      tryX(o.x + o.w + g - nx, o.x + o.w + g, o); tryX(o.x - g - (nx + w), o.x - g, o);
+      tryY(o.y - ny, o.y, o); tryY(o.y + o.h - (ny + h), o.y + o.h, o);
+    } else {
+      tryY(o.y + o.h + g - ny, o.y + o.h + g, o); tryY(o.y - g - (ny + h), o.y - g, o);
+      tryX(o.x - nx, o.x, o); tryX(o.x + o.w - (nx + w), o.x + o.w, o);
+    }
+  }
+  const x = nx + (bx?.d || 0), y = ny + (by?.d || 0);
+  if (bx) drawGuide(true, bx.at, Math.min(y, bx.o.y), Math.max(y + h, bx.o.y + bx.o.h));
+  if (by) drawGuide(false, by.at, Math.min(x, by.o.x), Math.max(x + w, by.o.x + by.o.w));
+  return {x, y, lx:!!bx, ly:!!by};
+}
+/* the same for the edges that move while resizing */
+function computeSoftResize(id, x, y, w, h, px=4){
+  clearGuides();
+  const T = px / zoom, skip = new Set([id]); let bx = null, by = null;
+  const tryX = (at, o) => { const d = at - (x + w); if (Math.abs(d) < T && (!bx || Math.abs(d) < Math.abs(bx.d))) bx = {d, at, o}; };
+  const tryY = (at, o) => { const d = at - (y + h); if (Math.abs(d) < T && (!by || Math.abs(d) < Math.abs(by.d))) by = {d, at, o}; };
+  for (const {o, side} of softNear({x, y, w, h}, skip)){
+    const g = softGap(o, side, skip);
+    if (side){ tryX(o.x - g, o); tryY(o.y + o.h, o); } else { tryY(o.y - g, o); tryX(o.x + o.w, o); }
+  }
+  if (bx) drawGuide(true, bx.at, Math.min(y, bx.o.y), Math.max(y + h, bx.o.y + bx.o.h));
+  if (by) drawGuide(false, by.at, Math.min(x, by.o.x), Math.max(x + w, by.o.x + by.o.w));
+  return {w:w + (bx?.d || 0), h:h + (by?.d || 0)};
 }
 function snapToCorks(x, y){
   return { x: Math.round(x / CORK) * CORK, y: Math.round(y / CORK) * CORK };
@@ -18890,14 +18959,15 @@ function startCardDrag(e, cardEl){
        cork grid when dropped. Ctrl/Cmd flips it for one drag. No modifier is
        needed, so it works on an iPad. A whole selection moves by the lead
        card's correction. */
-    const alignOn = snapOn(ev);
+    const level = snapLevel(ev), alignOn = level !== "off";
     const lead = drag.members.find(m => m.id === drag.id) || drag.members[0];
     const lc = lead && card(lead.id);
     let offX = 0, offY = 0;
     drag.align = null;
     if (alignOn && lc){
       const nx = lead.x + dx/zoom, ny = lead.y + dy/zoom;
-      const sn = computeSnap(drag.members.map(m => m.id), nx, ny, lc.w, lc.h, ev.pointerType === "touch" ? 11 : 7);
+      const touch = ev.pointerType === "touch", ids = drag.members.map(m => m.id);
+      const sn = level === "soft" ? computeSoftSnap(ids, nx, ny, lc.w, Number.isFinite(lc.h) ? lc.h : 0, touch ? 7 : 4) : computeSnap(ids, nx, ny, lc.w, lc.h, touch ? 11 : 7);
       offX = sn.x - nx; offY = sn.y - ny;
       drag.align = {dx:offX, dy:offY, ax:Math.abs(offX) > 1e-6, ay:Math.abs(offY) > 1e-6};
     } else clearGuides();
@@ -19016,7 +19086,7 @@ function startCardDrag(e, cardEl){
     } else {
       const z = uiz();
       const dx = (ev.clientX - sx)/(z*zoom), dy = (ev.clientY - sy)/(z*zoom);
-      const gridOn = snapOn(ev);
+      const gridOn = snapLevel(ev) === "strong";   /* subtle leaves a card where you put it */
       const bs = drag.blockSnap, al = drag.align;
       /* grid only on an axis the alignment didn't already settle, computed once
          for the lead card so a selection keeps its shape */
@@ -19100,7 +19170,7 @@ function startResize(e, cardEl){
     /* Ctrl = snap the growing edges to other cards, with guides. Same
        modifier and same guide treatment as align-snap while dragging. */
     if (snapOn(ev)){
-      const sn = computeResizeSnap(id, c.x, c.y, w, h);
+      const sn = snapLevel(ev) === "soft" ? computeSoftResize(id, c.x, c.y, w, h) : computeResizeSnap(id, c.x, c.y, w, h);
       w = Math.max(minW, sn.w); h = Math.max(60, sn.h);
     } else clearGuides();
     /* An image keeps its proportions unless it has been double-clicked into
@@ -19126,7 +19196,7 @@ function startResize(e, cardEl){
       /* Boards are icons, and icons want to MATCH each other. Free resize left
          every board a few px apart with no way to line them up, so a board
          steps through preset sizes; Ctrl gives back fine control. */
-      if (snapOn(ev)){
+      if (snapLevel(ev) === "strong"){
         let best = BOARD_SIZES[0];
         for (const size of BOARD_SIZES)
           if (Math.abs(size - w) < Math.abs(best - w)) best = size;
@@ -19620,7 +19690,7 @@ document.addEventListener("keydown", e => {
     e.preventDefault(); inCardPage() ? cpFit() : fitToContent(); return;
   }
   if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === "s"){
-    e.preventDefault(); setSnap(state.settings?.snap === false, true); return;
+    e.preventDefault(); setSnap(nextSnap(), true); return;
   }
   /* Ctrl+C / X / V are NOT handled here. The browser fires real copy, cut and
      paste events for them, and those carry the clipboard itself. Doing it on
@@ -23289,10 +23359,8 @@ document.addEventListener("keydown", e => {
    A web page can't read a computer's name or a folder's full path, so both
    are typed once. */
 const PCF_KEY = "pcfolders", PCF_BATCH = 500;
-const PCF_ART = {
-  pc:'<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2F6FE4" d="M0 1h16v9H0zM6 11h4v2H6zM3 13h10v1H3z"/><path fill="#BFD4FF" d="M1 2h14v7H1z"/><path fill="#1B479E" d="M0 10h16v1H0zM3 14h10v1H3z"/></svg>',
-  folder:'<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2F6FE4" d="M1 2h6v1h1v1h7v10H1z"/><path fill="#BFD4FF" d="M2 3h4v1h1v1h7v1H2z"/><path fill="#8FB4FF" d="M2 7h12v6H2z"/></svg>',
-  file:'<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2F6FE4" d="M3 1h7v1h1v1h1v1h1v11H3z"/><path fill="#BFD4FF" d="M4 2h5v4h3v8H4z"/><path fill="#8FB4FF" d="M10 3h1v1h1v1h-2z"/></svg>'};
+/* the user's drawings: folder and document, and the placeholder face for the computer mark */
+const PCF_ART = {get pc(){ return pxFixedImg("placeholder", 14) || ""; }, get folder(){ return pxThemeImg("folder"); }, get file(){ return pxThemeImg("doc"); }};
 const PCF = {list:null, fid:null, path:"", items:[], shown:[], sel:new Set(), anchor:null, q:"", seq:0, thumbs:new Map(), io:null, busy:new Set()};
 const pcfSupported = () => typeof window.showDirectoryPicker === "function";
 function pcfComputer(){ let id = SAFE_STORE.get("cb_pcId"); if (!id){ id = uid("pc"); SAFE_STORE.set("cb_pcId", id); } return id; }
@@ -25730,6 +25798,9 @@ $("#imgQuality").addEventListener("change", e => {
    on a canvas at a whole number of real screen pixels per art pixel, so the
    pixels stay square and sharp at any screen scaling. Originals: icons/px/. */
 const PX_ICONS = {
+  snapOff:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAZklEQVR42u2WUQ7AIAhDhfvfmR1gmkAziXGvfyZAG1uMY/wdVqyPRG9U5rtIPjtna2QBW4AABFgh9Vs4vZn8NZsMmHp1i/6ocmDBsRmILl4s8I9+SrLtvAMIQICr67NItzWuM7gED2D6DjBT6KkIAAAAAElFTkSuQmCC",
+  snapSoft:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAqUlEQVR42u1XQQ6AIAzDxUf1/6f9Cq86wTQ4RlCacIGqTdc5Tenv2BiSppTtHsy1DKcEaVVeemALZ2dvgvv+hfN0/toBdMyAjA6hkPUeKwDRbWjTC8IVkM7Z1tyYxHtBCyIk0m5M2wU9sZPBcQthK7Jd507RwrnlzFGCmmI4T8TqmK5Z6bmsoNWGEjn5dPQwAvkNSgXzM+8Biax3qAB4CtCODsz7Z7TghQN3gGZ5D5SomwAAAABJRU5ErkJggg==",
+  snapStrong:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAdklEQVR42u1VQQrAMAhTX7X/n/ar9ipiV7GlSJccJWKQRIn+Do6QXqJma4/pjXA8SFa5NzDDkVODtm9gFyBASsZwxVQz2GjyqcEjEfAABKSfkTbTl3lnD6nWBhBDCLj+GXmR5OwNuOYOQEB9ASMT6XqEU3YDQAdmqRwyamF8rgAAAABJRU5ErkJggg==",
   upload:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAKJlWElmTU0AKgAAAAgABgEGAAMAAAABAAIAAAENAAIAAAARAAAAVgEaAAUAAAABAAAAaAEbAAUAAAABAAAAcAEoAAMAAAABAAIAAIdpAAQAAAABAAAAeAAAAABVbnRpdGxlZCBBcnR3b3JrAAAAAAEsAAAAAQAAASwAAAABAAOgAQADAAAAAQABAACgAgAEAAAAAQAAACCgAwAEAAAAAQAAACAAAAAAgKD76QAAAAlwSFlzAAAuIwAALiMBeKU/dgAAA+9pVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IlhNUCBDb3JlIDYuMC4wIj4KICAgPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4KICAgICAgPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIKICAgICAgICAgICAgeG1sbnM6dGlmZj0iaHR0cDovL25zLmFkb2JlLmNvbS90aWZmLzEuMC8iCiAgICAgICAgICAgIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIKICAgICAgICAgICAgeG1sbnM6SXB0YzR4bXBFeHQ9Imh0dHA6Ly9pcHRjLm9yZy9zdGQvSXB0YzR4bXBFeHQvMjAwOC0wMi0yOS8iPgogICAgICAgICA8dGlmZjpEb2N1bWVudE5hbWU+VW50aXRsZWQgQXJ0d29yazwvdGlmZjpEb2N1bWVudE5hbWU+CiAgICAgICAgIDx0aWZmOlJlc29sdXRpb25Vbml0PjI8L3RpZmY6UmVzb2x1dGlvblVuaXQ+CiAgICAgICAgIDx0aWZmOkNvbXByZXNzaW9uPjU8L3RpZmY6Q29tcHJlc3Npb24+CiAgICAgICAgIDx0aWZmOlhSZXNvbHV0aW9uPjMwMDwvdGlmZjpYUmVzb2x1dGlvbj4KICAgICAgICAgPHRpZmY6UGhvdG9tZXRyaWNJbnRlcnByZXRhdGlvbj4yPC90aWZmOlBob3RvbWV0cmljSW50ZXJwcmV0YXRpb24+CiAgICAgICAgIDx0aWZmOllSZXNvbHV0aW9uPjMwMDwvdGlmZjpZUmVzb2x1dGlvbj4KICAgICAgICAgPGRjOnRpdGxlPgogICAgICAgICAgICA8cmRmOkFsdD4KICAgICAgICAgICAgICAgPHJkZjpsaSB4bWw6bGFuZz0ieC1kZWZhdWx0Ij5VbnRpdGxlZCBBcnR3b3JrPC9yZGY6bGk+CiAgICAgICAgICAgIDwvcmRmOkFsdD4KICAgICAgICAgPC9kYzp0aXRsZT4KICAgICAgICAgPElwdGM0eG1wRXh0OkFydHdvcmtUaXRsZT5VbnRpdGxlZCBBcnR3b3JrPC9JcHRjNHhtcEV4dDpBcnR3b3JrVGl0bGU+CiAgICAgIDwvcmRmOkRlc2NyaXB0aW9uPgogICA8L3JkZjpSREY+CjwveDp4bXBtZXRhPgpZFS11AAAA/ElEQVRYCe1VQQ7DMAjrpv3/y9uIREocSE0TaYelJ2KwMbRKj+Pfn4ezgLeDZSFP19V4uug8SA/hOUWyVxNZTHOvNpBpLqawHg11xq8MdAQCSJmYNSATelPSJmYM2MY21iVRJrBIyFYszNsiIZlCE0qm0ZNzk5/ZgIgxT9MQCVkDZXCcXkQNZkJs159HBtB52FxlTWcTlixqKeUYGahF3wAFbS6KKc4rYke4joLqike8CGcNqD72jXS1PspXnH0FSmCEmRrVo7+BSlgdZDewuv/ewN7A3sDewO83wP6MuhswdeF37BO4Y2BV7+JiZID99Z7j3IhG06w24Pb6AC+aHj32rB5KAAAAAElFTkSuQmCC",
   hourglass:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAKJlWElmTU0AKgAAAAgABgEGAAMAAAABAAIAAAENAAIAAAARAAAAVgEaAAUAAAABAAAAaAEbAAUAAAABAAAAcAEoAAMAAAABAAIAAIdpAAQAAAABAAAAeAAAAABVbnRpdGxlZCBBcnR3b3JrAAAAAAEsAAAAAQAAASwAAAABAAOgAQADAAAAAQABAACgAgAEAAAAAQAAACCgAwAEAAAAAQAAACAAAAAAgKD76QAAAAlwSFlzAAAuIwAALiMBeKU/dgAAA+9pVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IlhNUCBDb3JlIDYuMC4wIj4KICAgPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4KICAgICAgPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIKICAgICAgICAgICAgeG1sbnM6dGlmZj0iaHR0cDovL25zLmFkb2JlLmNvbS90aWZmLzEuMC8iCiAgICAgICAgICAgIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIKICAgICAgICAgICAgeG1sbnM6SXB0YzR4bXBFeHQ9Imh0dHA6Ly9pcHRjLm9yZy9zdGQvSXB0YzR4bXBFeHQvMjAwOC0wMi0yOS8iPgogICAgICAgICA8dGlmZjpEb2N1bWVudE5hbWU+VW50aXRsZWQgQXJ0d29yazwvdGlmZjpEb2N1bWVudE5hbWU+CiAgICAgICAgIDx0aWZmOlJlc29sdXRpb25Vbml0PjI8L3RpZmY6UmVzb2x1dGlvblVuaXQ+CiAgICAgICAgIDx0aWZmOkNvbXByZXNzaW9uPjU8L3RpZmY6Q29tcHJlc3Npb24+CiAgICAgICAgIDx0aWZmOlhSZXNvbHV0aW9uPjMwMDwvdGlmZjpYUmVzb2x1dGlvbj4KICAgICAgICAgPHRpZmY6UGhvdG9tZXRyaWNJbnRlcnByZXRhdGlvbj4yPC90aWZmOlBob3RvbWV0cmljSW50ZXJwcmV0YXRpb24+CiAgICAgICAgIDx0aWZmOllSZXNvbHV0aW9uPjMwMDwvdGlmZjpZUmVzb2x1dGlvbj4KICAgICAgICAgPGRjOnRpdGxlPgogICAgICAgICAgICA8cmRmOkFsdD4KICAgICAgICAgICAgICAgPHJkZjpsaSB4bWw6bGFuZz0ieC1kZWZhdWx0Ij5VbnRpdGxlZCBBcnR3b3JrPC9yZGY6bGk+CiAgICAgICAgICAgIDwvcmRmOkFsdD4KICAgICAgICAgPC9kYzp0aXRsZT4KICAgICAgICAgPElwdGM0eG1wRXh0OkFydHdvcmtUaXRsZT5VbnRpdGxlZCBBcnR3b3JrPC9JcHRjNHhtcEV4dDpBcnR3b3JrVGl0bGU+CiAgICAgIDwvcmRmOkRlc2NyaXB0aW9uPgogICA8L3JkZjpSREY+CjwveDp4bXBtZXRhPgpZFS11AAABOElEQVRYCe1W2Q7CIBBsjf//y1razoLL7AHV+KC+sMdcYExcll//rMEDPIJ9Zu16sOU7TFkw5rXcGVLPMomoehUy19Zi98wYV49aEVEyOvC3SvtYZZoXRyvATnKZubyhhBVA5EMFQR7FKN4LMKq1KIJqVdKz9QIII6Uk6LEioy0/BimIhxJSLSGco8wLmGLbYi1LE2D7yiYTQMAwK8Yy7Atv16GHApxsbVB6PeuMrEGG2H71ER7YCCd5Rl7gRXRzgpmIzRRRgFEThEzzvACtCIRnLulyPOErAcD19Pdg3gsgeSgC4MxpBcANZjQLB6FDHSsAjCGE/u0nCxCmTqRoNdq6o3r/CWdu75p17tvAC8DwbJYxLRh6IT3UYnqPABqHuXdSLTacER82BoEFwO5qEE8bHv/z+y/wBDrlHEeGcPtUAAAAAElFTkSuQmCC",
   color:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAKJlWElmTU0AKgAAAAgABgEGAAMAAAABAAIAAAENAAIAAAARAAAAVgEaAAUAAAABAAAAaAEbAAUAAAABAAAAcAEoAAMAAAABAAIAAIdpAAQAAAABAAAAeAAAAABVbnRpdGxlZCBBcnR3b3JrAAAAAAEsAAAAAQAAASwAAAABAAOgAQADAAAAAQABAACgAgAEAAAAAQAAACCgAwAEAAAAAQAAACAAAAAAgKD76QAAAAlwSFlzAAAuIwAALiMBeKU/dgAAA+9pVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IlhNUCBDb3JlIDYuMC4wIj4KICAgPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4KICAgICAgPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIKICAgICAgICAgICAgeG1sbnM6dGlmZj0iaHR0cDovL25zLmFkb2JlLmNvbS90aWZmLzEuMC8iCiAgICAgICAgICAgIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIKICAgICAgICAgICAgeG1sbnM6SXB0YzR4bXBFeHQ9Imh0dHA6Ly9pcHRjLm9yZy9zdGQvSXB0YzR4bXBFeHQvMjAwOC0wMi0yOS8iPgogICAgICAgICA8dGlmZjpEb2N1bWVudE5hbWU+VW50aXRsZWQgQXJ0d29yazwvdGlmZjpEb2N1bWVudE5hbWU+CiAgICAgICAgIDx0aWZmOlJlc29sdXRpb25Vbml0PjI8L3RpZmY6UmVzb2x1dGlvblVuaXQ+CiAgICAgICAgIDx0aWZmOkNvbXByZXNzaW9uPjU8L3RpZmY6Q29tcHJlc3Npb24+CiAgICAgICAgIDx0aWZmOlhSZXNvbHV0aW9uPjMwMDwvdGlmZjpYUmVzb2x1dGlvbj4KICAgICAgICAgPHRpZmY6UGhvdG9tZXRyaWNJbnRlcnByZXRhdGlvbj4yPC90aWZmOlBob3RvbWV0cmljSW50ZXJwcmV0YXRpb24+CiAgICAgICAgIDx0aWZmOllSZXNvbHV0aW9uPjMwMDwvdGlmZjpZUmVzb2x1dGlvbj4KICAgICAgICAgPGRjOnRpdGxlPgogICAgICAgICAgICA8cmRmOkFsdD4KICAgICAgICAgICAgICAgPHJkZjpsaSB4bWw6bGFuZz0ieC1kZWZhdWx0Ij5VbnRpdGxlZCBBcnR3b3JrPC9yZGY6bGk+CiAgICAgICAgICAgIDwvcmRmOkFsdD4KICAgICAgICAgPC9kYzp0aXRsZT4KICAgICAgICAgPElwdGM0eG1wRXh0OkFydHdvcmtUaXRsZT5VbnRpdGxlZCBBcnR3b3JrPC9JcHRjNHhtcEV4dDpBcnR3b3JrVGl0bGU+CiAgICAgIDwvcmRmOkRlc2NyaXB0aW9uPgogICA8L3JkZjpSREY+CjwveDp4bXBtZXRhPgpZFS11AAABWUlEQVRYCe1VOw7CMAwtiLPAzMwCgmODYGFm5zLQlzbWi+OmThGwNAN1HL9PnSY0zTz+3IHFBP2XgZnCE2hqgZa49lPFWVMcxIccGERGSnttGldRCyuKM60iVFOu7OJlnvosA6fUJQptXreBUSabfzTrNjDKpAq8hlcKZ029XBYWOcZn30SpAwAyeEigJp/xZY56tqRwf94lItfTPZmXJpvtRZafj2OMRVeCuNI+g7gWpXUJPUbYAIC9CdHVW+AWB9lBdQY555AOs4Eq8ShUMqHfPmL4yQY4/7M4MeDZd68zz9uDKzHgJR+r84qDJ7mIbu3xmtKFGkFt/isd0CJxbt0DbEDOZgT84skGgh62oWbU1mtubSB0wUvqrYOo1X7ktQHkXCZYnMiBz0ZpvbTvcl2CkU8Hi7dL4JDatf3nAwqMTC9LdHXyK8SSSQPGl2q5LmWYZ3MH/t2BN910SvVh9EJeAAAAAElFTkSuQmCC",
@@ -25795,7 +25866,7 @@ const PX_SLOTS = [
   ["#drawerFab", "folder", 24], ['.tool[data-type="grid"]', "photos"], ["#btnDone", "threeDone", 22],
   ['.tool[data-type="column"]', "placeholder"], ["#toolUpload", "upload"], ['.tool[data-type="block"]', "placeholder"], ["#toolDraw", "placeholder"], ["#toolLine", "placeholder"],
   ['.tool[data-type="sketch"]', "placeholder"], ['.tool[data-type="link"]', "placeholder"], ['.tool[data-type="palette"]', "color"], ['.tool[data-type="comment"]', "placeholder"],
-  ["#btnSnap", "placeholder", 22], ["#mbFocus", "placeholder", 22], ["#mbExport", "placeholder", 22],
+  ["#mbFocus", "placeholder", 22], ["#mbExport", "placeholder", 22],
   ['.wp-ic[data-w="countdown"]', "hourglass", 22], ['.wd-ic[data-w="countdown"]', "hourglass", 18],
   /* the top bar */
   ["#crumbs .crumbhome", "home", 22], ["#btnSearch", "search", 22], ["#btnLabels", "tags", 22], ["#btnPhotos", "photos", 22],
@@ -25818,6 +25889,19 @@ function pxFixedImg(key, want, alt){
   }
   const w = (data.w * k / scale).toFixed(2);
   return '<img class="pxfix" src="' + url + '" width="' + w + '" height="' + w + '" alt="' + escapeHtml(alt || "") + '" draggable="false">';
+}
+/* a drawing in the theme's colors, as one shared image for long lists */
+function pxThemeImg(key){
+  const data = pxIconData[key]; if (!data) return "";
+  const ink = pxIconColor("var(--text)"), acc = pxIconColor("var(--accent)"), ck = key + "|" + ink + "|" + acc;
+  let url = pxFixedCache.get(ck);
+  if (!url){
+    const cv = document.createElement("canvas"); cv.width = data.w * 2; cv.height = data.h * 2; const x = cv.getContext("2d");
+    for (let i = 0; i < data.w * data.h; i++){ const [r, g, b, a] = data.d.slice(i * 4, i * 4 + 4); if (a < 24) continue;
+      x.globalAlpha = a / 255; x.fillStyle = r < 80 && g < 80 && b < 80 ? ink : r > 110 && g < 80 && b < 80 ? acc : "rgb(" + r + "," + g + "," + b + ")"; x.fillRect((i % data.w) * 2, Math.floor(i / data.w) * 2, 2, 2); }
+    url = cv.toDataURL(); pxFixedCache.set(ck, url);
+  }
+  return '<img class="pcf-art" src="' + url + '" alt="" draggable="false">';
 }
 function pxIconsApply(force){
   if (!Object.keys(pxIconData).length) return;
@@ -26524,29 +26608,31 @@ $("#wordmarkSel").addEventListener("change", e => {
 });
 /* One source of truth for snapping, driven from the bar button, the settings
    checkbox, or the S key. Ctrl while dragging still inverts it for one drag. */
-function setSnap(on, announce){
-  state.settings = Object.assign({}, state.settings, { snap: !!on });
+const SNAP_NAMES = {off:"Snapping off", soft:"Subtle snapping: cards lock when they\u2019re close together", strong:"Strong snapping: cards lock to each other and the grid"};
+const nextSnap = () => ({off:"soft", soft:"strong", strong:"off"})[snapMode()];
+function setSnap(mode, announce){
+  state.settings = Object.assign({}, state.settings, mode === "off" ? {snap:false} : {snap:true, snapMode:mode});
   markDirty(); syncSnapUi();
   if (announce){
     let f = $("#snapFlash");
     if (!f){ f = document.createElement("div"); f.id = "snapFlash"; document.body.appendChild(f); }
-    f.textContent = on ? "Snapping on — cards line up with each other" : "Snapping off";
+    f.textContent = SNAP_NAMES[mode];
     f.classList.add("show");
     clearTimeout(f._t); f._t = setTimeout(() => f.classList.remove("show"), 1400);
   }
 }
 function syncSnapUi(){
   /* may run before the workspace has loaded, so tolerate a null state */
-  const on = state?.settings?.snap !== false;
-  $("#btnSnap")?.classList.toggle("on", on);
-  const cb = $("#snapToggle"); if (cb) cb.checked = on;
+  const mode = snapMode(), btn = $("#btnSnap"), key = {off:"snapOff", soft:"snapSoft", strong:"snapStrong"}[mode];
+  if (btn){
+    btn.classList.toggle("on", mode !== "off"); btn.title = {off:"Snapping: off", soft:"Snapping: subtle", strong:"Snapping: strong"}[mode] + " (S)";
+    if (btn.dataset.pxkey !== key){ btn.dataset.pxkey = key; btn.querySelector(":scope > canvas.pxicon")?.remove(); if (typeof pxIconsSoon === "function") pxIconsSoon(); }
+  }
+  const sel = $("#snapModeSel"); if (sel && sel.value !== mode){ sel.value = mode; if (typeof paintSetSegs === "function") paintSetSegs(); }
 }
-$("#btnSnap").addEventListener("click", () => setSnap(state?.settings?.snap === false, true));
+$("#btnSnap").addEventListener("click", () => setSnap(nextSnap(), true));
 syncSnapUi();   /* the bar button must show the saved state from the first paint */
-$("#snapToggle").addEventListener("change", e => {
-  state.settings = Object.assign({}, state.settings, { snap: e.target.checked });
-  markDirty();
-});
+$("#snapModeSel").addEventListener("change", e => setSnap(e.target.value));
 $("#fingerDrawToggle").addEventListener("change", e => SAFE_STORE.set("cb_fingerDraw", e.target.checked ? "1" : "0"));
 $("#boundedPanToggle").addEventListener("change", e => {
   state.settings = Object.assign({}, state.settings, { boundedPan: e.target.checked });
@@ -30910,7 +30996,7 @@ function fillSettings(){
   applyUiPrefs();
   buildThemeGallery(); buildThemeEditor(); renderPatchNotes(); renderSnapshots(); refreshStorageStatus();
   $("#wordmarkSel").value = state.settings?.wordmark || DEFAULT_WORDMARK;
-  $("#snapToggle").checked = state.settings?.snap !== false;
+  $("#snapModeSel").value = snapMode();
   syncSnapUi();
   $("#deleteToRecycleToggle").checked = !!state.settings?.deleteToRecycle;
   $("#blockSnapToggle").checked = state.settings?.blockSnap !== false;
@@ -40278,6 +40364,10 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b239", [
+    "Snapping has three modes: off, subtle, strong. Click the grid button or press [S].",
+    "Subtle: cards move freely and only lock when they're close to another card.",
+  ]],
   ["b238", [
     "Fixed: restoring an older version, or deleting a board that held shared boards, lost the boards shared with you.",
     "Lost shared boards come back by themselves. Search shows the ones you left or lost, with Open again.",
@@ -40317,10 +40407,6 @@ const PATCH_NOTES = [
   ["b231", [
     "Photos: each tag's switch is in that tag's color; the Tags list is smaller.",
     "New tags get a random vivid color.",
-  ]],
-  ["b230", [
-    "Photos: show or hide pictures by tag. Reference tags start hidden.",
-    "Done page: the pictures section is gone (they're all in Photos).",
   ]],
 ];
 function renderPatchNotes(){
