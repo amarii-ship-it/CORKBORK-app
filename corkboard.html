@@ -132,7 +132,7 @@ input,textarea{font:inherit; color:var(--text); background:var(--canvas);
 #libraryPanel.open{display:flex;}
 body.lib-open #tbHandle{visibility:hidden;}
 /* Recycle and Trash sit on the board's corner, which the open Library covers: step them aside */
-body.lib-open #binFloat{left:calc(300px + 14px);}
+body.lib-open #binFloat{left:calc(300px + 10px);}
 #libraryPanel.dropping{outline:2px dashed var(--accent); outline-offset:-6px;}
 .lib-head{display:flex; align-items:center; justify-content:space-between; font-size:15px;}
 .lib-head button{width:28px; height:28px; border-radius:5px;}
@@ -156,8 +156,10 @@ body.lib-open #binFloat{left:calc(300px + 14px);}
 .lib-item .lib-badge{position:absolute; left:5px; bottom:5px; font-size:10px; background:rgba(0,0,0,.6); color:#fff; padding:1px 5px; border-radius:4px;}
 .lib-item .lib-del{position:absolute; right:4px; top:4px; width:22px; height:22px; border-radius:50%; background:rgba(0,0,0,.6); color:#fff; display:none; font-size:12px;}
 .lib-item:hover .lib-del, .lib-item:focus-within .lib-del{display:flex; align-items:center; justify-content:center;}
+.lib-item .lib-tags{position:absolute; right:4px; bottom:4px;}
 .lib-item.busy{opacity:.5;}
-#cloudWrap{position:relative; flex:none; z-index:3;}
+#cloudWrap{position:relative; flex:none; z-index:107;}   /* its menu opens over the view tools and the toolbar */
+body.in-card #cloudWrap{z-index:171;}
 #cloudMenu{position:absolute; right:0; top:34px; background:var(--surface); border:none;
   border-radius:14px; display:none; flex-direction:column; width:270px; padding:8px; gap:2px;
   box-shadow:0 2px 6px rgba(0,0,0,.08), 0 14px 34px rgba(0,0,0,.18);}
@@ -254,6 +256,7 @@ body.narrow-nav #crumbs button, body.narrow-nav #cpCrumbs button{max-width:160px
 #barMoreMenu button{text-align:left; padding:8px 10px; border-radius:5px; font-size:13px; color:var(--text);}
 #barMoreMenu button:hover{background:var(--surface);}
 .barsep{width:2px; height:20px; flex:none;}   /* an even gap between groups, no line */
+.barsep.line{background:color-mix(in srgb, var(--bar-text, var(--text)) 20%, transparent); margin:0 2px;}   /* sync | search, Photos, calendar | you and Settings */
 /* Scoped to #topbar, not #barCentre: the zoom control was moved out of the
    absolutely-positioned #barCentre into the bar's normal flow (so its panel
    stops opening under the canvas). These two rules kept the old ancestor and
@@ -312,7 +315,13 @@ body.cardpage-open #cpCrumbs{display:flex; align-items:center; gap:2px; overflow
   border:none; outline:none; padding:0; margin:0; min-width:60px;
   border-bottom:1px solid var(--accent); border-radius:0;
 }
-#crumbs .sep{color:var(--text-dim); flex:none;}
+/* the user's filled arrow between boards */
+.crumbsep{width:11px; height:11px; margin:0 3px; flex:none; background:var(--bar-dim, var(--text-dim));
+  -webkit-mask:var(--px-playSmall) center/100% 100% no-repeat; mask:var(--px-playSmall) center/100% 100% no-repeat; image-rendering:pixelated;}
+#barTitleChip{margin:0 0 0 -4px; flex:none;}
+#barTitleChip[hidden]{display:none;}
+#barTitle{min-width:0; cursor:text;}
+#barTitle .crumbedit{font-weight:inherit; letter-spacing:inherit; text-transform:inherit; max-width:100%;}
 .barbtn{padding:6px 11px; border-radius:6px; font-size:13px; color:var(--text-dim); flex:none; display:flex; align-items:center; gap:6px;}
 .barbtn:hover{background:var(--surface); color:var(--text);}
 .iconbtn{color:var(--text-dim); padding:6px 8px;}
@@ -321,8 +330,8 @@ body.cardpage-open #cpCrumbs{display:flex; align-items:center; gap:2px; overflow
    deliberately smaller so the bar has a hierarchy rather than one
    undifferentiated row. */
 #btnFavs svg, #btnSearch svg, #btnBugs svg, #btnSettings svg{width:20px; height:20px;}
-#btnLabels svg, #btnTags svg{width:16px; height:16px;}
-#btnLabels, #btnTags{padding:6px;}
+#btnTags svg{width:16px; height:16px;}
+#btnTags{padding:6px;}
 .iconbtn.disabled{opacity:.32; cursor:default;}
 .iconbtn.disabled:hover{background:none; color:var(--text-dim);}
 .barGroup{display:flex; align-items:center; gap:2px;}
@@ -348,7 +357,6 @@ body.cardpage-open #cpCrumbs{display:flex; align-items:center; gap:2px; overflow
   overflow-y:auto;
 }
 .railSpacer{flex:1 1 auto; min-height:8px;}
-#toolTrash{flex:none;}
 .tool{
   width:48px; height:38px; border-radius:5px; display:flex; flex-direction:column;
   align-items:center; justify-content:center; color:var(--text);
@@ -527,22 +535,26 @@ body.in-card #toolDraw{display:none;}
 #toolLibrary{--hue:oklch(72% .13 228);}   /* bright warm sky blue */
 .tool[data-type="table"]{--hue:oklch(72% .13 125);} .tool[data-type="card"]{--hue:oklch(72% .13 40);}
 .tool[data-type="sheet"]{--hue:oklch(72% .13 75);} 
-/* Recycle (cyan) and Trash (red) must be unmistakable: solid colour, white icon and label */
-#toolTrash{--hue:#12A9BD;} #toolDelete{--hue:#DD4337;}
-/* Recycle and Trash float on the board's bottom-left corner as plain
-   buttons, like Unsorted. Their colour only shows while something is
-   dragged over them, so a drop is never a surprise. */
-#binFloat{position:absolute; left:14px; bottom:14px; z-index:36; display:flex; gap:8px;}
-#binFloat .tool{width:52px; height:52px; border-radius:8px; background:var(--surface); color:var(--text-dim);
-  box-shadow:0 1px 3px rgba(0,0,0,.12); font-size:8.5px;}
-#binFloat .tool:hover{color:var(--text); background:var(--surface); box-shadow:0 2px 8px rgba(0,0,0,.16);}
-#binFloat .tool svg{width:24px; height:24px; stroke-width:1.8; fill:none; stroke:var(--text) !important;}
-#binFloat .tool.droptarget{outline:2px solid var(--hue); outline-offset:-1px; background:var(--surface);}
-#binFloat .tool.droptarget svg{stroke:var(--hue) !important;}
+/* The user's bins stand at the board's bottom-left corner, Recycle Bin over
+   Trash. Closed at rest; open while something is held over one. */
+#binFloat{position:absolute; left:10px; bottom:16px; z-index:36; display:flex; flex-direction:column; gap:6px;}
+.bin{position:relative; display:block; padding:0; transform-origin:50% 100%;}
+.bin img{display:block; transition:transform .12s ease;}
+.bin img + img{position:absolute; left:0; top:0; visibility:hidden;}
+.bin:hover img{transform:translateY(-2px);}
+.bin.droptarget img:first-child{visibility:hidden;} .bin.droptarget img + img{visibility:visible;}
+.bin.droptarget{animation:binOpen .22s ease-out;} .bin.gulp{animation:binGulp .3s ease-out;}
+@keyframes binOpen{0%{transform:none;} 45%{transform:translateY(-6px) scale(1.12);} 100%{transform:none;}}
+@keyframes binGulp{0%{transform:none;} 35%{transform:scale(1.14, .84);} 70%{transform:scale(.95, 1.07);} 100%{transform:none;}}
+@media (prefers-reduced-motion:reduce){ .bin, .bin img{animation:none !important; transition:none;} .bin:hover img{transform:none;} }
+@media (max-width:600px){ #binFloat{left:6px; bottom:14px;} }
 body.focus-mode #binFloat{display:none !important;}
-/* space, not lines, between groups */
-/* a gap between groups, no line; the line shows only while you rearrange the toolbar */
-.railDivider{width:44px; height:14px; margin:0; background:transparent;}
+/* a thin line between groups of tools */
+.railDivider{width:44px; height:14px; margin:0; background:linear-gradient(color-mix(in srgb, var(--text) 22%, transparent) 0 0) center/36px 2px no-repeat;}
+#railMore + .railDivider{background:none;}   /* the gap under More stays a gap */
+#railCardPage .railDivider + .railDivider{display:none;}
+/* a short window: the tools sit closer together before the toolbar has to scroll */
+#rail.tight .tool:not(:where(#railText .tool, .railfly .tool)){height:38px;} #rail.tight .railDivider{height:10px;} body.in-card #rail.tight .railfly .tool{height:38px;}
 .tool.armed{background:var(--accent);} #rail .tool.armed svg{stroke:#14181c; fill:none;}
 /* cards lighter than the board, lifted by a shadow instead of an outline */
 .card.type-note, .card.type-todo, .card.type-link, .card.type-table, .card.type-file, .card.type-card{
@@ -785,12 +797,12 @@ body.focus-mode #binFloat{display:none !important;}
    that list: hovering, selected or editing it. Otherwise just the list (U-032) */
 .list-head .list-color, .list-head .list-color.set, .list-head .list-cal, .list-head .list-cal.on, .list-head .list-mode{opacity:0; pointer-events:none; transition:opacity .12s;}
 .card.type-todo:hover .list-tools > *, .card.type-todo.selected .list-tools > *, .card.type-todo:focus-within .list-tools > *,
-.tw-list:hover .list-tools > *, .tw-list:focus-within .list-tools > *{opacity:1; pointer-events:auto;}
+.tw-list:hover .list-tools > *, .tw-list:focus-within .list-tools > *, .dp-list:hover .list-tools > *, .dp-list:focus-within .list-tools > *{opacity:1; pointer-events:auto;}
 .list-head{position:relative;}
 .list-tools{position:absolute; right:4px; top:50%; transform:translateY(-50%); display:flex; align-items:center; gap:4px; padding-left:18px; pointer-events:none;
   background:linear-gradient(to right, transparent, var(--surface) 16px);}
 .tw-card .list-tools{background:linear-gradient(to right, transparent, color-mix(in srgb, var(--text) 4%, var(--surface-hi)) 16px);}
-.card.type-todo:not(:hover):not(.selected):not(:focus-within) .list-tools, .tw-list:not(:hover):not(:focus-within) .list-tools{background:none;}
+.card.type-todo:not(:hover):not(.selected):not(:focus-within) .list-tools, .tw-list:not(:hover):not(:focus-within) .list-tools, .dp-list:not(:hover):not(:focus-within) .list-tools{background:none;}
 @media (hover:none){ .list-tools > *{opacity:1 !important; pointer-events:auto !important;} }
 /* "+ Add an item" only while you're on the list (b212); always there on touch screens */
 @media (hover:hover){
@@ -1024,7 +1036,7 @@ body.rail-edit #railTools > .railDivider{height:6px; margin:2px 0; cursor:pointe
 .railtemp .tool{--hue:#3B9ED0; color:var(--text);}
 #rail .railtemp .tool svg, #rail .railtemp .tool:hover svg{stroke:color-mix(in srgb, var(--hue) 70%, var(--text)); filter:none;}
 /* something is selected: the top bar Labels button labels it */
-#topbar #btnLabels.can-label{color:var(--accent); background:color-mix(in srgb, var(--accent) 20%, transparent); border-radius:8px; opacity:1;}
+#rail #btnLabels.can-label{background:color-mix(in srgb, var(--accent) 20%, transparent) !important; border-radius:8px;}
 /* character sheet card */
 .card.type-sheet{background:var(--pp1, #F4ECDD); border-color:var(--ppb, #C9B08A);}
 :root[data-theme="light"] .card.type-sheet{background:var(--pp1, #F4ECDD);}
@@ -1684,13 +1696,6 @@ details[open] > summary .se-chev{transform:rotate(-135deg); margin-top:4px;}
 .tool[data-type="card"] svg{stroke:#BE9A78;}
 .tool.disabled{opacity:.35; cursor:default;}
 .tool.disabled:hover{background:none; color:var(--text-dim);}
-#toolTrash svg{stroke:#3B6FE0;}
-#toolTrash.droptarget{background:var(--surface); outline:2px solid #3B6FE0; outline-offset:-1px;}
-#toolDelete svg{stroke:#C0605A;}
-#toolDelete .lid{transform-origin:6px 6px; transition:transform .15s ease;}
-#toolDelete.droptarget{background:var(--surface); outline:2px solid #C0605A; outline-offset:-1px; transform:scale(1.08);}
-#toolDelete.droptarget svg{stroke:#E05A50;}
-#toolDelete.droptarget .lid{transform:translate(-1px,-2px) rotate(-18deg);}
 #trashBar{
   position:absolute; left:50%; top:14px; transform:translateX(-50%); z-index:34;
   background:var(--surface-hi); border:1px solid var(--border); border-radius:5px;
@@ -2173,6 +2178,7 @@ body.focus-mode #focusExit{display:flex;}
   border:1px solid var(--border); box-shadow:0 8px 26px rgba(0,0,0,.3); font-size:13.5px; opacity:0; pointer-events:none;
   transition:transform .28s ease, opacity .28s ease; flex-wrap:wrap;}
 #welcomeBar.show{transform:translate(-50%,0); opacity:1; pointer-events:auto;}
+body.narrow-nav #welcomeBar{top:calc(var(--topbar-h) + 82px);}   /* clear of the path and the view tools */
 #welcomeBar button{padding:6px 12px; border-radius:6px; font-weight:600; font-size:12.5px; background:var(--surface); border:1px solid var(--border); color:var(--text);}
 #welcomeBar .wb-blue{background:#2F6FE4; border-color:#2F6FE4; color:#fff;}
 #welcomeBar #wbClose{padding:4px 8px; background:none; border:0; color:var(--text-dim); font-size:14px;}
@@ -2407,6 +2413,14 @@ body.focus-mode #drawBar{display:none;}
 .card.type-link .host a{color:var(--text-dim); text-decoration:none; display:flex; align-items:center; gap:5px; padding:1px 4px; margin:-1px -4px; border-radius:4px;}
 .card.type-link .host a:hover{color:var(--accent); background:var(--canvas);}
 .card.type-link .ltitle{font-size:15px; font-weight:600; padding:4px 10px 2px; overflow:hidden;}
+/* U-088: the picture keeps its room. The text used to take all of it, so a link with a description showed no picture */
+.card.type-link .host, .card.type-link .lauthor{flex:none;}
+.card.type-link:has(> .vthumb, > .thumb, > .linkpost) > .ltitle{flex:none; padding-bottom:0; margin-bottom:2px; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;}
+.card.type-link:has(> .vthumb, > .thumb, > .linkpost) > .lnote{flex:0 1000 auto; min-height:0; padding-bottom:0; margin-bottom:6px;}
+.card.type-link > .vthumb, .card.type-link > img.thumb{flex:1 0 45% !important;}
+.card.type-link .linkpost{flex:none; align-self:flex-start; margin:4px 10px 8px; padding:4px 10px; font-size:12px; border:1px solid var(--border); border-radius:6px; background:var(--canvas); color:var(--text);}
+.card.type-link .linkpost:hover{border-color:var(--accent);}
+
 .card.type-link .lauthor{font-size:12px; padding:0 10px 4px; color:var(--accent); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 .card.type-link .lauthor a{color:inherit; text-decoration:none}.card.type-link .lauthor a:hover{text-decoration:underline}
 .card.type-link .lnote{padding:0 10px 8px; font-size:13px; color:var(--text-dim); white-space:pre-wrap; overflow:hidden;}
@@ -2770,7 +2784,7 @@ body.focus-mode #sharedNotice, #drawerFab.hidden ~ #sharedNotice{display:none;}
    buttons. Offset by the bar's height there. */
 #cardPage > #drawer{top:var(--topbar-h);}
 #cardPage > #drawerFab{top:58px;}
-#cardPage > #binFloat{left:calc(var(--rail-w) + 14px);}
+#cardPage > #binFloat{left:calc(var(--rail-w) + 10px);}
 #drawerHead{display:flex; align-items:center; gap:8px; padding:12px 14px; flex:none;}
 #drawerHead .dtitle{font-size:15px; font-weight:600; flex:1;}
 #drawerClose{width:26px; height:26px; border-radius:6px; color:var(--text-dim); flex:none;}
@@ -2812,9 +2826,22 @@ body.focus-mode #sharedNotice, #drawerFab.hidden ~ #sharedNotice{display:none;}
 .dp-task.done span:last-child{text-decoration:line-through; color:var(--text-dim);}
 .dp-box{width:13px; height:13px; margin-top:2px; border:1.5px solid var(--text-dim); border-radius:3px; flex:none;}
 .dp-box.on{background:var(--accent); border-color:var(--accent);}
+/* U-089, U-092: a list in the tray is the full, working list; long ones open with "+N more" */
+.dp-list .card-title{padding:0; font-size:14px;}
+.dp-list .list-head{padding-right:0; margin-bottom:4px;}
+.dp-list.dp-short .todo-item:nth-child(n+7){display:none;}
+@media (hover:none){ .dp-list .todo-item{padding-right:58px;} }
+.dp-more{display:block; padding:6px 0 2px; text-align:left; cursor:pointer;}
+.dp-more:hover{color:var(--text);}
+.ditem .dp-list .card-title, .ditem .dp-note, .ditem .dp-heading, .ditem .dp-colt{cursor:text;}
+.ditem [contenteditable]{user-select:text; -webkit-user-select:text; cursor:text;}
+.ditem .note-edit{padding:0; min-height:1.45em; font-size:13.5px;}
+.ditem.dk-heading .note-edit{font-family:var(--font-serif); font-size:16px; font-weight:700;}
+.ditem.editing-note{max-height:none; outline:2px solid var(--edit); outline-offset:-1px;}
 .ditem.dk-column, .ditem.dk-grid{max-height:none; padding:10px; display:flex; flex-direction:column; gap:6px;}
 .dp-colt{text-align:center; font-family:var(--font-serif); font-size:14px;}
 .ditem.dp-inner{cursor:inherit; max-height:120px; background:color-mix(in srgb, var(--text) 4%, var(--surface));}
+.ditem.dp-inner.dk-todo{max-height:none;}
 .ditem.dk-note{max-height:none; padding:12px 14px;}
 .dp-note{font-size:13.5px; line-height:1.45; white-space:pre-wrap; overflow:hidden; max-height:9.5em;}
 .dp-heading{font-family:var(--font-serif); font-size:16px; font-weight:700;}
@@ -3025,6 +3052,7 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
 .tw-card .inline-title{position:static; width:100%; margin:2px 0;}
 #btnTodos.on{color:var(--accent); background:color-mix(in srgb, var(--accent) 16%, transparent);}
 .todo-linkmark{color:var(--edit); font-weight:700; font-size:13px; flex:none;}
+.album-linkmark{position:absolute; left:9px; top:7px; pointer-events:none;}
 .todo-gone{padding:12px; font-size:13px; color:var(--text-dim);}
 #favPanel, #tagSide{
   position:fixed; top:44px; right:8px; width:min(360px, calc(100vw - 16px)); max-height:72vh;
@@ -3075,6 +3103,7 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
 }
 .toppanel.open{display:flex;}
 #folderPanel{width:min(380px, calc(100vw - 16px));}
+#labelPanel{top:auto; right:auto; bottom:8px; left:calc(var(--rail-w) + 6px); max-width:calc(100vw - var(--rail-w) - 14px);}
 #folderBody{padding:0 12px 6px; display:flex; flex-direction:column; gap:8px; font-size:13px; overflow-y:auto;}
 #folderBody .fpath{font-family:ui-monospace,Consolas,monospace; font-size:11.5px; word-break:break-all; padding:7px 9px; border-radius:8px;
   background:color-mix(in srgb, var(--text) 7%, transparent); color:var(--text);}
@@ -3721,7 +3750,7 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
    button in both contexts. --rail-w keeps the two in step if the rail is
    ever resized. */
 #textBarWrap{
-  position:fixed; left:var(--rail-w); top:var(--topbar-h); z-index:120; width:auto;
+  position:fixed; left:var(--rail-w); top:calc(var(--topbar-h) + var(--strip-h)); z-index:120; width:auto;
   display:flex; align-items:flex-start;
 }
 /* Inside a card the drawer clears the directory bar AND the card toolbar,
@@ -5236,6 +5265,18 @@ body.note-full-open #textBar{visibility:hidden !important;}
 /* b225: the text-editing rail (#railText) keeps its letters; only the tool rail goes icon-only */
 #rail .tool:not(:where(#railText .tool)){font-size:0; font-size-adjust:none; height:44px;}
 #rail{gap:2px !important;}
+/* the view tools under the logo; the toolbar starts below them */
+:root{--strip-h:38px;}
+#viewStrip{position:absolute; left:0; top:calc(100% + 2px); z-index:106; height:var(--strip-h); padding:0 10px 0 8px; display:flex; align-items:center; gap:4px;
+  background:var(--chrome, var(--surface-hi)); border-radius:0 0 10px 0;}
+body.narrow-nav:not(.cardpage-open) #viewStrip{top:calc(100% + 40px);}   /* under the path's own bar */
+body.in-card #viewStrip{z-index:170;}
+#viewStrip .iconbtn{padding:4px 6px; opacity:.8;} #viewStrip .iconbtn:hover{opacity:1;}
+#viewStrip #zoomPanel{right:auto; left:0;}
+#rail{padding-top:calc(var(--strip-h) + 6px) !important; position:relative;}
+#rail::before{content:""; position:absolute; left:calc(50% - 18px); top:var(--strip-h); width:36px; height:2px; background:color-mix(in srgb, var(--text) 22%, transparent);}
+#btnLabels{position:sticky; bottom:0; z-index:1;}
+#libraryPanel{padding-top:calc(var(--strip-h) + 10px);}
 #rail .tool:not(:where(#railText .tool)) > span:not(.railtri):not(:where(.txg, .rail-count)){display:none;}
 #rail .tool .rail-count{font-size:10px;}
 #rail .railfly .tool, #rail #morePop .tool, #morePop .tool{font-size:9px; font-size-adjust:ex-height .5; height:auto; min-height:46px;}
@@ -5402,7 +5443,6 @@ body.in-card #rail .railfly .tool > span:not(.railtri){display:none;}
 img.pxfix{image-rendering:pixelated; display:inline-block; vertical-align:middle;}
 .md-face img.pxfix{display:block; margin:auto;}
 #praisePop.smirk b{display:flex; align-items:center; gap:10px; justify-content:center;}
-#toolTrash .pxicon, #toolDelete .pxicon{margin-bottom:2px;}
 
 /* ---- b221: no outline on anything unless it's selected ---- */
 .card{border-color:transparent !important;}
@@ -5468,7 +5508,9 @@ body:has(#todoWin.open) #drawerFab{visibility:hidden;}   /* b225: it peeked out 
 .ph-tg{white-space:nowrap; font-size:13px;} .ph-tg > span{overflow:hidden; text-overflow:ellipsis; min-width:0;}   /* b225: the pixel font wrapped these labels */
 body.pan-mode :is(#canvas, .side-canvas), body.pan-mode :is(#canvas, .side-canvas) *{cursor:grab !important;}
 body.pan-mode :is(#canvas, .side-canvas).panning, body.pan-mode :is(#canvas, .side-canvas).panning *{cursor:grabbing !important;}
-#btnPan.on{background:color-mix(in srgb, var(--accent) 18%, transparent); color:var(--accent);}
+/* the hand is in use: a darker accent bubble behind it */
+#topbar #btnPan, #topbar #btnPan:hover{padding:2px; border-radius:9px;}
+#topbar #btnPan.on, #topbar #btnPan.on:hover{background:color-mix(in srgb, color-mix(in srgb, var(--accent) 78%, #000) 32%, transparent) !important; opacity:1;}
 .pxic{display:flex; align-items:center; justify-content:center; position:relative; z-index:1; pointer-events:none;}
 .btile .pxic canvas, .bt-new:not(.is-art) .pxic canvas{width:100% !important; height:100% !important; image-rendering:pixelated;}
 /* b226: pixel art fills most of the tile (drawn icons stay at 60%) */
@@ -5668,20 +5710,25 @@ input[type=date]:focus, input[type=time]:focus, input[type=password]:focus, text
 .set-row{border-bottom:1.5px dashed color-mix(in srgb, var(--text) 12%, transparent);}
 .emoji-grid{border:none; border-radius:10px; background:color-mix(in srgb, var(--text) 5%, var(--surface));}
 
-/* U-073: first-sync progress and sync problems, in plain words */
-#syncBanner{position:fixed; left:50%; top:calc(var(--topbar-h) + 12px); transform:translate(-50%, -8px); z-index:170; width:min(440px, calc(100vw * var(--ui-zoom-inverse, 1) - 24px));
-  background:var(--surface-hi); color:var(--text); border-radius:12px; padding:12px 40px 12px 16px; box-shadow:0 3px 0 color-mix(in srgb, var(--text) 14%, transparent), 0 10px 28px rgba(0,0,0,.18);
-  opacity:0; pointer-events:none; transition:opacity .15s, transform .15s;}
-#syncBanner.open{opacity:1; pointer-events:auto; transform:translate(-50%, 0);}
-#syncBanner .sb-t{font-family:var(--font-serif); font-size:18px; line-height:1.2;}
-#syncBanner .sb-l{font-size:13px; color:var(--text-dim); margin-top:3px; line-height:1.35;}
+/* U-073: sync progress and problems, in plain words: a speech bubble from the sync status */
+#syncBanner{position:fixed; left:8px; top:calc(var(--topbar-h) + 8px); z-index:170; width:min(380px, calc(100vw * var(--ui-zoom-inverse, 1) - 16px));
+  background:var(--surface-hi); color:var(--text); border-radius:12px; padding:10px 14px 10px 36px; filter:drop-shadow(0 2px 1px rgba(0,0,0,.1)) drop-shadow(0 8px 18px rgba(0,0,0,.18));
+  opacity:0; pointer-events:none; visibility:hidden; transition:opacity .15s;}
+#syncBanner::before{content:""; position:absolute; left:calc(var(--tail, 40px) - 22px); top:-13px; width:24px; height:14px; background:inherit; clip-path:polygon(92% 0, 100% 100%, 0 100%);}
+#syncBanner.notail::before{display:none;}
+#syncBanner.open{opacity:1; pointer-events:auto; visibility:visible;}
+body:has(#cloudMenu.open) #syncBanner{visibility:hidden;}
+#syncBanner .sb-t{font-family:var(--font-serif); font-size:18px; line-height:1.2; margin-bottom:3px;} #syncBanner .sb-t:empty{display:none;}
+#syncBanner .sb-l{font-size:13px; line-height:1.4;} #syncBanner .sb-t:not(:empty) + .sb-l{color:var(--text-dim);}
 #syncBanner .sb-bar{height:10px; border-radius:5px; background:color-mix(in srgb, var(--text) 10%, transparent); margin-top:9px; overflow:hidden;}
 #syncBanner .sb-bar i{display:block; height:100%; width:2%; border-radius:5px; background:var(--accent); transition:width .3s;}
 #syncBanner .sb-bar[hidden]{display:none;}
-#syncBanner .sb-acts{display:flex; gap:6px; margin-top:9px;} #syncBanner .sb-acts:empty{display:none;}
-#syncBanner .sb-acts button{border:none; border-radius:9px; padding:6px 12px; font:inherit; font-size:13px; font-weight:700; background:color-mix(in srgb, var(--text) 8%, transparent); color:var(--text); cursor:pointer;}
-#syncBanner .sb-acts button.p{background:var(--accent); color:#fff;}
-#syncBanner .sb-x{position:absolute; top:8px; right:8px; border:none; background:none; color:var(--text-dim); font-size:14px; cursor:pointer; padding:4px 6px;}
+#syncBanner .sb-acts{display:flex; align-items:center; gap:6px; margin-top:8px;}
+#syncBanner .sb-acts button{border:none; border-radius:9px; padding:6px 12px; font:inherit; font-size:13px; font-weight:700; background:var(--accent); color:#fff; cursor:pointer;}
+#syncBanner .sb-acts .sb-more{margin-left:auto; margin-right:-6px; padding:4px 6px; background:none; color:var(--accent);}
+#syncBanner .sb-more:hover{background:color-mix(in srgb, var(--accent) 12%, transparent);}
+#syncBanner .sb-x{position:absolute; top:6px; left:7px; width:26px; height:26px; border:none; border-radius:7px; background:none; color:var(--text-dim); font-size:13px; line-height:1; cursor:pointer;}
+#syncBanner .sb-x:hover{color:var(--text); background:color-mix(in srgb, var(--text) 8%, transparent);}
 /* U-073: a picture still on its way: a soft paper tile, not the browser's empty-image frame */
 img.pic-waiting:not([src]){visibility:hidden;}
 .pic-box:has(> img.pic-waiting){background:color-mix(in srgb, var(--text) 7%, transparent); border-radius:6px;}
@@ -5727,7 +5774,7 @@ img.pic-waiting:not([src]){visibility:hidden;}
        context, so the zoom panel opened underneath the canvas. It belongs in
        the bar's normal flow with the other tools. -->
   <div id="barCentre">
-    <button id="barTitle" title="Back to Home"></button>
+    <button id="barTitle" title="Click to rename"></button><span id="barTitleChip" class="crumbchip" aria-hidden="true"></span>
     <div id="sharePeers" aria-live="polite"></div>
     <div id="mpBar" role="group" aria-label="Now playing"><img id="mpBarArt" alt="" hidden><button type="button" id="mpBarPlay" title="Play" aria-label="Play"><i class="pxel" data-pxkey="play" data-pxsize="15"></i></button><span id="mpBarText"></span><button type="button" id="mpBarNext" title="Next" aria-label="Next"><i class="pxel" data-pxkey="skip" data-pxsize="15"></i></button><a id="mpBarLogo" href="https://open.spotify.com/" target="_blank" rel="noopener" title="Open in Spotify" hidden><svg viewBox="0 0 24 24" aria-label="Spotify"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg></a></div>
   </div>
@@ -5737,39 +5784,11 @@ img.pic-waiting:not([src]){visibility:hidden;}
   <button class="barbtn iconbtn small" id="btnTextBar" title="Text formatting">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h9 M9.5 7v10 M14 12h5 M16.5 12v5"/><path d="M4 20l2 2 2-2" opacity=".55"/></svg>
   </button>
-  <span class="barsep"></span>
-  <div class="barSet">
-  <button class="barbtn iconbtn" id="btnSnap" data-pxkey="snapSoft" data-pxsize="32" title="Snapping (S)">
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9h16 M4 15h16 M9 4v16 M15 4v16"/></svg>
-  </button>
-  <button class="barbtn iconbtn small" id="btnRecenter" title="Center the view on this board's content">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3.2 M12 18.3v3.2 M2.5 12h3.2 M18.3 12h3.2"/></svg>
-  </button>
-  <button class="barbtn iconbtn small" id="btnPan" title="Move tool: drag anywhere to move around the board" aria-pressed="false">
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M6 3l12 7-5 1.5 3 6-2.5 1.2-3-6L6 16z"/></svg>
-  </button>
-  <div id="zoomCtl">
-  <button class="barbtn" id="zoomBtn" title="Zoom">
-    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V5a1 1 0 0 1 1-1h4 M20 9V5a1 1 0 0 0-1-1h-4 M4 15v4a1 1 0 0 0 1 1h4 M20 15v4a1 1 0 0 1-1 1h-4 M12 9v6 M9 12h6"/></svg>
-    <span id="zoomPct">100%</span>
-  </button>
-  <div id="zoomPanel">
-    <div class="zrow">
-      <button id="zMinus" class="zbtn">−</button>
-      <input type="range" id="zSlider" min="25" max="200" value="100">
-      <button id="zPlus" class="zbtn">+</button>
-    </div>
-    <button class="zaction" id="zFit">Scale to fit</button>
-    <button class="zaction" id="zReset">Reset to 100%</button>
-    <label class="zcheck"><input type="checkbox" id="wheelZoomToggle"> Scroll wheel zooms</label>
-  </div>
-  </div>
-  </div>
   <button class="barbtn iconbtn" id="btnTags" title="Cards" style="display:none">
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8" cy="10.5" r="2"/><path d="M5.5 16c.4-1.6 1.4-2.4 2.5-2.4s2.1.8 2.5 2.4 M14 9.5h4 M14 13h4"/></svg>
   </button>
   <span class="barsep"></span>
-  <!-- the sync chip sits between the view tools and Search -->
+  <!-- the sync chip sits beside Photos and the calendar -->
   <div id="cloudWrap">
     <button class="barbtn" id="cloudChip" data-state="local" title="Cloud save" aria-live="polite" aria-haspopup="true">
       <span class="cc-dot"></span><span class="cc-text">On this device</span>
@@ -5783,16 +5802,12 @@ img.pic-waiting:not([src]){visibility:hidden;}
       <button class="wide" id="cmSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Sync settings…</button>
     </div>
   </div>
-  <span class="barsep"></span>
-  <!-- Search with Tags beside it; Favourites opens from inside Search,
-       the board folder from the sync menu, shortcuts from the ? key -->
+  <span class="barsep line"></span>
+  <!-- Favorites opens from inside Search, the board folder from the sync menu, shortcuts from the ? key -->
   <div class="barSet">
   <button class="barbtn" id="phoneBtn" title="Notes as a list">Notes</button>
   <button class="barbtn iconbtn" id="btnSearch" title="Search boards and cards (Ctrl+K)">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg>
-  </button>
-  <button class="barbtn iconbtn" id="btnLabels" title="Tags">
-    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12.3 2.8H20a1.2 1.2 0 0 1 1.2 1.2v7.7a2 2 0 0 1-.6 1.4l-8.2 8.2a2 2 0 0 1-2.8 0L4 15.7a2 2 0 0 1 0-2.8l8.3-8.3a2 2 0 0 1 0 0z"/><circle cx="16.4" cy="7.6" r="1.5"/></svg>
   </button>
   <button class="barbtn iconbtn" id="btnPcf" title="Computer files" data-pxkey="barFolder" data-pxtone="text" data-pxsize="22" hidden>
   </button>
@@ -5810,11 +5825,11 @@ img.pic-waiting:not([src]){visibility:hidden;}
   </button>
   <button class="barbtn iconbtn small" id="btnShortcuts" style="display:none" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><i class="pxel" data-pxkey="question" data-pxsize="20"></i></button>
   </div>
-  <span class="barsep"></span>
   <div id="barMoreWrap" style="display:none;">
     <button class="barbtn iconbtn small" id="barMore" title="More" aria-haspopup="true">•••</button>
     <div id="barMoreMenu" role="menu"></div>
   </div>
+  <span class="barsep line"></span>
   <div class="barGroup">
     <button class="barbtn" id="focusChip" title="Focus session: click for the timer"><i></i><span id="focusChipT">0:00</span></button>
     <button class="barbtn iconbtn small" id="btnDone" title="Done">
@@ -5826,6 +5841,34 @@ img.pic-waiting:not([src]){visibility:hidden;}
     <button class="barbtn iconbtn small" id="btnSettings" title="Settings">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.5-2-3.4-2.4.6a7.6 7.6 0 0 0-2.6-1.5L14 2h-4l-.4 2.7a7.6 7.6 0 0 0-2.6 1.5l-2.4-.6-2 3.4 2 1.5a7.7 7.7 0 0 0 0 3l-2 1.5 2 3.4 2.4-.6a7.6 7.6 0 0 0 2.6 1.5L10 22h4l.4-2.7a7.6 7.6 0 0 0 2.6-1.5l2.4.6 2-3.4z"/></svg>
     </button>
+  </div>
+  <!-- the view tools hang under the logo, at the top of the left toolbar. The strip
+       is part of the top bar, so it goes wherever the bar goes (card pages too). -->
+  <div id="viewStrip">
+  <button class="barbtn iconbtn small" id="btnPan" title="Move tool: drag anywhere to move around the board" aria-pressed="false">
+  </button>
+  <button class="barbtn iconbtn small" id="btnRecenter" title="Center the view on this board's content">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3.2 M12 18.3v3.2 M2.5 12h3.2 M18.3 12h3.2"/></svg>
+  </button>
+  <button class="barbtn iconbtn" id="btnSnap" data-pxkey="snapSoft" data-pxsize="32" title="Snapping (S)">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9h16 M4 15h16 M9 4v16 M15 4v16"/></svg>
+  </button>
+  <div id="zoomCtl">
+  <button class="barbtn" id="zoomBtn" title="Zoom">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V5a1 1 0 0 1 1-1h4 M20 9V5a1 1 0 0 0-1-1h-4 M4 15v4a1 1 0 0 0 1 1h4 M20 15v4a1 1 0 0 1-1 1h-4 M12 9v6 M9 12h6"/></svg>
+    <span id="zoomPct">100%</span>
+  </button>
+  <div id="zoomPanel">
+    <div class="zrow">
+      <button id="zMinus" class="zbtn">−</button>
+      <input type="range" id="zSlider" min="25" max="200" value="100">
+      <button id="zPlus" class="zbtn">+</button>
+    </div>
+    <button class="zaction" id="zFit">Scale to fit</button>
+    <button class="zaction" id="zReset">Reset to 100%</button>
+    <label class="zcheck"><input type="checkbox" id="wheelZoomToggle"> Scroll wheel zooms</label>
+  </div>
+  </div>
   </div>
 </div>
 
@@ -6125,6 +6168,7 @@ img.pic-waiting:not([src]){visibility:hidden;}
     </div>
     <div id="railCardEnd" class="railDivider" style="display:none"></div>
     <div class="railSpacer"></div>
+    <button class="tool" id="btnLabels" title="Tags" aria-label="Tags"></button>
   </div>
 
 
@@ -6145,13 +6189,8 @@ img.pic-waiting:not([src]){visibility:hidden;}
     <div id="world"></div>
     <!-- Recycle and Trash float over the board's bottom-left corner -->
     <div id="binFloat">
-      <button class="tool" id="toolTrash" title="Recycle Bin (click to open)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5l3.6 6.2H8.4z" opacity=".95"/><path d="M6.6 13.6l-2.4 4.1h6.9"/><path d="M17.4 13.6l2.4 4.1h-6.9"/></svg>Recycle</button>
-      <button class="tool" id="toolDelete" title="Trash (deletes permanently)">
-        <svg viewBox="0 0 24 24">
-          <g class="lid"><path d="M4 7h16 M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></g>
-          <path d="M6.5 7l1 12a1.5 1.5 0 0 0 1.5 1.4h6a1.5 1.5 0 0 0 1.5-1.4l1-12 M10 11v6 M14 11v6"/>
-        </svg>Trash</button>
+      <button class="bin" id="toolTrash" title="Recycle Bin" aria-label="Recycle Bin"></button>
+      <button class="bin" id="toolDelete" title="Trash (deletes permanently)" aria-label="Trash"></button>
     </div>
     <div id="emptyHint"><span class="eh-empty">This board is empty.<br>Drag a card from the left, or paste an image.</span><span id="emptyHintMsg"></span><button id="emptyHintOpen" type="button">Show Unsorted</button></div>
     <div id="trashBar"><span id="trashCount"></span><button id="btnEmptyTrash">Empty Recycle Bin</button></div>
@@ -7202,7 +7241,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b266";
+window.BUILD = "b267";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -7612,7 +7651,7 @@ function snapshotOf(t){ return {boards:JSON.parse(JSON.stringify(t.boards)), car
    repainted on the element already there (syncCardTags), so a picture doesn't
    blink. drawStamp is updatedAt without such changes: an album compares it to
    tell whether something inside it looks different. */
-const TAG_FIELDS = new Set(["labelIds", "tagOff", "tagSkip", "tagInside"]);
+const TAG_FIELDS = new Set(["labelIds", "tagOff", "tagSkip", "tagInside", "libId"]);   /* libId: the Library item a card came from; nothing drawn depends on it */
 function tagsOnly(a, b){
   if (!a || !b || a === b || a.id !== b.id) return false;
   let tags = false;
@@ -7768,7 +7807,7 @@ async function picInfoFor(token){
 /* small copies standing in for pictures still on their way from Drive (b249) */
 const smallMem = new Map();
 function smallInto(img, src){ const s = smallMem.get(src); if (!s) return; img.src = s; img.classList.remove("pic-waiting"); }
-function smallShow(){ for (const im of document.querySelectorAll("img.pic-waiting")) smallInto(im, im.dataset.lazySrc || im._storedSrc || im._thumbOf); }
+function smallShow(){ for (const im of document.querySelectorAll("img.pic-waiting")) smallInto(im, im._lazySrc || im._storedSrc || im._thumbOf); }
 async function smallLoad(){
   try { const keys = new Set(await idbKeys()); for (const k of keys) if (typeof k === "string" && k.startsWith("small:")){ const id = k.slice(6); if (keys.has(ASSET_KEY_PREFIX + id)){ await idbDel(k); continue; } const v = await idbGetRaw(k); if (typeof v === "string") smallMem.set(ASSET_TOKEN_PREFIX + id, v); } if (smallMem.size) smallShow(); } catch (_) {}
 }
@@ -8230,21 +8269,48 @@ function markViewDirty(){
 let editCount = 0;   /* every edit bumps this, so slow merges can tell they were overtaken */
 /* b187 freeze recorder: if the page stops responding for 4+ seconds, the
    next report says when, for how long and what was open (iPad freezes
-   couldn't be reproduced here). Kept in the bug list, nothing is sent. */
+   couldn't be reproduced here). Kept in the bug list, nothing is sent.
+   U-085: a gap between two ticks isn't always a freeze. Chrome lets a
+   background tab tick once a minute, and a sleeping computer or a suspended tab
+   doesn't tick at all. So time off screen doesn't count, and a second clock on
+   its own thread has to have kept going: that one stops when the computer
+   sleeps, but not when the app is stuck. No second clock, no report. */
 (function freezeWatch(){
-  let last = performance.now();
-  setInterval(() => {
-    const t = performance.now(), gap = t - last; last = t;
-    if (gap < 4000 || document.hidden) return;
+  let last = performance.now(), shown = !document.hidden, clock = null, asked = 0;
+  const waiting = new Map(), slowRuns = [];
+  try {
+    const url = URL.createObjectURL(new Blob(["let t = []; setInterval(() => { t.push(Date.now()); if (t.length > 4000) t = t.slice(-2000); }, 1000); onmessage = e => postMessage({id:e.data.id, ticks:t.filter(x => x >= e.data.from && x <= e.data.to).length});"], {type:"text/javascript"}));
+    clock = new Worker(url);
+    clock.onmessage = e => { const f = waiting.get(e.data.id); waiting.delete(e.data.id); f?.(e.data.ticks); };
+    clock.onerror = () => { clock = null; };
+  } catch (_) {}
+  /* which code was running, where the browser can say (Chrome) */
+  try {
+    new PerformanceObserver(l => { for (const e of l.getEntries()) if (e.duration > 2000){ const top = [...(e.scripts || [])].sort((a, b) => b.duration - a.duration)[0]; slowRuns.push({end:e.startTime + e.duration, what:top?.sourceFunctionName || top?.invoker || ""}); if (slowRuns.length > 20) slowRuns.shift(); } }).observe({type:"long-animation-frame"});
+  } catch (_) {}
+  const placeNow = () => $("#sheetEditor")?.classList.contains("open") ? "D&D sheet editor (" + (typeof sePage !== "undefined" ? sePage : "?") + ")" : document.body.classList.contains("note-full-open") ? "document editor" : "board";
+  function report(gap, where, from){
+    const what = slowRuns.find(r => r.end > from)?.what;
+    const note = "App stopped responding for " + Math.round(gap / 1000) + " s in " + where + " \u00b7 build " + window.BUILD + " \u00b7 " + (state ? Object.keys(state.cards || {}).length : 0) + " cards" + (what ? " \u00b7 " + what.slice(0, 60) : "");
+    (window.__freezes = window.__freezes || []).push(note); console.warn(note);
+    if (state && Array.isArray(state.bugs) && state.bugs.filter(b => /stopped responding/.test(b.text || "")).length < 20){
+      state.bugs.push({id:uid("bug"), ts:now(), text:note}); markDirty();
+    }
+  }
+  function look(){
+    const t = performance.now(), from = last, gap = t - from; last = t;
+    if (gap < 4000 || !shown || !clock) return;
     try {
-      const where = $("#sheetEditor")?.classList.contains("open") ? "D&D sheet editor (" + (typeof sePage !== "undefined" ? sePage : "?") + ")" : document.body.classList.contains("note-full-open") ? "document editor" : "board";
-      const note = "App stopped responding for " + Math.round(gap / 1000) + " s in " + where + " \u00b7 build " + window.BUILD + " \u00b7 " + (state ? Object.keys(state.cards || {}).length : 0) + " cards";
-      (window.__freezes = window.__freezes || []).push(note); console.warn(note);
-      if (state && Array.isArray(state.bugs) && state.bugs.filter(b => /stopped responding/.test(b.text || "")).length < 20){
-        state.bugs.push({id:uid("bug"), ts:now(), text:note}); markDirty();
-      }
+      const where = placeNow(), id = ++asked, to = Date.now();
+      waiting.set(id, ticks => { if (ticks * 1000 >= gap * .6) setTimeout(() => { try { report(gap, where, from); } catch (_) {} }, 300); });
+      clock.postMessage({id, from:to - gap, to});
     } catch (_) {}
-  }, 1000);
+  }
+  setInterval(look, 1000);
+  /* leaving: what came before still counts. Coming back: start again from now. */
+  document.addEventListener("visibilitychange", () => { look(); shown = !document.hidden; last = performance.now(); });
+  /* a print window holds the page still on purpose */
+  addEventListener("afterprint", () => { last = performance.now(); });
 })();
 /* A save can take long enough to skip frames, so it waits for the hand to stop:
    no saving inside a pen stroke, a drag or a pinch. Never later than 8 s. */
@@ -8850,6 +8916,7 @@ function crumbCollapse(chain){
   for (let i = 1; i < chain.length - CRUMB_TAIL; i++) hidden.add(i);
   return hidden;
 }
+function crumbSep(){ const s = document.createElement("span"); s.className = "crumbsep"; s.setAttribute("aria-hidden", "true"); return s; }
 function crumbEllipsis(boards){
   const btn = document.createElement("button");
   btn.className = "crumbmore";
@@ -8915,18 +8982,17 @@ function renderCrumbs(){
   chain.forEach((b, i) => {
     if (hidden.has(i)){
       if (i === hidden.values().next().value){          /* draw the … once */
-        const s = document.createElement("span"); s.className="sep"; s.textContent="›"; el.appendChild(s);
+        el.appendChild(crumbSep());
         el.appendChild(crumbEllipsis([...hidden].map(j => chain[j])));
       }
       return;
     }
-    if (i){ const s = document.createElement("span"); s.className="sep"; s.textContent="›"; el.appendChild(s); }
+    if (i) el.appendChild(crumbSep());
     const btn = document.createElement("button");
     btn.dataset.boardId = b.id;      /* makes the crumb a drop target */
-    const chip = boardChip(b.id);
-    btn.appendChild(chip);
+    if (b.id !== currentBoardId && b.id !== state.rootBoardId) btn.appendChild(boardChip(b.id));   /* the board you're on has its color beside the title */
     /* b222: Home is the user's house icon; its name stays in the tip */
-    if (b.id === state.rootBoardId){ chip.remove(); const h = document.createElement("span"); h.className = "crumbhome"; btn.appendChild(h); btn.title = b.title || "Home"; btn.setAttribute("aria-label", b.title || "Home"); }
+    if (b.id === state.rootBoardId){ const h = document.createElement("span"); h.className = "crumbhome"; btn.appendChild(h); btn.title = b.title || "Home"; btn.setAttribute("aria-label", b.title || "Home"); }
     else btn.appendChild(document.createTextNode(b.title || "Untitled"));
     if (b.id === currentBoardId){
       btn.classList.add("current");
@@ -8975,7 +9041,7 @@ function renameBoardInline(btn, b){
     }
     renderAll();
   };
-  inp.addEventListener("input", () => { inp.size = Math.max(6, inp.value.length + 1); });
+  inp.addEventListener("input", () => { inp.size = Math.max(6, inp.value.length + 1); if (btn.id === "barTitle") fitBarTitle(); });
   inp.addEventListener("blur", () => finish(true));
   inp.addEventListener("pointerdown", e => e.stopPropagation());
   inp.addEventListener("dblclick", e => e.stopPropagation());
@@ -9006,13 +9072,18 @@ function invalidateCardEls(id){
    even off screen (loading="lazy" doesn't apply to data: pictures), so a
    board of a few thousand pictures took seconds to open. */
 const lazyImgs = typeof IntersectionObserver === "function" ? new IntersectionObserver(entries => {
-  for (const e of entries) if (e.isIntersecting){ const im = e.target; lazyImgs.unobserve(im); const src = im.dataset.lazySrc; if (src){ delete im.dataset.lazySrc; if (isAssetToken(src)){ im._storedSrc = src; setTimeout(() => { if (im.isConnected) picSrc(im, src); }, 350); } else im.src = src; } }
+  for (const e of entries) if (e.isIntersecting){ const im = e.target; lazyImgs.unobserve(im); const src = im._lazySrc; if (src){ lazyDone(im); if (isAssetToken(src)){ im._storedSrc = src; setTimeout(() => { if (im.isConnected) picSrc(im, src); }, 350); } else im.src = src; } }
 }, {rootMargin:"100% 100%"}) : null;
+/* U-085: the picture's text is held as a plain property. As an attribute the
+   browser hashed all of it, more than half the time a board of 1,500 pictures
+   took to open. The bare attribute only marks which pictures still wait. */
+function lazyWait(img, src){ img._lazySrc = src; img.setAttribute("data-lazy-src", ""); lazyImgs.observe(img); }
+function lazyDone(img){ img._lazySrc = null; img.removeAttribute("data-lazy-src"); }
 function lazySrc(img, src){
   /* still in storage (U-034). An opening board brings its pictures in itself and redraws; the short wait above avoids reading them twice */
-  if (isAssetToken(src)){ img.classList.add("pic-waiting"); smallInto(img, src); if (lazyImgs){ img.dataset.lazySrc = src; lazyImgs.observe(img); } else picSrc(img, src); return; }
+  if (isAssetToken(src)){ img.classList.add("pic-waiting"); smallInto(img, src); if (lazyImgs) lazyWait(img, src); else picSrc(img, src); return; }
   if (!lazyImgs || !src || String(src).length < 20000){ img.src = src; return; }
-  img.dataset.lazySrc = src; lazyImgs.observe(img);
+  lazyWait(img, src);
 }
 /* b207: small copies of pictures for grids (Done, Photos). A grid never
    decodes an original: a 4000 px photo drawn 54 px wide still costs the whole
@@ -9219,10 +9290,11 @@ function drawView(){
        points at. The cache only watched the card, so moving something into a
        board left the tile reading its old count until a full reload. Board
        cards therefore carry the count they were drawn with. */
-    const dependency = c.type === "board" ? subBoardCounts(c.boardId) + (boardIsPrivate(c.boardId) ? ":private" : "") + (board(c.boardId)?.share ? ":shared" : board(c.boardId)?.joined ? ":joined" : "") + (board(c.boardId)?.pcFolder ? pcfAway(board(c.boardId).pcFolder) ? ":away" : ":pc" : "") :
-      c.type === "grid" && c.smart ? smartAlbumSig(c) :
+    const shown = c.type === "grid" && c.linkTo ? albumOf(c) : c;   /* an album shortcut is drawn from its album */
+    const dependency = c !== shown && !shown ? "gone" : c.type === "board" ? subBoardCounts(c.boardId) + (boardIsPrivate(c.boardId) ? ":private" : "") + (board(c.boardId)?.share ? ":shared" : board(c.boardId)?.joined ? ":joined" : "") + (board(c.boardId)?.pcFolder ? pcfAway(board(c.boardId).pcFolder) ? ":away" : ":pc" : "") :
+      c.type === "grid" && shown.smart ? (c === shown ? "" : shown.updatedAt + ":") + smartAlbumSig(shown) :
       (c.type === "column" || c.type === "grid")
-        ? (c.childIds || []).map(k => k + ":" + drawStamp(card(k)) + (card(k)?.linkTo ? ":" + (card(card(k).linkTo)?.updatedAt || 0) : "")).join("|") :
+        ? (c === shown ? "" : "L" + shown.updatedAt + "|") + (shown.childIds || []).map(k => k + ":" + drawStamp(card(k)) + (card(k)?.linkTo ? ":" + (card(card(k).linkTo)?.updatedAt || 0) : "")).join("|") :
       c.type === "widget" && c.widget === "calendar" ? calSignature(id) :
       c.type === "todo" && c.linkTo ? "L" + (card(c.linkTo)?.updatedAt ?? "gone") : null;
     const tagged = !!hit && tagsOnly(hit.ref, c);
@@ -9556,10 +9628,10 @@ function buildCardEl(c){
       el.appendChild(fr);
     } else if (previews && (yt || c.thumbUrl)){
       const v = document.createElement("div"); v.className = "vthumb";
-      const img = document.createElement("img"); img.alt = "";
+      const img = document.createElement("img"); img.alt = ""; img.referrerPolicy = "no-referrer";
       img.src = yt ? ("https://i.ytimg.com/vi/" + yt + "/hqdefault.jpg") : c.thumbUrl;
       /* b225: offline, a video keeps a plain dark frame with its play button instead of a blank box */
-      img.addEventListener("error", () => { if (yt){ img.remove(); v.classList.add("noimg"); } else v.remove(); });
+      img.addEventListener("error", () => { if (yt){ img.remove(); v.classList.add("noimg"); } else { v.remove(); if (!el.querySelector(":scope > .linkpost")) addPostButton(el, c); linkPicFailed(c.id); } });
       if (yt){
         const play = document.createElement("div"); play.className = "play";
         v.append(img, play);
@@ -9580,7 +9652,7 @@ function buildCardEl(c){
       }
       else v.append(img);
       el.appendChild(v);
-    }
+    } else if (previews) addPostButton(el, c);
   }
   else if (c.type === "todo") buildTodo(c, el);
   else if (c.type === "column") buildColumn(c, el);
@@ -11229,12 +11301,12 @@ function buildColumnChild(col, k){
     let h = ""; try { h = new URL(k.url).hostname; } catch(e){ h = k.url; }
     const yt = ytVideoId(k.url);
     queueLinkPreview(k);   /* U-066: links inside a column fetch their preview too */
-    if (previews && (yt || k.thumbUrl) && !k.thumbDataUrl){
+    if (previews && (yt || k.thumbUrl) && (!k.thumbDataUrl || k.thumbCopy)){
       const v = document.createElement("div"); v.className = "cc-vthumb";
-      const img = document.createElement("img");
-      img.src = yt ? ("https://i.ytimg.com/vi/" + yt + "/hqdefault.jpg") : k.thumbUrl;
+      const img = document.createElement("img"); img.referrerPolicy = "no-referrer";
+      picSrc(img, linkThumbSrc(k));
       img.alt = "";
-      img.addEventListener("error", () => v.remove());
+      img.addEventListener("error", () => { v.remove(); linkPicFailed(k.id); });
       if (yt){
         const play = document.createElement("div"); play.className = "play"; play.style.cssText =
           "position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.65);";
@@ -11244,7 +11316,7 @@ function buildColumnChild(col, k){
     }
     const row = document.createElement("div"); row.className = "cc-link";
     const fav = document.createElement("img"); fav.className = "fav2"; fav.alt = "";
-    if (k.thumbDataUrl) picSrc(fav, k.thumbDataUrl);
+    if (k.thumbDataUrl && !(k.thumbCopy && previews)) picSrc(fav, k.thumbDataUrl);
     else if (previews) fav.src = "https://www.google.com/s2/favicons?sz=64&domain=" + encodeURIComponent(h);
     else fav.remove?.();
     fav.addEventListener?.("error", () => fav.remove());
@@ -11343,7 +11415,7 @@ function startChildDrag(e, dEl, colId, kidId){
     }
     if (moved){
       ghostAt(ev);
-      highlightColumnAt(ev, [], albumTakes(card(kidId)));
+      highlightColumnAt(ev, [kidId], albumTakes(card(kidId)));
     }
   };
   const up = ev => {
@@ -11353,11 +11425,12 @@ function startChildDrag(e, dEl, colId, kidId){
       return;
     }
     const b = cur(), src = card(colId); if (!src || !card(kidId)){ renderAll(); return; }
-    const targetColEl = columnElAt(ev, [], albumTakes(card(kidId)));
+    const targetColEl = columnElAt(ev, [kidId], albumTakes(card(kidId)));
+    if (!targetColEl && wouldNest([kidId], b.id)){ toast("A board can't go inside itself."); renderAll(); return; }
     pushUndo();
     /* remove from source container */
     const without = src.childIds.filter(x => x !== kidId);
-    if (targetColEl && targetColEl.dataset.id === colId){
+    if (targetColEl && albumOf(card(targetColEl.dataset.id))?.id === colId){
       patchCard(colId, { childIds: without });
       containerInsert(targetColEl, [kidId], ev, kidId);
     } else if (targetColEl){
@@ -11376,6 +11449,7 @@ function startChildDrag(e, dEl, colId, kidId){
       patchCard(kidId, { x: Math.round(p.x - k.w/2), y: Math.round(p.y - k.h/2), z: maxZ()+1 });
       setSelection([kidId]);
     }
+    if (!targetColEl) for (const k of boardsCarried([kidId])) board(k.boardId).parentId = b.id;   /* it may have come from another board, through a shortcut */
     markDirty(); renderAll();
   };
   function cleanup(){
@@ -11527,7 +11601,11 @@ function columnElAt(ev, excludeIds, gridOk){
     const el = (hit.closest && hit.closest(".type-column")) || hit;
     if (!el.classList) continue;
     if (el.classList.contains("type-column") && !excludeIds.includes(el.dataset.id)) return el;
-    if (gridOk && el.classList.contains("type-grid") && !excludeIds.includes(el.dataset.id) && !card(el.dataset.id)?.smart) return el;
+    if (gridOk && el.classList.contains("type-grid") && !excludeIds.includes(el.dataset.id)){
+      const c = card(el.dataset.id), a = albumOf(c); if (!a || a.smart) continue;
+      if (a !== c){ const home = findCardBoard(a.id); if (shareReadOnly(home) || wouldNest(excludeIds, home)) continue; }
+      return el;
+    }
   }
   return null;
 }
@@ -11544,13 +11622,14 @@ function gridDropIndex(gridEl, clientX, clientY, skipId){
   return best + (after ? 1 : 0);
 }
 function containerInsert(colEl, ids, ev, skipId){
-  const cont = card(colEl.dataset.id);
+  const cont = albumOf(card(colEl.dataset.id));
   const idx = colEl.classList.contains("type-grid")
     ? gridDropIndex(colEl, ev.clientX, ev.clientY, skipId)
     : columnDropIndex(colEl, ev.clientY, skipId,
         colEl.querySelector(".colchildren.pairs") ? ev.clientX : null);
   const nc = [...cont.childIds]; nc.splice(idx, 0, ...ids);
   patchCard(cont.id, { childIds: nc });
+  if (cont.id !== colEl.dataset.id){ const home = findCardBoard(cont.id); if (home) for (const k of boardsCarried(ids)) board(k.boardId).parentId = home; }
 }
 /* ---- D&D 5e character sheet ---- */
 const SHEET_ABILITIES = ["STR","DEX","CON","INT","WIS","CHA"];
@@ -11919,7 +11998,39 @@ function buildSheet(c, el){
   el.appendChild(wrap);
 }
 
+/* An album shortcut (linkTo) shows and edits the album it points at (P-112).
+   It keeps its own place and size; its own childIds stay empty, so everything
+   in the album still has one home. Returns null if the album is gone. */
+function albumOf(c){
+  if (c?.type !== "grid" || !c.linkTo) return c || null;
+  const src = card(c.linkTo); return src?.type === "grid" && !src.linkTo ? src : null;
+}
+const makeAlbumShortcut = src => { const id = uid("c"), t = now();
+  state.cards[id] = {id, type:"grid", linkTo:src.id, title:src.title || "", childIds:[], w:src.w || 340, h:src.h || 200, ...(src.gscale ? {gscale:src.gscale} : {}), createdAt:t, updatedAt:t};
+  return id; };
+function createAlbumShortcut(c){
+  const src = albumOf(c); if (!src) return;
+  pushUndo();
+  const id = makeAlbumShortcut(src);
+  patchCard(id, {x:c.x + 28, y:c.y + 28, w:c.w, h:c.h, ...(c.gscale ? {gscale:c.gscale} : {}), z:maxZ() + 1});
+  cur().cardIds.push(id);
+  markDirty(); renderAll(); setSelection([id]);
+}
+/* the album or its shortcut as it stands on the open board, for placing things beside it */
+const albumHere = id => cur().cardIds.map(card).find(c => c && (c.id === id || c.linkTo === id)) || card(id);
+/* a board can be shown inside itself through an album shortcut; it must not be moved there */
+const wouldNest = (ids, bid) => boardsCarried(ids).some(k => boardInside(bid, k.boardId));
+
 function buildGrid(c, el){
+  const host = c;
+  if (c.linkTo){
+    c = albumOf(c);
+    if (!c){
+      const g = document.createElement("div"); g.className = "todo-gone";
+      g.textContent = "\u2197 The album this pointed to was deleted.";
+      el.appendChild(g); return;
+    }
+  }
   /* An album can be untitled: a row of app-like tiles often needs no label,
      and forcing "Album" back in made blanking the name impossible. */
   const head = document.createElement("div"); head.className = "chead";
@@ -11930,6 +12041,11 @@ function buildGrid(c, el){
     e.stopPropagation();
     editTitleInline(c, el, "title", v => patchCard(c.id, { title: v }));
   });
+  if (host !== c){
+    head.classList.remove("is-blank");
+    const lk = document.createElement("span"); lk.className = "todo-linkmark album-linkmark"; lk.textContent = "\u2197"; lk.title = "Shortcut to an album: changes here change the album everywhere"; el.appendChild(lk);
+  }
+  const fixed = host !== c && shareReadOnly(findCardBoard(c.id));
   const cells = document.createElement("div"); cells.className = "gridcells";
   const smart = !!c.smart;
   el.classList.toggle("is-smart", smart);
@@ -11953,7 +12069,7 @@ function buildGrid(c, el){
       cell.classList.add("g-link");
       queueLinkPreview(k);
       const src = linkThumbSrc(k);
-      if (src){ const img = document.createElement("img"); img._pic = src; picSrc(img, src); img.alt = ""; img.addEventListener("error", () => img.remove()); cell.appendChild(img); }
+      if (src){ const img = document.createElement("img"); img._pic = src; img.referrerPolicy = "no-referrer"; picSrc(img, src); img.alt = ""; img.addEventListener("error", () => { img.remove(); linkPicFailed(k.id); }); cell.appendChild(img); }
       if (ytVideoId(k.url)){ const pl = document.createElement("span"); pl.className = "g-play"; cell.appendChild(pl); }
       const t = document.createElement("span"); t.className = "g-ltitle"; t.textContent = k.title || linkHost(k); cell.appendChild(t);
     } else {
@@ -11961,7 +12077,7 @@ function buildGrid(c, el){
       cell.appendChild(img);
     }
     /* a board's name belongs to the album when dragging: only the square lifts the board out */
-    if (!smart) cell.addEventListener("pointerdown", e => { if (k.type === "board" && !e.target.closest(".g-tile")) return; startChildDrag(e, cell, c.id, kid); });
+    if (!smart && !fixed) cell.addEventListener("pointerdown", e => { if (k.type === "board" && !e.target.closest(".g-tile")) return; startChildDrag(e, cell, c.id, kid); });
     cell.addEventListener("dblclick", e => {
       e.stopPropagation();
       const live = card(kid), nm = k.type === "board" && !live.locked && !live.pinned && cell.querySelector(".g-name"), r = nm && nm.getBoundingClientRect();
@@ -11979,9 +12095,9 @@ function buildGrid(c, el){
   gr.addEventListener("pointerdown", e => {
     if (e.button > 0) return;
     e.stopPropagation(); e.preventDefault();
-    albumFree.add(c.id);
+    albumFree.add(host.id);
     const done = () => { removeEventListener("pointerup", done, true); removeEventListener("pointercancel", done, true);
-      setTimeout(() => { albumFree.delete(c.id); worldEl.querySelector('.card[data-id="' + c.id + '"]')?.classList.remove("album-free"); }, 0); };
+      setTimeout(() => { albumFree.delete(host.id); worldEl.querySelector('.card[data-id="' + host.id + '"]')?.classList.remove("album-free"); }, 0); };
     addEventListener("pointerup", done, true); addEventListener("pointercancel", done, true);
     startResize(e, el);
   });
@@ -12034,9 +12150,11 @@ function clearColumnHighlights(){
 }
 /* a card out of its album or column, onto the board beside it */
 function takeOutOf(colId, kidId){
+  if (wouldNest([kidId], currentBoardId)){ toast("A board can't go inside itself."); return; }
   pushUndo();
-  const col = card(colId);
-  patchCard(colId, { childIds: col.childIds.filter(x => x !== kidId) });
+  const col = albumHere(colId);
+  patchCard(colId, { childIds: card(colId).childIds.filter(x => x !== kidId) });
+  for (const k of boardsCarried([kidId])) board(k.boardId).parentId = currentBoardId;
   cur().cardIds.push(kidId);
   patchCard(kidId, { x: col.x + col.w + 24, y: col.y, z: maxZ()+1 });
   markDirty(); renderAll();
@@ -12047,7 +12165,7 @@ function putBeside(id, srcId, host){
   if (h && !h.smart && (h.childIds || []).includes(srcId)){
     const kids = [...h.childIds]; kids.splice(kids.indexOf(srcId) + 1, 0, id); patchCard(h.id, {childIds:kids}); return;
   }
-  if (h) patchCard(id, {x:h.x + h.w + 24, y:h.y});
+  if (h){ const at = albumHere(h.id); patchCard(id, {x:at.x + at.w + 24, y:at.y}); }
   cur().cardIds.push(id);
 }
 /* U-079: a board, picture or link in an album gets the same menu as on the board */
@@ -12549,9 +12667,40 @@ function autoAccent(title){
 function unsortedHost(){
   return (inCardPage() && cpId) ? card(cpId) : cur();
 }
+/* lists opened with "+N more" in Unsorted, until the app is reloaded */
+const drawerFullLists = new Set();
+/* a list in the tray is the board's own list, so everything about it works there */
+function drawerList(c, d){
+  const w = document.createElement("div"), n = ((c.linkTo ? card(c.linkTo) : c)?.items || []).length;
+  w.className = "dp-list"; d.appendChild(w); buildTodo(c, w, "tray");
+  const t = w.querySelector(".card-title"); if (t) t.title = "Click to rename";
+  if (focusAddTodo?.key === "tray:" + c.id) drawerFullLists.add(c.id);
+  if (n <= 6) return;
+  const more = document.createElement("button"); more.type = "button"; more.className = "dp-sub dp-more";
+  const show = () => { const all = drawerFullLists.has(c.id); w.classList.toggle("dp-short", !all); more.textContent = all ? "Show less" : "+" + (n - 6) + " more"; };
+  more.addEventListener("click", () => { drawerFullLists.has(c.id) ? drawerFullLists.delete(c.id) : drawerFullLists.add(c.id); show(); });
+  /* typing a new item opens the list, so the item doesn't vanish when it's added */
+  w.addEventListener("focusin", e => { if (e.target.closest(".todo-adding")){ drawerFullLists.add(c.id); show(); } });
+  show(); d.appendChild(more);
+}
+/* U-092: a click on a list's name, a column's name or a note's words edits
+   them right there. The row takes the pointer for dragging, so what was
+   clicked is looked up from where the click landed. */
+function drawerClick(d, e){
+  if (Date.now() - lastTrayDragAt < 300) return;
+  const at = document.elementFromPoint(e.clientX, e.clientY), own = at?.closest?.(".ditem");
+  if (!own || !d.contains(own) || at.isContentEditable || at.closest("a, button, input")) return;
+  const c = card(own.dataset.card); if (!c) return;
+  if (c.type === "todo" && at.closest(".card-title")){
+    const L = c.linkTo ? card(c.linkTo) : c;
+    if (L) editTitleInline(L, own, "title", v => patchCard(L.id, {title:v || "To-do"}));
+  } else if ((c.type === "column" || c.type === "grid") && at.closest(".dp-colt"))
+    editTitleInline(c, own, "title", v => patchCard(c.id, {title:v || (c.type === "grid" ? "" : "Column")}), "", ".dp-colt");
+  else if ((c.type === "note" || c.type === "heading") && !isEditing()) editNote(c, own, {x:e.clientX, y:e.clientY});
+}
 /* Each thing in Unsorted looks like itself, as on the board: a board's tile,
    a list's items, a column's contents, a note's text (U-033) */
-function drawerPreview(c, d){
+function drawerPreview(c, d, live){
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const line = t => String(t || "").split("\n").find(x => x.trim()) || "";
   d.classList.add("dk-" + c.type);
@@ -12567,6 +12716,7 @@ function drawerPreview(c, d){
     d.append(tile, m); return;
   }
   if (c.type === "todo"){
+    if (live) return drawerList(c, d);
     const L = c.linkTo ? card(c.linkTo) || c : c, items = L.items || [];
     if (L.title && L.title !== "List") d.appendChild(el("b", "dp-title", L.title));
     for (const it of items.slice(0, 6)){ const r = el("div", "dp-task" + (it.done ? " done" : "")); r.append(el("span", "dp-box" + (it.done ? " on" : "")), el("span", "", it.text)); d.appendChild(r); }
@@ -12575,9 +12725,10 @@ function drawerPreview(c, d){
     return;
   }
   if (c.type === "column" || c.type === "grid"){
+    c = albumOf(c) || c;
     const kids = (c.childIds || []).map(card).filter(Boolean);
     d.append(el("b", "dp-colt", c.title || (c.type === "grid" ? "Album" : "Column")), el("div", "dp-sub dp-center", kids.length ? boardCountsOfCards(kids) : "Empty"));
-    for (const k of kids.slice(0, 4)){ const inner = el("div", "ditem dp-inner"); drawerPreview(k, inner); d.appendChild(inner); }
+    for (const k of kids.slice(0, 4)){ const inner = el("div", "ditem dp-inner"); inner.dataset.card = k.id; drawerPreview(k, inner, live); d.appendChild(inner); }
     if (kids.length > 4) d.appendChild(el("div", "dp-sub dp-center", "+" + (kids.length - 4) + " more"));
     return;
   }
@@ -12609,28 +12760,83 @@ function boardCountsOfCards(list){
   if (nb) p.push(nb + " board" + (nb === 1 ? "" : "s")); if (nc) p.push(nc + " card" + (nc === 1 ? "" : "s"));
   return p.join(", ");
 }
+/* what an item in the tray was drawn from */
+function drawerSig(id, d = 0){
+  const c = card(id); if (!c) return "gone";
+  return drawStamp(c) + (c.linkTo ? ">" + (card(c.linkTo)?.updatedAt ?? "gone") : "") + (c.type === "board" ? ">" + subBoardCounts(c.boardId) : "") +
+    (c.childIds && d < 4 ? "[" + c.childIds.map(k => k + ":" + drawerSig(k, d + 1)).join() + "]" : "");
+}
+function drawerOrder(b){
+  /* boards first; the saved order is left alone */
+  const isBoard = id => card(id)?.type === "board", ids = b.unsortedIds.filter(id => card(id));
+  return [...ids.filter(isBoard), ...ids.filter(id => !isBoard(id))];
+}
+function drawerItem(id){
+  const c = card(id), d = document.createElement("div");
+  d.className = "ditem" + (c.type === "image" ? " d-img" : ""); d.dataset.id = d.dataset.card = id; d.drawnFrom = drawerSig(id);
+  drawerPreview(c, d, true);
+  /* a press on something that's being typed in, or on a control, is never a drag */
+  d.addEventListener("pointerdown", e => {
+    if (e.target.closest("button, input, a") || d.querySelector(".renaming, [contenteditable=true]")) { e.stopPropagation(); e.stopImmediatePropagation(); }
+  });
+  d.addEventListener("dblclick", e => { if (e.target.closest(".card-title")) e.stopPropagation(); }, true);
+  d.addEventListener("click", e => drawerClick(d, e));
+  wireDrawerDrag(d, c);
+  return d;
+}
+/* redraw only what changed, so the rest of the tray, and anything being typed
+   in it, stays as it is. Waits while a press in the tray is under way: taking
+   the pressed row away would lose the drag or the click. */
+let drawerHeld = false, drawerBusy = false;
+/* taking a typing box off the page saves it, which asks for another redraw in
+   the middle of this one: save it first, and ignore that request */
+function drawerDraw(fn){
+  if (drawerBusy) return;
+  drawerBusy = true; try { fn(); } finally { drawerBusy = false; }
+}
+function drawerSaveTyping(box){
+  if (activeEditor && box.contains(activeEditor.ed)) activeEditor.commit(true);
+  else if (box.contains(document.activeElement)) document.activeElement.blur();
+}
+function syncDrawer(){
+  if (drawerHeld || !state) return;
+  drawerDraw(syncDrawerNow);
+}
+function syncDrawerNow(){
+  for (const d of $("#drawerList").querySelectorAll(":scope > .ditem")){
+    const typeHere = focusAddTodo?.key?.startsWith("tray:") && [d, ...d.querySelectorAll(".ditem")].some(x => "tray:" + x.dataset.card === focusAddTodo.key);
+    if (!card(d.dataset.id) || (d.drawnFrom === drawerSig(d.dataset.id) && !typeHere)) continue;
+    /* another item in the same list was already clicked into: open it again */
+    const row = d.contains(document.activeElement) && document.activeElement.closest(".todo-editing");
+    drawerSaveTyping(d);
+    if (row && !focusAddTodo) focusAddTodo = {key:"tray:" + row.closest(".ditem").dataset.card, edit:row.dataset.item};
+    d.replaceWith(drawerItem(d.dataset.id));
+  }
+}
+addEventListener("pointerdown", e => { if (e.target.closest?.("#drawerList")) drawerHeld = true; }, true);
+for (const ev of ["pointerup", "pointercancel"]) addEventListener(ev, () => { if (drawerHeld) setTimeout(() => { drawerHeld = false; syncDrawer(); }, 0); }, true);
+{ const drawBoard = renderBoard; renderBoard = function(){ const r = drawBoard.apply(this, arguments); try { syncDrawer(); } catch (e){ console.warn("Unsorted:", e); } return r; }; }
+let drawerHostId = null;
 function renderDrawer(){
   const b = unsortedHost(), list = $("#drawerList"), badge = $("#drawerBadge");
-  list.innerHTML = "";
-  if (!b) return;
+  if (!b){ list.innerHTML = ""; return; }
   if (!b.unsortedIds) b.unsortedIds = [];
-  const n = b.unsortedIds.length;
+  const n = b.unsortedIds.length, ids = drawerOrder(b);
   badge.textContent = n; badge.classList.toggle("hidden", n === 0);
   $("#fabBadge").textContent = n; $("#fabBadge").classList.toggle("hidden", n === 0);
-  if (!n){
-    const e = document.createElement("div"); e.id="drawerEmpty";
-    e.textContent = "Nothing here. Multiple dropped files land in this tray until you place them.";
-    list.appendChild(e); return;
-  }
-  /* boards first; the saved order is left alone */
-  const isBoard = id => card(id)?.type === "board";
-  for (const id of [...b.unsortedIds.filter(isBoard), ...b.unsortedIds.filter(id => !isBoard(id))]){
-    const c = card(id);
-    const d = document.createElement("div"); d.className = "ditem" + (c.type === "image" ? " d-img" : ""); d.dataset.id = id;
-    drawerPreview(c, d);
-    wireDrawerDrag(d, c);
-    list.appendChild(d);
-  }
+  const busy = drawerHeld || (document.activeElement?.isContentEditable && list.contains(document.activeElement));
+  if (busy && ids.length && ids.join() === [...list.children].map(d => d.dataset.id).join()) return syncDrawer();
+  const top = drawerHostId === b.id ? list.scrollTop : 0; drawerHostId = b.id;
+  drawerDraw(() => {
+    drawerSaveTyping(list); list.innerHTML = "";
+    if (!n){
+      const e = document.createElement("div"); e.id="drawerEmpty";
+      e.textContent = "Nothing here. Multiple dropped files land in this tray until you place them.";
+      list.appendChild(e); return;
+    }
+    for (const id of ids) list.appendChild(drawerItem(id));
+    list.scrollTop = top;
+  });
 }
 /* ---- dragging OUT of the tray ------------------------------------------
    The tray listed its contents but you could not get anything out of it by
@@ -12691,43 +12897,87 @@ function wireDrawerDrag(el, c){
       if (moved){
         ghostAt(ev);
         highlightCrumbAt(ev);
+        clearTrayTargets();
+        const page = trayPageAt(ev), over = !page && srowCanvasAt(ev), t = over && trayTargetAt(ev, over, c.id);
+        page?.classList.add("cp-droptgt");
+        (t?.tile || t?.ent)?.classList.add("droptgt"); t?.col?.classList.add("colhover");
       }
     };
-    const up = ev => {
-      try { el.releasePointerCapture(ev.pointerId); } catch(_){}
+    const stop = () => {
+      try { el.releasePointerCapture(e.pointerId); } catch(_){}
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerup", up);
+      el.removeEventListener("pointercancel", stop);
       $("#ghost").style.display = "none";
       el.classList.remove("dragging-out");
+      clearCrumbHighlights(); clearTrayTargets();
+    };
+    const up = ev => {
       const crumb = crumbAt(ev);
-      clearCrumbHighlights();
+      stop();
       if (!moved) return;
       lastTrayDragAt = Date.now();
       if (crumb){ moveFromTrayToBoard(c.id, crumb); refreshSearchLists(); return; }
-      const r = canvasEl.getBoundingClientRect();
-      const onCanvas = ev.clientX >= r.left && ev.clientX <= r.right &&
-                       ev.clientY >= r.top  && ev.clientY <= r.bottom;
-      if (!onCanvas) return;
-      const p = screenToWorld(ev.clientX, ev.clientY);
-      placeFromTray(c.id, p.x, p.y);
+      if (trayPageAt(ev)) fileFromTray(c.id); else placeFromTray(c.id, ev);
     };
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", stop);
   });
 }
-function placeFromTray(id, wx, wy){
-  const host = unsortedHost(); if (!host) return;
-  const c = card(id); if (!c) return;
+/* U-086: what's under the pointer takes the drop, as it does for a card
+   dragged on the board: a board (loose or in an album), a card, an album, a column */
+function trayTargetAt(ev, over, id){
+  return withView(over, () => {
+    const c = card(id), tile = boardDropAt(ev, [id]), ent = tile ? null : entityDropAt(ev, [id]);
+    return {tile, ent, col:tile || ent || isContainer(c) ? null : columnElAt(ev, [id], albumTakes(c))};
+  });
+}
+function clearTrayTargets(){
+  for (const v of VIEWS) withView(v, () => { clearDropHighlights(); clearColumnHighlights(); });
+  $("#cpScroll")?.classList.remove("cp-droptgt");
+}
+/* an open card page has a tray of its own; what's dropped on the page is filed under Attached */
+function trayPageAt(ev){
+  if (!inCardPage() || !cpId) return null;
+  const sc = $("#cpScroll"), r = sc?.getBoundingClientRect();
+  return r && ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom ? sc : null;
+}
+function fileFromTray(id){
+  const host = card(cpId); if (!host || id === cpId) return;
+  pushUndo();
+  patchCard(cpId, {unsortedIds:(host.unsortedIds || []).filter(x => x !== id), attachedIds:[...(host.attachedIds || []), id]});
+  markDirty(); renderCardPage(); renderDrawer();
+  cpRevealBlock("attached");
+  toast("Filed under Attached.");
+}
+function placeFromTray(id, ev){
+  const over = srowCanvasAt(ev), host = unsortedHost(), c = card(id); if (!over || !host || !c) return;
+  if (shareReadOnly(over.boardId)){ toast("That board is view-only."); return; }
+  const {tile, ent, col} = trayTargetAt(ev, over, id);
+  if (tile){ moveCardsIntoBoard([id], card(tile.dataset.id).boardId); return; }
+  if (ent){ attachCardsToEntity([id], ent.dataset.id); return; }
+  const kept = boardsCarried([id]);
+  if (kept.some(k => boardInside(over.boardId, k.boardId))){ toast("A board can't go inside itself."); return; }
   pushUndo();
   host.unsortedIds = host.unsortedIds.filter(x => x !== id);
-  if (!cur().cardIds.includes(id)) cur().cardIds.push(id);
-  patchCard(id, { x: Math.round(wx - c.w / 2), y: Math.round(wy - c.h / 2), z: maxZ() + 1 });
+  activateView(over);
+  for (const k of kept) board(k.boardId).parentId = over.boardId;
+  if (col) containerInsert(col, [id], ev, null);
+  else {
+    const p = screenToWorld(ev.clientX, ev.clientY);
+    if (!cur().cardIds.includes(id)) cur().cardIds.push(id);
+    patchCard(id, { x: Math.round(p.x - c.w / 2), y: Math.round(p.y - c.h / 2), z: maxZ() + 1 });
+  }
   markDirty(); renderAll(); renderDrawer(); setSelection([id]);
 }
 function moveFromTrayToBoard(id, boardId){
   const host = unsortedHost(); if (!host || boardId === undefined) return;
   const b = board(boardId); if (!b) return;
+  const kept = boardsCarried([id]);
+  if (kept.some(k => boardInside(boardId, k.boardId))){ toast("A board can't go inside itself."); return; }
   pushUndo();
+  for (const k of kept) board(k.boardId).parentId = boardId;
   host.unsortedIds = host.unsortedIds.filter(x => x !== id);
   cur().cardIds = cur().cardIds.filter(x => x !== id);
   if (!b.cardIds.includes(id)) b.cardIds.push(id);
@@ -12762,6 +13012,17 @@ function overTrash(ev){
   const hit = ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
   $("#toolTrash").classList.toggle("droptarget", hit);
   return hit;
+}
+/* the bin squashes as it swallows something */
+function binGulp(sel){
+  const el = $(sel); el.classList.remove("droptarget", "gulp"); void el.offsetWidth; el.classList.add("gulp");
+  setTimeout(() => el.classList.remove("gulp"), 320);
+}
+function binsPaint(){
+  for (const [sel, key] of [["#toolTrash", "binBlue"], ["#toolDelete", "binRed"]]){
+    const el = $(sel), html = [key, key + "Open"].map(k => pxFixedImg(k, innerWidth <= 600 ? 44 : 58, "") || "").join("");
+    if (el && html && el.dataset.k !== html){ el.dataset.k = html; el.innerHTML = html; }
+  }
 }
 function overDeleteBin(ev){
   const r = $("#toolDelete").getBoundingClientRect();
@@ -12952,7 +13213,8 @@ function safeWebUrl(value){
    devices (Drive) and other tabs. Their fields end up in iframe/media
    sources, links, styles and HTML, so each kind is held to what it should
    be: a data: URL, a web address on an allow-list, a colour, clean HTML. */
-const EMBED_HOSTS = ["youtube.com","youtube-nocookie.com","player.vimeo.com","instagram.com","www.instagram.com","open.spotify.com","w.soundcloud.com"];
+const EMBED_HOSTS = ["youtube.com","youtube-nocookie.com","player.vimeo.com","instagram.com","www.instagram.com","open.spotify.com","w.soundcloud.com",
+  "embed.reddit.com","platform.twitter.com","assets.pinterest.com","www.tiktok.com"];
 function safeEmbedUrl(src){
   const u = safeWebUrl(src); if (!u) return "";
   const host = new URL(u).hostname.toLowerCase();
@@ -12965,7 +13227,7 @@ function safeCssColor(v){
   if (typeof v !== "string" || !v) return "";
   return /url\s*\(|image-set|expression|@import|attr\s*\(|[;{}<>\\]/i.test(v) || v.length > 400 ? "" : v;
 }
-const CARD_URL_FIELDS = ["url", "authorUrl", "sourceUrl", "thumbUrl"];
+const CARD_URL_FIELDS = ["url", "authorUrl", "sourceUrl", "thumbUrl", "postUrl"];
 const CARD_DATA_FIELDS = ["dataUrl"];
 const CARD_COLOUR_FIELDS = ["bg", "strip", "accent", "eaccent", "color"];
 function scrubCard(c){
@@ -13006,7 +13268,99 @@ function normalizePreviewPayload(j, provider){
     previewProvider:j.provider_name || provider, description:j.description || "" };
 }
 /* b204: a bot check (Cloudflare's "Just a moment…") isn't the page's title */
-const BLOCKED_LINK_TITLE = /^(just a moment|attention required|please wait|access denied|checking your browser|one moment|ddos-guard|security check)/i;
+const BLOCKED_LINK_TITLE = /^(just a moment|attention required|please wait|access denied|checking your browser|one moment|ddos-guard|security check|blocked$|whoa there, pardner|403 forbidden|reddit - (please wait|prove your humanity))/i;
+/* U-088: sites whose posts often come back without a picture, and their own official embeds */
+const POST_HOST = /(^|\.)(reddit\.com|redd\.it|instagram\.com|x\.com|twitter\.com|pinterest\.[a-z.]{2,6}|pin\.it|tumblr\.com|tiktok\.com)$/i;
+function isPostLink(url){ try { return POST_HOST.test(new URL(url).hostname); } catch (_) { return false; } }
+function postEmbedUrl(url){
+  let u; try { u = new URL(url); } catch (_) { return ""; }
+  const h = u.hostname.toLowerCase(), at = re => (re.exec(u.pathname) || [])[1];
+  const on = d => h === d || h.endsWith("." + d);
+  let m;
+  if (on("reddit.com")) return (m = at(/^(\/(?:r|user)\/[\w-]+\/comments\/\w+(?:\/[^/]+)?(?:\/\w+)?)\/?$/)) ? "https://embed.reddit.com" + m + "/?embed=true&ref_source=embed&ref=share" : "";
+  if (on("instagram.com")) return (m = at(/\/((?:p|reel|tv)\/[\w-]+)/)) ? "https://www.instagram.com/" + m + "/embed/" : "";
+  if (on("x.com") || on("twitter.com")) return (m = at(/\/status\/(\d+)/)) ? "https://platform.twitter.com/embed/Tweet.html?dnt=true&id=" + m : "";
+  if (/(^|\.)pinterest\.[a-z.]{2,6}$/.test(h)) return (m = at(/\/pin\/(?:[^/]*--)?(\d+)/)) ? "https://assets.pinterest.com/ext/embed.html?id=" + m : "";
+  if (on("tiktok.com")) return (m = at(/\/video\/(\d+)/)) ? "https://www.tiktok.com/embed/v2/" + m : "";
+  return "";
+}
+/* what the site calls itself on a sign-in or refusal page, not the post's title */
+const SITE_LINK_TITLE = /^((log|sign) ?in\b.*|instagram|x|twitter|tumblr|pinterest|tiktok|tiktok - make your day|reddit|reddit - (dive into anything|the heart of the internet))$/i;
+const linkTitleIsJunk = c => BLOCKED_LINK_TITLE.test(c.title || "") || (SITE_LINK_TITLE.test((c.title || "").trim()) && isPostLink(c.url));
+/* a Reddit address carries the subreddit and most of the title */
+function titleFromPostUrl(url){
+  const m = /reddit\.com\/(r\/\w+)\/(?:comments\/\w+\/([^/?#]+)|s\/)/i.exec(url || ""); if (!m) return "";
+  let t = ""; try { t = decodeURIComponent(m[2] || "").replace(/_+/g, " ").trim(); } catch (_) {}
+  return t ? t[0].toUpperCase() + t.slice(1) : m[1];
+}
+/* No picture to be had: the site's own post, live on the card. Each one is a
+   whole web page, so a board starts only a few by itself. */
+const POST_SIZE = {w:340, h:480}, POSTS_LIVE_MAX = 6;
+const linkPostSrc = c => safeEmbedUrl(postEmbedUrl(c.url) || postEmbedUrl(c.postUrl || ""));
+const postsPressed = new Set();
+const firstPosts = id => (Object.values(state.boards).find(b => b.cardIds?.includes(id))?.cardIds || []).filter(i => { const c = card(i); return c?.postOpen && c.type === "link" && !c.thumbUrl && !c.thumbDataUrl; }).slice(0, POSTS_LIVE_MAX);
+function addPostButton(el, c){
+  const src = linkPostSrc(c); if (!src) return;
+  const live = c.postOpen && (postsPressed.has(c.id) || firstPosts(c.id).includes(c.id));
+  const btn = document.createElement("button"); btn.type = "button"; btn.className = "linkpost"; btn.textContent = live ? "Hide post" : "Show post";
+  for (const t of ["pointerdown", "dblclick"]) btn.addEventListener(t, e => e.stopPropagation());
+  btn.addEventListener("click", e => {
+    e.stopPropagation(); const cc = card(c.id); if (!cc) return;
+    const size = live ? (cc.h === POST_SIZE.h ? {h:defaultSize("link").h} : {}) : {w:Math.max(cc.w, POST_SIZE.w), h:Math.max(cc.h, POST_SIZE.h)};
+    live ? postsPressed.delete(c.id) : postsPressed.add(c.id);
+    pushUndo(); patchCard(c.id, {postOpen:!live, ...size}); markDirty(); renderBoard();
+  });
+  el.appendChild(btn); if (!live) return;
+  const fr = document.createElement("iframe"); fr.className = "siteembed"; fr.title = "Post"; fr.loading = "lazy"; fr.src = src;
+  fr.sandbox = "allow-scripts allow-same-origin allow-popups allow-forms"; fr.allow = "fullscreen; encrypted-media";
+  fr.addEventListener("pointerdown", e => e.stopPropagation()); el.appendChild(fr);
+}
+/* A picture that won't load: the site refuses pictures shown elsewhere, or its
+   address ran out. CORKBORK's server fetches it once and a small copy is kept
+   on the card. If the address is dead, the page is asked for a new one. */
+const LINK_COPY_SIDE = 800;
+async function linkPicCopy(url){
+  const server = typeof shareServerUrl === "function" ? shareServerUrl() : ""; if (!server || !safeWebUrl(url)) return "";
+  const r = await fetch(server + "/image", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({url})});
+  if (!r.ok) return "";
+  const bmp = await createImageBitmap(await r.blob()), k = Math.min(1, LINK_COPY_SIDE / Math.max(bmp.width, bmp.height));
+  const cv = document.createElement("canvas"); cv.width = Math.max(1, Math.round(bmp.width * k)); cv.height = Math.max(1, Math.round(bmp.height * k));
+  const x = cv.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(bmp, 0, 0, cv.width, cv.height); bmp.close?.();
+  return cv.toDataURL("image/jpeg", .88);
+}
+const linkPicTried = new Set();
+/* A full board can have many at once: two at a time, and one redraw for all
+   that arrived, of only those cards and whatever holds them. */
+const linkPicQueue = [], linkPicDone = new Set(); let linkPicBusy = 0, linkPicTimer = null;
+function linkPicFailed(id){
+  const c = card(id); if (!c?.thumbUrl || c.thumbDataUrl || navigator.onLine === false || linkPicTried.has(id)) return;
+  if (state.settings?.linkPreviews === false || !shareServerUrl()) return;
+  linkPicTried.add(id); linkPicQueue.push(id); linkPicNext();
+}
+function linkPicNext(){
+  while (linkPicBusy < 2 && linkPicQueue.length){
+    linkPicBusy++; linkPicFetch(linkPicQueue.shift()).catch(e => console.warn("link picture:", e)).finally(() => { linkPicBusy--; linkPicNext(); });
+  }
+}
+function linkPicDraw(){
+  linkPicTimer = null; if (isEditing()){ linkPicTimer = setTimeout(linkPicDraw, 1000); return; }
+  const ids = new Set(linkPicDone); linkPicDone.clear();
+  for (const id of ids) invalidateCardEls(id);
+  for (const v of VIEWS) for (const k of [...v.els.keys()]) if (card(k)?.childIds?.some(x => ids.has(x))) invalidateCardEls(k);
+  renderBoard(); renderDrawer();
+}
+async function linkPicFetch(id){
+  const c = card(id); if (!c?.thumbUrl || c.thumbDataUrl) return;
+  let from = c.thumbUrl, copy = "";
+  try { copy = await linkPicCopy(from); } catch (_) {}
+  if (!copy) try {
+    const fresh = (await lookupLinkMetadata(c.url))?.thumbUrl;
+    if (fresh && fresh !== from) copy = await linkPicCopy(from = fresh);
+  } catch (_) {}
+  const cc = card(id); if (!copy || !cc || cc.thumbDataUrl || cc.url !== c.url || cc.thumbUrl !== c.thumbUrl) return;
+  patchCard(id, {thumbUrl:from, thumbDataUrl:copy, thumbCopy:true}); markDirty();
+  linkPicDone.add(id); linkPicTimer ??= setTimeout(linkPicDraw, 400);
+}
 function decodeHtmlText(t){ const ta = document.createElement("textarea"); ta.innerHTML = String(t || ""); return ta.value; }
 /* Modrinth pages sit behind a bot check; its public API gives the real name and the featured gallery picture */
 function modrinthSlug(url){
@@ -13032,33 +13386,40 @@ async function lookupLinkMetadata(url){
      services above allow only a few dozen lookups a day (noembed doesn't
      know most sites, Microlink stops after ~50), which left many links blank */
   const server = typeof shareServerUrl === "function" ? shareServerUrl() : "";
+  const isPost = isPostLink(url); let post = null;
   if (server && !yt && !vim){
     try {
       const r = await fetch(server + "/preview", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({url})});
       if (r.ok){
         const j = await r.json();
-        if (j && !j.blocked && !BLOCKED_LINK_TITLE.test(j.title || "") && (j.image || j.title)) return {title:decodeHtmlText(j.title || ""), author:"", authorUrl:"", thumbUrl:safeWebUrl(j.image), previewProvider:j.site || "", description:decodeHtmlText(j.description || "")};
+        /* U-088: a post without its picture isn't finished; the services below may have one */
+        if (j && isPost && !safeWebUrl(j.image)) post = {title:decodeHtmlText(j.title || ""), author:decodeHtmlText(j.author || ""), authorUrl:"", thumbUrl:"", previewProvider:j.site || "", description:decodeHtmlText(j.description || ""), postUrl:safeWebUrl(j.url)};
+        else if (j && !j.blocked && !BLOCKED_LINK_TITLE.test(j.title || "") && (j.image || j.title)) return {title:decodeHtmlText(j.title || ""), author:decodeHtmlText(j.author || ""), authorUrl:"", thumbUrl:safeWebUrl(j.image), previewProvider:j.site || "", description:decodeHtmlText(j.description || ""), postUrl:safeWebUrl(j.url)};
       }
     } catch (_) { /* fall back to the services below */ }
   }
   for (const [provider, api] of endpoints){
     try {
       const r = await fetch(api); if (!r.ok) continue;
-      const meta = normalizePreviewPayload(await r.json(), provider); if (!meta) continue;
-      if (BLOCKED_LINK_TITLE.test(meta.title || "")) continue;
+      const raw = await r.json(), meta = normalizePreviewPayload(raw, provider); if (!meta) continue;
+      if (isPost && provider === "microlink" && !raw.data?.image?.url) meta.thumbUrl = "";   /* only the site's logo */
+      if (linkTitleIsJunk({url, title:meta.title})) continue;
       meta.title = decodeHtmlText(meta.title);
+      if (post){ if (!meta.thumbUrl) continue; return {...meta, title:post.title || meta.title, author:post.author || meta.author, postUrl:post.postUrl}; }
       return meta;
     } catch (_) { /* try the next provider */ }
   }
-  return null;
+  if (post && !post.title) post.title = titleFromPostUrl(post.postUrl || url);
+  return post;
 }
 /* U-066: a link still without a preview may try again (a busy or rate-limited preview service gave up on many in a row) */
+const LINK_PIC_H = 260;
 const LINK_RETRY_MS = 12 * 60 * 60 * 1000;
-const LINK_PREVIEW_GEN = 2;   /* b203: previews from CORKBORK's own server; links still blank try once more */
+const LINK_PREVIEW_GEN = 3;   /* b203: previews from CORKBORK's own server; links still blank try once more. 3: U-088, posts without a picture look again */
 function linkWantsPreview(c){
   if (!c?.url || state.settings?.linkPreviews === false) return false;
   if (BLOCKED_LINK_TITLE.test(c.title || "")) return true;   /* b204: a bot check's title was saved: look again */
-  if (c.previewDone) return false;
+  if (c.previewDone) return !c.thumbUrl && !c.thumbDataUrl && isPostLink(c.url) && (c.previewGen || 0) < LINK_PREVIEW_GEN;
   if (!c.previewTried) return true;
   if (c.thumbUrl || c.thumbDataUrl || ytVideoId(c.url)) return false;
   if ((c.previewGen || 0) < LINK_PREVIEW_GEN) return true;
@@ -13078,9 +13439,10 @@ function queueLinkPreview(c){
 }
 async function fetchLinkMetadata(c, force=false){
   if (!c?.url || (!force && c.previewTried && !linkWantsPreview(c))) return null;
+  const firstLook = !c.previewTried;
   const first = {previewTried:Date.now(), previewGen:LINK_PREVIEW_GEN, embedTitleTried:true};
   /* a bot check's title goes, so the real one can take its place */
-  if (BLOCKED_LINK_TITLE.test(c.title || "")){ try { first.title = new URL(c.url).hostname; } catch (_) { first.title = ""; } first.previewDone = false; }
+  if (linkTitleIsJunk(c)){ try { first.title = new URL(c.url).hostname; } catch (_) { first.title = ""; } first.previewDone = false; }
   patchCard(c.id, first); markDirty();
   const meta = await lookupLinkMetadata(c.url); if (!meta) return null;
   const existing = card(c.id); if (!existing) return null;
@@ -13089,7 +13451,16 @@ async function fetchLinkMetadata(c, force=false){
   if (meta.title && (!existing.title || existing.title === hostTitle || force)) patch.title = meta.title;
   if (meta.author && (!existing.author || force)) patch.author = meta.author;
   if (meta.authorUrl && (!existing.authorUrl || force)) patch.authorUrl = meta.authorUrl;
-  if (meta.thumbUrl && (!existing.thumbUrl || force)) patch.thumbUrl = meta.thumbUrl;
+  if (meta.thumbUrl && (!existing.thumbUrl || force)){
+    patch.thumbUrl = meta.thumbUrl; linkPicTried.delete(c.id);
+    if (existing.thumbCopy) Object.assign(patch, {thumbDataUrl:null, thumbCopy:false});
+    /* a new link nobody has resized makes room for its picture */
+    if ((firstLook || force) && existing.h === defaultSize("link").h) patch.h = LINK_PIC_H;
+  }
+  /* a new post with no picture opens as the post itself */
+  else if (firstLook && !existing.thumbUrl && !existing.thumbDataUrl && existing.h === defaultSize("link").h && linkPostSrc({...existing, ...meta, url:existing.url}))
+    Object.assign(patch, {postOpen:true, w:Math.max(existing.w, POST_SIZE.w), h:POST_SIZE.h});
+  if (meta.postUrl && meta.postUrl !== existing.url) patch.postUrl = meta.postUrl;
   if (meta.embedUrl && (!existing.embedUrl || force)) patch.embedUrl = meta.embedUrl;
   if (meta.previewProvider) patch.previewProvider = meta.previewProvider;
   if (meta.description && !existing.note) patch.note = meta.description.slice(0, 500);
@@ -13264,6 +13635,7 @@ function moveToTrash(ids, partOf = false){
     const c = card(id), p = priv.cards.has(id);
     if (!!c.trashPrivate !== p){ if (p) patchCard(id, {trashPrivate:true}); else { const n = {...c}; delete n.trashPrivate; state.cards[id] = n; } }
   }
+  { const all = {boards:new Set(), cards:new Set()}; for (const id of ids) walkCard(id, all); libKeepTags(all.cards); }
   detachEverywhere(ids);
   /* b225: rows that grow by each card's real width, so nothing overlaps */
   const placed = tb.cardIds.map(card).filter(Boolean).map(c => ({x:c.x, y:c.y, w:c.w, h:c.h}));
@@ -13303,6 +13675,7 @@ function deleteKeepingFavorites(ids){
     for (const b of keep.boards) acc.boards.delete(b);
     for (const c of keep.cards) acc.cards.delete(c);
   }
+  libKeepTags(acc.cards); spKeepTags(acc.cards);
   for (const bid of acc.boards) delete state.boards[bid];
   for (const cid of acc.cards) delete state.cards[cid];
   detachEverywhere([...acc.cards]);
@@ -14203,7 +14576,8 @@ $("#docFindAll").addEventListener("click", () => docReplace(true));
 $("#docFindX").addEventListener("click", () => { docFindClose(); docEd().focus(); });
 function editNote(c, el, at){
   editing = true;
-  const old = el.querySelector(c.type === "heading" ? ".h-text" : ".note-text"); if (old) old.remove();
+  const tray = !!el.closest("#drawerList");   /* typed in the Unsorted tray, where its size on the board doesn't apply */
+  const old = el.querySelector(c.type === "heading" ? ".h-text, .dp-heading" : ".note-text, .dp-note"); if (old) old.remove();
   const ed = document.createElement("div");
   ed.className = "note-edit"; ed.spellcheck = false;
   /* set as an ATTRIBUTE, not only the property: the text toolbar finds its
@@ -14267,12 +14641,14 @@ function editNote(c, el, at){
       const patch = {};
       if (html !== (cc.html || "")){ patch.html = html; patch.text = ed.textContent; }
       /* keep the height the note grew to while it was being typed in */
-      if (cc && AUTO_H_TYPES[cc.type] && cc.autoH !== false){
+      if (cc && !tray && AUTO_H_TYPES[cc.type] && cc.autoH !== false){
         const need = measureAutoHeight(el);
         if (need && Math.abs(need - cc.h) >= AUTO_H_SLOP) patch.h = need;
       }
       if (Object.keys(patch).length){ pushUndo(); patchCard(c.id, patch); markDirty(); }
+      else if (tray && old) ed.replaceWith(old);
     }
+    if (tray && cancelled && old) ed.replaceWith(old);
     shareHere(null); shareTypingDone(c.id);
     closeRailPops(); updateRail();
     if (!deferRender) renderBoard();
@@ -14514,7 +14890,7 @@ function iconName(ref){
 /* names for the drawings whose key doesn't say it well */
 const PX_NAMES = {goblin:"Portrait", sheet:"Dragon", heart:"Red heart", paleHeart:"Pale heart", bang:"Exclamation mark", question:"Question mark", smallClock:"Small clock", playSmall:"Small play", pauseSmall:"Small pause", skipSmall:"Small skip", ribbonX:"Ribbon with an X",
   sendOut:"Send out", bringIn:"Bring in", thinArrow:"Thin arrow", chunkyArrow:"Chunky arrow", arrow:"Diagonal arrow", mood:"Devil", moodAwful:"Crying", moodBad:"Angry", moodOkay:"Not sure", moodOkay2:"Okay",
-  moodGood:"Good", moodGreat:"Great", threeDone:"Smirk", placeholder:"Unimpressed", card:"Playing card", list:"Check box, red", todos:"Check box", deleteBin:"Red bin", recycleBin:"Bin", pan:"Pointer",
+  moodGood:"Good", moodGreat:"Great", threeDone:"Smirk", placeholder:"Unimpressed", card:"Playing card", list:"Check box, red", todos:"Check box", deleteBin:"Red bin", recycleBin:"Bin", binBlue:"Blue bin", binBlueOpen:"Blue bin, open", binRed:"Red bin, outlined", binRedOpen:"Red bin, outlined and open", pan:"Pointer",
   more:"Three dots", snapOff:"Grid, off", snapSoft:"Grid, outlined", snapStrong:"Grid, bright", doc:"Document", settings:"Gear", recenter:"Center"};
 /* the icon picker, top to bottom, likely ones first (the user's order). Every
    drawing not named here goes in App icons, so a new one is never left out. */
@@ -14921,6 +15297,12 @@ $("#linkOk").addEventListener("click", () => {
     embedUrl:linkFetchedMeta?.embedUrl || (changedUrl ? "" : previous?.embedUrl || ""),
     previewProvider:linkFetchedMeta?.previewProvider || (changedUrl ? "" : previous?.previewProvider || ""),
     previewTried:!!linkFetchedMeta || (changedUrl ? false : !!previous?.previewTried) };
+  /* the kept copy belongs to the old address */
+  if (previous?.thumbCopy && linkThumbDataUrl === previous.thumbDataUrl){ if (changedUrl || thumbUrl !== previous.thumbUrl) Object.assign(patch, {thumbDataUrl:null, thumbCopy:false}); }
+  else if (previous?.thumbCopy) patch.thumbCopy = false;
+  if (changedUrl) Object.assign(patch, {postUrl:"", postOpen:false});
+  if (linkFetchedMeta?.postUrl) patch.postUrl = linkFetchedMeta.postUrl;
+  if (linkEditingId) linkPicTried.delete(linkEditingId);
   let saved;
   if (linkEditingId){
     pushUndo(); patchCard(linkEditingId, patch); saved = card(linkEditingId);
@@ -14959,7 +15341,7 @@ function enterEdit(c, at){
   else if (c.type === "table")
     editTitleInline(c, el, "title", v => patchCard(c.id, { title: v || "Table" }));
   else if (isContainer(c))
-    editTitleInline(c, el, "title", v => patchCard(c.id, { title: c.type === "grid" ? v : (v || "Column") }));
+    { const a = albumOf(c); if (a) editTitleInline(a, el, "title", v => patchCard(a.id, { title: c.type === "grid" ? v : (v || "Column") })); }
   else if (c.type === "image"){
     /* Edit (right-click) unlocks free width/height resize and shows the edit
        colour. Double-click opens the lightbox instead (see the dblclick handler). */
@@ -15868,13 +16250,11 @@ function renderCpCrumbs(c){
   el.innerHTML = "";
   const seg = (label, accent, isCurrent, onClick, boardId) => {
     if (el.children.length){
-      const s2 = document.createElement("span"); s2.className = "sep"; s2.textContent = "›";
-      el.appendChild(s2);
+      el.appendChild(crumbSep());
     }
     const btn = document.createElement("button");
     if (boardId !== undefined) btn.dataset.boardId = boardId;
-    const chip = boardChip(boardId, accent);
-    btn.appendChild(chip);
+    if (!isCurrent) btn.appendChild(boardChip(boardId, accent));
     btn.appendChild(document.createTextNode(label || "Untitled"));
     if (isCurrent) btn.classList.add("current");
     else if (onClick) btn.addEventListener("click", onClick);
@@ -16827,40 +17207,51 @@ function barToBoard(){
 }
 /* Centred title: the card's name inside a card, otherwise the board's. */
 $("#barTitle").addEventListener("click", () => {
-  /* The title is the way Home: the breadcrumb no longer carries a Home
-     segment, so the wordmark-sized title takes that job. */
-  if (inCardPage()) closeCardPage();
-  openBoard(state.rootBoardId);
+  /* U-095: the title renames what it names; the house in the path goes Home */
+  if (inCardPage()){ const n = $("#cpName"); if (n?.offsetParent){ n.focus(); n.select(); } return; }
+  const b = cur(); if (b){ renameBoardInline($("#barTitle"), b); fitBarTitle(); }
 });
 function renderBarTitle(){
-  const el = $("#barTitle"); if (!el) return;
+  const el = $("#barTitle"), chip = $("#barTitleChip"); if (!el || (editing && el.querySelector(".crumbedit"))) return;
+  let tile = null;
   if (inCardPage() && cpId){
     const c = card(cpId);
     el.textContent = (c && (c.name || "").trim()) || "Unnamed";
+    const color = c && entAccent(c); if (color) tile = boardChip(undefined, color);
   } else {
-    const b = cur();
+    const b = cur(), bc = b && boardCardFor(b.id);
     el.textContent = b ? (b.title || "Untitled") : "";
+    if (bc) tile = boardChip(b.id);
   }
+  if (!tile){ tile = document.createElement("span"); tile.hidden = true; }
+  tile.id = "barTitleChip"; chip.replaceWith(tile);
+  if (typeof pxIconsSoon === "function") pxIconsSoon();
   queueFitTopbar();
 }
-/* The centred title floats over the bar. In a narrow window (split screen,
-   phone) it ran into the buttons. It is hidden whenever it would touch
-   anything else in the bar — the breadcrumb still names the board. */
+/* The title is centered on the window and floats over the bar. It gets the room
+   between its neighbors and shortens to fit; with next to none left (a phone, a
+   split screen) it hides; the path names the board too. */
+const TITLE_MIN = 90;
 function fitBarTitle(){
   const centre = $("#barCentre"), bar = $("#topbar"); if (!centre || !bar) return;
-  centre.classList.remove("crowded");
+  centre.classList.remove("crowded"); centre.style.maxWidth = "";
   const c = centre.getBoundingClientRect(); if (!c.width) return;
-  const hit = [...bar.children].some(el => {
-    if (el === centre || el.id === "barSpacer" || el.contains(centre) || getComputedStyle(el).display === "none") return false;
-    const r = el.getBoundingClientRect();
-    return r.width > 0 && r.left < c.right + 6 && r.right > c.left - 6 && r.top < c.bottom && r.bottom > c.top;
-  });
-  centre.classList.toggle("crowded", hit); mpBarFit();
+  const mid = c.left + c.width / 2; let left = -Infinity, right = Infinity;
+  for (const el of bar.children){
+    if (el === centre || el.id === "barSpacer" || el.id === "viewStrip" || getComputedStyle(el).display === "none") continue;
+    const r = el.getBoundingClientRect(); if (!r.width) continue;
+    if (r.left + r.width / 2 < mid) left = Math.max(left, r.right); else right = Math.min(right, r.left);
+  }
+  const room = 2 * (Math.min(mid - left, right - mid) - 10), short = room < c.width;
+  const hide = short && room < TITLE_MIN * uiz() && !centre.querySelector(".crumbedit");   /* hiding it would end a rename */
+  centre.classList.toggle("crowded", hide);
+  if (short && !hide) centre.style.maxWidth = room / uiz() + "px";
+  mpBarFit();
 }
 /* Least-needed first. Settings, the bug list, zoom and the cloud status
    always stay in the bar. */
-const BAR_FOLD_ORDER = ["#btnBugs", "#btnTags", "#btnBoardFolder", "#btnLabels", "#btnShortcuts", "#btnRecenter", "#btnTextBar", "#btnSnap", "#btnFavs", "#btnPcf", "#btnPhotos", "#btnSearch"];
-const BAR_LABELS = {btnBoardFolder:"Board folder", btnRecenter:"Center view", btnSnap:"Snapping", btnTextBar:"Text formatting", btnFavs:"Favorites", btnSearch:"Search"};
+const BAR_FOLD_ORDER = ["#btnBugs", "#btnTags", "#btnBoardFolder", "#btnShortcuts", "#btnTextBar", "#btnFavs", "#btnPcf", "#btnPhotos", "#btnSearch"];
+const BAR_LABELS = {btnBoardFolder:"Board folder", btnTextBar:"Text formatting", btnFavs:"Favorites", btnSearch:"Search"};
 function barItemLabel(el){
   if (BAR_LABELS[el.id]) return BAR_LABELS[el.id];
   return (el.getAttribute("aria-label") || el.title || el.textContent || "").split(/ \u2014 | \(| — /)[0].trim();
@@ -16889,7 +17280,11 @@ function fitTopbar(){
     b.addEventListener("click", () => { menu.classList.remove("open"); el.click(); });
     menu.appendChild(b);
   }
-  fitBarTitle();
+  fitBarTitle(); placeSyncBubble(); fitRail();
+}
+function fitRail(){
+  const el = $("#rail"); el.classList.remove("tight");
+  if (el.scrollHeight > el.clientHeight + 1) el.classList.add("tight");
 }
 var fitTopbarQueued = false;   /* var: may be reached before this line runs */
 function queueFitTopbar(){
@@ -16921,7 +17316,7 @@ const inCardPage = () => !!$("#cardPage") && $("#cardPage").classList.contains("
 
 let railMode = "tools";
 function updateRail(){
-  /* the top bar's Labels button lights up when there is something to label */
+  /* the Tags button at the foot of the toolbar lights up when there is something to label */
   const lb = $("#btnLabels");
   if (lb){
     lb.classList.toggle("can-label", selection.size > 0);
@@ -17521,7 +17916,7 @@ async function editImageMetadata(c){
   pushUndo();
   if (retag){
     const want = splitTagNames(res.tags).map(addLabel), had = now0.labelIds || [];
-    patch.labelIds = want;
+    patch.labelIds = want; libDropTags([c.id], had.filter(t => !want.includes(t)));
     /* an automatic tag taken off stays off, as in the tag menus */
     const off = new Set((now0.tagOff || []).filter(t => !want.includes(t))); for (const t of had) if (!want.includes(t) && state.labels?.[t]?.auto) off.add(t);
     if (off.size || now0.tagOff) patch.tagOff = [...off];
@@ -17701,8 +18096,8 @@ function openCtx(x, y, c, host = null){
     add("Export as PDF…", () => exportSheetPdf(c.id));
   }
   else if (isContainer(c)) add("Rename", () => {
-    const el = worldEl.querySelector(`.card[data-id="${c.id}"]`);
-    editTitleInline(c, el, "title", v => patchCard(c.id, { title: c.type === "grid" ? v : (v || "Column") }));
+    const el = worldEl.querySelector(`.card[data-id="${c.id}"]`), a = albumOf(c);
+    if (a) editTitleInline(a, el, "title", v => patchCard(a.id, { title: c.type === "grid" ? v : (v || "Column") }));
   });
   else if (c.type === "widget"){
     const what = {calendar:"Open big", clock:"Time zone\u2026", timer:"Length\u2026", countdown:"Date\u2026"}[c.widget];
@@ -17714,12 +18109,15 @@ function openCtx(x, y, c, host = null){
   }
   else if (host){ if (c.type === "link") add("Edit", () => openLinkDialog(c)); }
   else if (!c.pinned) add("Edit", () => enterEdit(c));   /* b225: a locked card isn't edited */
-  if (c.type !== "board") addTags();
+  if (c.type !== "board" && !(c.type === "grid" && c.linkTo)) addTags();
   if (host && !host.smart) add(host.type === "grid" ? "Remove from album" : "Remove from column", () => takeOutOf(host.id, c.id));
-  if (c.type === "grid"){
+  const album = c.type === "grid" ? albumOf(c) : null;
+  if (album){
     add("View full screen", () => openAlbumGallery(c.id));
+    add("Create shortcut", () => createAlbumShortcut(c));
+    if (album !== c) add("Go to the original album", () => goToCard(album.id));
   }
-  if (c.type === "grid") add(c.smart ? "Edit smart album rule\u2026" : "Make it a smart album\u2026", () => c.smart ? editSmartAlbum(c) : (async () => { const r = await editSmartRule({}); if (!r) return; pushUndo(); patchCard(c.id, {smart:r}); markDirty(); invalidateCardEls(c.id); renderBoard(); })());
+  if (album === c) add(c.smart ? "Edit smart album rule\u2026" : "Make it a smart album\u2026", () => c.smart ? editSmartAlbum(c) : (async () => { const r = await editSmartRule({}); if (!r) return; pushUndo(); patchCard(c.id, {smart:r}); markDirty(); invalidateCardEls(c.id); renderBoard(); })());
   if (isBoard && !board(c.boardId).joined && !c.shortcut) add("Merge into another board\u2026", () => openMergeBoards(c.boardId));
   /* additive, not part of the chain above: a column keeps Rename as well */
   if (c.type === "column")
@@ -18332,12 +18730,17 @@ function applyRailLayout(layout){
   railMain().appendChild(hid);
 }
 /* ---- the built-in toolbars and saved templates (per device) ---- */
-const RAIL_GROUPED = {main:[["note", "doc", "heading", "block"], "board", "todo", "toolWidget", ["column", "grid"],
-  ["toolArrow", "toolDraw", "toolLine", "toolShape", "sketch"], ["sheet", "card"], "|", "railMore", "|", "toolUpload", "toolLibrary"],
+const RAIL_GROUPED = {main:[["note", "doc", "heading", "block"], "board", "todo", "|", "toolWidget",
+  ["toolArrow", "toolDraw", "toolLine", "toolShape", "sketch"], "|", ["column", "grid"], ["sheet", "card"], "|", "railMore", "|", "toolUpload", "toolLibrary", "|"],
   more:["table", "link", "palette", "comment"], hidden:["image"]};
 /* b181 had a gap between Column and Arrow; an unchanged Grouped toolbar loses it (b182) */
 const railNoShape = m => m.map(k => Array.isArray(k) ? k.filter(x => x !== "toolShape") : k);   /* Shape came in b246 */
-const RAIL_GROUPED_B181 = {...RAIL_GROUPED, main:railNoShape([...RAIL_GROUPED.main.slice(0, 5), "|", ...RAIL_GROUPED.main.slice(5)])};
+/* the Grouped toolbar as it shipped before Arrow moved up and the groups got lines */
+const RAIL_GROUPED_B246 = {...RAIL_GROUPED, main:[["note", "doc", "heading", "block"], "board", "todo", "toolWidget", ["column", "grid"],
+  ["toolArrow", "toolDraw", "toolLine", "toolShape", "sketch"], ["sheet", "card"], "|", "railMore", "|", "toolUpload", "toolLibrary"]};
+const RAIL_GROUPED_B181 = {...RAIL_GROUPED, main:railNoShape([...RAIL_GROUPED_B246.main.slice(0, 5), "|", ...RAIL_GROUPED_B246.main.slice(5)])};
+/* an unchanged older Grouped toolbar becomes today's */
+const railOldGrouped = l => [RAIL_GROUPED_B246, RAIL_GROUPED_B181, {...RAIL_GROUPED, main:railNoShape(RAIL_GROUPED_B246.main)}].some(x => railNorm(l) === railNorm(x));
 const RAIL_TEMPLATES_KEY = "cb_railTemplates";
 let railActive = "grouped";
 function railTemplates(){ try { const t = JSON.parse(SAFE_STORE.get(RAIL_TEMPLATES_KEY) || "[]"); return Array.isArray(t) ? t.filter(x => x && x.id && Array.isArray(x.main)) : []; } catch (_) { return []; } }
@@ -18367,7 +18770,7 @@ function railApplyShared(){
   try {
     if (Array.isArray(sh.templates)) SAFE_STORE.set(RAIL_TEMPLATES_KEY, JSON.stringify(sh.templates.filter(t => t && t.id && Array.isArray(t.main))));
     railActive = typeof sh.active === "string" ? sh.active : "grouped";
-    applyRailLayout(sh.layout); saveRailLayout(); queueFitTopbar?.();
+    applyRailLayout(railActive === "grouped" && railOldGrouped(sh.layout) ? JSON.parse(JSON.stringify(RAIL_GROUPED)) : sh.layout); saveRailLayout(); queueFitTopbar?.();
   } finally { railSharedApplying = false; }
   SAFE_STORE.set(RAIL_SHARED_AT_KEY, String(sh.at || 0));
   return true;
@@ -18489,7 +18892,7 @@ function loadRailLayout(){
   let saved = null; try { saved = JSON.parse(SAFE_STORE.get(RAIL_LAYOUT_KEY) || "null"); } catch (_) {}
   if (saved && saved.v >= 4 && Array.isArray(saved.main)){
     railActive = saved.active && (saved.active === "grouped" || saved.active === "classic" || railTemplateLayout(saved.active)) ? saved.active : "grouped";
-    if (railActive === "grouped" && [RAIL_GROUPED_B181, {...RAIL_GROUPED, main:railNoShape(RAIL_GROUPED.main)}].some(x => railNorm(saved) === railNorm(x))){ applyRailLayout(JSON.parse(JSON.stringify(RAIL_GROUPED))); saveRailLayout(); return; }
+    if (railActive === "grouped" && railOldGrouped(saved)){ applyRailLayout(JSON.parse(JSON.stringify(RAIL_GROUPED))); saveRailLayout(); return; }
     applyRailLayout(saved); return;
   }
   /* b181: everyone moves to the grouped toolbar; a toolbar arranged by hand
@@ -20633,14 +21036,15 @@ function startCardDrag(e, cardEl){
         if (what.length && !await askConfirm({ title: draggedIds.length === 1 ? "Delete this?" : "Delete " + draggedIds.length + " things?",
           message: draggedIds.length === 1 ? "It's " + what[0] + "." : "They include " + [...new Set(what)].join(", ") + ".",
           detail: "Ctrl+Z brings it back.", okLabel:"Delete", danger:true })) return;
+        binGulp("#toolDelete");
         await hardDelete(draggedIds);
         toast(draggedIds.length === 1 ? "Deleted." : draggedIds.length + " deleted.", 5000, undoToastAction());
       })();
       return;
     }
     if (overTrash(ev)){
-      $("#toolTrash").classList.remove("droptarget");
       clearGuides(); drag = null;
+      binGulp("#toolTrash");
       moveToTrash(draggedIds);
       return;
     }
@@ -21036,7 +21440,7 @@ function boardDblClick(e){
     /* a board's name: the first click selected the album and may have redrawn it, so look by position */
     const inBox = q => { const b = q.getBoundingClientRect(); return e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top - 2 && e.clientY <= b.bottom + 2; };
     const named = [...el.querySelectorAll(".g-name")].find(inBox)?.closest(".gcell"), kid = named && card(named.dataset.id);
-    if (kid){ if (!kid.locked && !kid.pinned){ setSelection([kid.id]); renameBoardCard(kid, worldEl.querySelector('.gcell[data-id="' + kid.id + '"]') || named); } return; }
+    if (kid){ if (!kid.locked && !kid.pinned){ setSelection([kid.id]); const now = worldEl.querySelector('.card[data-id="' + c.id + '"] .gcell[data-id="' + kid.id + '"]'); renameBoardCard(kid, now || named); } return; }
     const head = el.querySelector(".chead")?.getBoundingClientRect();
     if (head && e.clientY <= head.bottom && e.clientY >= head.top) { enterEdit(c); return; }
     openAlbumGallery(c.id);   /* b205: full screen; the grid resizes from its corner anchor */
@@ -22979,68 +23383,6 @@ function pasteTargetNote(worldPt){
 $("#drawerFab").addEventListener("click", () => { $("#drawer").classList.remove("collapsed"); $("#drawerFab").classList.add("hidden"); });
 $("#emptyHintOpen").addEventListener("click", () => $("#drawerFab").click());
 $("#drawerClose").addEventListener("click", () => { $("#drawer").classList.add("collapsed"); $("#drawerFab").classList.remove("hidden"); });
-$("#drawerList").addEventListener("pointerdown", e => {
-  const item = e.target.closest(".ditem"); if (!item) return;
-  const id = item.dataset.id;
-  const ghost = $("#ghost");
-  const sx = e.clientX, sy = e.clientY; let moved = false;
-  try { item.setPointerCapture(e.pointerId); } catch (_) {}
-  const move = ev => {
-    if (!moved && Math.hypot(ev.clientX-sx, ev.clientY-sy) > 5){
-      moved = true;
-      ghostShow("Place", card(id)?.type);
-    }
-    if (moved){
-      ghostAt(ev);
-      if (inCardPage() && cpId){
-        const sc = $("#cpScroll"), cr = sc && sc.getBoundingClientRect();
-        const over = cr && ev.clientX >= cr.left && ev.clientX <= cr.right &&
-                          ev.clientY >= cr.top  && ev.clientY <= cr.bottom;
-        sc && sc.classList.toggle("cp-droptgt", !!over);
-      }
-    }
-  };
-  const up = ev => {
-    item.releasePointerCapture(ev.pointerId);
-    item.removeEventListener("pointermove", move);
-    item.removeEventListener("pointerup", up);
-    ghost.style.display = "none";
-    $("#cpScroll")?.classList.remove("cp-droptgt");
-    if (!moved) return;
-    /* Dragging out of a CARD's tray files the item under that card rather
-       than throwing it back onto the board behind the page. */
-    if (inCardPage() && cpId){
-      const sc = $("#cpScroll"), cr = sc && sc.getBoundingClientRect();
-      const over = cr && ev.clientX >= cr.left && ev.clientX <= cr.right &&
-                        ev.clientY >= cr.top  && ev.clientY <= cr.bottom;
-      if (!over) return;
-      pushUndo();
-      const host = card(cpId);
-      patchCard(cpId, {
-        unsortedIds: (host.unsortedIds || []).filter(x => x !== id),
-        attachedIds: [...(host.attachedIds || []), id]
-      });
-      markDirty(); renderCardPage(); renderDrawer();
-      cpRevealBlock("attached");
-      toast("Filed under Attached.");
-      return;
-    }
-    const r = canvasEl.getBoundingClientRect();
-    if (ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom){
-      const p = screenToWorld(ev.clientX, ev.clientY);
-      pushUndo();
-      const b = cur(), c = card(id);
-      b.unsortedIds = b.unsortedIds.filter(x => x !== id);
-      b.cardIds.push(id);
-      patchCard(id, { x: Math.round(p.x - c.w/2), y: Math.round(p.y - c.h/2), z: maxZ()+1 });
-      markDirty(); renderAll();
-      setSelection([id]);
-    }
-  };
-  item.addEventListener("pointermove", move);
-  item.addEventListener("pointerup", up);
-});
-
 /* ---------------- tag & label browsers (topbar) ---------------- */
 /* ---------------- favourites -------------------------------------------
    A star on anything worth keeping, and a tab that lists them. The point is
@@ -23276,14 +23618,18 @@ function afterTagChange(){
   if (tagFilter) applyTagFilter();
   if ($("#labelPanel")?.classList.contains("open")) renderLabelBrowse();
   if ($("#tagSide")?.classList.contains("open")) renderTagSide($("#tagSideInput")?.value || "");
-  renderTagManager();
+  renderTagManager(); renderLibrary();
 }
 function setTagProps(lid, patch){
   const l = state.labels?.[lid]; if (!l) return;
   pushUndo(); state.labels[lid] = {...l, ...patch}; markDirty(); afterTagChange();
 }
 function setCardTag(ids, lid, on){
-  pushUndo();
+  const items = ids.filter(id => id.startsWith("lib:")).map(id => id.slice(4));
+  if (items.length) ids = [...new Set([...ids.filter(id => !id.startsWith("lib:")), ...libCardsOf(items)])];
+  if (ids.length) pushUndo();
+  if (!on) libDropTags(ids, [lid]);
+  for (const id of items){ const it = state.library[id]; if (it) libSetTags(it, on ? [...new Set([...(it.labelIds || []), lid])] : (it.labelIds || []).filter(x => x !== lid)); }
   const auto = !!state.labels?.[lid]?.auto;
   for (const id of ids){
     const c = card(id); if (!c) continue;
@@ -23294,7 +23640,7 @@ function setCardTag(ids, lid, on){
     if (on && c.tagOff?.includes(lid)) patch.tagOff = c.tagOff.filter(x => x !== lid);
     patchCard(id, patch);
   }
-  markDirty(); renderBoard();
+  markDirty(); renderBoard(); renderLibrary();
   if (tagFilter) applyTagFilter();
   refreshTagSuggest();
 }
@@ -23374,17 +23720,19 @@ function buildTagSubmenu(pop, ids, openPicker){
   let q = ""; pop.classList.add("tagpop");
   const fill = () => {
     const top = pop.scrollTop; pop.innerHTML = "";
-    const on = new Set(ids.flatMap(id => card(id)?.labelIds || []));
+    const lib = ids.some(id => id.startsWith("lib:")) ? libTagMap() : null;      /* Library items, from Photos */
+    const has = id => (id.startsWith("lib:") ? lib.get(id.slice(4)) : card(id)?.labelIds) || [];
+    const on = new Set(ids.flatMap(has));
     /* b225: with several cards, a tag only some of them have shows as mixed (–); clicking it adds it to all */
-    const onAll = l => ids.every(id => (card(id)?.labelIds || []).includes(l.id));
+    const onAll = l => ids.every(id => has(id).includes(l.id));
     const markOf = l => !on.has(l.id) ? "" : onAll(l) ? "on" : "mixed";
     const pick = l => { setCardTag(ids, l.id, markOf(l) !== "on"); fill(); };
-    const menu = (l, e) => openTagChipMenu(e.clientX, e.clientY, l.id, ids.length === 1 ? ids[0] : null);
+    const menu = (l, e) => openTagChipMenu(e.clientX, e.clientY, l.id, ids.length === 1 && !lib ? ids[0] : null);
     const chips = list => { const d = document.createElement("div"); d.className = "tcloud"; for (const l of list) d.appendChild(tagChip(l, {pick, menu, mark:markOf(l)})); pop.appendChild(d); };
     const head = text => { const h = document.createElement("div"); h.className = "ctx-head"; h.textContent = text; pop.appendChild(h); };
     const all = tagsInOrder().map(x => x.l), mine = all.filter(l => on.has(l.id));
-    const sugg = ids.length === 1 && tagSuggestPref("picker") ? suggestTagsFor(card(ids[0]), {withSkipped:true}).map(x => state.labels[x.lid]) : [];
-    if (mine.length){ head(ids.length > 1 ? "On these" : "On this card"); chips(mine); }
+    const sugg = ids.length === 1 && !lib && tagSuggestPref("picker") ? suggestTagsFor(card(ids[0]), {withSkipped:true}).map(x => state.labels[x.lid]) : [];
+    if (mine.length){ head(ids.length > 1 ? "On these" : lib ? "On this file" : "On this card"); chips(mine); }
     /* b200: a board can lend its tags to everything inside it */
     const one = ids.length === 1 ? card(ids[0]) : null;
     if (one?.type === "board" && !one.shortcut && mine.length){
@@ -23675,7 +24023,7 @@ function cardAllTags(c, home){
 let autoTagAt = 0, autoTagTimer = null;
 function scheduleAutoTags(){ clearTimeout(autoTagTimer); autoTagTimer = setTimeout(runAutoTags, window.__autoTagMs ?? 700); }
 function autoTagsFor(c, autos){
-  if (!TAGGABLE.has(c.type) || c.type === "todo" && c.linkTo) return [];
+  if (!TAGGABLE.has(c.type) || (c.type === "todo" || c.type === "grid") && c.linkTo) return [];
   const title = cardTitleText(c), have = new Set(c.labelIds || []), off = new Set(c.tagOff || []);
   return autos.filter(l => !have.has(l.id) && !off.has(l.id) && tagMatches(l, title)).map(l => l.id);
 }
@@ -23696,7 +24044,7 @@ function runAutoTags(all = false){
 /* switching a tag to automatic: see what it would tag, untick mistakes, confirm */
 async function turnTagAutomatic(lid){
   const l = state.labels?.[lid]; if (!l) return;
-  const want = Object.values(state.cards).filter(c => TAGGABLE.has(c.type) && !(c.type === "todo" && c.linkTo) && !(c.labelIds || []).includes(lid) && tagMatches(l, cardTitleText(c)) && findCardBoard(c.id) && !inJoinedBoard(c.id));
+  const want = Object.values(state.cards).filter(c => TAGGABLE.has(c.type) && !((c.type === "todo" || c.type === "grid") && c.linkTo) && !(c.labelIds || []).includes(lid) && tagMatches(l, cardTitleText(c)) && findCardBoard(c.id) && !inJoinedBoard(c.id));
   let picked = new Set(want.map(c => c.id));
   if (want.length){
     const ok = await askOpen({title:"Make “" + l.name + "” automatic?", wide:true, build(body){
@@ -24349,7 +24697,7 @@ async function importSyllabusFromCard(c){
    contents in the same places, boards inside included. Ids and times don't
    count. One of each group is kept; the rest go to the Recycle Bin. */
 const DUP_SKIP = new Set(["id", "createdAt", "updatedAt", "z", "boardId", "childIds", "attachedIds", "unsortedIds", "labelIds",
-  "previewTried", "previewGen", "previewDone", "trashPrivate", "linkTo", "title"]);
+  "previewTried", "previewGen", "previewDone", "thumbCopy", "postUrl", "postOpen", "trashPrivate", "linkTo", "title", "libId"]);
 function dupTitle(t){ return String(t || "").trim().replace(/(\s+copy(\s+\d+)?)+$/i, "").toLowerCase(); }
 function boardFingerprint(bid, memo = new Map()){
   if (memo.has(bid)) return memo.get(bid);
@@ -24631,7 +24979,7 @@ async function useOnePhoto(groups, remove = []){
   }
   const bin = [...gone].filter(id => card(id));
   if (!jobs.length && !bin.length) return {changed:0, removed:0};
-  pushUndo();
+  pushUndo(); libKeepTags(jobs.map(([id]) => id));      /* a dropped copy can be in the Library too */
   for (const [id, patch] of jobs) if (card(id)) patchCard(id, patch);
   moveToTrash(bin, true);
   markDirty(); renderAll(); return {changed:jobs.filter(([id]) => !gone.has(id)).length, removed:bin.length};
@@ -24760,7 +25108,7 @@ let srowDrag = null, srowSuppressClick = 0;
 function srowDropTarget(x, y){
   const hit = document.elementFromPoint(x, y);
   const row = hit?.closest?.(".srow[data-board-id]"); if (row) return {bid:row.dataset.boardId, el:row};
-  const el = hit?.closest?.(".card.type-board"); const c = el && card(el.dataset.id);
+  const el = hit?.closest?.(".card.type-board, .gcell.g-board"); const c = el && card(el.dataset.id);
   if (c?.boardId && board(c.boardId)) return {bid:c.boardId, el};
   return null;
 }
@@ -24828,7 +25176,8 @@ function placeFromSearch(d, ev){
   } else if (src.type === "todo"){
     const o = src.linkTo ? card(src.linkTo) || src : src, t = now(); id = uid("c"); said = "Shortcut made.";
     state.cards[id] = {id, type:"todo", linkTo:o.id, title:o.title || "List", items:[], listMode:o.listMode || "check", w:o.w || 260, h:o.h || 200, createdAt:t, updatedAt:t};
-  } else { id = copyCardTree(src.id); said = "Copied."; }
+  } else if (src.type === "grid" && albumOf(src)){ id = makeAlbumShortcut(albumOf(src)); said = "Shortcut made."; }
+  else { id = copyCardTree(src.id); said = "Copied."; }
   const c = card(id);
   patchCard(id, {x:Math.round(p.x - (c.w || 220) / 2), y:Math.round(p.y - (c.h || 120) / 2), z:maxZ() + 1});
   if (col) containerInsert(col, [id], ev, null); else cur().cardIds.push(id);
@@ -24883,8 +25232,8 @@ function agTileEl(k, cls){
 }
 function agName(k){ return k.type === "board" ? (k.title || "Untitled board") : k.type === "link" ? (k.title || linkHost(k)) : (k.caption || ""); }
 function openAlbumGallery(albumId, startId = null){
-  const c = card(albumId); if (!c) return;
-  AG.albumId = albumId; AG.ids = albumItemIds(c); AG.fromPhotos = false; $("#albumGallery").classList.remove("from-photos");
+  const c = albumOf(card(albumId)); if (!c) return;
+  AG.albumId = albumId = c.id; AG.ids = albumItemIds(c); AG.fromPhotos = false; $("#albumGallery").classList.remove("from-photos");
   $("#agTitle").textContent = c.title || "Album";
   $("#agCount").textContent = AG.ids.length + (AG.ids.length === 1 ? " item" : " items");
   $("#albumGallery").classList.add("open");
@@ -24906,7 +25255,7 @@ function agRenderGrid(){
     if (k.type === "board") b.appendChild(agTileEl(k, "ag-tile"));
     else {
       const src = k.type === "link" ? linkThumbSrc(k) : k.dataUrl;
-      if (src){ const img = document.createElement("img"); img.alt = ""; if (k.type === "image") lazySrc(img, src); else picSrc(img, src); img.addEventListener("error", () => img.remove()); b.appendChild(img); }
+      if (src){ const img = document.createElement("img"); img.alt = ""; if (k.type === "image") lazySrc(img, src); else { img.referrerPolicy = "no-referrer"; picSrc(img, src); } img.addEventListener("error", () => { img.remove(); if (k.type === "link") linkPicFailed(k.id); }); b.appendChild(img); }
       if (k.type === "link"){ queueLinkPreview(k); if (ytVideoId(k.url)){ const pl = document.createElement("span"); pl.className = "g-play"; b.appendChild(pl); } }
     }
     const nm = agName(k);
@@ -24960,7 +25309,7 @@ function agShow(i){
     if (!AG.fromPhotos) btn("Open picture", () => { closeAlbumGallery(); openLightbox(k.id); });
   } else if (k.type === "link"){
     const yt = ytVideoId(k.url), src = linkThumbSrc(k);
-    if (src){ const img = document.createElement("img"); img.alt = ""; picSrc(img, src); stage.appendChild(img); }
+    if (src){ const img = document.createElement("img"); img.alt = ""; img.referrerPolicy = "no-referrer"; picSrc(img, src); img.addEventListener("error", () => { img.remove(); linkPicFailed(k.id); }); stage.appendChild(img); }
     const host = document.createElement("small"); host.textContent = linkHost(k); info.appendChild(host);
     if (yt) btn("Play", () => { stage.innerHTML = ""; const f = document.createElement("iframe"); f.src = "https://www.youtube-nocookie.com/embed/" + yt + "?autoplay=1"; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true; stage.appendChild(f); });
     const a = document.createElement("a"); a.className = "ag-btn"; a.href = safeWebUrl(k.url) || "#"; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open link";
@@ -25048,9 +25397,49 @@ function phSetPref(k, v){
   markDirty(); phRefresh();
 }
 function phLibKeys(){
-  const keys = new Set(), drive = new Set();
-  for (const it of Object.values(state.library || {})){ if (it?.srcKey) keys.add(it.srcKey); if (it?.driveId) drive.add(it.driveId); }
+  const keys = new Map(), drive = new Map();     /* → the id of the Library item */
+  for (const it of Object.values(state.library || {})){ if (it?.srcKey) keys.set(it.srcKey, it.id); if (it?.driveId) drive.set(it.driveId, it.id); }
   return {keys, drive};
+}
+/* ---- P-109: tags on Library items --------------------------------------------
+   An item has the tags in its own labelIds plus those of the cards showing the
+   same file. When such a card is deleted its tags are written to the item
+   (libKeepTags), and placing the item gives them to the new card. Taking a tag
+   off a card takes it off the item. Tags that no longer exist are skipped when
+   read, so undoing a deleted tag brings them back. */
+function libItemsFor(c, lk){
+  if (c?.type !== "image" && c?.type !== "file") return [];
+  const out = new Set([c.libId, lk.drive.get(c.driveRef?.id)]);
+  if (lk.keys.size && typeof c.dataUrl === "string") out.add(lk.keys.get(isAssetToken(c.dataUrl) ? picInfo.get(c.dataUrl)?.k : c.dataUrl.startsWith("data:") ? thumbKey(c.dataUrl) : null));
+  return [...out].map(id => state.library?.[id]).filter(Boolean);
+}
+function libTagMap(){
+  const map = new Map(Object.values(state.library || {}).map(it => [it.id, new Set(it.labelIds || [])]));
+  if (map.size){ const lk = phLibKeys(); for (const c of Object.values(state.cards)) for (const it of libItemsFor(c, lk)) for (const t of cardAllTags(c)) map.get(it.id).add(t); }
+  for (const [id, set] of map) map.set(id, [...set].filter(t => state.labels?.[t]));
+  return map;
+}
+function libSetTags(it, tags){
+  const had = it.labelIds || []; if (tags.length === had.length && tags.every(t => had.includes(t))) return;
+  state.library[it.id] = {...it, labelIds:tags, updatedAt:Date.now()};
+}
+function libKeepTags(ids){
+  if (!Object.keys(state.library || {}).length) return;
+  const lk = phLibKeys();
+  for (const id of ids){
+    const c = card(id), its = c ? libItemsFor(c, lk) : [], tags = its.length ? cardAllTags(c) : [];
+    if (tags.length) for (const it of its) libSetTags(it, [...new Set([...(it.labelIds || []), ...tags])]);
+  }
+}
+function libDropTags(ids, tags){
+  if (!tags.length || !Object.keys(state.library || {}).length) return;
+  const lk = phLibKeys();
+  for (const id of ids) for (const it of libItemsFor(card(id), lk)) libSetTags(it, (it.labelIds || []).filter(t => !tags.includes(t)));
+}
+/* the cards showing any of these Library items, boards shared with you left out */
+function libCardsOf(itemIds){
+  const want = new Set(itemIds), lk = phLibKeys();
+  return Object.values(state.cards).filter(c => libItemsFor(c, lk).some(it => want.has(it.id)) && !inJoinedBoard(c.id)).map(c => c.id);
 }
 function libHolds(c, lk = phLibKeys()){
   if (!c) return false;
@@ -25099,9 +25488,10 @@ function phCollect(){
   return out;
 }
 function phLibItems(){
+  const tags = libTagMap();
   return Object.values(state.library || {}).filter(it => it && (it.kind === "image" || it.kind === "video"))
     .map(it => ({id:"lib:" + it.id, lib:it, kind:it.kind === "video" ? "video" : (/gif/i.test(it.type || "") ? "gif" : "pic"),
-      src:it.thumb || null, w:it.w || 4, h:it.h || 3, at:it.addedAt || 0, bid:null, tags:[], name:it.name || ""}));
+      src:it.thumb || null, w:it.w || 4, h:it.h || 3, at:it.addedAt || 0, bid:null, tags:tags.get(it.id) || [], name:it.name || ""}));
 }
 function phMatches(it, prefs){
   if (!prefs[it.kind]) return false;
@@ -25116,6 +25506,12 @@ function phMatches(it, prefs){
     if (!PH.q.split(/\s+/).every(w => hay.includes(w))) return false;
   }
   return true;
+}
+/* the Library shows everything in it until you search or pick a tag */
+function phLibMatches(it){
+  if (PH.tags.length && !PH.tags.some(t => it.tags.includes(t))) return false;
+  const hay = (it.name + " " + it.tags.map(t => state.labels[t].name).join(" ")).toLowerCase();
+  return !PH.q || PH.q.split(/\s+/).every(w => hay.includes(w));
 }
 function phMonthLabel(t){
   const d = new Date(t), y = new Date().getFullYear();
@@ -25142,7 +25538,7 @@ function phGroups(list){
 }
 function phCurrentList(){
   const prefs = phPrefs();
-  const base = PH.view === "library" ? phLibItems().filter(it => prefs[it.kind] !== false || it.kind === "pic") : phCollect().filter(it => phMatches(it, prefs));
+  const base = PH.view === "library" ? phLibItems().filter(it => (prefs[it.kind] !== false || it.kind === "pic") && phLibMatches(it)) : phCollect().filter(it => phMatches(it, prefs));
   base.sort((a, b) => PH.sort === "old" ? a.at - b.at : b.at - a.at);
   return base;
 }
@@ -25301,7 +25697,7 @@ function phRenderCovers(){
   } else if (PH.view === "albums"){
     const ix = cardIndex();
     for (const c of Object.values(state.cards)){
-      if (c?.type !== "grid") continue;
+      if (c?.type !== "grid" || c.linkTo) continue;
       let bid = ix.onBoard.get(c.id) || findCardBoard(c.id); if (!bid) continue;
       if (boardUpChain(bid).includes(TRASH_ID)) continue;
       const ids = albumItemIds(c), first = ids.map(card).find(k => k?.type === "image" && k.dataUrl) || ids.map(card).find(k => k?.type === "link" && linkThumbSrc(k));
@@ -25328,7 +25724,7 @@ function phRenderNav(){
   const counts = {
     all:all.length, boards:new Set(all.map(it => it.bid)).size,
     tags:new Set(all.flatMap(it => it.tags)).size,
-    albums:Object.values(state.cards).filter(c => c?.type === "grid").length,
+    albums:Object.values(state.cards).filter(c => c?.type === "grid" && !c.linkTo).length,
     library:phLibItems().length};
   for (const b of document.querySelectorAll(".ph-nav")){
     b.classList.toggle("on", b.dataset.v === PH.view);
@@ -25351,7 +25747,7 @@ function phRefresh(keepScroll = true){
     PH.list = phCurrentList();
     phLayout();
     $("#phEmpty").hidden = !!PH.list.length;
-    if (!PH.list.length) $("#phEmpty").textContent = PH.view === "library" ? "Your Library is empty." : PH.q || PH.tags.length || PH.board ? "No matches." : "No pictures yet.";
+    if (!PH.list.length) $("#phEmpty").textContent = PH.view === "library" && !PH.q && !PH.tags.length ? "Your Library is empty." : PH.q || PH.tags.length || PH.board ? "No matches." : "No pictures yet.";
     for (const id of [...PH.sel]) if (!PH.list.some(it => it.id === id)) PH.sel.delete(id);
     sc.scrollTop = at; phScrubBuild(); phPaint();
   } else { PH.blocks = []; PH.list = []; phRenderCovers(); $("#phScrub").hidden = true; }
@@ -25390,7 +25786,7 @@ function phSelUpdate(){
   const lib = PH.view === "library";
   for (const b of $("#phSel").querySelectorAll("button[data-a]")){
     const a = b.dataset.a;
-    b.hidden = lib ? (a === "tag" || a === "lib" || a === "edit") : false;
+    b.hidden = lib ? (a === "lib" || a === "edit") : false;
   }
   for (const el of PH.shown.values()) for (const t of el.querySelectorAll(".ph-t")) t.classList.toggle("sel", PH.sel.has(t.dataset.id));
 }
@@ -25426,7 +25822,7 @@ async function phSelAction(a){
   if (a === "clear"){ PH.sel.clear(); phSelUpdate(); return; }
   if (a === "tag"){
     const pop = $("#phTagPop"), r = $("#phSel").querySelector('[data-a="tag"]').getBoundingClientRect();
-    const ok = cards.filter(c => TAGGABLE.has(c.type)).map(c => c.id);
+    const ok = [...cards.filter(c => TAGGABLE.has(c.type)).map(c => c.id), ...ids.filter(id => id.startsWith("lib:"))];
     pop.classList.remove("ph-tagsel");
     /* dialogs sit under Photos, so a new tag is named right in the menu */
     buildTagSubmenu(pop, ok, () => {
@@ -25493,7 +25889,7 @@ $("#phClose").addEventListener("click", closePhotos);
 /* Tags: every tag with its own switch; the menu stays open while you flip them */
 function phTagMenuFill(){
   const pop = $("#phTagPop"); pop.innerHTML = ""; pop.classList.add("ph-tagsel");
-  const prefs = phPrefs(), all = phCollect().filter(it => prefs[it.kind]);
+  const prefs = phPrefs(), all = PH.view === "library" ? phLibItems() : phCollect().filter(it => prefs[it.kind]);
   const top = document.createElement("button"); top.type = "button"; top.className = "pt-all";
   top.textContent = PH.tags.length ? "Show all" : "All tags shown";
   top.disabled = !PH.tags.length;
@@ -26447,9 +26843,15 @@ function mpBarWords(){
    the name, and in the last resort it's only the buttons. */
 function mpBarFit(){
   const bar = $("#mpBar"), c = $("#barCentre").getBoundingClientRect(), z = uiz(); if (!c.width) return;
-  const all = [...$("#topbar").children].filter(el => el.id !== "barCentre" && el.id !== "barSpacer").map(el => el.getBoundingClientRect()).filter(r => r.width);
-  const right = (Math.min(...all.filter(r => r.left >= c.right - 2).map(r => r.left), innerWidth) - c.right) / z - 18, left = (c.left - Math.max(...all.filter(r => r.right <= c.left + 2).map(r => r.right), 0)) / z - 26;
-  const before = right < 170 && left > right, room = before ? left : right;
+  /* the nearest thing on each side of the name */
+  const mid = c.left + c.width / 2; let L = 0, R = innerWidth;
+  for (const el of $("#topbar").children){ if (["barCentre", "barSpacer", "viewStrip"].includes(el.id)) continue;
+    const r = el.getBoundingClientRect(); if (!r.width) continue; if (r.left + r.width / 2 < mid) L = Math.max(L, r.right); else R = Math.min(R, r.left); }
+  /* with the name hidden for want of room, it takes what gap there is */
+  const alone = $("#barCentre").classList.contains("crowded");
+  const right = alone ? (R - L) / z - 28 : (R - c.right) / z - 18, left = (c.left - L) / z - 26;
+  const before = !alone && right < 170 && left > right, room = before ? left : right;
+  bar.style.marginLeft = alone ? (L - c.right) / z + 14 + "px" : "";
   bar.classList.toggle("before", before); bar.classList.toggle("tiny", room < 130); bar.classList.toggle("slim", room < 230);
   bar.style.width = room < 130 ? "" : Math.min(290, room) + "px"; bar.style.visibility = room < 66 ? "hidden" : "visible"; mpBarWords();
 }
@@ -26487,6 +26889,17 @@ async function spLoadLists(force = false){
 function spFillAll(){ for (const el of document.querySelectorAll(".sp-card")) spWordsOn(el, card(el.closest("[data-id]")?.dataset.id)); }
 const spLoose = () => state?.settings?.musicTags || {};
 function spTagsOf(uri){ const cards = spCardsOf(uri); return [...new Set(cards.length ? cards.flatMap(id => card(id).labelIds || []) : spLoose()[uri] || [])].filter(id => state.labels?.[id]); }
+/* the last card of a song, album or playlist is being deleted: the music list keeps its tags */
+function spKeepTags(gone){
+  const uris = new Set(); for (const id of gone){ const c = card(id), r = c?.type === "link" && spRef(c.url); if (r) uris.add(r.uri); }
+  if (!uris.size) return;
+  const all = {...spLoose()};
+  for (const uri of uris){
+    if (spCardsOf(uri).some(id => !gone.has(id))) continue;
+    const tags = spTagsOf(uri); if (tags.length) all[uri] = tags; else delete all[uri];
+  }
+  if (!tabSame(all, spLoose())) state.settings = {...state.settings, musicTags:all};
+}
 function spSetTag(uri, lid, on){
   const cards = spCardsOf(uri);
   if (cards.length) setCardTag(cards, lid, on); else pushUndo();
@@ -26570,7 +26983,9 @@ async function saveCardsToLibrary(ids){
   let added = 0, had = 0, failed = 0;
   for (const id of ids){
     const c = card(id); if (!c || !(c.type === "image" || c.type === "file")) continue;
-    if (libHolds(c, lk)){ had++; continue; }
+    /* the card remembers its item, and the item starts with the card's tags */
+    const link = lid => { const n = card(id); if (n && n.libId !== lid && !inJoinedBoard(id)) putTags(n, {libId:lid}); libKeepTags([id]); };
+    if (libHolds(c, lk)){ libKeepTags([id]); had++; continue; }
     let own = c.dataUrl; if (isAssetToken(own)) try { own = await storedPicture(own); } catch (_) { failed++; continue; }
     const srcKey = typeof own === "string" && own.startsWith("data:") ? thumbKey(own) : undefined;
     try {
@@ -26581,19 +26996,19 @@ async function saveCardsToLibrary(ids){
         const lid = uid("lib"), type = c.driveRef.type || c.fileType || blob?.type || "";
         state.library[lid] = {id:lid, name:libNameFor(c, type), type, size:c.driveRef.size || 0, kind:libKind(type, c.fileName || ""), sha256:c.driveRef.sha256 || "",
           thumb:t?.thumb || null, w:t?.w || c.naturalW || 0, h:t?.h || c.naturalH || 0, addedAt:Date.now(), driveId:c.driveRef.id, srcKey};
-        lk.drive.add(c.driveRef.id); added++; continue;
+        lk.drive.set(c.driveRef.id, lid); link(lid); added++; continue;
       }
       const blob = await cardSourceBlob(c);
       let sha = ""; try { sha = await sha256Hex(blob); } catch (_) {}
       const same = sha && known.get(sha);
-      if (same){ if (srcKey && !same.srcKey) state.library[same.id] = {...same, srcKey}; had++; continue; }
+      if (same){ if (srcKey && !same.srcKey) state.library[same.id] = {...state.library[same.id], srcKey}; link(same.id); had++; continue; }
       const kind = libKind(blob.type || c.fileType || "", c.fileName || "");
       const t = await libThumbnail(blob, kind);
       const lid = uid("lib");
       await idbSet(LIB_BLOB_PREFIX + lid, blob);
       state.library[lid] = {id:lid, name:libNameFor(c, blob.type), type:blob.type || c.fileType || "", size:blob.size, kind, sha256:sha,
         thumb:t?.thumb || null, w:t?.w || 0, h:t?.h || 0, addedAt:Date.now(), srcKey};
-      known.set(sha, state.library[lid]); if (srcKey) lk.keys.add(srcKey); added++;
+      known.set(sha, state.library[lid]); if (srcKey) lk.keys.set(srcKey, lid); link(lid); added++;
     } catch (e){ failed++; console.warn("Save to Library:", e); }
   }
   if (added){ markDirty(); renderLibrary(); }
@@ -26716,9 +27131,9 @@ $("#btnLabels").addEventListener("click", () => {
     closeTopPanels(); closeSearch();
     if (was){ lp.classList.remove("open"); return; }
     renderLabelPop(); lp.classList.add("open");
-    const z = uiz(), r = $("#btnLabels").getBoundingClientRect(), w = lp.getBoundingClientRect().width / z;
-    lp.style.left = Math.max(4, Math.min(r.left / z, innerWidth / z - w - 8)) + "px";
-    lp.style.top = (r.bottom / z + 6) + "px";
+    const z = uiz(), r = $("#rail").getBoundingClientRect(), b = lp.getBoundingClientRect();
+    lp.style.left = Math.max(4, Math.min(r.right / z + 6, (innerWidth - b.width) / z - 8)) + "px";
+    lp.style.top = Math.max(8, (innerHeight - b.height) / z - 8) + "px";
     return;
   }
   const p = $("#labelPanel"); const was = p.classList.contains("open");
@@ -26843,6 +27258,7 @@ function boardRow(bid){
 }
 function cardDisplayName(c){
   if (c.type === "todo" && c.linkTo) return card(c.linkTo)?.title || "Deleted list";
+  if (c.type === "grid") return albumOf(c)?.title || "Album";
   if (c.type === "sheet") return c.sheet?.name || "Unnamed character";
   const preview = c.fileName || c.name || c.sheet?.name || c.title || c.caption || c.text ||
     c.html?.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() || c.url || (isShape(c) ? SHAPES[c.shape] || "Shape" : c.type === "sketch" ? "Drawing" : c.type);
@@ -26945,7 +27361,7 @@ function searchItems(){
     items.push({kind:"board", id:b.id, name:b.title || "Untitled", at:Math.max(b.lastViewedAt || 0, tile?.updatedAt || 0), labels:tile ? cardAllTags(tile) : []});
   }
   for (const c of Object.values(state.cards)){
-    if (!c || SEARCH_HIDDEN_TYPES.has(c.type) || (c.type === "todo" && c.linkTo)) continue;
+    if (!c || SEARCH_HIDDEN_TYPES.has(c.type) || ((c.type === "todo" || c.type === "grid") && c.linkTo)) continue;
     const home = findCardBoard(c.id); if (!home || inBin(home)) continue;
     items.push({kind:searchKindOf(c), id:c.id, card:c, name:cardDisplayName(c), at:c.updatedAt || c.createdAt || 0, labels:cardAllTags(c, home)});
   }
@@ -27591,6 +28007,9 @@ $("#cloudChip").addEventListener("click", e => {
     $("#cmSync").disabled = !syncAvailable();
   }
   m.classList.toggle("open", opening);
+  /* on a phone the status sits near the left edge: keep the whole menu on screen */
+  m.style.right = "";
+  const z = uiz(), r = m.getBoundingClientRect(); if (opening && r.left < 8 * z) m.style.right = (r.left / z - 8) + "px";
 });
 document.addEventListener("pointerdown", e => { if (!e.target.closest?.("#cloudWrap")) closeCloudMenu(); }, true);
 $("#cmSync").addEventListener("click", async () => {
@@ -27625,11 +28044,11 @@ function libKind(type, name){
   if (/^video\//.test(type)) return "video";
   return "file";
 }
-function libItems(){
+function libItems(tagMap){
   const q = ($("#libSearch")?.value || "").trim().toLowerCase();
   return Object.values(state.library || {})
     .filter(it => libFilter === "all" || it.kind === libFilter)
-    .filter(it => !q || (it.name || "").toLowerCase().includes(q))
+    .filter(it => !q || [it.name || "", ...tagMap.get(it.id).map(t => state.labels[t].name)].join("\n").toLowerCase().includes(q))
     .sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
 }
 /* a small square-ish JPEG for the grid; null when the browser can't draw it */
@@ -27708,16 +28127,21 @@ async function placeLibraryItem(it, wx, wy){
   const tile = document.querySelector(`.lib-item[data-id="${it.id}"]`);
   tile?.classList.add("busy");
   try {
+    const tags = libTagMap().get(it.id) || [], own = {libId:it.id, ...(tags.length ? {labelIds:tags} : {})};
     const ref = it.driveId ? {id:it.driveId, sha256:it.sha256, size:it.size, type:it.type, src:"lib"} : null;
     /* a file card can point straight at Drive: nothing downloads until it's opened */
     if (it.kind !== "image" && ref){
-      const c = addCard("file", wx, wy, {fileName:it.name, fileType:it.type, fileSize:it.size, dataUrl:null, driveRef:ref});
+      const c = addCard("file", wx, wy, {fileName:it.name, fileType:it.type, fileSize:it.size, dataUrl:null, driveRef:ref, ...own});
       markDirty(); renderAll(); return c;
     }
     const blob = await libItemBlob(it);
     const file = new File([blob], it.name, {type:it.type || blob.type});
     const c = it.kind === "image" ? await addImageCard(file, wx, wy, false) : await addChosenFile(file, wx, wy, false);
-    if (c && ref && card(c.id) && !card(c.id).driveRef){ patchCard(c.id, {driveRef:ref}); markDirty(); }
+    const made = c && card(c.id);
+    if (made){
+      patchCard(c.id, {...own, ...(tags.length ? {labelIds:[...new Set([...(made.labelIds || []), ...tags])]} : {}), ...(ref && !made.driveRef ? {driveRef:ref} : {})});
+      markDirty(); renderAll();
+    }
     return c;
   } catch (e){ toast("Couldn't place " + it.name + ": " + (e?.message || "unknown error"), 7000); return null; }
   finally { tile?.classList.remove("busy"); }
@@ -27737,7 +28161,7 @@ async function removeFromLibrary(id, ask = true){
 }
 function renderLibrary(){
   const grid = $("#libGrid"); if (!grid || !$("#libraryPanel").classList.contains("open")) return;
-  const items = libItems();
+  const tagMap = libTagMap(), items = libItems(tagMap);
   grid.innerHTML = "";
   $("#libEmpty").style.display = Object.keys(state.library || {}).length ? "none" : "";
   for (const it of items){
@@ -27752,6 +28176,12 @@ function renderLibrary(){
     }
     if (it.kind === "video"){ const b = document.createElement("span"); b.className = "lib-badge"; b.append(pxEl("play", 12), " video"); el.appendChild(b); }
     if (!it.driveId && SYNC.clientId){ const b = document.createElement("span"); b.className = "lib-badge"; b.textContent = "uploading"; el.appendChild(b); }
+    const tags = tagMap.get(it.id);
+    if (tags.length){
+      const marks = document.createElement("span"); marks.className = "sl-tags lib-tags"; marks.title = tags.map(t => state.labels[t].name).join(", ");
+      for (const t of tags.slice(0, 4)) marks.appendChild(pxEl("ribbon", 16, safeCssColor(state.labels[t].color) || "#8A8F98"));
+      el.appendChild(marks);
+    }
     const del = document.createElement("button"); del.className = "lib-del"; del.textContent = "✕"; del.title = "Remove from Library";
     del.addEventListener("click", e => { e.stopPropagation(); removeFromLibrary(it.id); });
     el.appendChild(del);
@@ -28976,6 +29406,13 @@ const PX_ICONS = {
   table:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAKJlWElmTU0AKgAAAAgABgEGAAMAAAABAAIAAAENAAIAAAARAAAAVgEaAAUAAAABAAAAaAEbAAUAAAABAAAAcAEoAAMAAAABAAIAAIdpAAQAAAABAAAAeAAAAABVbnRpdGxlZCBBcnR3b3JrAAAAAAEsAAAAAQAAASwAAAABAAOgAQADAAAAAQABAACgAgAEAAAAAQAAACCgAwAEAAAAAQAAACAAAAAAgKD76QAAAAlwSFlzAAAuIwAALiMBeKU/dgAAA+9pVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IlhNUCBDb3JlIDYuMC4wIj4KICAgPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4KICAgICAgPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIKICAgICAgICAgICAgeG1sbnM6dGlmZj0iaHR0cDovL25zLmFkb2JlLmNvbS90aWZmLzEuMC8iCiAgICAgICAgICAgIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIKICAgICAgICAgICAgeG1sbnM6SXB0YzR4bXBFeHQ9Imh0dHA6Ly9pcHRjLm9yZy9zdGQvSXB0YzR4bXBFeHQvMjAwOC0wMi0yOS8iPgogICAgICAgICA8dGlmZjpEb2N1bWVudE5hbWU+VW50aXRsZWQgQXJ0d29yazwvdGlmZjpEb2N1bWVudE5hbWU+CiAgICAgICAgIDx0aWZmOlJlc29sdXRpb25Vbml0PjI8L3RpZmY6UmVzb2x1dGlvblVuaXQ+CiAgICAgICAgIDx0aWZmOkNvbXByZXNzaW9uPjU8L3RpZmY6Q29tcHJlc3Npb24+CiAgICAgICAgIDx0aWZmOlhSZXNvbHV0aW9uPjMwMDwvdGlmZjpYUmVzb2x1dGlvbj4KICAgICAgICAgPHRpZmY6UGhvdG9tZXRyaWNJbnRlcnByZXRhdGlvbj4yPC90aWZmOlBob3RvbWV0cmljSW50ZXJwcmV0YXRpb24+CiAgICAgICAgIDx0aWZmOllSZXNvbHV0aW9uPjMwMDwvdGlmZjpZUmVzb2x1dGlvbj4KICAgICAgICAgPGRjOnRpdGxlPgogICAgICAgICAgICA8cmRmOkFsdD4KICAgICAgICAgICAgICAgPHJkZjpsaSB4bWw6bGFuZz0ieC1kZWZhdWx0Ij5VbnRpdGxlZCBBcnR3b3JrPC9yZGY6bGk+CiAgICAgICAgICAgIDwvcmRmOkFsdD4KICAgICAgICAgPC9kYzp0aXRsZT4KICAgICAgICAgPElwdGM0eG1wRXh0OkFydHdvcmtUaXRsZT5VbnRpdGxlZCBBcnR3b3JrPC9JcHRjNHhtcEV4dDpBcnR3b3JrVGl0bGU+CiAgICAgIDwvcmRmOkRlc2NyaXB0aW9uPgogICA8L3JkZjpSREY+CjwveDp4bXBtZXRhPgpZFS11AAAA4ElEQVRYCe1VQQ7CMAxr2H7AgTuv4P+nvYczMGIpiSo2ITUZCodUqlq1deI4ntZajVIgWQGS/GsSD5o58woWHgYR9opFYuT25IdoUWw7IUrmSCcwd9V724AQbqwR8ERQI0WwoA68J4ZWHsHmm9BagHIGx7V7f+H9k+djZ3117zZbQgu0l5vb3x+QKeBppBL/hsUdpPmU5yzF9QpovJG6Nfculi9xPslEsRMf3CUBsFRfgXmA5VA5RaGhxY01Ap4I2vgItjzwN7/jJdOEC5voNuT5Ax6zgdXDB0SrEKVAQIE3ZYdBAMNNpY0AAAAASUVORK5CYII=",
   moodOkay2:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACLElEQVR42tWXPWgUQRTHfzNZLwvmiFxhEVAbsVKCdgHBXktB0ghaCBZikcbOysbCKBIbFSIIfpw2KWIvGrzGQt3GQgkeWEQIhiMwnJsZi9s99uZ2dtfc7kkeLAuz783/ffzfvhnYiyKlXAa09bSqxr2XADOORwOBw97WBUBYCnnrAKwt9d7TB30AtjYUd2/O8nrzU6zyDTiatUeMkQkkpVzQWi8CrD3orU3UYGraTw1x65fi8Z1DLH9vA/wEZuJvQbNnc/yCcjuQogRA65Eb1JadruLZUo3brS42eJoDXlr0QdPvK354WBy8lyGf+euKRgPOXcq3E0kHkp4CdH4r6gf8UpkcBdbPvMxSLhs8TbxEJkyVQDavUjPgUipZhMsBM6Yf6RGXA+L51bE4sF64C+yypH3Pq3ds82dbcfIyXaBWuAtsThThiEtn336fCHyg3HKcUzQtg3LUDUYe7WUDJm1s+9UnaqgVvSqi/hebsXLgvztw4w1vXbNgV621i1KcAT4OOSClfKG1nn+6qLm4IKtm/8BmEwDGmBUp5cz7dniq3pbMzolKpqEQYh04AezYHAi11lfGMIongW4mCZNnuVHl1f0B8E1jzOHM2Zz4T3eCpl8vI2ohxLYxphHdGcIibXgeqI9yOLFsvSjtYe7pJCGngXcxP4Kmn9uuPz4rzt4aWg6juutCxyNLjgFf+4pC6C8vJ4cy1tlQzF1zXsW8LPCiMpVxFzSuO9+ekb8Awc0E6TBXSQAAAABJRU5ErkJggg==",
   placeholder:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACX0lEQVR42tWXS2jUUBSGv8xEW3EGQdGCoKZQLNiFSECwii4FXYkbqSuh7kWktArugrULcSeu6s4XEihYGHdVrCLMQpgKLoaGKkItCINKxzImbpKQ3rk3j3lhDwTy+M/9/3vuuSfnwha1WcAVrvfdJr0fIfMUlwtUFP4iFgBNACS9B2DfxGMADuzqB+BLrc73F2NQDaFVYChujIBDSwBdB+4BDPikO/Q8e3Zuk07xa63O6vw1qKwCfAP2B99MywagfOuCWoAEBIBx85mSVLQ/f10qpbvw9gMiuUyALpu9adkh8ODU09TkAH35HEfPTvKx8Ajz9JVEvK76YFo2a7822FvYnjlb9byWRB5GPheHaoU8s9iIIq+bRGJeSSOgAnXYNJUAj97YIZUALXd5ohcCHJkAD+DYkRNdYx26/RxgQ7YeLYVeUVwy54IOsOw4qTwGDYNlx2HQMJrI48YI/KLP/1cExEHrLz83oZcWJwEYGZ0O72Wle2R0Wsm4VFyE0tymrahFkzA6K5UQgP7zw0oS0SeKLb+ebRKgx8UojqhTPrmeNnKluYXUf8NW6npcovp2BijLBDwBLpXn72Cem1KSRZNNMnjqVZL9GHTgATDOyeOhCJGsHXLf1wGGoxUxiEADuAqMZwxp1iXrE8uxJmmd2wnvZuJXM7DwLnj8AQz4k1UKCET8NC272KEG5Dew2z8zNNJsw4tAsZ3mRPDV/bA3EruTiJ0C3gT5YVp24nb9tFJl/eEN8XXDX3c3VXsk2GEgWldd07KbIrZSW2dtZkx1FNPjyNNaIeYs6KnOfFvG/gF/g98Fv3v92gAAAABJRU5ErkJggg=="};
+/* the user's hand: black takes the text color, red the accent */
+PX_ICONS.hand = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAKJlWElmTU0AKgAAAAgABgEGAAMAAAABAAIAAAENAAIAAAARAAAAVgEaAAUAAAABAAAAaAEbAAUAAAABAAAAcAEoAAMAAAABAAIAAIdpAAQAAAABAAAAeAAAAABVbnRpdGxlZCBBcnR3b3JrAAAAAAEsAAAAAQAAASwAAAABAAOgAQADAAAAAQABAACgAgAEAAAAAQAAACCgAwAEAAAAAQAAACAAAAAAgKD76QAAAAlwSFlzAAAuIwAALiMBeKU/dgAAA+9pVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IlhNUCBDb3JlIDYuMC4wIj4KICAgPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4KICAgICAgPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIKICAgICAgICAgICAgeG1sbnM6dGlmZj0iaHR0cDovL25zLmFkb2JlLmNvbS90aWZmLzEuMC8iCiAgICAgICAgICAgIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIKICAgICAgICAgICAgeG1sbnM6SXB0YzR4bXBFeHQ9Imh0dHA6Ly9pcHRjLm9yZy9zdGQvSXB0YzR4bXBFeHQvMjAwOC0wMi0yOS8iPgogICAgICAgICA8dGlmZjpEb2N1bWVudE5hbWU+VW50aXRsZWQgQXJ0d29yazwvdGlmZjpEb2N1bWVudE5hbWU+CiAgICAgICAgIDx0aWZmOlJlc29sdXRpb25Vbml0PjI8L3RpZmY6UmVzb2x1dGlvblVuaXQ+CiAgICAgICAgIDx0aWZmOkNvbXByZXNzaW9uPjU8L3RpZmY6Q29tcHJlc3Npb24+CiAgICAgICAgIDx0aWZmOlhSZXNvbHV0aW9uPjMwMDwvdGlmZjpYUmVzb2x1dGlvbj4KICAgICAgICAgPHRpZmY6UGhvdG9tZXRyaWNJbnRlcnByZXRhdGlvbj4yPC90aWZmOlBob3RvbWV0cmljSW50ZXJwcmV0YXRpb24+CiAgICAgICAgIDx0aWZmOllSZXNvbHV0aW9uPjMwMDwvdGlmZjpZUmVzb2x1dGlvbj4KICAgICAgICAgPGRjOnRpdGxlPgogICAgICAgICAgICA8cmRmOkFsdD4KICAgICAgICAgICAgICAgPHJkZjpsaSB4bWw6bGFuZz0ieC1kZWZhdWx0Ij5VbnRpdGxlZCBBcnR3b3JrPC9yZGY6bGk+CiAgICAgICAgICAgIDwvcmRmOkFsdD4KICAgICAgICAgPC9kYzp0aXRsZT4KICAgICAgICAgPElwdGM0eG1wRXh0OkFydHdvcmtUaXRsZT5VbnRpdGxlZCBBcnR3b3JrPC9JcHRjNHhtcEV4dDpBcnR3b3JrVGl0bGU+CiAgICAgIDwvcmRmOkRlc2NyaXB0aW9uPgogICA8L3JkZjpSREY+CjwveDp4bXBtZXRhPgpZFS11AAAA/ElEQVRYCe2UURKDMAhEo9ODeP9T9STa8MFISCALU/vTOO1oZFleVsdS1rES+PcEtmgAVyn1dx/VIOxxdyeaNYAyC8Ps0sC6pqH8J82xt2289uAs79bJUjlDnRao9JqpaFe8w5FW12QKyPsBJ8DD9UB9n+qWhrXyHAaQzd+4NgHkS5cdJB+H5WECjBoi0aLaIQCTz0x0Xa9Hm9D3OgA9PGOqh3jrDsATR2rv84TkjwFA06uoA0A+Hqg54tUBkDk1ohGiMJZuCMDiLAT1IbunOSYAasCw2bMJkDWMpjYFiBpGwV2AXzyGOsM/+Mvoq9pqBNxNoLVdq5XAMwl8AOgUL7DZxaqGAAAAAElFTkSuQmCC";
+/* the user's bins, closed and open, drawn as made */
+PX_ICONS.binBlue = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAKJlWElmTU0AKgAAAAgABgEGAAMAAAABAAIAAAENAAIAAAARAAAAVgEaAAUAAAABAAAAaAEbAAUAAAABAAAAcAEoAAMAAAABAAIAAIdpAAQAAAABAAAAeAAAAABVbnRpdGxlZCBBcnR3b3JrAAAAAAEsAAAAAQAAASwAAAABAAOgAQADAAAAAQABAACgAgAEAAAAAQAAACCgAwAEAAAAAQAAACAAAAAAgKD76QAAAAlwSFlzAAAuIwAALiMBeKU/dgAAA+9pVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IlhNUCBDb3JlIDYuMC4wIj4KICAgPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4KICAgICAgPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIKICAgICAgICAgICAgeG1sbnM6dGlmZj0iaHR0cDovL25zLmFkb2JlLmNvbS90aWZmLzEuMC8iCiAgICAgICAgICAgIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIKICAgICAgICAgICAgeG1sbnM6SXB0YzR4bXBFeHQ9Imh0dHA6Ly9pcHRjLm9yZy9zdGQvSXB0YzR4bXBFeHQvMjAwOC0wMi0yOS8iPgogICAgICAgICA8dGlmZjpEb2N1bWVudE5hbWU+VW50aXRsZWQgQXJ0d29yazwvdGlmZjpEb2N1bWVudE5hbWU+CiAgICAgICAgIDx0aWZmOlJlc29sdXRpb25Vbml0PjI8L3RpZmY6UmVzb2x1dGlvblVuaXQ+CiAgICAgICAgIDx0aWZmOkNvbXByZXNzaW9uPjU8L3RpZmY6Q29tcHJlc3Npb24+CiAgICAgICAgIDx0aWZmOlhSZXNvbHV0aW9uPjMwMDwvdGlmZjpYUmVzb2x1dGlvbj4KICAgICAgICAgPHRpZmY6UGhvdG9tZXRyaWNJbnRlcnByZXRhdGlvbj4yPC90aWZmOlBob3RvbWV0cmljSW50ZXJwcmV0YXRpb24+CiAgICAgICAgIDx0aWZmOllSZXNvbHV0aW9uPjMwMDwvdGlmZjpZUmVzb2x1dGlvbj4KICAgICAgICAgPGRjOnRpdGxlPgogICAgICAgICAgICA8cmRmOkFsdD4KICAgICAgICAgICAgICAgPHJkZjpsaSB4bWw6bGFuZz0ieC1kZWZhdWx0Ij5VbnRpdGxlZCBBcnR3b3JrPC9yZGY6bGk+CiAgICAgICAgICAgIDwvcmRmOkFsdD4KICAgICAgICAgPC9kYzp0aXRsZT4KICAgICAgICAgPElwdGM0eG1wRXh0OkFydHdvcmtUaXRsZT5VbnRpdGxlZCBBcnR3b3JrPC9JcHRjNHhtcEV4dDpBcnR3b3JrVGl0bGU+CiAgICAgIDwvcmRmOkRlc2NyaXB0aW9uPgogICA8L3JkZjpSREY+CjwveDp4bXBtZXRhPgpZFS11AAACJUlEQVRYCcVWwUoDMRCNW4sg+BWelZ6V/oMglF68Fs9S8CIeRPBSei69eikFwX8oei56E/oVgiC11b6sszubZJLsqjXQTWYyM+9lZnYbpf55bMTi73cmnzG2T8NmdEzE24wJSjavwyYtC/NOZ1KQywgFtqFTgsBsubTi7yaJ1sUQMTPkJCCdFCggQIAuWTMRHkSQk7BKQOC+kyI+gpEtZJc99BiccKrJnxaBfMteEQjNapCWI5NtF63BvkQiLZ7guA61mAGJ8e1oFMXroNVSe/V60FYkEPIEgGs8jsdaTTOEj2QFs1hoPW9AKCwCZnPBiE590m5D1IMDkM6cn+dzrUI26Q0wbSwC3MBsrplwau5Tdl1oQjM9ZYNVsS8QqBKA+zROH7gYtfaWwBdBAoN+OjjMXKW3iQwqE+AgCCYRwp7UgNhzloAcXOwlIJMQgscMJ4GQo0Qi5OdqcouAyygU+Cf7Yg+4PkghoCplEAmEwHgZJOBk9QVcXXK8oawSmNZmI0pgpp8pS6WNysDxZV/dXZ1lMauSyAKwhTMDxJZeR2b/60snARcKsvAXQyRAWQDo9LqrsfEXLP0N4/KBH4iib/ALNSCCFm7FGoU96JqOy+dW7169d49U46LHLPLly825Ft6+Lx4QqIT8MLlHuooiAFN+AzaDQN6u1ZQLHHuVCcCZZwFyaNCpyc4HDhtvBihIDImywBQ7igCMiQQ5+ubQqX2+a9/7ArgetQ6G8ifyAAAAAElFTkSuQmCC";
+PX_ICONS.binBlueOpen = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAKJlWElmTU0AKgAAAAgABgEGAAMAAAABAAIAAAENAAIAAAARAAAAVgEaAAUAAAABAAAAaAEbAAUAAAABAAAAcAEoAAMAAAABAAIAAIdpAAQAAAABAAAAeAAAAABVbnRpdGxlZCBBcnR3b3JrAAAAAAEsAAAAAQAAASwAAAABAAOgAQADAAAAAQABAACgAgAEAAAAAQAAACCgAwAEAAAAAQAAACAAAAAAgKD76QAAAAlwSFlzAAAuIwAALiMBeKU/dgAAA+9pVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IlhNUCBDb3JlIDYuMC4wIj4KICAgPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4KICAgICAgPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIKICAgICAgICAgICAgeG1sbnM6dGlmZj0iaHR0cDovL25zLmFkb2JlLmNvbS90aWZmLzEuMC8iCiAgICAgICAgICAgIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIKICAgICAgICAgICAgeG1sbnM6SXB0YzR4bXBFeHQ9Imh0dHA6Ly9pcHRjLm9yZy9zdGQvSXB0YzR4bXBFeHQvMjAwOC0wMi0yOS8iPgogICAgICAgICA8dGlmZjpEb2N1bWVudE5hbWU+VW50aXRsZWQgQXJ0d29yazwvdGlmZjpEb2N1bWVudE5hbWU+CiAgICAgICAgIDx0aWZmOlJlc29sdXRpb25Vbml0PjI8L3RpZmY6UmVzb2x1dGlvblVuaXQ+CiAgICAgICAgIDx0aWZmOkNvbXByZXNzaW9uPjU8L3RpZmY6Q29tcHJlc3Npb24+CiAgICAgICAgIDx0aWZmOlhSZXNvbHV0aW9uPjMwMDwvdGlmZjpYUmVzb2x1dGlvbj4KICAgICAgICAgPHRpZmY6UGhvdG9tZXRyaWNJbnRlcnByZXRhdGlvbj4yPC90aWZmOlBob3RvbWV0cmljSW50ZXJwcmV0YXRpb24+CiAgICAgICAgIDx0aWZmOllSZXNvbHV0aW9uPjMwMDwvdGlmZjpZUmVzb2x1dGlvbj4KICAgICAgICAgPGRjOnRpdGxlPgogICAgICAgICAgICA8cmRmOkFsdD4KICAgICAgICAgICAgICAgPHJkZjpsaSB4bWw6bGFuZz0ieC1kZWZhdWx0Ij5VbnRpdGxlZCBBcnR3b3JrPC9yZGY6bGk+CiAgICAgICAgICAgIDwvcmRmOkFsdD4KICAgICAgICAgPC9kYzp0aXRsZT4KICAgICAgICAgPElwdGM0eG1wRXh0OkFydHdvcmtUaXRsZT5VbnRpdGxlZCBBcnR3b3JrPC9JcHRjNHhtcEV4dDpBcnR3b3JrVGl0bGU+CiAgICAgIDwvcmRmOkRlc2NyaXB0aW9uPgogICA8L3JkZjpSREY+CjwveDp4bXBtZXRhPgpZFS11AAABzElEQVRYCb2XUU7DMBBE24jzIP6Be/QEiCOhnqD3AP4RB0rJIMZdT3a9ThpaqbK9Xs8829tE3e8Wfu5f3s/Zku/j8z7L4XxXYo8pBbXNYGYAntkkorrpeNIpOS2IECAzHcexGAzDUPrayUAqAO7emlsjikeGzPXmCaKnUQBa5p4gYZa0HsRdJIDdbGUceSAeX15r1YZzIcAtdn/TE+D96+GFJ6CJW431VxAWIQw/TqfK9+lwqMaY11iV0DFoAuh6AllTxphr5xhrtYsAIqGlplZnVQ1w1zC+xhwgBUCLw1J6fUAQxPa9XP4CPI8CwIVMxrhnh4Tgetvy3WBj2i/vAjsxQZwnWhuq+mqq12CN8UDjprwTSIvQeyeoIemsMWNZmwJAgBBrDDKAWQ1wAY+N4/8wh3YIQONrWnv/kU4KsNVb0StAQHXVgNI/vH5qaPf19jiL9QTcEyCt1gEFYcYvY2tbF6AlprvnzjXe0rBzIQBPAclaB2pGCAoj3xag1WIOW/dJyEk8EdGfBH6fBYx7AAqJXF5hC6C7CD0DAg1H9i4tzS8RvxdegU3vFcMa5Nr81u6R37yCP8HybxhX0fosMaZOCqAQXBi12Y513Q9hSbRIvj7xVQAAAABJRU5ErkJggg==";
+PX_ICONS.binRed = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAKJlWElmTU0AKgAAAAgABgEGAAMAAAABAAIAAAENAAIAAAARAAAAVgEaAAUAAAABAAAAaAEbAAUAAAABAAAAcAEoAAMAAAABAAIAAIdpAAQAAAABAAAAeAAAAABVbnRpdGxlZCBBcnR3b3JrAAAAAAEsAAAAAQAAASwAAAABAAOgAQADAAAAAQABAACgAgAEAAAAAQAAACCgAwAEAAAAAQAAACAAAAAAgKD76QAAAAlwSFlzAAAuIwAALiMBeKU/dgAAA+9pVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IlhNUCBDb3JlIDYuMC4wIj4KICAgPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4KICAgICAgPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIKICAgICAgICAgICAgeG1sbnM6dGlmZj0iaHR0cDovL25zLmFkb2JlLmNvbS90aWZmLzEuMC8iCiAgICAgICAgICAgIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIKICAgICAgICAgICAgeG1sbnM6SXB0YzR4bXBFeHQ9Imh0dHA6Ly9pcHRjLm9yZy9zdGQvSXB0YzR4bXBFeHQvMjAwOC0wMi0yOS8iPgogICAgICAgICA8dGlmZjpEb2N1bWVudE5hbWU+VW50aXRsZWQgQXJ0d29yazwvdGlmZjpEb2N1bWVudE5hbWU+CiAgICAgICAgIDx0aWZmOlJlc29sdXRpb25Vbml0PjI8L3RpZmY6UmVzb2x1dGlvblVuaXQ+CiAgICAgICAgIDx0aWZmOkNvbXByZXNzaW9uPjU8L3RpZmY6Q29tcHJlc3Npb24+CiAgICAgICAgIDx0aWZmOlhSZXNvbHV0aW9uPjMwMDwvdGlmZjpYUmVzb2x1dGlvbj4KICAgICAgICAgPHRpZmY6UGhvdG9tZXRyaWNJbnRlcnByZXRhdGlvbj4yPC90aWZmOlBob3RvbWV0cmljSW50ZXJwcmV0YXRpb24+CiAgICAgICAgIDx0aWZmOllSZXNvbHV0aW9uPjMwMDwvdGlmZjpZUmVzb2x1dGlvbj4KICAgICAgICAgPGRjOnRpdGxlPgogICAgICAgICAgICA8cmRmOkFsdD4KICAgICAgICAgICAgICAgPHJkZjpsaSB4bWw6bGFuZz0ieC1kZWZhdWx0Ij5VbnRpdGxlZCBBcnR3b3JrPC9yZGY6bGk+CiAgICAgICAgICAgIDwvcmRmOkFsdD4KICAgICAgICAgPC9kYzp0aXRsZT4KICAgICAgICAgPElwdGM0eG1wRXh0OkFydHdvcmtUaXRsZT5VbnRpdGxlZCBBcnR3b3JrPC9JcHRjNHhtcEV4dDpBcnR3b3JrVGl0bGU+CiAgICAgIDwvcmRmOkRlc2NyaXB0aW9uPgogICA8L3JkZjpSREY+CjwveDp4bXBtZXRhPgpZFS11AAACKklEQVRYCcVWsU4DMQw9WrrwAWydmJHYkPgNpKoLf8GImBiBnRlVqvohSGxIsHa6jQ9gqVroy/GuTmInuRaVSD3H8bP94jjXq6p/Hgel+T+Hw+8S7HFdF8dEvMOSoMSc1zWnnnwdDj29i+IRKNnlfLWK4p/0em4NRHIxwgp55aKztVNkAQEm1HTHxHiwUpKEVwH4MXlqp8AhGLHQNTzWMSThZmXzjAhsTPGMSVr5C6EeezQrsFskmsOzPPewblbAYvw8nRbRuhiNqtPBIIs1CeQ8kUAbL7OZW6YMMbIBYYsIhM0FEHd9NR5DdcNKQDvk+2LhVFSTN0DaMY8IhADq2PHc2DUxlCj902RCNSm9JgzLA89chyejFxg9AiF+2+TYvdUjYY4kAZwdb0PJmSN4iKN/mJh6kgAqsG0VmADSakDYVAJ0yLFHgF2HSmDXoJa/1uQRAQ1U2lBM3AUfEWAQHgN1yLDBpG3bufc9wCDyu0A2IV4wfLsRG0qJ6a1v0TpWC9Gqa1aAXn/ViFpy5MgSAOjy9hEi+3qVu3cOBQ+VANlqfVAQsxNEJaBFQBW6dLcWQ1szCbAKcHq7u3a+uAXWTUD5MUAUfYOfbEBnVB7Zv2McAz8+8T1wdnNfPXw0PaHEa8lKm9yMXMdcvYYE8TpCJwnaQnnU71dfy2W7LPsnRSBZAThKEm10ZcLkMjFgqeSwJysAAAZJpKrQNXETuZCAJEHHlMztOuW7d9sPhyjCEuQuyssAAAAASUVORK5CYII=";
+PX_ICONS.binRedOpen = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAKJlWElmTU0AKgAAAAgABgEGAAMAAAABAAIAAAENAAIAAAARAAAAVgEaAAUAAAABAAAAaAEbAAUAAAABAAAAcAEoAAMAAAABAAIAAIdpAAQAAAABAAAAeAAAAABVbnRpdGxlZCBBcnR3b3JrAAAAAAEsAAAAAQAAASwAAAABAAOgAQADAAAAAQABAACgAgAEAAAAAQAAACCgAwAEAAAAAQAAACAAAAAAgKD76QAAAAlwSFlzAAAuIwAALiMBeKU/dgAAA+9pVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IlhNUCBDb3JlIDYuMC4wIj4KICAgPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4KICAgICAgPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIKICAgICAgICAgICAgeG1sbnM6dGlmZj0iaHR0cDovL25zLmFkb2JlLmNvbS90aWZmLzEuMC8iCiAgICAgICAgICAgIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIKICAgICAgICAgICAgeG1sbnM6SXB0YzR4bXBFeHQ9Imh0dHA6Ly9pcHRjLm9yZy9zdGQvSXB0YzR4bXBFeHQvMjAwOC0wMi0yOS8iPgogICAgICAgICA8dGlmZjpEb2N1bWVudE5hbWU+VW50aXRsZWQgQXJ0d29yazwvdGlmZjpEb2N1bWVudE5hbWU+CiAgICAgICAgIDx0aWZmOlJlc29sdXRpb25Vbml0PjI8L3RpZmY6UmVzb2x1dGlvblVuaXQ+CiAgICAgICAgIDx0aWZmOkNvbXByZXNzaW9uPjU8L3RpZmY6Q29tcHJlc3Npb24+CiAgICAgICAgIDx0aWZmOlhSZXNvbHV0aW9uPjMwMDwvdGlmZjpYUmVzb2x1dGlvbj4KICAgICAgICAgPHRpZmY6UGhvdG9tZXRyaWNJbnRlcnByZXRhdGlvbj4yPC90aWZmOlBob3RvbWV0cmljSW50ZXJwcmV0YXRpb24+CiAgICAgICAgIDx0aWZmOllSZXNvbHV0aW9uPjMwMDwvdGlmZjpZUmVzb2x1dGlvbj4KICAgICAgICAgPGRjOnRpdGxlPgogICAgICAgICAgICA8cmRmOkFsdD4KICAgICAgICAgICAgICAgPHJkZjpsaSB4bWw6bGFuZz0ieC1kZWZhdWx0Ij5VbnRpdGxlZCBBcnR3b3JrPC9yZGY6bGk+CiAgICAgICAgICAgIDwvcmRmOkFsdD4KICAgICAgICAgPC9kYzp0aXRsZT4KICAgICAgICAgPElwdGM0eG1wRXh0OkFydHdvcmtUaXRsZT5VbnRpdGxlZCBBcnR3b3JrPC9JcHRjNHhtcEV4dDpBcnR3b3JrVGl0bGU+CiAgICAgIDwvcmRmOkRlc2NyaXB0aW9uPgogICA8L3JkZjpSREY+CjwveDp4bXBtZXRhPgpZFS11AAABwElEQVRYCb1WAW7DIAxMo71q2juqPrHqO6Y9K52P6SzHsQ1ZUVEjjDnuDkOyXZaT7bks8qvbZVnkN9aGgCOimVzPzMFAJHYAZWomb8tUmThw08BhwpAj3LZNM+u6auyDnpGdTiRuhUieCRIbzdOIr4YaqMQjQpo500cmPjIC7GaWcKaBfH541aqJc+URTNRpVNERvK0CFPebepsBCvu3IL2EWPB9v3Nd679ut90Y8z63AwwMSgN+PQ1ZUeaItXPMVf0pAxnRWVHLU74Ffnd24VlRXkJ/B/QS+gkrFsUwR4M2jrCZOLBaAQwE2LC7pOQpBEzVfFX4NR02QHIY8SY4h94bioSJx+e8MkDcrocBSbRHdqExc1kPrJh7oucDLPjwSHxoQ2+BkLU/TOhnN72EntjbRdl/Hg8Pe3mcGniZWQjs+Wd8XQP8n+Dzes04NF9VKHvNuwaUfTAYMWqpQgN06++BXTgrDg38l9x/D0Z4UgOsAkh4DypCi0GMhxW0XJ5D5vImBI0DoN63wBog41QDJB3tKQ58VYH0CKyQJbP5KAbW4itxrC+PAAAhU74eWIF/xD046PsGALImMK5ab8d+7S9IaKJ52GeLRgAAAABJRU5ErkJggg==";
 const pxIconData = {};
 /* The 97-pixel drawings and the 32-pixel symbols: [left, top, side] of the square that holds each one.
    They are redrawn on a coarser grid to fit the size asked for (pxReduce), so
@@ -29095,7 +29532,7 @@ function pxEl(key, size, tone){
 /* the symbols that CSS draws itself (play buttons over videos, status dots) */
 function pxCssVars(scale){
   let st = document.getElementById("pxVars"); if (!st){ st = document.createElement("style"); st.id = "pxVars"; document.head.appendChild(st); }
-  const css = ":root{" + [["play", 20], ["shuffle", 12], ["dot", 10], ["question", 48]].filter(([k]) => pxIconData[k]).map(([k, s]) => "--px-" + k + ":" + pxMask(k, pxFit(s, scale, k).n)).join(";") + "}";
+  const css = ":root{" + [["play", 20], ["playSmall", 11], ["shuffle", 12], ["dot", 10], ["question", 48]].filter(([k]) => pxIconData[k]).map(([k, s]) => "--px-" + k + ":" + pxMask(k, pxFit(s, scale, k).n)).join(";") + "}";
   if (st.textContent !== css) st.textContent = css;
 }
 let pxIconSig = "", pxIconQueued = false;
@@ -29110,12 +29547,12 @@ function seNeedMark(title){ const m = bzEl("span", "se-need"); m.title = title; 
 const PX_SLOTS = [
   ['.tool[data-type="note"]', "note"], ['.tool[data-type="doc"]', "doc"], ['.tool[data-type="heading"]', "heading"],
   ['.tool[data-type="board"]', "board"],
-  ["#toolArrow", "arrow"], ["#toolWidget", "widgets"], ["#btnPan", "pan", 22], ["#mbTimer", "stopwatch", 22],
+  ["#toolArrow", "arrow"], ["#toolWidget", "widgets"], ["#btnPan", "hand", 32], ["#mbTimer", "stopwatch", 22],
   /* the Widgets menu and each widget's own little icon */
   ['.wp-ic[data-w="clock"]', "clock", 22], ['.wp-ic[data-w="timer"]', "stopwatch", 22], ['.wp-ic[data-w="mood"]', "mood", 22],
   ['.wd-ic[data-w="clock"]', "clock", 18], ['.wd-ic[data-w="timer"]', "stopwatch", 18], ['.wd-ic[data-w="mood"]', "mood", 18],
   ['.wp-ic[data-w="calendar"]', "calendar", 22], ['.wd-ic[data-w="calendar"]', "calendar", 18],
-  ["#toolLibrary", "folder", 28], ["#toolTrash", "recycleBin", 32], ["#toolDelete", "deleteBin", 32],
+  ["#toolLibrary", "folder", 28],
   ['.tool[data-type="todo"]', "list", 28],
   /* b224: the rest of the tools; the user's blue placeholder face until they draw one (ASSET-LIST.md) */
   ["#drawerFab", "folder", 24], ['.tool[data-type="grid"]', "photos"], ["#btnDone", "threeDone", 22],
@@ -29133,12 +29570,12 @@ const PX_SLOTS = [
   ['.ph-nav[data-v="albums"]', "placeholder", 20], ['.ph-nav[data-v="library"]', "folder", 20], [".ph-search", "search", 18],
   ["#btnFavs", "paleHeart", 22], ["#btnBoardFolder", "barFolder", 22], ["#btnBugs", "bug", 22], ["#saveWarn", "bang", 18],
   /* the top bar */
-  ["#crumbs .crumbhome", "home", 22], ["#btnSearch", "search", 22], ["#btnLabels", "tags", 22], ["#btnPhotos", "photos", 22],
+  ["#crumbs .crumbhome", "home", 22], ["#btnSearch", "search", 22], ["#btnLabels", "tags", 24], ["#btnPhotos", "photos", 22],
   ["#btnTodos", "calendar", 22], ["#btnSettings", "settings", 22], ["#btnRecenter", "recenter", 22],
   ['.tool[data-type="card"]', "card"], ['.tool[data-type="sheet"]', "sheet"], ['.tool[data-type="table"]', "table"], ["#railMore", "more"],
   ["#btnBugs", "bug", 22], ["#bugOpen", "bug", 26]];
 /* drawn in their own colours in every theme: the mood faces and the "3 done" smirk */
-const PX_FIXED = new Set(["color", "tanFolder", "rainbowCat", "placeholder", "moodAwful", "moodBad", "moodOkay", "moodOkay2", "moodGood", "moodGreat", "threeDone"]);
+const PX_FIXED = new Set(["binBlue", "binBlueOpen", "binRed", "binRedOpen", "color", "tanFolder", "rainbowCat", "placeholder", "moodAwful", "moodBad", "moodOkay", "moodOkay2", "moodGood", "moodGreat", "threeDone"]);
 /* a fixed-colour pixel picture as an image at about want CSS px, whole screen pixels per art pixel */
 const pxFixedCache = new Map();
 function pxFixedImg(key, want, alt){
@@ -29170,7 +29607,7 @@ function pxThemeImg(key){
 }
 function pxIconsApply(force){
   if (!Object.keys(pxIconData).length) return;
-  ribbonsAgain();
+  ribbonsAgain(); binsPaint();
   const text = pxIconColor("var(--text)"), acc = pxIconColor("var(--accent)");
   const scale = (devicePixelRatio || 1) * uiz();
   const hosts = PX_SLOTS.flatMap(([sel, key, size]) => [...document.querySelectorAll(sel)].map(el => ({el, key, size})))
@@ -29280,7 +29717,7 @@ function boardArtDraw(cv, key, tile, size){
   const pad = PX_BIG[key] ? Math.round(size * .1) : 0; x.drawImage(big, pad, pad, size - pad * 2, size - pad * 2);   /* these have no margin of their own */
 }
 /* drawn exactly as made, on boards too (the user's call) */
-const PX_BOARD_RAW = new Set(["heart", "flame"]);
+const PX_BOARD_RAW = new Set(["heart", "flame", "binBlue", "binBlueOpen", "binRed", "binRedOpen"]);
 /* red in a board icon is the board's own jewel color, lighter and brighter (the user's call, b226) */
 function pxTileRgb(el, acc){
   const tile = el.closest(".btile, .bt-new, .bd-prevtile, .is-art");
@@ -30911,7 +31348,7 @@ async function boardStill(bid, box){
   const canvas = bzEl("div", "side-canvas"), world = bzEl("div", "side-world"); canvas.inert = true; canvas.append(world); box.append(canvas);
   const v = newView(canvas, world, bid); v.ports = {}; v.svg = newConnectorSvg(); const r = canvas.getBoundingClientRect(), was = cullOff; v.w = r.width; v.h = r.height; cullOff = true;
   try { withView(v, () => { drawView();
-    for (const im of world.querySelectorAll("img[data-lazy-src]")){ im.src = im.dataset.lazySrc; im.removeAttribute("data-lazy-src"); }
+    for (const im of world.querySelectorAll("img[data-lazy-src]")){ im.src = im._lazySrc; lazyDone(im); }
     for (const e of world.querySelectorAll("iframe, video, audio")) e.remove();
     let x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9; for (const el of world.querySelectorAll(":scope > .card")){ x1 = Math.min(x1, el.offsetLeft); y1 = Math.min(y1, el.offsetTop); x2 = Math.max(x2, el.offsetLeft + el.offsetWidth); y2 = Math.max(y2, el.offsetTop + el.offsetHeight); }
     if (x1 > x2) return; const W = canvas.clientWidth, H = canvas.clientHeight, k = Math.min(1, (W - 28) / (x2 - x1), (H - 28) / (y2 - y1));
@@ -33202,7 +33639,7 @@ async function drawBoardPicture(){
   if (bnd.x1 > bnd.x2) Object.assign(bnd, contentBounds());
   const pad = 48, x1 = bnd.x1 - pad, y1 = bnd.y1 - pad, w = Math.ceil(bnd.x2 - bnd.x1 + pad * 2), h = Math.ceil(bnd.y2 - bnd.y1 + pad * 2);
   /* pictures still waiting to load come in first */
-  for (const im of worldEl.querySelectorAll("img[data-lazy-src]")){ im.src = im.dataset.lazySrc; im.removeAttribute("data-lazy-src"); }
+  for (const im of worldEl.querySelectorAll("img[data-lazy-src]")){ im.src = im._lazySrc; lazyDone(im); }
   await Promise.all([...worldEl.querySelectorAll("img")].map(im => im.complete ? null : im.decode().catch(() => null)));
   const clone = worldEl.cloneNode(true);
   /* ticks and typed values live on the live elements, not in the copy */
@@ -42025,7 +42462,14 @@ function syncProgress(verb, done, total){
     SYNC.detail = verb + " pictures: " + done.toLocaleString() + " of " + total.toLocaleString() + ". " +
       (verb === "Uploading" ? "Your other devices get these boards when this finishes; keep CORKBORK open." : "Pictures fill in as they arrive.");
   }
-  refreshSyncUI();
+  syncProgressSoon();
+}
+/* U-085: redrawing the sync status for each of thousands of pictures took a fifth of a first upload's work */
+let syncProgressTimer = null, syncProgressShown = null;
+function syncProgressSoon(){
+  const show = () => { clearTimeout(syncProgressTimer); syncProgressTimer = null; syncProgressShown = SYNC.progress; refreshSyncUI(); };
+  if (SYNC.progress !== syncProgressShown) show();      /* a new percentage shows at once */
+  else syncProgressTimer = syncProgressTimer || setTimeout(show, 200);
 }
 /* progress is written as it goes, one write at a time */
 function assetProgressSaver(meta){
@@ -42835,20 +43279,22 @@ function renderSyncBanner(){
   const connected = !!SYNC.clientId && syncAvailable();
   const pics = SYNC.picturesLeft > 0 && SYNC.picturesTotal > 1;
   const errKey = (SYNC.status === "error" || SYNC.status === "reconnect") ? SYNC.status + ":" + (SYNC.lastError || "") : "";
-  let mode = !connected ? "" : errKey ? (syncBannerShut === errKey ? "" : "error")
+  let mode = !connected ? "" : errKey ? (syncBannerShut === errKey ? "" : "error") : SYNC.note ? "note"
     : SYNC.firstSync && SYNC.status === "syncing" && !pics ? "first" : pics && (SYNC.firstSync || SYNC.picturesTotal >= 20) ? "pictures" : "";
   if (!mode){ if (b) b.classList.remove("open"); return; }
   if (!b){
     b = document.createElement("div"); b.id = "syncBanner"; b.setAttribute("role", "status");
-    b.innerHTML = '<div class="sb-t"></div><div class="sb-l"></div><div class="sb-bar"><i></i></div><div class="sb-acts"></div><button class="sb-x" type="button" title="Hide" aria-label="Hide">\u2715</button>';
-    b.querySelector(".sb-x").addEventListener("click", () => { syncBannerShut = errKey || "progress"; b.classList.remove("open"); });
+    b.innerHTML = '<button class="sb-x" type="button" title="Close" aria-label="Close">\u2715</button><div class="sb-t"></div><div class="sb-l"></div><div class="sb-bar"><i></i></div><div class="sb-acts"></div>';
+    b.querySelector(".sb-x").addEventListener("click", syncBubbleClose);
     document.body.appendChild(b);
   }
-  if (!errKey && syncBannerShut === "progress"){ b.classList.remove("open"); return; }
+  if ((mode === "first" || mode === "pictures") && syncBannerShut === "progress"){ b.classList.remove("open"); return; }
   const t = b.querySelector(".sb-t"), l = b.querySelector(".sb-l"), bar = b.querySelector(".sb-bar"), acts = b.querySelector(".sb-acts");
   acts.innerHTML = ""; b.dataset.mode = mode;
-  const btn = (label, fn, primary) => { const x = document.createElement("button"); x.type = "button"; x.textContent = label; if (primary) x.className = "p"; x.addEventListener("click", fn); acts.appendChild(x); };
-  if (mode === "first"){
+  const btn = (label, fn, more) => { const x = document.createElement("button"); x.type = "button"; x.textContent = label; if (more) x.className = "sb-more"; x.addEventListener("click", fn); acts.appendChild(x); };
+  if (mode === "note"){
+    t.textContent = ""; l.textContent = SYNC.note; bar.hidden = true;
+  } else if (mode === "first"){
     t.textContent = "Getting your boards from Google Drive";
     l.textContent = (SYNC.stage || "Starting…").replace(/…$/, "") + (SYNC.firstPct ? " · " + SYNC.firstPct + "%" : "");
     bar.hidden = false; bar.firstChild.style.width = (SYNC.firstPct || 2) + "%";
@@ -42860,14 +43306,27 @@ function renderSyncBanner(){
   } else {
     const a = syncAdvice();
     t.textContent = a.title; l.textContent = a.text; bar.hidden = true;
-    if (a.act === "signin") btn("Sign in", () => $("#syncNow").click(), true);
-    if (a.act === "retry") btn("Try again", () => requestCloudSync(), true);
-    btn("Details", () => $("#cloudChip").click());
+    if (a.act === "signin") btn("Sign in", () => $("#syncNow").click());
+    if (a.act === "retry") btn("Try again", () => requestCloudSync());
   }
+  btn("Show more\u2026", () => { syncBubbleClose(); if (!$("#cloudMenu").classList.contains("open")) $("#cloudChip").click(); }, true);
+  b.classList.add("open"); placeSyncBubble();
+}
+function syncBubbleClose(){
+  const b = $("#syncBanner"), mode = b.dataset.mode;
+  if (mode === "note") SYNC.note = ""; else syncBannerShut = mode === "error" ? SYNC.status + ":" + (SYNC.lastError || "") : "progress";
+  b.classList.remove("open");
+}
+/* the bubble hangs from the sync status, its tail on the dot */
+function placeSyncBubble(){
+  const b = $("#syncBanner"); if (!b?.classList.contains("open")) return;
+  const z = uiz(), r = $("#cloudChip").getBoundingClientRect(), W = innerWidth / z, w = b.offsetWidth;
   /* below the welcome bar when that's showing (a new device has both) */
-  const wb = $("#welcomeBar"), wr = wb && wb.offsetParent ? wb.getBoundingClientRect() : null;
-  b.style.top = wr && wr.height ? (wr.bottom / uiz() + 10) + "px" : "";
-  b.classList.add("open");
+  const wb = $("#welcomeBar"), wr = wb && wb.classList.contains("show") ? wb.getBoundingClientRect() : null;
+  const at = r.width ? r.left / z + 15 : W - 40, left = Math.max(8, Math.min(at - w + 60, W - w - 8)), low = wr && wr.height && wr.right > left * z;
+  b.classList.toggle("notail", !r.width || !!low);
+  b.style.left = left + "px"; b.style.setProperty("--tail", at - left + "px");
+  b.style.top = (low ? wr.bottom / z + 10 : r.width ? r.bottom / z + 12 : 12) + "px";
 }
 /* U-060: a sync problem gets a message once, not only a red dot */
 function syncAlert(st){
@@ -42876,12 +43335,8 @@ function syncAlert(st){
   const key = SYNC.status === "error" ? "error:" + SYNC.lastError : SYNC.status === "reconnect" ? "reconnect" : "";
   if (!key || key === SYNC.alerted) return;
   SYNC.alerted = key;
-  const details = {label:"Details", fn:() => $("#cloudChip").click()};
-  /* U-073: the banner says it in plain words with the right button; this toast only points at it on small screens */
-  if ($("#syncBanner")?.classList.contains("open")) return;
-  const a = syncAdvice();
-  if (SYNC.status === "reconnect") toast(a.text, 12000, {label:"Sign in", fn:() => $("#syncNow").click()});
-  else toast(a.title + ". " + a.text, 12000, details);
+  /* the same problem again after sync had recovered: say it again, even if it was closed last time */
+  if (!$("#syncBanner")?.classList.contains("open")){ syncBannerShut = ""; renderSyncBanner(); }
 }
 /* U-060: watch for a step that goes quiet.
    U-084: an iPad freezes the page while another app is in front. That time
@@ -42893,11 +43348,11 @@ setInterval(() => {
   if (!SYNC.clientId || !syncAvailable()) return;
   const busy = SYNC.status === "syncing" || SYNC.status === "off";
   const quiet = busy && !!SYNC.stageAt && Date.now() - SYNC.stageAt > (window.__syncSlowMs ?? 90000);
-  if (quiet !== SYNC.slow){ SYNC.slow = quiet; updateCloudChip(); }
+  if (quiet !== SYNC.slow){ SYNC.slow = quiet; if (!quiet) SYNC.note = ""; updateCloudChip(); }
   if (quiet && !SYNC.slowWarned){
     SYNC.slowWarned = true;
-    toast("Sync has made no progress for a while: " + (SYNC.stage || "starting").replace(/…$/, "") + ". Your work is saved on this device.", 12000,
-      {label:"Details", fn:() => $("#cloudChip").click()});
+    SYNC.note = "Sync has made no progress for a while: " + (SYNC.stage || "starting").replace(/…$/, "") + ". Your work is saved on this device.";
+    renderSyncBanner();
   }
 }, window.__syncWatchMs ?? 5000);
 function refreshSyncUI(){
@@ -44215,6 +44670,7 @@ function shareRemoveCopy(s, message, why="left"){
     for (const bid of m.boards) acc.boards.add(bid);
     for (const cid of m.cards) acc.cards.add(cid);
     for (const c of Object.values(state.cards)) if (c.type === "board" && acc.boards.has(c.boardId)) acc.cards.add(c.id);
+    libKeepTags(acc.cards); spKeepTags(acc.cards);
     for (const bid of acc.boards) delete state.boards[bid];
     for (const cid of acc.cards) delete state.cards[cid];
     detachEverywhere([...acc.cards]);
@@ -44642,11 +45098,17 @@ async function fetchAssetsInto(memo, ids){
     for (const [k, v] of got) if (typeof v === "string"){ const t = ASSET_TOKEN_PREFIX + k.slice(ASSET_KEY_PREFIX.length); memo.set(t, v); assetTokenCache.set(v, t); }
   }
 }
+const tokenFree = new WeakMap();   /* object -> the picture text in it that was found to hold no token */
 /* does anything in it still name a picture by token? */
 function hasAssetToken(v){
   if (typeof v === "string") return v.includes(ASSET_TOKEN_PREFIX);
   if (Array.isArray(v)) return v.some(hasAssetToken);
-  if (v && typeof v === "object"){ for (const k in v) if (hasAssetToken(v[k])) return true; }
+  if (v && typeof v === "object"){
+    /* U-085: a picture's text is read through once, not on every visit to its board */
+    const big = typeof v.dataUrl === "string" && v.dataUrl.length > 20000 ? v.dataUrl : null, known = big !== null && tokenFree.get(v) === big;
+    for (const k in v) if (!(known && k === "dataUrl") && hasAssetToken(v[k])) return true;
+    if (big !== null && !known) tokenFree.set(v, big);
+  }
   return false;
 }
 async function bootReadWorkspace(){
@@ -44692,6 +45154,7 @@ async function hydrateCards(ids){
     const c = ws?.cards?.[id]; if (!c || !hasAssetToken(c)) continue;
     const full = unpackFromMemo(c, memo, true);
     if (ws === state && !changed) changed = collectAssetTokens(full).size < collectAssetTokens(c).size;
+    if (isAssetToken(c.dataUrl) && !isAssetToken(full.dataUrl)) tokenFree.set(full, full.dataUrl);   /* a stored picture is plain base64 */
     ws.cards[id] = full;
   }
   return changed;
@@ -45070,6 +45533,10 @@ function splitLayout(){
     }
   }
   if (!wins.some(w => w.view === VIEWS[0])) VIEWS[0].canvas.classList.add("sp-hide");
+  /* the top left window's name starts after the view tools, which hang over its corner */
+  const vs = $("#viewStrip").getBoundingClientRect();
+  for (const w of wins){ const l = w.el?.querySelector(".sp-left"); if (!l) continue; const h = l.parentNode.getBoundingClientRect();
+    l.style.paddingLeft = vs.width && h.width && h.top < vs.bottom && h.left < vs.right ? Math.max(0, (vs.right - h.left) / z) + "px" : ""; }
   /* the Unsorted button stays on the main board's corner */
   const f = $("#drawerFab"); f.style.display = fab ? "" : "none";
   if (fab && many){ f.style.right = Math.round(mr.width / z - (sr.left - mr.left) / z - fab.left - fab.width + 14) + "px"; f.style.top = Math.round(fab.top + 12) + "px"; } else { f.style.right = ""; f.style.top = ""; }
@@ -45339,6 +45806,21 @@ addEventListener("keydown", e => {
 }, true);
 
 const PATCH_NOTES = [
+  ["b267", [
+    "Unsorted: tasks can be checked off. Lists, notes and column names can be edited.",
+    "Unsorted: drag onto boards, albums, columns and cards.",
+    "Fixed: link cards were missing their pictures.",
+    "Reddit, Instagram, X, Pinterest and TikTok links show the post when there's no picture.",
+    "Library: things keep their tags after they're deleted from a board. Find by tag.",
+    "Album shortcuts: right-click, or drag from Search.",
+    "New top bar order. Center, snapping, zoom and the hand are under the logo.",
+    "Click the board's title in the top bar to rename it.",
+    "Left toolbar grouped with lines. Tags at the bottom.",
+    "Sync messages are a speech bubble on the sync status.",
+    "New bins that open when you drag something over them.",
+    "Boards with very many pictures open faster.",
+    "Fixed: returning to a background tab was logged as a freeze.",
+  ]],
   ["b266", [
     "Fixed: board names were cut off. They show in full.",
   ]],
@@ -45358,24 +45840,6 @@ const PATCH_NOTES = [
     "Fixed: slow uploads were called stuck.",
     "Fixed: uploads over 5 minutes started over.",
     "Sync shows how much of your boards has been sent.",
-  ]],
-  ["b262", [
-    "Music window: plays your own music and videos, controls Spotify.",
-    "Spotify playlists, albums and songs as cards. Play, shuffle, skip, tag, sort.",
-    "Small player in the top bar.",
-    "Sounds on a board keep playing when you leave it.",
-    "D&D character pictures sit in a painted square, like boards.",
-  ]],
-  ["b261", [
-    "Duplicate photos: remove repeats on the same board. They go to the Recycle Bin.",
-    "Duplicate photos: Select all, biggest savings first, faster scan.",
-    "Fixed: a note deleted on one device could come back from another.",
-  ]],
-  ["b260", [
-    "Albums: more room to drag. Boards inside lift out by their square only.",
-    "Fixed albums falling into their own boards. Lost ones come back in Unsorted.",
-    "Sync & backups: shorter text.",
-    "Fixed a red error when you clicked into the app while it was loading.",
   ]],
 ];
 function renderPatchNotes(){
