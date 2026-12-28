@@ -2809,7 +2809,8 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
 .toplist{overflow-y:auto; padding:0 6px; display:flex; flex-direction:column;}
 .toppanel .snone{padding:10px 12px;}
 .lmrow{display:flex; flex-direction:column;}
-.lmrow .srow{cursor:default;}
+.lmrow .srow, .srow.sgone{cursor:default;}
+.sgone .stile{opacity:.5;}
 .lmdot{width:16px; height:16px; border-radius:50%; flex:none; border:1px solid var(--border);}
 .lmmain{background:none; border:none; text-align:left; cursor:pointer; padding:0;}
 .lmbtn{color:var(--text-dim); padding:2px 5px; border-radius:5px; flex:none; font-size:12px;}
@@ -6502,7 +6503,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b237";
+window.BUILD = "b238";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -7498,6 +7499,7 @@ function tabMergeWorkspace(base, local, remote){
   }
   const take = (target, B, L, R) => {
     for (const k of new Set([...Object.keys(R), ...Object.keys(B)])){
+      if (target === out.settings && SYNC_ROOM_SETTINGS.has(k)){ target[k] = syncMergeRooms(B[k], L[k], R[k]); continue; }
       if (tabSame(L[k], R[k]) || !tabSame(B[k], L[k])) continue;
       if (R[k] === undefined) delete target[k]; else target[k] = syncClone(R[k]);
     }
@@ -11956,6 +11958,7 @@ function moveToTrash(ids){
   ids = ids.filter(id => card(id));
   if (!ids.length) return;
   pushUndo();
+  keepSharedInside(ids);
   const tb = trashBoard();
   /* a card deleted from a private board stays private in the bin */
   const priv = workspacePrivacy();
@@ -11992,6 +11995,7 @@ async function hardDelete(ids, silent){
 /* Delete these cards and everything inside them, except favorites: those
    (top level or nested) go to Home's Unsorted with all they contain. */
 function deleteKeepingFavorites(ids){
+  keepSharedInside(ids);
   const acc = { boards: new Set(), cards: new Set() };
   for (const id of ids) walkCard(id, acc);
   const rescued = rescueFavorites([...acc.cards]);
@@ -24077,7 +24081,7 @@ function sortSearchItems(list){
   return searchSort() === "recent" ? list.sort((a, b) => (b.at - a.at) || searchCollator.compare(a.name, b.name))
     : list.sort((a, b) => searchCollator.compare(a.name, b.name) || (b.at - a.at));
 }
-const searchItemRow = (it, q) => it.kind === "board" ? boardRow(it.id) : cardRow(it.card, q);
+const searchItemRow = (it, q) => it.kind === "gone" ? shareGoneRow(it) : it.kind === "board" ? boardRow(it.id) : cardRow(it.card, q);
 /* one section: a heading with its count, the first few, and "Show all" */
 function searchSection(out, key, label, list, opts = {}){
   if (!list.length) return;
@@ -24128,6 +24132,7 @@ function renderSearch(q){
       b.addEventListener("click", e => { e.stopPropagation(); placeSharedBoardHere(it.id); redraw(); });
       r.appendChild(b);
     }});
+    searchSection(out, "sharedgone", "Shared boards not here", sortSearchItems(shareGoneItems()), {redraw});
     for (const k of SEARCH_KINDS) searchSection(out, k.key, k.label, sortSearchItems(items.filter(it => it.kind === k.key)), {redraw});
     if (!out.children.length){ const n = document.createElement("div"); n.className = "snone"; n.textContent = "Nothing here yet."; out.appendChild(n); }
     return;
@@ -24161,7 +24166,9 @@ function renderSearch(q){
     more.addEventListener("click", () => { const top=out.scrollTop; searchShown += 100; renderSearch(q); out.scrollTop=top; });
     out.appendChild(more);
   }
-  if (!rows.length){
+  const gone = tagQ ? [] : shareGoneItems().filter(it => it.name.toLowerCase().includes(q));
+  searchSection(out, "sharedgone", "Shared boards not here", sortSearchItems(gone), {redraw});
+  if (!rows.length && !gone.length){
     const n = document.createElement("div"); n.className = "snone"; n.textContent = "Nothing matches “" + q + "”."; out.appendChild(n);
   }
 }
@@ -31064,7 +31071,9 @@ document.querySelectorAll(".overlay").forEach(ov =>
 async function startFreshWorkspace(){
   await takeSnapshot(true);
   try { for (const k of ["cb_clientId","cb_fileId","cb_lastSynced"]) localStorage.removeItem(k); } catch(_){}
+  await shareBookReady().catch(() => {});
   state = newWorkspace(); workspaceLoadFailure = null; currentBoardId = state.rootBoardId;
+  for (const room of Object.keys(shareBook || {})) shareBookGone(room, "left");   /* erased on purpose: Search still offers them */
   undoStack = []; redoStack = []; selection.clear(); invalidateCardEls();
   applyBugAudit(); renderAll();
   await saveNow(); await renderSnapshots(); await refreshStorageStatus();
@@ -37068,6 +37077,11 @@ function syncMergeWorkspace(base, local, remote){
     out.settings = {...L};
     for (const k of new Set([...Object.keys(R), ...Object.keys(B)])){
       if (SYNC_DEVICE_SETTINGS.has(k)) continue;
+      if (SYNC_ROOM_SETTINGS.has(k)){
+        const next = syncMergeRooms(B[k], L[k], R[k]);
+        if (!syncSame(next, L[k] || {})){ out.settings[k] = next; report.fromRemote++; }
+        continue;
+      }
       if (syncSame(L[k], R[k]) || !syncSame(B[k], L[k])) continue;
       if (R[k] === undefined) delete out.settings[k]; else out.settings[k] = syncClone((R[k]));
     }
@@ -37079,6 +37093,19 @@ function syncMergeWorkspace(base, local, remote){
   return {workspace:out, report};
 }
 /* conflict copies: the losing text, beside the card that won (Drive and tab merges) */
+/* U-075: the links of boards shared with you, merged link by link. As one
+   setting, a device that had opened one link kept only its own list, and the
+   links your other devices had saved were lost. */
+const SYNC_ROOM_SETTINGS = new Set(["sharedJoins", "sharedLeft"]);
+function syncMergeRooms(b, l, r){
+  b = b || {}; l = l || {}; r = r || {};
+  const out = {};
+  for (const room of new Set([...Object.keys(l), ...Object.keys(r)])){
+    const v = syncSame(b[room], l[room]) ? r[room] : syncSame(b[room], r[room]) ? l[room] : l[room] || r[room];
+    if (v !== undefined) out[room] = syncClone(v);
+  }
+  return out;
+}
 function syncAddConflictCopies(out, copies){
   for (const {id, conflicts, card:loser} of copies){
     const winner = out.cards[id]; if (!winner) continue;
@@ -38896,7 +38923,8 @@ async function shareOnMessage(s, m){
   if (m.t === "error" && m.code === "denied"){
     s.status = "denied"; shareUpdateBar();
     for (const w of s.joinWaiters.splice(0)) w.reject(new Error("This link doesn’t work any more. Ask for a new one."));
-    if (!s.owner && state.boards[s.rootId]) shareRemoveCopy(s, "Your link to “" + (state.boards[s.rootId]?.title || "a shared board") + "” was replaced by its owner, so your copy was removed.");
+    if (!s.owner && state.boards[s.rootId]) shareRemoveCopy(s, "Your link to “" + (state.boards[s.rootId]?.title || "a shared board") + "” was replaced by its owner, so your copy was removed.", "denied");
+    else if (!s.owner) shareBookGone(s.room, "denied");
     return;
   }
 }
@@ -39553,6 +39581,13 @@ function hideSharedTile(cid){
   if (joins[b.joined.room]) joins[b.joined.room] = {...joins[b.joined.room], hidden:true, cardId:null};
   state.settings = Object.assign({}, state.settings, {sharedJoins:joins});
 }
+/* U-075: deleting a board (or an album, or a column) must not delete the boards
+   others shared with you that sit inside it. They move to Shared with me. */
+function keepSharedInside(ids){
+  const acc = {boards:new Set(), cards:new Set()};
+  for (const id of ids) walkCard(id, acc);
+  for (const cid of acc.cards){ const c = card(cid); if (c?.type === "board" && !c.shortcut && board(c.boardId)?.joined) hideSharedTile(cid); }
+}
 /* put a shared-with-you board back on the board you're looking at */
 function placeSharedBoardHere(bid){
   const b = board(bid); if (!b?.joined) return;
@@ -39568,9 +39603,96 @@ function placeSharedBoardHere(bid){
   markDirty(); renderAll(); setSelection([id]);
   toast("\u201c" + (b.title || "Shared board") + "\u201d is on this board again.");
 }
+/* U-075: this device's own list of the boards shared with you, kept apart from
+   the workspace: {room:{token, key, title, board, tile, hidden, at, gone}}. When
+   a board goes missing for any reason other than leaving it, its sharing
+   ending or its link being replaced (`gone` says which), it is opened again.
+   Never synced. */
+const SHARE_BOOK_KEY = "sharedlinks";
+let shareBook = null, shareBookLoad = null;
+function shareBookReady(){
+  return shareBookLoad = shareBookLoad || (async () => {
+    const saved = await idbGetRaw(SHARE_BOOK_KEY).catch(() => null);
+    const book = saved?.rooms || {};
+    if (!saved?.scanned){
+      /* the first time: restore points still name boards lost before this list existed */
+      const left = state.settings?.sharedLeft || {};
+      for (const ts of await allSnapshots()){
+        const raw = await idbGetRaw(snapKey(ts)).catch(() => null);
+        for (const b of Object.values(raw?.boards || {})){
+          const j = b?.joined; if (!j?.room || !j.token || !j.key || book[j.room]) continue;
+          book[j.room] = {token:j.token, key:j.key, title:b.title || "", board:b.id, tile:shareTilePlace(raw, b.id), hidden:!!b.joinedHidden, at:ts, ...(left[j.room] ? {gone:"left"} : {})};
+        }
+        await new Promise(r => setTimeout(r, 0));
+      }
+    }
+    shareBook = book;
+    if (!saved?.scanned) shareBookSave();
+    return book;
+  })();
+}
+function shareBookSave(){ idbSet(SHARE_BOOK_KEY, {v:1, scanned:true, rooms:shareBook}).catch(e => console.warn("Couldn't keep the list of shared boards:", e)); }
+/* where a board's tile sits: enough to put it back */
+function shareTilePlace(ws, bid){
+  const c = Object.values(ws.cards || {}).find(c => c?.type === "board" && !c.shortcut && c.boardId === bid); if (!c) return null;
+  const on = Object.values(ws.boards).find(b => b.cardIds?.includes(c.id) || b.unsortedIds?.includes(c.id));
+  return {id:c.id, on:on?.id || ws.boards[bid]?.parentId || null, x:c.x, y:c.y, w:c.w, h:c.h};
+}
+function shareBookGone(room, why){ if (shareBook?.[room] && shareBook[room].gone !== why){ shareBook[room] = {...shareBook[room], gone:why}; shareBookSave(); } }
+/* note the shared boards that are here */
+function shareBookNote(){
+  let changed = false;
+  for (const b of Object.values(state.boards)){
+    const j = b.joined; if (!j?.room || !j.token || !j.key) continue;
+    const was = shareBook[j.room], t = boardCardFor(b.id), on = t && findCardBoard(t.id);
+    const next = {token:j.token, key:j.key, title:b.title || "", board:b.id, tile:t ? {id:t.id, on:on || b.parentId, x:t.x, y:t.y, w:t.w, h:t.h} : null, hidden:!!b.joinedHidden, at:was?.at || Date.now()};
+    if (JSON.stringify(was) !== JSON.stringify(next)){ shareBook[j.room] = next; changed = true; }
+  }
+  if (changed) shareBookSave();
+}
+/* open the ones that went missing; they return to where they were, or to Shared with me */
+const shareBookRetry = new Map();
+async function shareBookRecover(){
+  const back = [];
+  for (const [room, e] of Object.entries(shareBook)){
+    if (e.gone || shareSessions.has(room) || Object.values(state.boards).some(b => b.joined?.room === room || b.share?.room === room)) continue;
+    if (state.settings?.sharedLeft?.[room]){ shareBookGone(room, "left"); continue; }
+    if (!shareServerUrl() || navigator.onLine === false || Date.now() < (shareBookRetry.get(room) || 0)) continue;
+    shareBookRetry.set(room, Date.now() + 60000);
+    const t = e.tile, there = !e.hidden && t && t.on !== TRASH_ID && board(t.on) && !shareSessionForBoard(t.on);
+    try {
+      const id = await joinSharedBoard({room, token:e.token, key:e.key}, {quiet:true, hidden:!there, cardId:t?.id || null, parent:there ? t.on : null, at:there ? {x:t.x + (t.w || 150) / 2, y:t.y + (t.h || 150) / 2} : null});
+      if (id) back.push(board(id)?.title || e.title || "Shared board");
+    } catch (err){ console.warn("Couldn't open a missing shared board:", err); }
+  }
+  if (back.length) toast((back.length === 1 ? "\u201c" + back[0] + "\u201d is back." : back.length + " shared boards are back.") + " Find " + (back.length === 1 ? "it" : "them") + " in Search \u203a Shared with me.", 15000);
+}
+/* the ones that won't come back by themselves, for Search */
+function shareGoneItems(){
+  if (!shareBook){ shareBookReady().then(() => { if (shareBook && $("#searchScroll")?.offsetParent) renderSearch($("#searchInput").value); }).catch(() => {}); return []; }
+  const here = new Set(Object.values(state.boards).map(b => b.joined?.room || b.share?.room));
+  return Object.entries(shareBook).filter(([room]) => !here.has(room)).map(([room, e]) => ({kind:"gone", id:room, name:e.title || "Shared board", at:e.at || 0, labels:[], e}));
+}
+function shareGoneRow(it){
+  const row = document.createElement("div"); row.className = "srow sgone"; row.dataset.room = it.id;
+  const tile = document.createElement("div"); tile.className = "stile"; fillBoardTile(tile, {id:it.id, boardId:it.id, type:"board", title:it.name});
+  const main = document.createElement("div"); main.className = "smain";
+  const t = document.createElement("div"); t.className = "stitle"; t.textContent = it.name;
+  const why = document.createElement("div"); why.className = "spath";
+  why.textContent = {ended:"The owner stopped sharing it", denied:"The owner replaced the link", left:"Removed from your boards"}[it.e.gone] || "Missing on this device";
+  main.append(t, why);
+  const go = document.createElement("button"); go.type = "button"; go.className = "srow-add"; go.textContent = "Open again";
+  go.addEventListener("click", async e => {
+    e.stopPropagation(); if (go.disabled) return; go.disabled = true; go.textContent = "Opening\u2026";
+    try { const id = await joinSharedBoard({room:it.id, token:it.e.token, key:it.e.key}); if (id){ closeSearch(); openBoard(id); } }
+    catch (err){ toast("Couldn\u2019t open it: " + err.message, 9000); renderSearch($("#searchInput").value); }
+  });
+  row.append(tile, main, go); return row;
+}
 function shareJoinedHere(){ try { return JSON.parse(SAFE_STORE.get("cb_joinedHere") || "[]"); } catch (_) { return []; } }
 /* remove a guest's copy: the board, everything in it, its tile, and the remembered link */
-function shareRemoveCopy(s, message){
+function shareRemoveCopy(s, message, why="left"){
+  shareBookGone(s.room, why);
   const root = state.boards[s.rootId];
   if (root){
     const acc = {boards:new Set(), cards:new Set()};
@@ -39629,7 +39751,8 @@ function shareEnded(s){
     shareCloseSession(s, true); renderAll();
     return;
   }
-  shareRemoveCopy(s, "“" + (root?.title || s.meta?.title || "A shared board") + "” is no longer shared with you, so it was removed. Its owner still has it.");
+  for (const w of s.joinWaiters.splice(0)) w.reject(new Error("its owner stopped sharing it."));
+  shareRemoveCopy(s, "“" + (root?.title || s.meta?.title || shareBook?.[s.room]?.title || "A shared board") + "” is no longer shared with you, so it was removed. Its owner still has it.", "ended");
 }
 async function shareReplaceLink(boardId, which){
   const b = board(boardId), s = b?.share && shareSessions.get(b.share.room);
@@ -39643,6 +39766,7 @@ async function shareReconcile(){
   if (!state || workspaceLoadFailure || shareReconcileBusy || !globalThis.crypto?.subtle) return;
   shareReconcileBusy = true;
   try {
+    await shareBookReady();
     const rooms = new Set();
     for (const b of Object.values(state.boards)){
       if (b.share?.room){
@@ -39669,16 +39793,21 @@ async function shareReconcile(){
       /* the board went away here: the owner's other device stopped sharing it, or the guest deleted it */
       shareCloseSession(s, true);
     }
-    const joins = state.settings?.sharedJoins || {}, here = new Set(shareJoinedHere());
+    shareBookNote();
+    /* U-075: a board missing from this device is opened again. Its link used to be
+       forgotten here and on your other devices; only Leave does that now. */
+    await shareBookRecover();
+    /* your other devices learn a link they've lost */
+    for (const b of Object.values(state.boards)){
+      const j = b.joined; if (!j?.room || !j.token || !j.key || state.settings?.sharedJoins?.[j.room] || state.settings?.sharedLeft?.[j.room]) continue;
+      state.settings = Object.assign({}, state.settings, {sharedJoins:{...(state.settings?.sharedJoins || {}), [j.room]:{token:j.token, key:j.key, title:b.title || "", cardId:boardCardFor(b.id)?.id || null, parent:b.parentId, hidden:!!b.joinedHidden, at:Date.now()}}});
+      markDirty();
+    }
+    const joins = state.settings?.sharedJoins || {};
     for (const [room, j] of Object.entries(joins)){
       if (rooms.has(room) || shareSessions.has(room) || state.settings?.sharedLeft?.[room]) continue;
-      if (here.has(room)){
-        /* deleted on this device: forget the link everywhere */
-        const next = {...joins}; delete next[room];
-        state.settings = Object.assign({}, state.settings, {sharedJoins:next});
-        SAFE_STORE.set("cb_joinedHere", JSON.stringify([...here].filter(r => r !== room)));
-        markDirty(); continue;
-      }
+      /* a link that is back in this list after "left" was opened again on another device */
+      if (shareBook[room] && (!shareBook[room].gone || shareBook[room].gone === "denied")) continue;
       if (!shareServerUrl() || navigator.onLine === false) continue;
       /* opened on another of your devices: open it here too */
       try { await joinSharedBoard({room, token:j.token, key:j.key}, {quiet:true, cardId:j.cardId, parent:j.parent, hidden:!!j.hidden}); }
@@ -40149,6 +40278,10 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b238", [
+    "Fixed: restoring an older version, or deleting a board that held shared boards, lost the boards shared with you.",
+    "Lost shared boards come back by themselves. Search shows the ones you left or lost, with Open again.",
+  ]],
   ["b237", [
     "New tutorial: a few things to do on a practice board. Each step moves on once you've done it.",
     "Tips for the Google Drive status and Settings.",
