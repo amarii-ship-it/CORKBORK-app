@@ -1127,6 +1127,14 @@ body.rail-edit #railTools > .railDivider{height:6px; margin:2px 0; cursor:pointe
 .sf-mode-full .sf-panel-t{max-height:180px; overflow-y:auto; overscroll-behavior:contain;}
 
 .sf-panel{background:var(--pp0, #FBF6EC); border:1px solid var(--ppb, #C9B08A); border-radius:4px; padding:4px 6px; overflow:hidden;}
+.sf-spl{margin-bottom:4px; line-height:1.5;}
+.sf-spl > b{display:flex; align-items:center; gap:4px; font-size:9.5px;}
+.sf-slot{width:11px; height:11px; padding:0; border-radius:50%; background:var(--acc, #5A4A2E); border:1.5px solid var(--acc, #5A4A2E);}
+.sf-slot.u{background:transparent;}
+.sf-spn{padding:0 3px 0 0; background:none; font:inherit; color:inherit; text-align:left;}
+.sf-spn:hover{text-decoration:underline;}
+.sf-spn.no{opacity:.6;}
+.sf-mode-full .sf-spells .sf-panel-t{max-height:none; white-space:normal;}
 .sf-panel-h{font-size:8px; letter-spacing:.07em; text-transform:uppercase; color:var(--pink2, #8A7550); font-weight:700; margin-bottom:2px;
   border-bottom:1px solid var(--pp3, #E3D4B6); padding-bottom:2px;}
 .sf-panel-t{font-size:9.5px; line-height:1.35; white-space:pre-wrap; color:var(--pink, #3A2E1B); max-height:44px; overflow-y:auto; overscroll-behavior:contain;}
@@ -1875,6 +1883,111 @@ details[open] > summary .se-chev{transform:rotate(-135deg); margin-top:4px;}
 .vault-ck{display:flex !important; flex-direction:row !important; align-items:center; justify-content:flex-start; gap:8px; margin-top:12px; font-size:13.5px;}
 #vaultCodeIn{width:100%; margin-top:12px; font:15px ui-monospace, Consolas, monospace; text-transform:uppercase;}
 #vaultBox{display:flex; flex-direction:column; gap:5px; margin-top:4px;}
+.cal-steps{margin:0 0 10px; padding-left:20px; font-size:13.5px; line-height:1.6;}
+.cal-steps-n{margin-top:10px; font-size:12.5px; line-height:1.45; color:var(--text-dim);}
+#tnOverlay{z-index:215;}
+#tnPanel{width:min(1280px, 94vw); height:min(820px, 90vh); display:flex; flex-direction:column; gap:14px; padding:20px 24px 22px; border-radius:18px; background:var(--surface); box-shadow:0 24px 80px rgba(0,0,0,.4);}
+.tn-top{display:flex; align-items:center; gap:12px; flex-wrap:wrap;}
+.tn-top h2{margin:0; font-family:var(--font-serif); font-size:24px; flex:1;}
+.tn-top select{width:auto; max-width:220px;}
+.tn-two{flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+.tn-side{min-width:0; min-height:0; display:flex; flex-direction:column; gap:8px;}
+.tn-pic{position:relative; flex:1; min-height:0; border-radius:14px; overflow:hidden; background:color-mix(in srgb, var(--text) 5%, var(--surface)); display:flex; align-items:center; justify-content:center; cursor:pointer;}
+.tn-pic > img{max-width:100%; max-height:100%; object-fit:contain;}
+#tnPanel .tn-pic > .side-canvas{position:absolute; inset:0; pointer-events:none; border:0;}
+.tn-bar{display:flex; align-items:center; gap:8px;}
+.tn-bar p{flex:1; min-width:0; margin:0; text-align:center; font-size:12.5px; color:var(--text-dim);}
+.tn-bar p b{display:block; font-size:14.5px; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.tn-bar button{width:36px; height:36px; border-radius:50%; font-size:18px; background:color-mix(in srgb, var(--text) 6%, transparent);}
+.tn-bar button:disabled{opacity:.3;}
+.tn-none{margin:auto; max-width:360px; text-align:center; color:var(--text-dim); font-size:14px; line-height:1.5;}
+@media (max-width:700px){ .tn-two{grid-template-columns:1fr;} #tnPanel{height:94vh; padding:14px;} }
+/* campaign and world tree (b249) */
+#campOverlay, #wtOverlay{z-index:214;}
+#campPanel, #wtPanel{width:min(1240px, 95vw); height:min(860px, 92vh); display:flex; flex-direction:column; gap:14px; padding:20px 24px 22px; border-radius:18px; background:var(--surface); box-shadow:0 24px 70px rgba(0,0,0,.35); overflow:hidden;}
+.cg-top{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+.cg-top h2{margin:0; flex:1; font-family:var(--font-serif); font-size:24px; min-width:140px;}
+#campPanel .cg-top > button, #wtPanel .cg-top > button, .cg-form > button{height:36px; padding:0 14px; border-radius:10px; font-size:13.5px; font-weight:700; background:color-mix(in srgb, var(--text) 8%, transparent); color:var(--text);}
+#campPanel .cg-top > button.primary, .cg-form > button.primary{background:var(--accent); color:var(--canvas);}
+.wt-node, .cg-top .mp-seg button{white-space:nowrap;}
+.wt-node b{white-space:normal;}
+.cg-round{font-size:15px; font-weight:700;}
+.cg-two{flex:1; min-height:0; display:grid; grid-template-columns:minmax(0, 1fr) 290px; gap:18px;}
+.cg-list, .cg-side{min-height:0; overflow-y:auto; overscroll-behavior:contain;}
+.cg-side{display:flex; flex-direction:column; gap:16px;}
+.cg-side h3{margin:0 0 8px; font-size:14px;}
+.cg-row{display:grid; grid-template-columns:52px 44px minmax(120px, 1fr) 50px minmax(180px, 230px); align-items:center; gap:12px; padding:10px 12px; margin-bottom:8px; border-radius:14px; background:color-mix(in srgb, var(--text) 4%, transparent);}
+.cg-row.now{background:color-mix(in srgb, var(--accent) 20%, transparent);}
+.cg-row.down{opacity:.65;}
+.cg-row input{width:100%; height:34px; text-align:center; border-radius:10px; font-size:14px;}
+.cg-face{width:44px; height:44px; border-radius:12px; overflow:hidden; display:flex; align-items:center; justify-content:center; font-weight:700; color:#fff;}
+.cg-face img{width:100%; height:100%; object-fit:cover;}
+.cg-name{min-width:0;}
+.cg-name > button, .cg-name > b{display:block; max-width:100%; padding:0; background:none; font-size:15px; font-weight:700; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text);}
+.cg-name small{display:block; font-size:12px; color:var(--text-dim);}
+.cg-conds{display:flex; flex-wrap:wrap; gap:4px; margin-top:4px;}
+.cg-conds button{height:22px; padding:0 8px; border-radius:11px; font-size:11.5px; background:color-mix(in srgb, var(--text) 10%, transparent);}
+.cg-ac{text-align:center; font-size:12px; color:var(--text-dim);} .cg-ac b{display:block; font-size:18px; color:var(--text);}
+.cg-hp{display:grid; grid-template-columns:1fr 56px auto auto; gap:6px; align-items:center;}
+.cg-hp > div{grid-column:1 / -1; height:8px; border-radius:4px; background:color-mix(in srgb, var(--text) 12%, transparent); overflow:hidden;}
+.cg-hp > div i{display:block; height:100%; border-radius:4px; background:#3F9A62;} .cg-hp.low > div i{background:#D9822B;} .cg-hp.out > div i{background:#C94040;}
+.cg-hp > span{font-size:13px; font-weight:700; white-space:nowrap;}
+.cg-hp button{height:34px; padding:0 9px; border-radius:10px; font-size:12.5px; background:color-mix(in srgb, var(--text) 8%, transparent);}
+.cg-dice{display:grid; grid-template-columns:repeat(4, 1fr); gap:6px;}
+.cg-dice button{height:38px; border-radius:10px; font-size:13.5px; font-weight:700; background:color-mix(in srgb, var(--text) 8%, transparent);}
+.cg-form{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;}
+.cg-form input{flex:1 1 40%; min-width:0; height:36px; padding:0 10px; border-radius:10px; font-size:13.5px;}
+.cg-form input.wide{flex-basis:100%;}
+.cg-log{font-size:13px; line-height:1.7; color:var(--text-dim);} .cg-log b{color:var(--text);}
+.cg-none{padding:36px 20px; text-align:center; font-size:14px; line-height:1.5; color:var(--text-dim);}
+.wt-main{flex:1; min-height:0; display:flex; gap:16px;}
+.wt-view{position:relative; flex:1; min-width:0; border-radius:14px; overflow:hidden; background:color-mix(in srgb, var(--text) 5%, var(--surface)); touch-action:none; cursor:grab;}
+.wt-world{position:absolute; left:0; top:0; transform-origin:0 0;}
+.wt-world svg{position:absolute; left:0; top:0; overflow:visible; pointer-events:none;}
+.wt-world line{stroke:color-mix(in srgb, var(--text) 32%, transparent); stroke-width:2;} .wt-world line.on{stroke:var(--accent); stroke-width:3.5;}
+.wt-world text{font-size:12px; fill:var(--text); text-anchor:middle; paint-order:stroke; stroke:var(--surface); stroke-width:4px; stroke-linejoin:round;}
+.wt-node{position:absolute; width:120px; margin:-40px 0 0 -60px; display:flex; flex-direction:column; align-items:center; gap:4px; background:none; cursor:pointer; color:var(--text);}
+.wt-node i{width:60px; height:60px; border-radius:50%; overflow:hidden; display:flex; align-items:center; justify-content:center; font-style:normal; font-size:24px; font-weight:700; color:#fff; box-shadow:0 0 0 4px var(--kc);}
+.wt-node i img{width:100%; height:100%; object-fit:cover;}
+.wt-node b{max-width:120px; font-size:13px; line-height:1.2; text-align:center; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; text-shadow:0 0 4px var(--surface), 0 0 4px var(--surface);}
+.wt-node.sel i{box-shadow:0 0 0 4px var(--kc), 0 0 0 8px var(--accent);}
+.wt-world.pick .wt-node:not(.near){opacity:.35;} .wt-world.pick line:not(.on), .wt-world.pick text:not(.on){opacity:.2;}
+.wt-kinds{display:flex; flex-wrap:wrap; gap:6px;}
+.wt-kinds button{height:32px; padding:0 12px; border-radius:16px; font-size:13px; font-weight:600; background:var(--kc); color:#fff;} .wt-kinds button.off{background:color-mix(in srgb, var(--text) 8%, transparent); color:var(--text-dim);}
+.wt-side{flex:none; width:270px; overflow-y:auto; display:flex; flex-direction:column; gap:10px;}
+.wt-side h3{margin:0; font-size:18px;} .wt-side small{color:var(--text-dim); font-size:13px;}
+.wt-rel{display:flex; align-items:center; gap:6px;} .wt-rel > button:first-child{flex:1; min-width:0; text-align:left; background:none; font-size:13.5px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text);}
+.wt-rel input{width:110px; height:32px; padding:0 8px; border-radius:8px; font-size:13px;} .wt-rel button:last-child{width:28px; height:32px; background:none; color:var(--text-dim);}
+.wt-zoom{position:absolute; right:12px; bottom:12px; display:flex; gap:6px;} .wt-zoom button{min-width:36px; height:36px; padding:0 10px; border-radius:10px; background:var(--surface); font-size:14px; font-weight:700;}
+@media (max-width:820px){ #campPanel, #wtPanel{height:94vh; padding:14px;} .cg-two{display:block; overflow-y:auto;} .cg-list, .cg-side{overflow:visible;} .cg-row{grid-template-columns:46px 44px minmax(0, 1fr) 42px;} .cg-hp{grid-column:1 / -1;} .wt-main{flex-direction:column;} .wt-side{width:auto; max-height:40%;} }
+/* the phone's reading view (b249) */
+#phoneView{zoom:var(--ui-zoom-inverse, 1); position:fixed; inset:0; z-index:130; display:flex; flex-direction:column; background:var(--canvas); color:var(--text);}
+#phoneView[hidden]{display:none;}
+.pv-top{flex:none; display:flex; align-items:center; gap:8px; padding:10px 14px 8px; background:var(--surface); border-bottom:1px solid var(--border);}
+.pv-top b{flex:1; min-width:0; font-family:var(--font-serif); font-size:20px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.pv-top button{min-width:44px; height:44px; padding:0 12px; border-radius:12px; font-size:14px;}
+.pv-find{flex:none; padding:10px 14px 4px; display:flex; flex-direction:column; gap:10px;}
+.pv-find input{width:100%; height:44px; padding:0 14px; border-radius:14px; font-size:16px; border:1px solid var(--border); background:var(--surface); color:var(--text);}
+.pv-find .mp-seg button{flex:1; min-height:38px; font-size:14px;}
+.pv-list{flex:1; min-height:0; overflow-y:auto; padding:8px 14px 96px; -webkit-overflow-scrolling:touch;}
+.pv-row{width:100%; display:flex; align-items:center; gap:12px; min-height:60px; margin-bottom:8px; padding:10px 14px; border-radius:14px; background:var(--surface); text-align:left; color:var(--text);}
+.pv-row > i{flex:none; width:44px; height:44px; border-radius:10px; overflow:hidden; display:flex; align-items:center; justify-content:center; font-style:normal; font-size:18px; font-weight:700; background:color-mix(in srgb, var(--accent) 14%, transparent); color:var(--accent);}
+.pv-row > i img{width:100%; height:100%; object-fit:cover;}
+.pv-row > span{flex:1; min-width:0;}
+.pv-row b{display:block; font-size:15.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.pv-row small{display:block; margin-top:2px; font-size:13px; color:var(--text-dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.pv-row em{flex:none; font-style:normal; font-size:12.5px; color:var(--text-dim);}
+.pv-tick{display:flex; align-items:center; gap:12px; min-height:50px; padding:6px 14px; margin-bottom:6px; border-radius:12px; background:var(--surface); font-size:16px;}
+.pv-tick input{flex:none; width:24px; height:24px; accent-color:var(--accent);}
+.pv-tick.done span{text-decoration:line-through; color:var(--text-dim);}
+.pv-new{width:100%; height:48px; padding:0 14px; border-radius:12px; border:1px dashed var(--border); background:transparent; font-size:16px; color:var(--text);}
+.pv-none{padding:40px 20px; text-align:center; color:var(--text-dim); font-size:15px; line-height:1.5;}
+.pv-add{position:absolute; right:18px; bottom:calc(18px + env(safe-area-inset-bottom)); display:flex; gap:10px;}
+.pv-add button{height:56px; min-width:56px; padding:0 18px; border-radius:18px; font-size:15px; font-weight:700; background:var(--accent); color:var(--canvas); box-shadow:0 6px 18px rgba(0,0,0,.25);}
+.pv-add button.quiet{background:var(--surface); color:var(--text);}
+.pv-text{width:100%; min-height:45vh; padding:14px; border-radius:14px; border:1px solid var(--border); background:var(--surface); color:var(--text); font:inherit; font-size:16px; line-height:1.5; resize:none;}
+#phoneBtn{display:none;}
+@media (max-width:600px){ #phoneBtn{display:inline-flex;} }
 .stk.none{background:color-mix(in srgb, var(--text) 5%, transparent); box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--text) 12%, transparent); color:color-mix(in srgb, var(--text) 25%, transparent); font-weight:800; font-size:13px;}
 .stk b{position:absolute; right:-4px; bottom:-4px; font-size:10px; background:var(--text); color:var(--surface); border-radius:8px; padding:0 5px; line-height:15px;}
 /* the pack reveal */
@@ -2843,7 +2956,7 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
 #searchFilters{display:flex; gap:4px; padding:2px 10px 6px 14px; overflow-x:auto; scrollbar-width:none;}
 #searchFilters::-webkit-scrollbar{display:none;}
 #searchFilters button{flex:none; font-size:12px; padding:4px 10px; border-radius:99px; color:var(--text-dim); background:color-mix(in srgb, var(--text) 7%, transparent);}
-#searchFilters button.on{background:var(--accent); color:var(--on-accent, #fff); font-weight:600;}
+#searchFilters button.on{background:var(--accent); color:var(--canvas); font-weight:600;}
 #searchBar{display:flex; align-items:center; gap:8px; padding:0 10px 4px 14px; min-height:22px;}
 #searchBar #searchSummary{flex:1; padding:0; min-height:0;}
 #searchSort{display:flex; flex:none; border-radius:6px; background:color-mix(in srgb, var(--text) 7%, transparent); padding:2px;}
@@ -3544,6 +3657,7 @@ body.focus-mode #textBarWrap{display:none;}
 .panel h2{font-size:15px;}
 .panel label{font-size:12px; color:var(--text-dim); display:flex; flex-direction:column; gap:3px;}
 .panel .row{display:flex; gap:8px; justify-content:flex-end;}
+.ask-row{display:flex; align-items:center; gap:12px; margin-bottom:10px; font-size:14px;} .ask-row > span{width:90px;} .ask-row select{flex:1;}
 #askOverlay{z-index:9200;}   /* above the full-screen windows (Photos 8900, album 9000), below the toast */                 /* above every other panel */
 #askPanel{width:min(460px,100%);}
 #askPanel.wide{width:min(640px,100%);}
@@ -5271,6 +5385,7 @@ img.pic-waiting:not([src]){visibility:hidden;}
   <!-- Search with Tags beside it; Favourites opens from inside Search,
        the board folder from the sync menu, shortcuts from the ? key -->
   <div class="barSet">
+  <button class="barbtn" id="phoneBtn" title="Notes as a list">Notes</button>
   <button class="barbtn iconbtn" id="btnSearch" title="Search boards and cards (Ctrl+K)">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg>
   </button>
@@ -6286,6 +6401,11 @@ img.pic-waiting:not([src]){visibility:hidden;}
   </div>
 </div>
 
+<div id="phoneView" role="dialog" aria-label="Notes" hidden></div>
+<input type="file" id="phoneFiles" multiple hidden><input type="file" id="phoneCam" accept="image/*" capture="environment" hidden>
+<div class="overlay" id="campOverlay"><div id="campPanel" role="dialog" aria-label="Campaign"></div></div>
+<div class="overlay" id="wtOverlay"><div id="wtPanel" role="dialog" aria-label="World tree"></div></div>
+<div class="overlay" id="tnOverlay"><div id="tnPanel" role="dialog" aria-label="Then and now"></div></div>
 <div class="overlay" id="doneOverlay"><div id="donePanel" role="dialog" aria-label="Done"></div></div>
 <div id="praisePop" aria-live="polite"><b></b><span></span></div>
 <div class="overlay" id="settingsOverlay">
@@ -6629,7 +6749,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b248";
+window.BUILD = "b249";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -7108,10 +7228,17 @@ async function picInfoFor(token){
   if (!picInfo.has(token)) await storedPicture(token);
   return picInfo.get(token);
 }
+/* small copies standing in for pictures still on their way from Drive (b249) */
+const smallMem = new Map();
+function smallInto(img, src){ const s = smallMem.get(src); if (!s) return; img.src = s; img.classList.remove("pic-waiting"); }
+function smallShow(){ for (const im of document.querySelectorAll("img.pic-waiting")) smallInto(im, im.dataset.lazySrc || im._storedSrc || im._thumbOf); }
+async function smallLoad(){
+  try { const keys = new Set(await idbKeys()); for (const k of keys) if (typeof k === "string" && k.startsWith("small:")){ const id = k.slice(6); if (keys.has(ASSET_KEY_PREFIX + id)){ await idbDel(k); continue; } const v = await idbGetRaw(k); if (typeof v === "string") smallMem.set(ASSET_TOKEN_PREFIX + id, v); } if (smallMem.size) smallShow(); } catch (_) {}
+}
 /* set an <img> to a picture that may still be in storage */
 function picSrc(img, src){
   if (!isAssetToken(src)){ img.src = src; return; }
-  img.classList.add("pic-waiting"); img._storedSrc = src;
+  img.classList.add("pic-waiting"); img._storedSrc = src; smallInto(img, src);
   storedPicture(src).then(text => { if (img._storedSrc === src){ img.src = text; img.classList.remove("pic-waiting"); } }).catch(() => {});
 }
 /* Pictures inside note text. The browser can't load a token, so on screen it
@@ -7594,7 +7721,7 @@ function saveWhenIdle(){
   saveHeldAt = 0; return saveNow();
 }
 function markDirty(){
-  dirty = true; cloudDirty = true; editCount++;
+  dirty = true; cloudDirty = true; editCount++; pvSoon();
   entityIdxCache = null;
   state.lastModified = now();
   clearTimeout(saveTimer);
@@ -7814,18 +7941,22 @@ async function saveNowOnce(){
   if (tabPaused) return false;   /* an older build is open in another tab */
   return withSaveLock(() => saveNowLocked(false));
 }
+/* lets a drag or a keystroke in between two steps of a save; a tab being closed doesn't wait */
+function saveBreath(){ return document.visibilityState === "visible" ? new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); }) : null; }
 async function saveNowLocked(retried){
   try {
     if (workspaceLoadFailure) throw new Error("the stored workspace could not be loaded; import or restore a valid copy first");
     /* another tab may have saved since this one last read or wrote */
     await tabAbsorbLocked();
     dropGhostCards(state);
-    const integrity = validateWorkspace(state); lastIntegrityReport = integrity;
-    if (!integrity.ok) throw new Error("workspace integrity failed: " + integrity.errors[0]);
     const revision = uid("save");
     state.saveRevision = revision;
-    const stable = cloneWorkspaceForSave(state);
-    const packed = await packWorkspaceForStorage(stable);
+    /* everything after this works on the copy, so the app may go on between steps */
+    const stable = cloneWorkspaceForSave(state); await saveBreath();
+    const integrity = validateWorkspace(stable); lastIntegrityReport = integrity;
+    if (!integrity.ok) throw new Error("workspace integrity failed: " + integrity.errors[0]);
+    await saveBreath();
+    const packed = await packWorkspaceForStorage(stable); await saveBreath();
     /* The workspace and a small stamp go in one transaction, so reading the
        stamp back proves the workspace landed too, without pulling the whole
        copy back onto the main thread after every edit. The same read checks
@@ -8343,11 +8474,11 @@ function invalidateCardEls(id){
    even off screen (loading="lazy" doesn't apply to data: pictures), so a
    board of a few thousand pictures took seconds to open. */
 const lazyImgs = typeof IntersectionObserver === "function" ? new IntersectionObserver(entries => {
-  for (const e of entries) if (e.isIntersecting){ const im = e.target; lazyImgs.unobserve(im); const src = im.dataset.lazySrc; if (src){ delete im.dataset.lazySrc; if (isAssetToken(src)) setTimeout(() => { if (im.isConnected) picSrc(im, src); }, 350); else im.src = src; } }
+  for (const e of entries) if (e.isIntersecting){ const im = e.target; lazyImgs.unobserve(im); const src = im.dataset.lazySrc; if (src){ delete im.dataset.lazySrc; if (isAssetToken(src)){ im._storedSrc = src; setTimeout(() => { if (im.isConnected) picSrc(im, src); }, 350); } else im.src = src; } }
 }, {rootMargin:"100% 100%"}) : null;
 function lazySrc(img, src){
   /* still in storage (U-034). An opening board brings its pictures in itself and redraws; the short wait above avoids reading them twice */
-  if (isAssetToken(src)){ img.classList.add("pic-waiting"); if (lazyImgs){ img.dataset.lazySrc = src; lazyImgs.observe(img); } else picSrc(img, src); return; }
+  if (isAssetToken(src)){ img.classList.add("pic-waiting"); smallInto(img, src); if (lazyImgs){ img.dataset.lazySrc = src; lazyImgs.observe(img); } else picSrc(img, src); return; }
   if (!lazyImgs || !src || String(src).length < 20000){ img.src = src; return; }
   img.dataset.lazySrc = src; lazyImgs.observe(img);
 }
@@ -8452,7 +8583,7 @@ function thumbImg(img, src, dims){
   if (isAssetToken(src)){
     const url = thumbMem.get(picInfo.get(src)?.k);
     if (url){ img.src = url; img.classList.remove("pic-waiting"); return; }
-    img.classList.add("pic-waiting");
+    img.classList.add("pic-waiting"); smallInto(img, src);
     thumbOfStored(src, u => { if (img._thumbOf === src){ img.src = u; img.classList.remove("pic-waiting"); } }, dims);
     return;
   }
@@ -10896,6 +11027,21 @@ function sfPanel(title, text, cls){
   const t = document.createElement("div"); t.className = "sf-panel-t"; t.textContent = text || "—";
   p.append(h, t); return p;
 }
+/* the full card's spells: by level, with the slots to tick off; tap a name for its text (b249) */
+function sfSpells(c, sh){
+  const sp = sheetSpells(sh); if (!sp.list.length && !sp.pact && !Object.keys(sp.slots).some(l => spellSlot(sp, l).total)) return null;
+  const p = sfPanel("Spells", ""), t = p.querySelector(".sf-panel-t"); p.classList.add("grow", "sf-spells"); t.textContent = "";
+  for (let l = 0; l <= 9; l++){
+    const list = sp.list.filter(s => s.lvl === l).sort((a, b) => a.name.localeCompare(b.name)), slot = l ? spellSlot(sp, l) : {total:0, used:0}, pact = sp.pact?.lvl === l ? sp.pact : null;
+    if (!list.length && !slot.total && !pact) continue;
+    const row = bzEl("div", "sf-spl"), h = bzEl("b", "", l ? "Level " + l : "Cantrips"); row.append(h);
+    const dots = (n, used, set, tip) => { for (let i = 0; i < n; i++){ const b = bzStop(bzEl("button", "sf-slot" + (i < used ? " u" : ""))); b.title = tip + (i < used ? ": used" : ": available"); b.setAttribute("aria-label", b.title); b.addEventListener("click", e => { e.stopPropagation(); set(i < used ? i : i + 1); }); h.append(b); } };
+    dots(slot.total, slot.used, used => sheetPatch(c.id, {spells:{...sp, slots:{...sp.slots, [l]:{total:slot.total, used}}}}), "Slot"); if (pact) dots(pact.total, pact.used || 0, used => sheetPatch(c.id, {spells:{...sp, pact:{...pact, used}}}), "Pact slot");
+    list.forEach((s, i) => { const b = bzStop(bzEl("button", "sf-spn" + (s.prep || !l ? "" : " no"), s.name + (i < list.length - 1 ? "," : ""))); b.title = l && !s.prep ? "Not prepared" : ""; b.addEventListener("click", e => { e.stopPropagation(); showSpellTip(s, b); }); row.append(b); });
+    t.append(row);
+  }
+  return p;
+}
 /* One ability and everything derived from it: score, modifier, its saving
    throw, and the skills it governs. This is the visual separation by
    modifier type — an ability is read once and its dependents sit under it. */
@@ -11127,6 +11273,7 @@ function buildSheet(c, el){
       sfPanel("Features & Traits", sheetFeatureText(sh), "grow"),
       sfPanel("Other Proficiencies & Languages", sheetProfText(sh))
     );
+    const spells = sfSpells(c, sh); if (spells) colB.insertBefore(spells, colB.children[1]);
     body.appendChild(colB);
 
     const colC = document.createElement("div"); colC.className = "sf-col";
@@ -16858,9 +17005,10 @@ function openCtx(x, y, c){
     }
     else if (!shareSessionForBoard(c.boardId) && !boardIsPrivate(c.boardId)) add("\u{1F465} Share", () => openShareDialog(c.boardId));
   }
-  else if (c.type === "card") add("Open card page…", () => openCardPage(c.id));
+  else if (c.type === "card"){ add("Open card page…", () => openCardPage(c.id)); add("World tree…", () => openWorldTree(c.id)); }
   else if (c.type === "sheet"){
     add("Open D&D sheet…", () => openSheet(c.id));
+    add("Campaign…", () => openCampaign(findCardBoard(c.id)));
     add("Export as PDF…", () => exportSheetPdf(c.id));
   }
   else if (isContainer(c)) add("Rename", () => {
@@ -17032,6 +17180,7 @@ function openCtx(x, y, c){
       if (isBoard){ if (board(c.boardId)) more("Board theme\u2026", () => pickBoardTheme(c.boardId)); }
       else if (!["line", "sketch", "image"].includes(c.type)) more("Card theme\u2026", () => pickCardTheme(selection.has(c.id) ? [...selection].filter(id => card(id) && !["line", "sketch", "image", "board"].includes(card(id).type)) : [c.id]));
     }
+    if (c.type === "image" || (isBoard && board(c.boardId))) more("Then and now", () => openThenNow(isBoard ? {board:c.boardId} : {image:c.id}));
     if (c.type === "image") more("View in Photos", () => openPhotos({focus:c.id}));
     if (c.type === "image") more("Copy image address", () => copyImageAddress(c));
     if (c.type === "image"){
@@ -28372,6 +28521,344 @@ function doneByDay(){
   for (const h of habitList()) for (const k of Object.keys(h.days || {})){ const t = get(k); t.habit++; t.rows.push({kind:"habit", day:k, n:1, name:h.name}); }
   return m;
 }
+/* ---- campaign (b249) ----
+   Everyone with a D&D sheet on the board, plus the enemies you add: turn order,
+   hit points, conditions, dice. Characters' hit points are their sheets' own;
+   the rest is kept on the board (board.campaign), so it syncs with it. */
+const CG = {bid:null, log:[], sig:"", poll:0};
+const CONDITIONS = ["Blinded", "Charmed", "Concentrating", "Deafened", "Exhausted", "Frightened", "Grappled", "Incapacitated", "Invisible", "Paralyzed", "Petrified", "Poisoned", "Prone", "Restrained", "Stunned", "Unconscious"];
+function campOf(bid = CG.bid){ const k = board(bid)?.campaign, o = plainObject(k) ? k : {}; return {round:Number(o.round) || 0, turn:o.turn || null, init:plainObject(o.init) ? o.init : {}, cond:plainObject(o.cond) ? o.cond : {}, foes:Array.isArray(o.foes) ? o.foes.filter(f => f && f.id) : []}; }
+function campSet(patch, undo = true){
+  if (!board(CG.bid) || shareReadOnly()) return; if (undo) pushUndo();
+  state.boards[CG.bid] = {...board(CG.bid), campaign:{...campOf(), ...patch}}; markDirty(); campRender();
+}
+function campPeople(){
+  const k = campOf(), init = id => k.init[id] == null || k.init[id] === "" ? null : Number(k.init[id]);
+  const pcs = boardCardIdsDeep(CG.bid).map(card).filter(c => c?.type === "sheet").map(c => { const sh = {...blankSheet(), ...(c.sheet || {})}, hp = sheetHp(sh); return {id:c.id, pc:true, sh, name:sh.name || "New Character", ac:acCompute(sh).value, hp:hp.cur, max:hp.max, temp:hp.temp, mod:initBonus(sh), init:init(c.id)}; });
+  const foes = k.foes.map(f => ({...f, pc:false, hp:Number(f.hp) || 0, max:Number(f.max) || 0, mod:Number(f.mod) || 0, init:init(f.id)}));
+  return [...pcs, ...foes].sort((a, b) => (b.init ?? -999) - (a.init ?? -999) || b.mod - a.mod || a.name.localeCompare(b.name));
+}
+function openCampaign(bid = currentBoardId){
+  CG.bid = board(bid) ? bid : currentBoardId; campRender(); openOverlay("#campOverlay"); clearInterval(CG.poll);
+  /* hit points changed on another device show up here too */
+  CG.poll = setInterval(() => { if (!$("#campOverlay").classList.contains("open")){ clearInterval(CG.poll); return; } if (/^(INPUT|SELECT)$/.test(document.activeElement?.tagName || "") && $("#campPanel").contains(document.activeElement)) return; if (campSig() !== CG.sig) campRender(); }, 2000);
+}
+function closeCampaign(){ clearInterval(CG.poll); closeOverlay("#campOverlay"); renderAll(); }
+function campSig(){ return JSON.stringify([board(CG.bid)?.campaign, campPeople().map(p => [p.id, p.name, p.hp, p.max, p.temp, p.ac])]); }
+function campRoll(label, expr, kind){ const x = showRoll(label, expr, kind); if (!x){ toast("Type dice like 2d6+3."); return null; } CG.log.unshift({label:[label, kind].filter(Boolean).join(" "), expr, total:x.total}); CG.log.length = Math.min(CG.log.length, 12); return x; }
+function campHp(p, delta){
+  if (!delta || shareReadOnly()) return;
+  if (p.pc){ sheetHpChange(p.id, delta); campRender(); return; }
+  campSet({foes:campOf().foes.map(f => f.id === p.id ? {...f, hp:Math.max(0, Math.min(Number(f.max) || Infinity, (Number(f.hp) || 0) + delta))} : f)});
+}
+function campInitiative(){ const init = {...campOf().init}; for (const p of campPeople()) if (init[p.id] == null || init[p.id] === "") init[p.id] = rollD(20) + p.mod; campSet({init, round:Math.max(1, campOf().round), turn:null}); campSet({turn:campPeople()[0]?.id || null}, false); }
+function campNext(step = 1){
+  /* the dead and the downed enemies are passed over; downed characters still roll death saves */
+  const list = campPeople().filter(p => p.pc || p.hp > 0 || !p.max); if (!list.length) return; const k = campOf(), at = list.findIndex(p => p.id === k.turn);
+  let i = at < 0 ? (step > 0 ? 0 : list.length - 1) : at + step, round = Math.max(1, k.round); if (at >= 0 && i >= list.length){ i = 0; round++; } if (i < 0){ if (round <= 1) return; i = list.length - 1; round--; }
+  campSet({turn:list[i].id, round}); $("#campPanel .cg-row.now")?.scrollIntoView({block:"nearest"});
+}
+async function campEnd(){ if (!await askConfirm({title:"End this fight?", message:"Clears initiative, the round count and the enemies. Characters keep their hit points and conditions.", okLabel:"End fight"})) return; const k = campOf(), foes = new Set(k.foes.map(f => f.id)); campSet({round:0, turn:null, init:{}, foes:[], cond:Object.fromEntries(Object.entries(k.cond).filter(([id]) => !foes.has(id)))}); }
+function campAddFoes(name, hp, ac, mod, n){
+  const foes = [...campOf().foes], max = Math.max(0, parseInt(hp, 10) || 0); n = Math.max(1, Math.min(20, parseInt(n, 10) || 1)); name = name.trim().slice(0, 60) || "Enemy";
+  for (let i = 0; i < n; i++) foes.push({id:uid("foe"), name:n > 1 ? name + " " + (i + 1) : name, hp:max, max, ac:parseInt(ac, 10) || 10, mod:parseInt(String(mod).replace(/\u2212/g, "-"), 10) || 0}); campSet({foes:foes.slice(0, 60)});
+}
+function campDeath(p){
+  const ds = {ok:0, fail:0, ...(p.sh.deathSaves || {})}, x = campRoll(p.name, "1d20", "death save"); if (!x) return; const d = x.groups[0].rolls[0];
+  if (d === 20) sheetPatch(p.id, {curHp:"1", deathSaves:{ok:0, fail:0}}); else sheetPatch(p.id, {deathSaves:d === 1 ? {...ds, fail:Math.min(3, ds.fail + 2)} : d >= 10 ? {...ds, ok:Math.min(3, ds.ok + 1)} : {...ds, fail:Math.min(3, ds.fail + 1)}}); campRender();
+}
+function campRender(){
+  const v = $("#campPanel"), at = v.querySelector(".cg-list")?.scrollTop || 0, k = campOf(), people = campPeople(), ro = shareReadOnly(); CG.sig = campSig(); v.innerHTML = "";
+  const btn = (t, fn, cls = "barbtn", id) => { const b = bzEl("button", cls, t); if (id) b.id = id; b.addEventListener("click", fn); return b; };
+  const top = bzEl("div", "cg-top"); top.append(bzEl("h2", "", "Campaign: " + (CG.bid === state.rootBoardId ? "Home" : board(CG.bid)?.title || "Untitled"))); if (k.round) top.append(bzEl("span", "cg-round", "Round " + k.round));
+  if (!ro && people.length){ if (people.some(p => p.init == null)) top.append(btn("Roll initiative", campInitiative, "barbtn", "cgInit")); if (k.round) top.append(btn("Back", () => campNext(-1), "barbtn", "cgBack")); top.append(btn(k.round ? "Next turn" : "Start", () => campNext(1), "primary", "cgNext")); if (k.round || k.foes.length) top.append(btn("End fight", campEnd, "barbtn", "cgEnd")); }
+  top.append(btn("Close", closeCampaign, "barbtn", "cgClose")); v.append(top);
+  const two = bzEl("div", "cg-two"), list = bzEl("div", "cg-list"), side = bzEl("div", "cg-side"); two.append(list, side); v.append(two);
+  if (!people.length) list.append(bzEl("div", "cg-none", "No characters here yet. Put D&D sheets on this board, or add enemies on the right."));
+  for (const p of people){
+    const row = bzEl("div", "cg-row" + (p.id === k.turn ? " now" : "") + (p.max && p.hp <= 0 ? " down" : "")); row.dataset.id = p.id;
+    const ini = bzEl("input"); ini.value = p.init ?? ""; ini.placeholder = fmtMod(p.mod); ini.inputMode = "numeric"; ini.disabled = ro; ini.title = "Initiative"; ini.setAttribute("aria-label", "Initiative for " + p.name); ini.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") ini.blur(); });
+    ini.addEventListener("change", () => { const n = parseInt(ini.value, 10), init = {...campOf().init}; if (isNaN(n)) delete init[p.id]; else init[p.id] = n; campSet({init}); });
+    const face = bzEl("div", "cg-face"); face.style.background = p.pc ? sheetAccent(p.sh) : "#8A4B4B"; if (p.pc && p.sh.portrait){ const im = bzEl("img"); im.alt = ""; picSrc(im, p.sh.portrait); face.append(im); } else face.textContent = p.name.slice(0, 1).toUpperCase();
+    const nm = bzEl("div", "cg-name"), title = p.pc ? btn(p.name, () => { closeCampaign(); openSheet(p.id); }, "") : bzEl("b", "", p.name); if (p.pc) title.title = "Open the sheet"; nm.append(title);
+    if (p.pc) nm.append(bzEl("small", "", [sheetClassLine(p.sh), "Passive Perception " + passiveScore(p.sh, "Perception")].filter(Boolean).join(" \u00b7 ")));
+    const cs = bzEl("div", "cg-conds"), mine = k.cond[p.id] || []; for (const x of mine){ const b = btn(x + (ro ? "" : " \u00d7"), () => campSet({cond:{...campOf().cond, [p.id]:mine.filter(y => y !== x)}}), ""); b.title = "Remove " + x; cs.append(b); }
+    if (!ro){ const add = btn("+ Condition", async () => { const x = await askPick({title:"Add a condition", items:CONDITIONS.filter(y => !mine.includes(y)).map(y => ({id:y, label:y, sub:""})), okLabel:"Add"}); if (x) campSet({cond:{...campOf().cond, [p.id]:[...mine, x]}}); }, ""); cs.append(add); if (!p.pc) cs.append(btn("Remove", () => { const init = {...campOf().init}; delete init[p.id]; campSet({foes:campOf().foes.filter(f => f.id !== p.id), init, turn:campOf().turn === p.id ? null : campOf().turn}); }, "")); }
+    nm.append(cs);
+    const ac = bzEl("div", "cg-ac", "AC"); ac.prepend(bzEl("b", "", String(p.ac ?? "\u2014")));
+    const pct = p.max ? Math.max(0, Math.min(100, p.hp / p.max * 100)) : 100, hp = bzEl("div", "cg-hp" + (p.max && p.hp <= 0 ? " out" : pct <= 50 ? " low" : "")), bar = bzEl("div"), fill = bzEl("i"); fill.style.width = pct + "%"; bar.append(fill);
+    hp.append(bar, bzEl("span", "", p.hp + (p.max ? " / " + p.max : "") + (p.temp ? " +" + p.temp : ""))); const ds = {ok:0, fail:0, ...(p.sh?.deathSaves || {})};
+    if (!ro){ const amt = bzEl("input"); amt.inputMode = "numeric"; amt.placeholder = "0"; amt.setAttribute("aria-label", "Amount for " + p.name); amt.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") campHp(p, -(Math.abs(parseInt(amt.value, 10)) || 0)); }); const n = () => Math.abs(parseInt(amt.value, 10)) || 0; hp.append(amt, btn("Damage", () => campHp(p, -n()), "cg-dmg"), btn("Heal", () => campHp(p, n()), "cg-heal")); }
+    if (p.pc && p.max && p.hp <= 0){ const s = bzEl("small", "", ds.fail >= 3 ? "Dead" : ds.ok >= 3 || ds.stable ? "Stable" : "Death saves: " + ds.ok + " passed, " + ds.fail + " failed"); nm.insertBefore(s, cs); if (!ro && ds.fail < 3 && ds.ok < 3 && !ds.stable) cs.prepend(btn("Roll death save", () => campDeath(p), "cg-ds")); }
+    row.append(ini, face, nm, ac, hp); list.append(row);
+  }
+  const dice = bzEl("div"), grid = bzEl("div", "cg-dice"); dice.append(bzEl("h3", "", "Dice"), grid); for (const d of [4, 6, 8, 10, 12, 20, 100]) grid.append(btn("d" + d, () => { campRoll("", "1d" + d, "d" + d); campRender(); }, ""));
+  const df = bzEl("form", "cg-form"), di = bzEl("input"), db = bzEl("button", "barbtn", "Roll"); di.id = "cgExpr"; di.placeholder = "2d6+3"; di.setAttribute("aria-label", "Dice to roll"); di.addEventListener("keydown", e => e.stopPropagation()); df.append(di, db); df.addEventListener("submit", e => { e.preventDefault(); const x = di.value; if (campRoll("", x, x)){ campRender(); const n = $("#campPanel #cgExpr"); n.value = x; n.focus(); } }); dice.append(df);
+  if (CG.log.length){ const lg = bzEl("div", "cg-log"); for (const l of CG.log){ const d = bzEl("div", "", l.label + ": "); d.append(bzEl("b", "", String(l.total))); lg.append(d); } dice.append(lg); } side.append(dice);
+  if (!ro){
+    const f = bzEl("form", "cg-form"), mk = (id, ph, cls) => { const i = bzEl("input", cls || ""); i.id = id; i.placeholder = ph; i.setAttribute("aria-label", ph); i.addEventListener("keydown", e => e.stopPropagation()); f.append(i); return i; };
+    const a = mk("cgName", "Enemy name", "wide"), b = mk("cgHp", "HP"), c = mk("cgAc", "AC"), d = mk("cgMod", "Init. bonus"), n = mk("cgCount", "How many"), go = bzEl("button", "barbtn", "Add"); f.append(go); f.addEventListener("submit", e => { e.preventDefault(); campAddFoes(a.value, b.value, c.value, d.value, n.value); $("#campPanel input.wide")?.focus(); });
+    const w = bzEl("div"); w.append(bzEl("h3", "", "Add enemies"), f); side.append(w);
+    const pcs = people.filter(p => p.pc); if (pcs.length){ const rest = bzEl("div"), r2 = bzEl("div", "cg-form"); rest.append(bzEl("h3", "", "Everyone rests"), r2); r2.append(btn("Long rest", async () => { if (!await askConfirm({title:"Long rest for everyone?", message:"Hit points, spell slots and uses come back for " + (pcs.length === 1 ? pcs[0].name : pcs.length + " characters") + ". Anyone at 0 hit points is left out.", okLabel:"Rest"})) return; for (const p of campPeople()) if (p.pc && p.hp > 0) sheetRest(p.id, "long"); campRender(); }, "barbtn", "cgRest")); side.append(rest); }
+  }
+  list.scrollTop = at;
+}
+$("#campOverlay").addEventListener("pointerdown", e => { if (e.target.id === "campOverlay") closeCampaign(); });
+
+/* ---- world tree (b249) ----
+   Cards (characters, places, items and the rest) as pictures joined by their
+   relationships. It reads and edits the same relationships the card pages show. */
+const WT = {scope:"all", off:new Set(), sel:null, pos:new Map(), z:1, x:0, y:0, bid:null, nodes:[], edges:[]};
+function wtLoad(){
+  const bin = collectSubtree(TRASH_ID, {boards:new Set(), cards:new Set()}), here = WT.scope === "board" ? new Set(boardCardIdsDeep(WT.bid)) : null;
+  const all = Object.values(state.cards).filter(c => c.type === "card" && !bin.cards.has(c.id) && (!here || here.has(c.id))); WT.kinds = [...new Set(all.map(c => c.kind || "Character"))].sort();
+  WT.nodes = all.filter(c => !WT.off.has(c.kind || "Character")).sort((a, b) => (a.name || "").localeCompare(b.name || "") || (a.id < b.id ? -1 : 1)).slice(0, 400); WT.more = Math.max(0, all.length - 400);
+  const on = new Set(WT.nodes.map(c => c.id)), seen = new Map();
+  for (const c of WT.nodes) for (const r of c.relations || []){ if (!on.has(r.id) || r.id === c.id) continue; const key = [c.id, r.id].sort().join("|"); let e = seen.get(key); if (!e) seen.set(key, e = {a:c.id, b:r.id, text:new Set()}); if (String(r.rel || "").trim()) e.text.add(String(r.rel).trim()); }
+  WT.edges = [...seen.values()];
+}
+/* linked cards pull together and push apart; every group of linked cards gets its own space */
+function wtLayout(){
+  const near = new Map(WT.nodes.map(c => [c.id, []])); for (const e of WT.edges){ near.get(e.a).push(e.b); near.get(e.b).push(e.a); }
+  const left = new Set(near.keys()), groups = [], alone = [], pos = new Map();
+  for (const id of [...near.keys()].sort((a, b) => near.get(b).length - near.get(a).length)){ if (!left.has(id)) continue; const g = [], q = [id]; left.delete(id); while (q.length){ const x = q.shift(); g.push(x); for (const y of near.get(x)) if (left.delete(y)) q.push(y); } if (g.length > 1) groups.push(g); else alone.push(id); }
+  let x0 = 0, y0 = 0, rowH = 0; const wide = Math.max(1100, Math.sqrt(WT.nodes.length) * 260);
+  const place = (g, P) => { let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity; for (const p of P){ l = Math.min(l, p.x); r = Math.max(r, p.x); t = Math.min(t, p.y); b = Math.max(b, p.y); } const w = r - l + 190, h = b - t + 170; if (x0 && x0 + w > wide){ x0 = 0; y0 += rowH; rowH = 0; } g.forEach((id, i) => pos.set(id, {x:P[i].x - l + x0 + 95, y:P[i].y - t + y0 + 75})); x0 += w; rowH = Math.max(rowH, h); };
+  for (const g of groups){
+    const at = new Map(g.map((id, i) => [id, i])), links = WT.edges.filter(e => at.has(e.a)).map(e => [at.get(e.a), at.get(e.b)]), P = g.map((_, i) => { const a = i * 2.39996, r = 75 * Math.sqrt(i); return {x:Math.cos(a) * r, y:Math.sin(a) * r}; }), steps = g.length > 150 ? 120 : 300;
+    for (let s = 0; s < steps; s++){
+      const F = P.map(p => ({x:-p.x * .012, y:-p.y * .016})), heat = 22 * (1 - s / steps) + 1;
+      for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++){ const dx = P[i].x - P[j].x || .01, dy = P[i].y - P[j].y || .01, d2 = dx * dx + dy * dy, k = 26000 / Math.max(400, d2) / Math.sqrt(d2) * 6; F[i].x += dx * k; F[i].y += dy * k; F[j].x -= dx * k; F[j].y -= dy * k; }
+      for (const [i, j] of links){ const dx = P[j].x - P[i].x, dy = P[j].y - P[i].y, d = Math.hypot(dx, dy) || 1, k = (d - 175) / d * .12; F[i].x += dx * k; F[i].y += dy * k; F[j].x -= dx * k; F[j].y -= dy * k; }
+      P.forEach((p, i) => { const m = Math.hypot(F[i].x, F[i].y) || 1, k = Math.min(1, heat / m); p.x += F[i].x * k; p.y += F[i].y * k; });
+    }
+    /* never on top of each other */
+    for (let s = 0; s < 40; s++){ let hit = false; for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++){ const dx = P[j].x - P[i].x, dy = P[j].y - P[i].y, ox = 128 - Math.abs(dx), oy = 112 - Math.abs(dy); if (ox > 0 && oy > 0){ hit = true; if (ox < oy){ const m = ox / 2 * (dx < 0 ? -1 : 1); P[i].x -= m; P[j].x += m; } else { const m = oy / 2 * (dy < 0 ? -1 : 1); P[i].y -= m; P[j].y += m; } } } if (!hit) break; }
+    place(g, P);
+  }
+  if (alone.length){ x0 = 0; y0 += rowH; rowH = 0; const per = Math.max(3, Math.floor(wide / 150)); alone.forEach((id, i) => pos.set(id, {x:95 + (i % per) * 150, y:y0 + 95 + Math.floor(i / per) * 130})); }
+  WT.pos = pos;
+}
+function openWorldTree(id = null){ WT.bid = currentBoardId; WT.sel = id; WT.off = new Set(); WT.scope = "all"; wtLoad(); wtLayout(); openOverlay("#wtOverlay"); wtRender(); wtFit(id); }
+function closeWorldTree(){ closeOverlay("#wtOverlay"); $("#wtPanel").innerHTML = ""; }
+function wtFit(id){
+  const v = $("#wtPanel .wt-view"); if (!v) return; const w = v.clientWidth, h = v.clientHeight, P = [...WT.pos.values()]; if (!P.length) return;
+  let r = Math.max(...P.map(p => p.x)) + 80, b = Math.max(...P.map(p => p.y)) + 80; WT.z = Math.max(.15, Math.min(1.2, w / r, h / b)); WT.x = (w - r * WT.z) / 2; WT.y = (h - b * WT.z) / 2;
+  if (id && WT.pos.has(id) && WT.z < .7){ const p = WT.pos.get(id); WT.z = .9; WT.x = w / 2 - p.x * WT.z; WT.y = h / 2 - p.y * WT.z; } wtView();
+}
+function wtView(){ const w = $("#wtPanel .wt-world"); if (w) w.style.transform = `translate(${WT.x}px,${WT.y}px) scale(${WT.z})`; }
+function wtZoom(k, cx, cy){ const v = $("#wtPanel .wt-view"); cx ??= v.clientWidth / 2; cy ??= v.clientHeight / 2; const z = Math.max(.1, Math.min(2.5, WT.z * k)); WT.x = cx - (cx - WT.x) * z / WT.z; WT.y = cy - (cy - WT.y) * z / WT.z; WT.z = z; wtView(); }
+function wtLink(a, b){
+  pushUndo(); for (const [x, y] of [[a, b], [b, a]]){ const c = card(x); if (!(c.relations || []).some(r => r.id === y)) patchCard(x, {relations:[...(c.relations || []), {id:y, rel:"", note:""}]}); } markDirty();
+}
+function wtRender(){
+  const v = $("#wtPanel"), ro = shareReadOnly(); v.innerHTML = ""; const btn = (t, fn, cls = "barbtn", id) => { const b = bzEl("button", cls, t); if (id) b.id = id; b.addEventListener("click", fn); return b; };
+  const top = bzEl("div", "cg-top"), seg = bzEl("div", "mp-seg"), kinds = bzEl("div", "wt-kinds"); top.append(bzEl("h2", "", "World tree"));
+  for (const [k, t] of [["all", "Every board"], ["board", "This board"]]){ const b = btn(t, () => { WT.scope = k; wtLoad(); wtLayout(); wtRender(); wtFit(); }, WT.scope === k ? "on" : ""); b.dataset.scope = k; seg.append(b); }
+  for (const k of WT.kinds){ const b = btn(k, () => { WT.off.has(k) ? WT.off.delete(k) : WT.off.add(k); wtLoad(); wtLayout(); wtRender(); wtFit(); }, WT.off.has(k) ? "off" : ""); b.style.setProperty("--kc", KIND_COLORS[k] || KIND_COLORS.Other); b.setAttribute("aria-pressed", String(!WT.off.has(k))); kinds.append(b); }
+  top.append(kinds, seg, btn("Close", closeWorldTree, "barbtn", "wtClose")); v.append(top);
+  const main = bzEl("div", "wt-main"), view = bzEl("div", "wt-view"), world = bzEl("div", "wt-world"); main.append(view); v.append(main); view.append(world);
+  if (!WT.nodes.length){ view.append(bzEl("div", "cg-none", "No cards here yet. Make character, place and item cards, then link them here or on their pages.")); return; }
+  const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"), near = new Set([WT.sel]); world.append(svg); svg.setAttribute("width", 1); svg.setAttribute("height", 1);
+  const els = []; for (const e of WT.edges){ const on = e.a === WT.sel || e.b === WT.sel; if (on) near.add(e.a).add(e.b); const l = document.createElementNS(NS, "line"); if (on) l.setAttribute("class", "on"); svg.append(l); let t = null; if (e.text.size){ t = document.createElementNS(NS, "text"); t.textContent = [...e.text].join(" \u00b7 ").slice(0, 60); if (on) t.setAttribute("class", "on"); svg.append(t); } els.push([e, l, t]); }
+  const draw = () => { for (const [e, l, t] of els){ const a = WT.pos.get(e.a), b = WT.pos.get(e.b); l.setAttribute("x1", a.x); l.setAttribute("y1", a.y - 10); l.setAttribute("x2", b.x); l.setAttribute("y2", b.y - 10); if (t){ t.setAttribute("x", (a.x + b.x) / 2); t.setAttribute("y", (a.y + b.y) / 2 - 14); } } };
+  world.classList.toggle("pick", !!WT.sel && near.size > 1);
+  for (const c of WT.nodes){
+    const p = WT.pos.get(c.id), n = bzEl("button", "wt-node" + (c.id === WT.sel ? " sel" : "") + (near.has(c.id) ? " near" : "")), i = bzEl("i"); n.dataset.id = c.id; n.style.left = p.x + "px"; n.style.top = p.y + "px"; const col = safeCssColor(entAccent(c)) || KIND_COLORS.Other; n.style.setProperty("--kc", KIND_COLORS[c.kind] || KIND_COLORS.Other); i.style.background = col;
+    if (c.emoji) i.textContent = c.emoji; else if (c.portraitDataUrl){ const im = bzEl("img"); im.alt = ""; im.draggable = false; picSrc(im, c.portraitDataUrl); i.append(im); } else i.textContent = (c.name || "?").slice(0, 1).toUpperCase(); n.append(i, bzEl("b", "", c.name || "Unnamed")); world.append(n);
+    let moved = false; n.addEventListener("pointerdown", e => { if (e.button) return; e.stopPropagation(); moved = false; const sx = e.clientX, sy = e.clientY, ox = p.x, oy = p.y, k = WT.z * uiz(); n.setPointerCapture(e.pointerId);
+      const mv = m => { const dx = m.clientX - sx, dy = m.clientY - sy; if (!moved && Math.hypot(dx, dy) < 6) return; moved = true; p.x = ox + dx / k; p.y = oy + dy / k; n.style.left = p.x + "px"; n.style.top = p.y + "px"; draw(); }, up = () => { n.removeEventListener("pointermove", mv); n.removeEventListener("pointerup", up); n.removeEventListener("pointercancel", up); }; n.addEventListener("pointermove", mv); n.addEventListener("pointerup", up); n.addEventListener("pointercancel", up); });
+    n.addEventListener("click", () => { if (moved) return; WT.sel = WT.sel === c.id ? null : c.id; wtRender(); }); n.addEventListener("dblclick", () => { closeWorldTree(); openCardPage(c.id); });
+  }
+  draw(); wtView();
+  const fingers = new Map(); let gap = 0; view.addEventListener("pointerdown", e => { if (e.target.closest("button")) return; fingers.set(e.pointerId, [e.clientX, e.clientY]); view.setPointerCapture(e.pointerId); gap = 0; });
+  view.addEventListener("pointermove", e => { const f = fingers.get(e.pointerId); if (!f) return; if (fingers.size === 1){ WT.x += (e.clientX - f[0]) / uiz(); WT.y += (e.clientY - f[1]) / uiz(); } fingers.set(e.pointerId, [e.clientX, e.clientY]); if (fingers.size === 2){ const [a, b] = [...fingers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), r = view.getBoundingClientRect(); if (gap) wtZoom(d / gap, ((a[0] + b[0]) / 2 - r.left) / uiz(), ((a[1] + b[1]) / 2 - r.top) / uiz()); gap = d; } wtView(); });
+  for (const t of ["pointerup", "pointercancel"]) view.addEventListener(t, e => { fingers.delete(e.pointerId); gap = 0; });
+  view.addEventListener("wheel", e => { e.preventDefault(); const r = view.getBoundingClientRect(); wtZoom(Math.exp(-e.deltaY * .0015), (e.clientX - r.left) / uiz(), (e.clientY - r.top) / uiz()); }, {passive:false});
+  const zm = bzEl("div", "wt-zoom"); zm.append(btn("\u2212", () => wtZoom(.8), ""), btn("+", () => wtZoom(1.25), ""), btn("Fit", () => wtFit(), "")); zm.children[0].setAttribute("aria-label", "Zoom out"); zm.children[1].setAttribute("aria-label", "Zoom in"); view.append(zm);
+  const c = WT.sel && card(WT.sel); if (!c || !WT.pos.has(c.id)) return;
+  const side = bzEl("div", "wt-side"); main.append(side); side.append(bzEl("h3", "", c.name || "Unnamed"), bzEl("small", "", [c.kind || "Character", c.alias].filter(Boolean).join(" \u00b7 ")));
+  const acts = bzEl("div", "cg-form"); acts.append(btn("Open page", () => { closeWorldTree(); openCardPage(c.id); }, "primary", "wtOpen")); side.append(acts);
+  if (!ro) acts.append(btn("Connect\u2026", async () => { const have = new Set((card(c.id).relations || []).map(r => r.id)), id = await askPick({title:"Connect " + (c.name || "this card") + " to", items:Object.values(state.cards).filter(x => x.type === "card" && x.id !== c.id && !have.has(x.id)).sort((a, b) => (a.name || "").localeCompare(b.name || "")).map(x => ({id:x.id, label:x.name || "Unnamed", sub:x.kind || "", img:x.portraitDataUrl || null, initial:x.emoji || null})), okLabel:"Connect", emptyText:"No other cards to connect."}); if (!id) return; wtLink(c.id, id); wtLoad(); wtLayout(); wtRender(); wtFit(c.id); }, "barbtn", "wtConnect"));
+  for (const r of c.relations || []){ const o = card(r.id); if (!o) continue; const row = bzEl("div", "wt-rel"), inp = bzEl("input"); inp.value = r.rel || ""; inp.placeholder = "sister, home\u2026"; inp.disabled = ro; inp.setAttribute("aria-label", "What " + (o.name || "Unnamed") + " is to " + (c.name || "Unnamed"));
+    inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") inp.blur(); }); inp.addEventListener("change", () => { pushUndo(); patchCard(c.id, {relations:card(c.id).relations.map(x => x.id === r.id ? {...x, rel:inp.value.trim()} : x)}); markDirty(); wtLoad(); wtRender(); });
+    row.append(btn(o.name || "Unnamed", () => { WT.sel = o.id; wtRender(); }, ""), inp); if (!ro){ const x = btn("\u00d7", () => { pushUndo(); for (const [m, n] of [[c.id, o.id], [o.id, c.id]]) patchCard(m, {relations:(card(m).relations || []).filter(q => q.id !== n)}); markDirty(); wtLoad(); wtRender(); }, ""); x.title = "Disconnect"; x.setAttribute("aria-label", "Disconnect " + (o.name || "Unnamed")); row.append(x); } side.append(row); }
+}
+$("#wtOverlay").addEventListener("pointerdown", e => { if (e.target.id === "wtOverlay") closeWorldTree(); });
+window.addEventListener("keydown", e => { if (e.key !== "Escape" || $("#askOverlay").classList.contains("open")) return; const o = $("#wtOverlay").classList.contains("open") ? closeWorldTree : $("#campOverlay").classList.contains("open") ? closeCampaign : null; if (o){ e.preventDefault(); e.stopImmediatePropagation(); o(); } }, true);
+{ const b = bzEl("button", "cp-mini", "World tree"); b.id = "cpWorldTree"; b.addEventListener("click", () => { const id = cpId; closeCardPage(); openWorldTree(id); }); $("#cpRelAdd").before(b); }
+
+/* ---- the phone's reading view (b249) ----
+   Find, read and lightly edit, plus sending notes and pictures to sort later.
+   What you add here waits in Home's Unsorted tray. The full board is one tap away. */
+const PV = {tab:"recent", q:"", board:null, list:null, shown:60};
+const PV_TYPES = new Set(["note", "doc", "heading", "todo", "image", "file", "link", "table", "sheet", "card", "block"]);
+function phoneViewOn(){ return isPhone() && SAFE_STORE.get("cb_phoneView") !== "0"; }
+function phoneViewOpen(){ return !$("#phoneView").hidden; }
+function openPhoneView(){ SAFE_STORE.set("cb_phoneView", "1"); PV.board = PV.list = null; PV.q = ""; $("#phoneView").hidden = false; pvRender(); }
+function closePhoneView(keep){ $("#phoneView").hidden = true; if (!keep) SAFE_STORE.set("cb_phoneView", "0"); renderAll(); }
+function pvText(c){ return String(c.type === "doc" ? c.html || c.text || "" : c.text || c.caption || c.desc || c.note || (c.items || []).map(i => i.text).join(", ") || "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim(); }
+function pvName(c){ const t = pvText(c); return (c.type === "note" || c.type === "heading" ? t.slice(0, 80) : c.title || c.name || c.sheet?.name || c.fileName || c.caption || t.slice(0, 80)) || ({todo:"List", image:"Picture", doc:"Document", note:"Empty note"}[c.type] || "Card"); }
+function pvItems(){
+  const bin = collectSubtree(TRASH_ID, {boards:new Set(), cards:new Set()}), q = PV.q.trim().toLowerCase();
+  let list = Object.values(state.cards).filter(c => PV_TYPES.has(c.type) && !c.locked && !bin.cards.has(c.id));
+  if (PV.board && !q){ const b = board(PV.board), ids = []; const walk = id => { const c = card(id); if (!c) return; ids.push(id); (c.childIds || []).forEach(walk); }; [...(b?.unsortedIds || []), ...(b?.cardIds || [])].forEach(walk); const on = new Set(ids); list = list.filter(c => on.has(c.id)); }
+  if (q) list = list.filter(c => (pvName(c) + " " + pvText(c) + " " + cardAllTags(c).map(id => state.labels[id]?.name || "").join(" ")).toLowerCase().includes(q));
+  return list.sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+}
+function pvBoards(){
+  const bin = collectSubtree(TRASH_ID, {boards:new Set(), cards:new Set()}), q = PV.q.trim().toLowerCase();
+  return Object.values(state.boards).filter(b => b.id !== TRASH_ID && !bin.boards.has(b.id) && (PV.board && !q ? b.parentId === PV.board : true) && (!q || (b.title || "").toLowerCase().includes(q))).sort((a, b) => (b.id === state.rootBoardId) - (a.id === state.rootBoardId) || (a.title || "").localeCompare(b.title || ""));
+}
+function pvBoardRow(b){
+  const row = bzEl("button", "pv-row"), i = bzEl("i"), s = bzEl("span"), n = (b.cardIds || []).length + (b.unsortedIds || []).length;
+  i.textContent = (b.title || "?").trim().slice(0, 1).toUpperCase(); if (b.accent && !isGradient(b.accent)){ i.style.background = b.accent; i.style.color = "#fff"; }
+  s.append(bzEl("b", "", b.id === state.rootBoardId ? "Home" : b.title || "Untitled"), bzEl("small", "", n + (n === 1 ? " item" : " items"))); row.append(i, s, bzEl("em", "", "\u203a"));
+  row.dataset.board = b.id; row.addEventListener("click", () => { PV.board = b.id; PV.q = ""; PV.shown = 60; pvRender(); }); return row;
+}
+function pvRow(c){
+  const row = bzEl("button", "pv-row"), i = bzEl("i"), s = bzEl("span"), bid = findCardBoard(c.id), name = pvName(c), left = c.type === "todo" ? (c.items || []).filter(x => !x.done).length : 0;
+  if (c.type === "image" && c.dataUrl){ const im = bzEl("img"); im.alt = ""; i.append(im); (typeof c.dataUrl === "string" && isAssetToken(c.dataUrl) ? thumbOfStored(c.dataUrl, u => { if (u) im.src = u; }) : thumbImg(im, c.dataUrl, {w:c.naturalW, h:c.naturalH})); }
+  else i.textContent = {note:"N", heading:"H", doc:"D", todo:"\u2713", link:"L", file:"F", table:"T", sheet:"C", card:"C", block:"B", image:"P"}[c.type];
+  const snip = c.type === "todo" ? (left ? left + " left" : "All done") : c.type === "note" || c.type === "heading" ? pvText(c).slice(80, 200) : pvText(c).slice(0, 120);
+  s.append(bzEl("b", "", name), bzEl("small", "", [bid && bid !== PV.board ? (bid === state.rootBoardId ? "Home" : board(bid)?.title || "Untitled") : "", snip].filter(Boolean).join(" \u00b7 ")));
+  row.append(i, s, bzEl("em", "", pvWhen(c.updatedAt || c.createdAt))); row.dataset.card = c.id;
+  row.addEventListener("click", () => pvOpen(c.id)); return row;
+}
+function pvWhen(t){ if (!t) return ""; const d = new Date(t); return doneDay(t) === doneDay() ? d.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"}) : d.toLocaleDateString([], {month:"short", day:"numeric"}); }
+function pvOpen(id){
+  const c = card(id); if (!c) return;
+  if (["note", "heading", "doc"].includes(c.type)){ openNoteFull(id); return; }
+  if (c.type === "todo"){ PV.list = id; pvRender(); return; }
+  if (c.type === "image"){ openLightbox(id); return; }
+  if (c.type === "link" && /^https?:/i.test(c.url || "")){ window.open(c.url, "_blank", "noopener"); return; }
+  if (c.type === "file" && /\.pdf$/i.test(c.fileName || "") && cardCanOpen(c)){ openPdfReader(id); return; }
+  closePhoneView(true); calRevealCard(id);
+}
+function pvRender(){
+  const v = $("#phoneView"), at = v.querySelector(".pv-list")?.scrollTop || 0, focus = document.activeElement?.id; if (v.hidden) return; v.innerHTML = "";
+  const top = bzEl("div", "pv-top"), list = bzEl("div", "pv-list"), L = PV.list && card(PV.list);
+  if (PV.board || L){ const back = bzEl("button", "", "\u2039 Back"); back.id = "pvBack"; back.addEventListener("click", pvBack); top.append(back); }
+  top.append(bzEl("b", "", L ? L.title || "List" : PV.board ? (PV.board === state.rootBoardId ? "Home" : board(PV.board)?.title || "Untitled") : "CORKBORK"));
+  const full = bzEl("button", "", "Full board"); full.id = "pvFull"; full.addEventListener("click", () => { const b = PV.board || (L && findCardBoard(L.id)); closePhoneView(); if (b && b !== currentBoardId) openBoard(b); }); top.append(full);
+  v.append(top);
+  if (L){
+    for (const it of L.items || []){ const l = bzEl("label", "pv-tick" + (it.done ? " done" : "")), cb = bzEl("input"); cb.type = "checkbox"; cb.checked = !!it.done; cb.addEventListener("change", () => { calTickItem(L.id, it.id, cb.checked); pvRender(); }); l.append(cb, bzEl("span", "", it.text || "\u2026")); list.append(l); }
+    if (!shareReadOnly()){ const n = bzEl("input", "pv-new"); n.id = "pvNewItem"; n.placeholder = "Add an item"; n.setAttribute("aria-label", "Add an item");
+      n.addEventListener("keydown", e => { e.stopPropagation(); if (e.key !== "Enter" || !n.value.trim()) return; const x = card(L.id); pushUndo(); patchCard(L.id, {items:[...(x.items || []), {id:uid("i"), text:n.value.trim(), done:false}]}); markDirty(); pvRender(); $("#pvNewItem")?.focus(); }); list.append(n); }
+    v.append(list); list.scrollTop = at; if (focus === "pvNewItem") $("#pvNewItem")?.focus(); return;
+  }
+  const find = bzEl("div", "pv-find"), q = bzEl("input"); q.type = "search"; q.id = "pvFind"; q.placeholder = "Search"; q.value = PV.q; q.setAttribute("aria-label", "Search"); let t = 0;
+  q.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { PV.q = q.value; PV.shown = 60; fill(); }, 120); }); q.addEventListener("keydown", e => e.stopPropagation()); find.append(q);
+  if (!PV.board){ const seg = bzEl("div", "mp-seg"); for (const [k, n] of [["recent", "Recent"], ["boards", "Boards"]]){ const b = bzEl("button", PV.tab === k ? "on" : "", n); b.dataset.tab = k; b.addEventListener("click", () => { PV.tab = k; PV.shown = 60; pvRender(); }); seg.append(b); } find.append(seg); }
+  v.append(find, list);
+  const fill = () => {
+    list.innerHTML = ""; const searching = !!PV.q.trim(), items = PV.board || PV.tab === "recent" || searching ? pvItems() : [], boards = PV.board || PV.tab === "boards" || searching ? pvBoards() : [];
+    for (const b of boards) list.append(pvBoardRow(b)); for (const c of items.slice(0, PV.shown)) list.append(pvRow(c));
+    if (items.length > PV.shown){ const m = bzEl("button", "pv-row", "Show more"); m.style.justifyContent = "center"; m.addEventListener("click", () => { PV.shown += 100; const y = list.scrollTop; fill(); list.scrollTop = y; }); list.append(m); }
+    if (!boards.length && !items.length) list.append(bzEl("div", "pv-none", searching ? "Nothing found." : "Nothing here yet."));
+  };
+  fill(); list.scrollTop = at;
+  if (!shareReadOnly()){ const add = bzEl("div", "pv-add"), n = bzEl("button", "", "+ Note"), pic = bzEl("button", "quiet", "Photo"), f = bzEl("button", "quiet", "File");
+    n.id = "pvNote"; n.addEventListener("click", pvNewNote); pic.id = "pvPhoto"; pic.addEventListener("click", () => $("#phoneCam").click()); f.id = "pvFile"; f.addEventListener("click", () => $("#phoneFiles").click()); add.append(f, pic, n); v.append(add); }
+}
+function pvBack(){ if (PV.list) PV.list = null; else if (PV.board){ const up = board(PV.board)?.parentId; PV.board = PV.board === state.rootBoardId || up === state.rootBoardId || !board(up) ? null : up; PV.tab = "boards"; } PV.shown = 60; pvRender(); }
+/* typed first, saved only if there is something in it */
+async function pvNewNote(){
+  const box = {v:""}, where = PV.board && !board(PV.board)?.pcFolder ? PV.board : state.rootBoardId;
+  const go = await askOpen({title:"New note", build(body){ const t = bzEl("textarea", "pv-text"); t.id = "pvText"; t.setAttribute("aria-label", "Note"); t.dataset.enterOwn = "1"; t.addEventListener("input", () => { box.v = t.value; }); body.append(t); return t; }, buttons:[{label:"Cancel", value:false}, {label:"Save", value:true, primary:true}]});
+  const text = box.v.trim(); if (!text) return null; if (!go && !await askConfirm({title:"Throw this note away?", message:text.slice(0, 120), okLabel:"Throw away", cancelLabel:"Save it", danger:true})) return pvPut(() => addCard("note", 0, 0, {text}, true), where);
+  return go ? pvPut(() => addCard("note", 0, 0, {text}, true), where) : null;
+}
+/* into a board's Unsorted tray, without opening it */
+async function pvPut(make, where = PV.board || state.rootBoardId){
+  const back = currentBoardId; let out;
+  pushUndo(); currentBoardId = where; try { out = make(); } finally { if (!(out instanceof Promise)) currentBoardId = back; }
+  if (out instanceof Promise) try { out = await out; } finally { currentBoardId = back; }
+  markDirty(); pvRender(); toast("Saved in " + (where === state.rootBoardId ? "Home" : board(where)?.title || "the board") + " \u203a Unsorted."); return out;
+}
+async function pvFiles(files){
+  if (!files.length) return 0; let n = 0;
+  await pvPut(async () => { for (const f of files){ const c = /^image\//.test(f.type) && !/svg/.test(f.type) ? await addImageCard(f, 0, 0, true) : await addFileCard(f, 0, 0, true); if (c !== null) n++; } return n; }); return n;
+}
+for (const id of ["phoneFiles", "phoneCam"]) $("#" + id).addEventListener("change", e => { const fs = [...e.target.files]; e.target.value = ""; pvFiles(fs); });
+$("#phoneBtn").addEventListener("click", openPhoneView);
+window.addEventListener("keydown", e => { if (e.key !== "Escape" || !phoneViewOpen() || document.querySelector(".overlay.open, #askOverlay.open") || $("#noteFull").classList.contains("open") || $("#lightbox").classList.contains("open") || $("#pdfReader").classList.contains("open")) return; if (PV.list || PV.board){ e.preventDefault(); e.stopImmediatePropagation(); pvBack(); } }, true);
+/* the list follows edits, sync and the note editor closing */
+let pvTimer = 0;
+function pvSoon(){ if (!phoneViewOpen()) return; clearTimeout(pvTimer); pvTimer = setTimeout(() => { if (!/^pv/.test(document.activeElement?.id || "") || document.activeElement.id === "pvBack") pvRender(); }, 250); }
+function phoneViewStart(){ if (phoneViewOn() && !SAFE_STORE.get("cb_phoneAsked") && Object.keys(state.cards).length < 3) return; if (phoneViewOn() && !/^#(?!board=)/.test(location.hash) && !document.querySelector(".overlay.open")){ SAFE_STORE.set("cb_phoneAsked", "1"); openPhoneView(); } }
+
+/* ---- then and now (b249): something old beside something recent ---- */
+const TN = {kind:"image", tag:"", list:[], at:[0, 0]};
+function tnAge(t){
+  const d = Math.round((calDay0(new Date()) - calDay0(new Date(t))) / 86400000), n = (x, w) => x + " " + w + (x === 1 ? "" : "s") + " ago";
+  return d < 1 ? "today" : d < 14 ? n(d, "day") : d < 60 ? n(Math.round(d / 7), "week") : d < 730 ? n(Math.round(d / 30.4), "month") : n(Math.round(d / 365.25), "year");
+}
+function tnList(){
+  const bin = collectSubtree(TRASH_ID, {boards:new Set(), cards:new Set()});
+  if (TN.kind === "image") return Object.values(state.cards).filter(c => c.type === "image" && c.dataUrl && c.createdAt && !bin.cards.has(c.id) && (!TN.tag || cardAllTags(c).includes(TN.tag)))
+    .sort((a, b) => a.createdAt - b.createdAt).map(c => ({id:c.id, at:c.createdAt, name:c.title || c.caption || c.fileName || "Picture"}));
+  const out = [];
+  for (const b of Object.values(state.boards)){
+    if (b.id === state.rootBoardId || b.id === TRASH_ID || bin.boards.has(b.id)) continue;
+    const at = Math.min(...(b.cardIds || []).map(id => card(id)?.createdAt || Infinity)); if (!Number.isFinite(at)) continue;
+    out.push({id:b.id, at, name:b.title || "Untitled"});
+  }
+  return out.sort((a, b) => a.at - b.at);
+}
+function openThenNow(o = {}){
+  TN.kind = o.board ? "board" : "image"; TN.tag = ""; TN.list = tnList();
+  if (!o.board && !o.image && TN.list.length < 2){ TN.kind = "board"; TN.list = tnList(); if (TN.list.length < 2){ TN.kind = "image"; TN.list = tnList(); } }
+  TN.at = [0, Math.max(0, TN.list.length - 1)];
+  const me = TN.list.findIndex(x => x.id === (o.image || o.board)); if (me > 0) TN.at[1] = me;
+  tnRender(); openOverlay("#tnOverlay");
+}
+function closeThenNow(){ closeOverlay("#tnOverlay"); $("#tnPanel").innerHTML = ""; renderBoard(); }
+function tnRender(){
+  const panel = $("#tnPanel"), top = bzEl("div", "tn-top"), seg = bzEl("div", "mp-seg"), two = bzEl("div", "tn-two"); panel.innerHTML = "";
+  for (const [k, t] of [["image", "Pictures"], ["board", "Boards"]]){ const b = bzEl("button", TN.kind === k ? "on" : "", t); b.dataset.kind = k; b.addEventListener("click", () => { TN.kind = k; TN.tag = ""; TN.list = tnList(); TN.at = [0, Math.max(0, TN.list.length - 1)]; tnRender(); }); seg.append(b); }
+  top.append(bzEl("h2", "", "Then and now"));
+  if (TN.kind === "image"){
+    const tags = [...new Set(Object.values(state.cards).filter(c => c.type === "image").flatMap(c => cardAllTags(c)))].map(id => [id, state.labels[id]?.name]).filter(x => x[1]).sort((a, b) => a[1].localeCompare(b[1]));
+    if (tags.length){ const s = bzEl("select"); s.id = "tnTag"; s.setAttribute("aria-label", "Tag"); s.append(new Option("All pictures", "")); for (const [id, n] of tags) s.append(new Option(n, id)); s.value = TN.tag;
+      s.addEventListener("change", () => { TN.tag = s.value; TN.list = tnList(); TN.at = [0, Math.max(0, TN.list.length - 1)]; tnRender(); }); top.append(s); }
+  }
+  const mix = bzEl("button", "barbtn", "Shuffle"); mix.id = "tnMix"; mix.disabled = TN.list.length < 3;
+  mix.addEventListener("click", () => { const n = TN.list.length, half = Math.floor(n / 2), a = Math.floor(Math.random() * half); TN.at = [a, half + Math.floor(Math.random() * (n - half))]; tnRender(); });
+  const x = bzEl("button", "dn-x", "\u2715"); x.title = "Close (Esc)"; x.addEventListener("click", closeThenNow);
+  top.append(seg, mix, x); panel.append(top, two);
+  if (TN.list.length < 2){ two.replaceWith(bzEl("div", "tn-none", TN.kind === "image" ? "This needs at least two pictures" + (TN.tag ? " with that tag." : ".") : "This needs at least two boards with something on them.")); return; }
+  TN.at.forEach((i, side) => {
+    const it = TN.list[i], box = bzEl("div", "tn-side"), pic = bzEl("div", "tn-pic"), bar = bzEl("div", "tn-bar"), say = bzEl("p"), prev = bzEl("button", "", "\u2039"), next = bzEl("button", "", "\u203a");
+    prev.title = "Older"; next.title = "Newer"; prev.disabled = i === 0; next.disabled = i === TN.list.length - 1;
+    prev.addEventListener("click", () => { TN.at[side]--; tnRender(); }); next.addEventListener("click", () => { TN.at[side]++; tnRender(); });
+    say.append(bzEl("b", "", it.name), document.createTextNode(new Date(it.at).toLocaleDateString([], {month:"short", day:"numeric", year:"numeric"}) + " \u00b7 " + tnAge(it.at)));
+    bar.append(prev, say, next); box.append(pic, bar); two.append(box);
+    pic.title = TN.kind === "image" ? "Go to this picture" : "Open this board";
+    pic.addEventListener("click", () => { closeThenNow(); closeDone(); if (TN.kind === "image") calRevealCard(it.id); else openBoard(it.id); });
+    if (TN.kind === "image"){ const im = bzEl("img"); im.alt = it.name; pic.append(im); storedPicture(card(it.id).dataUrl).then(u => { im.src = u; }).catch(() => {}); }
+    else requestAnimationFrame(() => boardStill(it.id, pic));
+  });
+}
+/* a board as it looks now, drawn into a box without opening it: no view of its own, nothing to touch */
+async function boardStill(bid, box){
+  if (bootPending) try { await hydrateCards([...collectSubtree(bid, {boards:new Set(), cards:new Set()}).cards]); } catch (_) {}
+  if (!box.isConnected || !board(bid)) return null;
+  const canvas = bzEl("div", "side-canvas"), world = bzEl("div", "side-world"); canvas.inert = true; canvas.append(world); box.append(canvas);
+  const v = newView(canvas, world, bid); v.ports = {}; v.svg = newConnectorSvg(); const r = canvas.getBoundingClientRect(), was = cullOff; v.w = r.width; v.h = r.height; cullOff = true;
+  try { withView(v, () => { drawView();
+    for (const im of world.querySelectorAll("img[data-lazy-src]")){ im.src = im.dataset.lazySrc; im.removeAttribute("data-lazy-src"); }
+    for (const e of world.querySelectorAll("iframe, video, audio")) e.remove();
+    let x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9; for (const el of world.querySelectorAll(":scope > .card")){ x1 = Math.min(x1, el.offsetLeft); y1 = Math.min(y1, el.offsetTop); x2 = Math.max(x2, el.offsetLeft + el.offsetWidth); y2 = Math.max(y2, el.offsetTop + el.offsetHeight); }
+    if (x1 > x2) return; const W = canvas.clientWidth, H = canvas.clientHeight, k = Math.min(1, (W - 28) / (x2 - x1), (H - 28) / (y2 - y1));
+    world.style.transform = `translate(${(W - (x2 - x1) * k) / 2 - x1 * k}px, ${(H - (y2 - y1) * k) / 2 - y1 * k}px) scale(${k})`; }); }
+  finally { cullOff = was; renderBoard(); }   /* the snap lines go back to the board in use */
+  return v;
+}
+window.addEventListener("keydown", e => { if (!$("#tnOverlay").classList.contains("open") || $("#askOverlay").classList.contains("open")) return;
+  if (e.key === "Escape"){ e.preventDefault(); e.stopImmediatePropagation(); closeThenNow(); } }, true);
+$("#tnOverlay").addEventListener("pointerdown", e => { if (e.target.id === "tnOverlay") closeThenNow(); });
 function openDone(){ doneSelDay = null; doneMonth = null; renderDonePage(); openOverlay("#doneOverlay"); doneAppFlush(); }
 function closeDone(){ closeOverlay("#doneOverlay"); }
 function doneSentence(t, range){
@@ -28400,7 +28887,8 @@ function renderDonePage(){
     b.addEventListener("click", () => { doneRange = k; renderDonePage(); }); seg.appendChild(b);
   }
   const x = mk("button", "dn-x", "✕"); x.title = "Close (Esc)"; x.addEventListener("click", closeDone);
-  top.append(seg, x); panel.appendChild(top);
+  const tn = mk("button", "barbtn", "Then and now"); tn.id = "doneThenNow"; tn.title = "An old picture or board beside a recent one"; tn.addEventListener("click", () => openThenNow());
+  top.append(seg, tn, x); panel.appendChild(top);
   const from = doneRangeStart(doneRange), t = doneTotals(from), all = doneRange === "all" ? t : doneTotals();
   const say = mk("div", "dn-say"); say.innerHTML = doneSentence(t, doneRange); panel.appendChild(say);
   const nums = mk("div", "dn-nums");
@@ -29425,7 +29913,7 @@ async function calImportFiles(files){
     const parsed = calParseIcs(text);
     const title = (parsed.name || calNameFromFile(name)).slice(0, 120);
     /* importing the same calendar again replaces the old copy */
-    let cat = Object.values(cats).find(k => k.source === "ics" && k.name.toLowerCase() === title.toLowerCase());
+    let cat = Object.values(cats).find(k => k.source === "ics" && !k.live && k.name.toLowerCase() === title.toLowerCase());
     if (cat){ for (const [id, e] of Object.entries(events)) if (e.cat === cat.id) delete events[id]; }
     else {
       const used = new Set(Object.values(cats).map(k => k.color));
@@ -30230,7 +30718,7 @@ function calSetCat(id, patch, noUndo){
 function calDeleteCat(id){
   pushUndo();   /* b225 */
   const cats = Object.assign({}, state.calCats || {}), evs = Object.assign({}, state.calEvents || {});
-  delete cats[id]; for (const [eid, e] of Object.entries(evs)) if (e.cat === id) delete evs[eid];
+  delete cats[id]; for (const [eid, e] of Object.entries(evs)) if (e.cat === id) delete evs[eid]; calLivePut(id, null);
   state.calCats = cats; state.calEvents = evs; markDirty(); refreshCalendarWidgets();
 }
 function calDeleteEvent(id){
@@ -30423,11 +30911,16 @@ function renderCalPanel(){
   section("Your calendars", own, "None yet. Add an event and it goes in \u201cPersonal\u201d.");
   const imported = Object.values(state.calCats || {}).filter(k => k.source === "ics").map(k => {
     const n = Object.values(state.calEvents || {}).filter(e => e.cat === k.id).length;
-    const del = mk("button", "cal-del", "\u2715"); del.title = "Remove this imported copy";
+    const del = mk("button", "cal-del", "\u2715"); del.title = k.live ? "Stop following this calendar" : "Remove this imported copy";
     del.addEventListener("click", () => calDeleteCat(k.id));
+    if (k.live){
+      const f = calLiveAll()[k.id], ref = mk("button", "cal-del", "\u21bb"); ref.title = "Refresh now"; ref.hidden = !f;
+      ref.addEventListener("click", async () => { ref.disabled = true; await calLiveRefresh(k.id, false); renderCalPanel(); });
+      return row(k.color, v => calSetCat(k.id, {color:v}), k.name, n + (n === 1 ? " event" : " events") + " \u00b7 " + (f?.err || (f ? "live, checked " + new Date(f.at).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"}) : "live from another device")), [ref, del]);
+    }
     return row(k.color, v => calSetCat(k.id, {color:v}), k.name, n + (n === 1 ? " event" : " events") + (k.importedAt ? " \u00b7 imported " + new Date(k.importedAt).toLocaleDateString([], {month:"short", day:"numeric"}) : ""), [del]);
   });
-  section("Imported (view only)", imported, "");
+  section("From Google and files (view only)", imported, "");
   const trash = collectSubtree(TRASH_ID, {boards:new Set(), cards:new Set()}).cards;
   const lists = Object.values(state.cards).filter(c => c.type === "todo" && !trash.has(c.id) && (c.items || []).some(it => it.due)).map(c => {
     const n = c.items.filter(it => it.due).length;
@@ -30441,18 +30934,84 @@ function renderCalPanel(){
   const acts = mk("div", "cal-acts");
   const file = document.createElement("input"); file.type = "file"; file.accept = ".ics,.zip,text/calendar"; file.multiple = true; file.hidden = true;
   file.addEventListener("change", async () => { const fs = [...file.files]; file.value = ""; await calImportAndReport(fs, null); });
-  const imp = mk("button", "cal-pbtn main", "Import .ics or .zip"); imp.addEventListener("click", () => file.click());
+  const imp = mk("button", "cal-pbtn", "Import .ics or .zip"); imp.addEventListener("click", () => file.click());
   const exp = mk("button", "cal-pbtn", "Export .ics"); exp.addEventListener("click", () => calDownloadIcs());
   const nw = mk("button", "cal-pbtn", "\uFF0B New calendar"); nw.addEventListener("click", () => { calNewCat("New calendar"); renderCalPanel(); refreshCalendarWidgets(); });
-  acts.append(imp, exp, nw, file); body.appendChild(acts);
+  const lv = mk("button", "cal-pbtn main", "Follow a Google calendar"); lv.addEventListener("click", () => calLiveFollow());
+  acts.append(lv, imp, exp, nw, file); body.appendChild(acts);
   const help = mk("div", "cal-help");
-  help.innerHTML = "<b>From Google Calendar:</b> on a computer, open Google Calendar \u203A Settings \u203A Import &amp; export \u203A Export. " +
+  help.innerHTML = "<b>Follow a Google calendar</b> keeps it up to date by itself.<br><b>Import</b> makes a one-time copy: on a computer, open Google Calendar \u203A Settings \u203A Import &amp; export \u203A Export. " +
     "Drop the .zip it downloads here (or onto any board). Each Google calendar becomes its own calendar here.<br>" +
     "<b>You can see your Google calendar here but not edit it from CORKBORK.</b> Edit it in Google, then import again to refresh. " +
     "One-off events older than a year are left out.<br>" +
     "<b>Export</b> writes your own events and dated list items to one .ics file for Google, Apple or Outlook. It's a copy: importing it twice into Google can make duplicates.";
   body.appendChild(help);
 }
+/* ---- Google calendars followed live (b249) ----
+   Google gives every calendar a secret address that anyone can read. CORKBORK's helper
+   fetches it (a browser can't), and the calendar is refreshed while the app is open. The
+   address stays on this device, out of Drive, copies and shares; the events sync like the rest. */
+const CAL_LIVE_KEY = "cb_calLive", CAL_LIVE_MS = 15 * 60000;
+function calLiveAll(){ try { return JSON.parse(SAFE_STORE.get(CAL_LIVE_KEY) || "{}") || {}; } catch (_) { return {}; } }
+function calLivePut(id, v){ const all = calLiveAll(); if (v) all[id] = v; else delete all[id]; SAFE_STORE.set(CAL_LIVE_KEY, JSON.stringify(all)); }
+function calLiveUrl(text){
+  const m = /(?:https?|webcal):\/\/(?:www\.)?calendar\.google\.com\/calendar\/ical\/[^\s"'<>]+?\/basic\.ics/i.exec(String(text || ""));
+  return m ? m[0].replace(/^(webcal|http):/i, "https:").replace("://www.", "://") : "";
+}
+function calLiveHelper(){ return window.__calHelper || (location.origin === BUILTIN_CLIENT_ORIGIN ? AUTH_WORKER_URL.replace(/\/+$/, "") : ""); }
+async function calLiveRead(url){
+  const base = calLiveHelper(); if (!base) throw new Error("this works on the CORKBORK website, not in a copy of the page");
+  const res = await fetchWithin(base + "/ical", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({url})}, 45000);
+  const text = await res.text();
+  if (!res.ok){ let m = ""; try { m = JSON.parse(text).error; } catch (_) {} throw Object.assign(new Error(m || "Google answered " + res.status), {status:res.status}); }
+  if (!/BEGIN:VCALENDAR/i.test(text)) throw new Error("Google didn't send a calendar");
+  return calParseIcs(text);
+}
+/* writes only what changed, so an unchanged calendar costs nothing to save or sync */
+function calLiveApply(id, parsed){
+  const cat = state.calCats?.[id]; if (!cat) return false;
+  const recs = calRecords(parsed, id, Date.now() - CAL_KEEP_DAYS * 86400000).events.slice(0, CAL_MAX_EVENTS), events = {...(state.calEvents || {})}, next = new Set(recs.map(x => x.id));
+  let changed = false; const plain = e => JSON.stringify({...e, updatedAt:0});
+  for (const [k, e] of Object.entries(events)) if (e.cat === id && !next.has(k)){ delete events[k]; changed = true; }
+  for (const e of recs) if (!events[e.id] || plain(events[e.id]) !== plain(e)){ events[e.id] = e; changed = true; }
+  if (changed){ state.calEvents = events; state.calCats = {...state.calCats, [id]:{...cat, count:recs.length, importedAt:Date.now(), updatedAt:Date.now()}}; markDirty(); refreshCalendarWidgets(); }
+  return changed;
+}
+let calLiveBusy = false;
+async function calLiveRefresh(only, quiet = true){
+  if (calLiveBusy || !state || tabPaused || navigator.onLine === false) return false; calLiveBusy = true;
+  try {
+    for (const [id, f] of Object.entries(calLiveAll())){
+      if (only && id !== only) continue;
+      if (!state.calCats?.[id]){ if (state.calCats) calLivePut(id, null); continue; }
+      if (!only && Date.now() - (f.at || 0) < CAL_LIVE_MS) continue;
+      try { calLiveApply(id, await calLiveRead(f.url)); calLivePut(id, {url:f.url, at:Date.now(), err:""}); }
+      catch (e){ calLivePut(id, {...f, at:Date.now(), err:e.status === 404 ? "Google says this address no longer works." : "Couldn't reach Google."}); if (!quiet) toast("Couldn't refresh that calendar: " + e.message + ".", 7000); }
+    }
+    return true;
+  } finally { calLiveBusy = false; }
+}
+async function calLiveFollow(){
+  const box = {v:""};
+  const go = await askOpen({title:"Follow a Google calendar", build(body){
+    const ol = bzEl("ol", "cal-steps"); for (const t of ["Open Google Calendar on a computer.", "Settings \u203a pick your calendar on the left.", "Scroll to \u201cIntegrate calendar\u201d and copy \u201cSecret address in iCal format\u201d.", "Paste it here."]) ol.append(bzEl("li", "", t));
+    const inp = bzEl("input"); inp.type = "text"; inp.id = "calLiveIn"; inp.setAttribute("aria-label", "Secret address"); inp.placeholder = "https://calendar.google.com/calendar/ical/\u2026/basic.ics"; inp.autocomplete = "off"; inp.spellcheck = false; inp.addEventListener("input", () => { box.v = inp.value; });
+    body.append(ol, inp, bzEl("div", "cal-steps-n", "Anyone with this address can read the calendar. CORKBORK keeps it on this device only. You can see events here; edit them in Google.")); return inp;
+  }, buttons:[{label:"Cancel", value:false}, {label:"Follow", value:true, primary:true}]});
+  if (!go) return null;
+  const url = calLiveUrl(box.v); if (!url){ toast("That isn't a Google calendar address. It ends in basic.ics.", 7000); return null; }
+  if (Object.values(calLiveAll()).some(f => f.url === url)){ toast("You already follow that calendar."); return null; }
+  toast("Getting your calendar…");
+  let parsed; try { parsed = await calLiveRead(url); } catch (e){ toast(e.status === 404 ? "Google doesn't know that address. Copy it again." : "Couldn't get that calendar: " + e.message + ".", 8000); return null; }
+  pushUndo(); const used = new Set(Object.values(state.calCats || {}).map(k => k.color)), id = uid("k");
+  state.calCats = {...(state.calCats || {}), [id]:{id, name:(parsed.name || "Google Calendar").slice(0, 120), color:CAL_COLORS.find(c => !used.has(c)) || CAL_COLORS[0], source:"ics", live:true, createdAt:Date.now(), updatedAt:Date.now()}};
+  calLivePut(id, {url, at:Date.now(), err:""}); calLiveApply(id, parsed); markDirty(); refreshCalendarWidgets(); renderCalPanel();
+  toast("Following \u201c" + state.calCats[id].name + "\u201d. It refreshes every 15 minutes while CORKBORK is open."); return id;
+}
+setInterval(() => { if (!document.hidden) calLiveRefresh(); }, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(calLiveRefresh, 1500); });
+setTimeout(() => calLiveRefresh(), 8000);
+
 async function calImportAndReport(files, at){
   let res;
   try { res = await calImportFiles(files); }
@@ -31025,7 +31584,10 @@ function milanoteToBoardFile(data, assets = {}, known = {}){
     const media = c.file || c.media || c.audio || c.video || null;
     if (media?.url && asset(media.url)) return {...base, type:"file", fileName:media.filename || media.name || type.toLowerCase(), fileType:media.mime || "", fileSize:media.size || 0, dataUrl:asset(media.url), w:width || 280, h:150};
     if (media?.url && why(media.url)){ report.missingPictures++; return {...base, type:"note", w:width || 260, h:80, text:"\u{1F4CE} " + (media.filename || media.name || type.toLowerCase()) + why(media.url)}; }
-    const addr = safeWebUrl(c.link?.url || c.url || c.location?.url || c.mapUrl || media?.url || "");
+    /* a map with only a point on it becomes a link to that point */
+    const spot = [c.location, c.map, c.center, c.map?.center, c.position].find(p => p && Number.isFinite(Number(p.lat ?? p.latitude)) && Number.isFinite(Number(p.lng ?? p.lon ?? p.longitude)) && (p.lat ?? p.latitude) != null);
+    const spotUrl = spot ? "https://www.google.com/maps/search/?api=1&query=" + Number(spot.lat ?? spot.latitude) + "," + Number(spot.lng ?? spot.lon ?? spot.longitude) : "";
+    const addr = safeWebUrl(c.link?.url || c.url || c.location?.url || c.mapUrl || media?.url || spotUrl);
     if (addr) return {...base, type:"link", url:addr, title:c.title || c.link?.title || c.location?.name || type.charAt(0) + type.slice(1).toLowerCase(), w:width || 280, h:120};
     /* never drop a card: what can't be rebuilt yet stays as a note with every
        name, caption and address the export has, and the toast says so */
@@ -32718,9 +33280,10 @@ function buildBeyondSheet(c, host, {face = false} = {}){
     out.append(btn("Open", () => openSheet(id), "o", "Open the sheet full screen"));
   } else {
     out.append(btn("✎ Edit character", () => { seMode = "edit"; renderSheetEditor(); }, "p"));
-    const pdf = btn("Print / PDF", () => exportSheetPdf(id), "o", "Save a printable PDF (US Letter, black and white)");
+    const camp = btn("Campaign", () => { closeSheet(); openCampaign(findCardBoard(id)); }, "o", "Initiative, hit points and dice for everyone on this board");
+    const pdf = btn("Print / PDF", () => exportSheetPdf(id), "o", "Save a printable PDF");
     pdf.insertAdjacentHTML("afterbegin", '<svg class="bz-ic" viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg> ');
-    out.append(pdf, btn("✕", closeSheet, "x", "Close (Esc)"));
+    out.append(camp, pdf, btn("✕", closeSheet, "x", "Close (Esc)"));
   }
   head.append(play, bzEl("span", "bz-sep"), out);
   root.appendChild(head);
@@ -37614,14 +38177,16 @@ function pdfWrap(s, width, f, size){
 function pdfStr(s){ return "(" + pdfEnc(s).replace(/[\\()]/g, m => "\\" + m) + ")"; }
 const pdfN = n => (Math.round(n * 100) / 100).toString();
 class PdfDoc {
-  constructor(w = 612, h = 792){ this.W = w; this.H = h; this.pages = []; this.images = []; }
+  /* laid out on US Letter; `paper` fits those pages, centered, on another size. `ink` ([r,g,b], 0 to 1) replaces black in lines, bars and labels */
+  constructor(w = 612, h = 792, {paper = null, ink = null} = {}){ this.W = w; this.H = h; this.paper = paper; this.ink = ink; this.pages = []; this.images = []; }
+  tone(v, op){ return this.ink && v < .9 ? this.ink.map(k => pdfN(k + (1 - k) * v)).join(" ") + (op === "g" ? " rg" : " RG") : pdfN(v) + " " + op; }
   page(){ this.ops = []; this.pages.push(this.ops); return this; }
   y(v){ return this.H - v; }
   path(p, {fill = null, stroke = 0, lw = 1, close = true} = {}){
     const o = this.ops;
     o.push("q");
-    if (fill != null) o.push(pdfN(fill) + " g");
-    if (stroke != null && stroke !== false) o.push(pdfN(stroke === true ? 0 : stroke) + " G " + pdfN(lw) + " w");
+    if (fill != null) o.push(this.tone(fill, "g"));
+    if (stroke != null && stroke !== false) o.push(this.tone(stroke === true ? 0 : stroke, "G") + " " + pdfN(lw) + " w");
     o.push(p + (close ? " h" : ""));
     const doFill = fill != null, doStroke = stroke != null && stroke !== false;
     o.push(doFill && doStroke ? "B" : doFill ? "f" : "S");
@@ -37647,15 +38212,15 @@ class PdfDoc {
     this.path(`${pdfN(x1)} ${pdfN(this.y(y1))} m ${pdfN(x2)} ${pdfN(this.y(y2))} l`, {stroke, lw, close:false});
   }
   /* y is the baseline */
-  text(s, x, y, {f = "H", size = 8, align = "left", gray = 0, spacing = 0} = {}){
+  text(s, x, y, {f = "H", size = 8, align = "left", gray = 0, spacing = 0, ink = false} = {}){
     const e = String(s ?? ""); if (!e) return;
     let w = pdfTextWidth(e, f, size) + spacing * Math.max(0, pdfEnc(e).length - 1);
     const tx = align === "center" ? x - w / 2 : align === "right" ? x - w : x;
     /* character spacing is page state that outlives BT/ET, so every run sets its own */
-    this.ops.push(`q BT ${pdfN(gray)} g /${f} ${pdfN(size)} Tf ${pdfN(spacing)} Tc ${pdfN(tx)} ${pdfN(this.y(y))} Td ${pdfStr(e)} Tj ET Q`);
+    this.ops.push(`q BT ${ink ? this.tone(gray, "g") : pdfN(gray) + " g"} /${f} ${pdfN(size)} Tf ${pdfN(spacing)} Tc ${pdfN(tx)} ${pdfN(this.y(y))} Td ${pdfStr(e)} Tj ET Q`);
   }
   /* small upper-case label, the sheet's field names */
-  label(s, x, y, align = "left", size = 5.6){ this.text(String(s).toUpperCase(), x, y, {f:"HB", size, align, spacing:.35}); }
+  label(s, x, y, align = "left", size = 5.6){ this.text(String(s).toUpperCase(), x, y, {f:"HB", size, align, spacing:.35, ink:true}); }
   image(img, x, y, w, h){
     let i = this.images.indexOf(img); if (i < 0){ this.images.push(img); i = this.images.length - 1; }
     this.ops.push(`q ${pdfN(w)} 0 0 ${pdfN(h)} ${pdfN(x)} ${pdfN(this.y(y + h))} cm /Im${i} Do Q`);
@@ -37672,9 +38237,11 @@ class PdfDoc {
     const fontRes = Object.entries(fontIds).map(([k, id]) => `/${k} ${id} 0 R`).join(" ");
     const imgRes = imgIds.map((id, i) => `/Im${i} ${id} 0 R`).join(" ");
     const pageIds = [];
+    const [PW, PH] = this.paper || [this.W, this.H], fit = Math.min(PW / this.W, PH / this.H);
+    const put = this.paper ? `${fit.toFixed(5)} 0 0 ${fit.toFixed(5)} ${pdfN((PW - this.W * fit) / 2)} ${pdfN((PH - this.H * fit) / 2)} cm\n` : "";
     for (const ops of this.pages){
-      const content = add({stream:ops.join("\n"), dict:""});
-      pageIds.push(add(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${this.W} ${this.H}] /Contents ${content} 0 R ` +
+      const content = add({stream:put + ops.join("\n"), dict:""});
+      pageIds.push(add(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${PW} ${PH}] /Contents ${content} 0 R ` +
         `/Resources << /Font << ${fontRes} >>${imgRes ? " /XObject << " + imgRes + " >>" : ""} >> >>`));
     }
     objs[catalog - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
@@ -37696,14 +38263,14 @@ class PdfDoc {
   }
 }
 /* a picture (data URL) → grey JPEG cropped to fill w×h points, for the printout */
-async function pdfJpeg(dataUrl, w, h){
+async function pdfJpeg(dataUrl, w, h, color = false){
   if (!dataUrl) return null;
   const img = new Image();
   try { img.src = await storedPicture(dataUrl); await img.decode(); } catch (_) { return null; }
   const scale = 3, cw = Math.round(w * scale), ch = Math.round(h * scale);
   const cv = document.createElement("canvas"); cv.width = cw; cv.height = ch;
   const g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, cw, ch);
-  g.filter = "grayscale(1)";
+  if (!color) g.filter = "grayscale(1)";
   const r = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
   const dw = img.naturalWidth * r, dh = img.naturalHeight * r;
   g.drawImage(img, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
@@ -37764,8 +38331,14 @@ function pdfLabelBox(doc, label, text, x, y, w, h, opt = {}){
   doc.label(label, x + w / 2, y + h - 5, "center");
   return over;
 }
-async function buildSheetPdf(sh){
-  const doc = new PdfDoc(), {m, top} = SHEET_PDF, pb = sheetProf(sh);
+/* the sheet's color, dark enough to read as print */
+function sheetInk(sh){
+  let v = parseInt(sheetAccent(sh).slice(1), 16); v = [v >> 16, (v >> 8) & 255, v & 255].map(x => x / 255);
+  while (v[0] * .2126 + v[1] * .7152 + v[2] * .0722 > .38) v = v.map(x => x * .9); return v;
+}
+function sheetPrintPrefs(){ let o = {}; try { o = JSON.parse(SAFE_STORE.get("cb_sheetPrint") || "{}") || {}; } catch (_) {} return {paper:o.paper || (/-(US|CA|MX|PH|CL|CO|VE)\b/i.test(navigator.language || "en-US") || !/-/.test(navigator.language || "") ? "letter" : "a4"), color:!!o.color}; }
+async function buildSheetPdf(sh, {paper = "letter", color = false} = {}){
+  const doc = new PdfDoc(612, 792, {paper:paper === "a4" ? [595, 842] : null, ink:color ? sheetInk(sh) : null}), {m, top} = SHEET_PDF, pb = sheetProf(sh);
   const ab = k => sheetScore(sh, k), mod = k => sheetMod(sh, k);
   const sp = sheetSpells(sh), st = spellStats(sh);
   const caster = !!st || sp.list.length > 0 || !!sp.pact || Object.values(sp.slots).some(s => Number(s?.total) > 0);
@@ -37901,7 +38474,7 @@ async function buildSheetPdf(sh){
   pdfHeader(doc, sh, [["Class & level", sheetClassLine(sh)], ["Background", sh.background], ["Race", sh.race]]);
   const q0 = top + 75, pw = 187;
   doc.rect(m, q0, pw, 223, {r:6, lw:1.2});
-  const pic = await pdfJpeg(sh.portrait, pw - 2, 221);
+  const pic = await pdfJpeg(sh.portrait, pw - 2, 221, color);
   if (pic) doc.image(pic, m + 1, q0 + 1, pw - 2, 221);
   doc.rect(m, q0, pw, 223, {r:6, lw:1.2});
   doc.label("Portrait", m + pw / 2, q0 + 233, "center");
@@ -37987,8 +38560,13 @@ async function buildSheetPdf(sh){
 async function exportSheetPdf(cardId){
   const c = card(cardId); if (!c || c.type !== "sheet") return false;
   const sh = { ...blankSheet(), ...(c.sheet || {}) };
+  const opt = await askOpen({title:"Print or save as PDF",
+    build(body){ const was = sheetPrintPrefs(), pick = (id, lab, list, v) => { const l = bzEl("label", "ask-row"), s = bzEl("select"); s.id = id; for (const [k, n] of list) s.append(new Option(n, k)); s.value = v; l.append(bzEl("span", "", lab), s); body.append(l); return s; };
+      return {paper:pick("shPaper", "Paper", [["letter", "US Letter"], ["a4", "A4"]], was.paper), color:pick("shColor", "Ink", [["", "Black and white"], ["1", "Color, using the sheet's color"]], was.color ? "1" : "")}; },
+    buttons:[{label:"Cancel", value:null}, {label:"Save PDF", primary:true, value:a => ({paper:a.paper.value, color:!!a.color.value})}]});
+  if (!opt) return false; SAFE_STORE.set("cb_sheetPrint", JSON.stringify(opt));
   try {
-    const bytes = await buildSheetPdf(sh);
+    const bytes = await buildSheetPdf(sh, opt);
     const base = (String(sh.name || "").trim() || "character").replace(/[\\/:*?"<>|]+/g, "").slice(0, 60);
     downloadBlob(new Blob([bytes], {type:"application/pdf"}), base + " - character sheet.pdf");
     toast("Character sheet saved as a PDF.");
@@ -39613,12 +40191,73 @@ function pictureFiller(){
   };
   return {
     arrived(id, text){
-      const token = ASSET_TOKEN_PREFIX + id; memo.set(token, text); assetTokenCache.set(text, token);
+      const token = ASSET_TOKEN_PREFIX + id; if (smallMem.delete(token)) idbDel(SMALL_PREFIX + id).catch(() => {}); memo.set(token, text); assetTokenCache.set(text, token);
       for (const cid of byToken.get(id) || []) queued.add(cid);
       if (!timer) timer = setTimeout(run, 300);
     },
     async flush(){ clearTimeout(timer); run(); }
   };
+}
+/* ---- small copies in Drive (b249) ----
+   Packs of pictures about 400 px across, up to 150 to a file. A device with a
+   lot of pictures to fetch gets these first, so its boards look right long
+   before the originals are down. Made by computers, from public pictures only.
+   When something turns private every pack is deleted and made again without it. */
+const SMALL_ROLE = "small", SMALL_PREFIX = "small:", SMALL_MIN = 12, SMALL_PACK = 150, SMALL_WANT = 30;
+let smallGen = 0, smallBusy = false;
+async function smallPacks(folder){
+  const q = `'${folder}' in parents and appProperties has { key='corkbork' and value='${SMALL_ROLE}' } and trashed=false`, out = []; let token = "";
+  do { const j = await driveJson(`/drive/v3/files?q=${driveQ(q)}&fields=nextPageToken,files(id)&spaces=drive&pageSize=1000` + (token ? "&pageToken=" + encodeURIComponent(token) : "")); out.push(...(j.files || [])); token = j.nextPageToken || ""; } while (token);
+  return out.map(f => f.id);
+}
+async function smallPackRead(id){
+  const o = JSON.parse(await readTextWithin(await driveFetch(`/drive/v3/files/${id}?alt=media`)));
+  return Object.entries(plainObject(o) ? o : {}).filter(([, v]) => typeof v === "string" && /^data:image\/(jpeg|png|webp|gif|avif|bmp);base64,/.test(v));
+}
+async function smallPacksDown(ids){
+  const want = new Set(ids), known = new Set(); if (want.size < SMALL_WANT) return;
+  try {
+    for (const f of (await smallPacks((await driveLayout()).assets)).reverse()){
+      let got = 0; for (const [id, v] of await smallPackRead(f)){ known.add(id); if (!want.delete(id)) continue; smallMem.set(ASSET_TOKEN_PREFIX + id, v); await idbSet(SMALL_PREFIX + id, v); got++; }
+      if (got) smallShow(); if (!want.size) break;
+    }
+    if (known.size) await setSyncMeta({small:[...new Set([...((await syncMeta()).small || []), ...known])]});
+  } catch (e){ console.warn("small copies:", e); }   /* the originals are on their way either way */
+}
+async function smallPacksUp(){
+  if (smallBusy || touchDevice() || navigator.onLine === false) return 0; smallBusy = true; const gen = smallGen; let sent = 0;
+  try {
+    const meta = await syncMeta(), base = await idbGetRaw(SYNC_BASE_KEY); if (!base) return 0;
+    let done = new Set(meta.small || []); const all = [...collectAssetTokens({cards:base.cards}).keys()].filter(id => meta.assets[id]);
+    if (all.filter(id => !done.has(id)).length < SMALL_MIN) return 0;
+    const folder = (await driveLayout()).assets;
+    /* the first time here: another computer may have made them already */
+    if (!meta.small) for (const f of await smallPacks(folder)) for (const [id] of await smallPackRead(f)) done.add(id);
+    const todo = all.filter(id => !done.has(id)); if (todo.length < SMALL_MIN){ await setSyncMeta({small:[...done]}); return 0; }
+    for (let at = 0; at < todo.length && gen === smallGen; at += SMALL_PACK){
+      const pack = {}, ids = todo.slice(at, at + SMALL_PACK);
+      for (const id of ids){
+        if (gen !== smallGen) return sent; const src = await idbGetRaw(ASSET_KEY_PREFIX + id); if (typeof src !== "string" || !/^data:image\/(?!svg)/i.test(src)) continue;
+        if (!thumbable(src)){ pack[id] = src; continue; }
+        try { const kept = await idbGetRaw(thumbKey(src)); pack[id] = await fileToDataUrl(kept instanceof Blob ? kept : await makeThumbBlob(src)); } catch (_) {}
+        await new Promise(r => setTimeout(r, 10));
+      }
+      /* made private since the last sync: leave it all for after the next one */
+      const held = new Set((await idbGetRaw(SYNC_BASE_KEY))?.withheld || []); if (gen !== smallGen || [...workspacePrivacy().cards].some(id => !held.has(id))) return sent;
+      if (Object.keys(pack).length){
+        const f = await driveCreate({name:"small-pictures.json", parents:[folder], appProperties:{corkbork:SMALL_ROLE}}, JSON.stringify(pack));
+        if (gen !== smallGen){ await driveFetch(`/drive/v3/files/${f.id}`, {method:"DELETE"}).catch(() => {}); return sent; }
+        sent += Object.keys(pack).length;
+      }
+      for (const id of ids) done.add(id); await setSyncMeta({small:[...done]});
+    }
+  } catch (e){ console.warn("small copies:", e); } finally { smallBusy = false; }
+  return sent;
+}
+async function smallPacksDrop(){
+  smallGen++; const list = await smallPacks((await driveLayout()).assets);
+  for (const f of list) try { await driveFetch(`/drive/v3/files/${f}`, {method:"DELETE"}); } catch (e){ if (e.status !== 404) throw e; }
+  await setSyncMeta({small:[]});
 }
 /* bring down the pictures still owed, then put them in their cards */
 async function downloadAssetsComing(meta){
@@ -39629,7 +40268,7 @@ async function downloadAssetsComing(meta){
   const want = picturePriority([...coming].filter(id => needed.has(id) && !have.has(ASSET_KEY_PREFIX + id)));
   SYNC.picturesLeft = want.length; SYNC.picturesTotal = want.length;
   let res = {missing:[], failed:[]};
-  const filler = pictureFiller();
+  const filler = pictureFiller(); await smallPacksDown(want);
   try { res = await downloadAssetIds(want, meta, {}, filler.arrived); }
   catch (e){ res.failed = want; if (!syncLooksOffline(e)) console.warn("pictures:", e); }
   finally { await filler.flush(); }
@@ -39718,9 +40357,10 @@ async function purgePrivateFromDrive(catalogue, meta){
       state.cards[id] = n; purged = true;
     }
   }
-  const privatePacked = await packWorkspaceForStorage(cloneWorkspaceForSave([...priv.cards].map(card)));
+  const privatePacked = await packWorkspaceForStorage(cloneWorkspaceForSave([...priv.cards].map(card))); let packsGone = false;
   for (const assetId of collectAssetTokens(privatePacked).keys()){
     if (publicAssets.has(assetId) || !meta.assets[assetId]) continue;
+    if (!packsGone){ await smallPacksDrop(); packsGone = true; }   /* first: a cut-off run tries again while the picture itself is still listed */
     try { await driveFetch(`/drive/v3/files/${meta.assets[assetId]}`, {method:"DELETE"}); } catch (e){ if (e.status !== 404) throw e; }
     delete meta.assets[assetId]; purged = true;
   }
@@ -39906,7 +40546,7 @@ async function cloudSyncOnce(){
     }
     SYNC.firstSync = false;
     await syncSpellLibrary(layout);
-    setTimeout(async () => { if (!await mirrorCloudFilesToArchive()) keepOriginalsOffline(); }, 0);
+    setTimeout(async () => { if (!await mirrorCloudFilesToArchive()) keepOriginalsOffline(); smallPacksUp(); }, 0);
     syncedState = startState; syncedModified = startModified; syncedAt = Date.now();
     SYNC.status = "ok"; SYNC.lastError = ""; SYNC.errInfo = null; SYNC.lastSync = Date.now();
     syncStage(""); tabShareSync(); return true;
@@ -41604,6 +42244,26 @@ function shareBoot(){
    what was done on a widget while the app was closed: ticks, new items and
    quick notes, links and pictures (those go to Home's Unsorted). */
 const ANDROID = window.CorkborkAndroid || null;
+/* The Android app's web view can't save the page's own files, so they go over
+   the bridge in pieces and land in the phone's Downloads (b249). */
+async function androidSave(href, name){
+  const blob = await (await fetch(href)).blob(), id = ANDROID.saveStart(name || "file", blob.type || ""); if (!id) throw new Error("the phone wouldn't make the file");
+  const STEP = 786432; toast("Saving " + (name || "file") + "\u2026", 60000);
+  try {
+    for (let at = 0; at < blob.size; at += STEP){
+      const url = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = () => no(f.error); f.readAsDataURL(blob.slice(at, at + STEP)); });
+      if (!ANDROID.saveChunk(id, url.slice(url.indexOf(",") + 1))) throw new Error("the phone may be out of space");
+    }
+    if (!ANDROID.saveEnd(id)) throw new Error("the phone couldn't finish the file");
+  } catch (e){ ANDROID.saveCancel(id); throw e; }
+  toast("Saved in Downloads: " + (name || "file"), 5000); return true;
+}
+if (ANDROID?.saveStart){
+  const go = a => androidSave(a.href, a.download).catch(e => toast("Couldn't save the file: " + e.message + ".", 7000)), was = HTMLAnchorElement.prototype.click;
+  const mine = a => a?.hasAttribute("download") && /^(blob|data):/.test(a.href);
+  HTMLAnchorElement.prototype.click = function(){ return mine(this) ? void go(this) : was.call(this); };
+  document.addEventListener("click", e => { const a = e.target.closest?.("a[download]"); if (mine(a)){ e.preventDefault(); go(a); } }, true);
+}
 const WIDGET_LIST_MAX = 60, WIDGET_ITEM_MAX = 60;
 const widgetTileCache = new Map();
 function widgetBoardTitle(bid){ return state.boards[bid]?.title || "Board"; }
@@ -41928,7 +42588,7 @@ async function bootHydrateRest(){
   lastIntegrityReport = validateWorkspace(state);
   if (!lastIntegrityReport.ok) saveBroken = true;
   if (!workspaceLoadFailure) tabBase = cloneWorkspaceForSave(state);
-  renderAll();
+  renderAll(); phoneViewStart(); smallLoad();
   if (firstRun && !state.settings.firstRunDone) setTimeout(welcomeNewPerson, 400);
   else if (!workspaceLoadFailure && personalizationIsDue()) openPersonalization();
   /* Snapshot what we LOADED, before any edit can touch it. If this session
@@ -41963,6 +42623,18 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b249", [
+    "Phones open on a list of your notes. Search, read, edit, tick lists. Full board is one tap away.",
+    "On a phone, + Note, Photo and File go to Unsorted, to sort later on the computer.",
+    "Calendar: follow your Google Calendar. It refreshes by itself.",
+    "Then and now: an old picture or board beside a recent one. On the Done page.",
+    "World tree: your character, place and item cards, joined by their relationships. Right-click a card.",
+    "Campaign: turn order, hit points, conditions and dice for the D&D sheets on a board. Right-click a sheet.",
+    "D&D: the full sheet card lists spells. Print on A4 or in color.",
+    "Android app: downloads save to the phone, and widgets update about once an hour while it's closed. Install the new app file once.",
+    "A new device shows small copies of your pictures first, while the full ones download from Google Drive.",
+    "Shorter pauses while saving big workspaces.",
+  ]],
   ["b248", [
     "New board icons: eye, colored eye, red eye, wilo eye and fire. Two-word names win over one word.",
     "Private boards can sync, encrypted. Settings \u203a Sync & backups.",
@@ -41975,23 +42647,13 @@ const PATCH_NOTES = [
     "Boards with no chosen icon get one from their name. No match: its first letter.",
     "PDF reader: draw on pages, sign, and leave notes.",
     "PDF reader: Download a copy puts your highlights, drawings, notes and answers in the file.",
-    "Fixed: PDF highlights covered the words and stopped a little short. Ctrl+Z works in the PDF reader again.",
     "New tool: Shape. Rectangle, rounded, circle, triangle or diamond, to group things on a board.",
-    "A theme for one board (right-click it \u203a More) or one card.",
     "Press [?] to change the key for any tool. Line, arrow, shape, document and others can have one too.",
     "Search: show only boards, lists, pictures or any other kind, or only what's on this board.",
     "Opening a copy of a workspace shows what's in it and what you'd lose before it replaces anything.",
-    "The picture viewer shows what you drew on a picture.",
     "Settings \u203a Tags: color several tags at once, or all of them from a palette.",
     "Select several pictures to edit their caption, artist, source and tags together.",
-    "The calendar can remember which calendars to show on each board.",
     "Settings \u203a Cloud sync: limit the space Drive files use on this device.",
-  ]],
-  ["b243", [
-    "Dragging shows the gaps between cards and their size, and locks to equal gaps in rows and columns.",
-    "Arrow keys move the selected cards by 1. Shift+arrows by 10.",
-    "Resize a selected card from any side or corner.",
-    "Cards ease onto the grid when dropped.",
   ]],
 ];
 function renderPatchNotes(){

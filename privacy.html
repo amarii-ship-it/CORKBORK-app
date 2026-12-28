@@ -25,6 +25,8 @@
   <li><b>On CORKBORK's server</b>, only for boards you share live (see below), and only encrypted.</li>
 </ul>
 
+<h2>Google calendars you follow</h2>
+<p>If you paste a calendar's secret address, CORKBORK keeps the address on that device only. To refresh, the app sends it to CORKBORK's server, because browsers can't read Google calendars directly. The server fetches the calendar, passes it back and stores nothing.</p>
 <h2>Shared boards</h2>
 <p>When you press Start sharing, CORKBORK makes a room for that board on its server (a Cloudflare Worker). Your browser encrypts the board, its sub-boards, cards, labels and pictures before sending them, with a key that exists only in the share links, after the <code>#</code>, which browsers never send to any server. The room keeps the latest encrypted copy so the board opens when your computer is off, and passes each change to everyone who has the board open.</p>
 <ul>
