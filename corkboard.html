@@ -1039,7 +1039,7 @@ body.rail-edit #railTools > .railDivider{height:6px; margin:2px 0; cursor:pointe
 .sf-portrait{width:42px; height:42px; border-radius:5px; object-fit:cover; flex:none; border:1px solid var(--ppb, #C9B08A);}
 /* view switch: quiet until hovered, so it never competes with the sheet */
 .sf-viewtog{flex:none; display:inline-flex; border:1px solid var(--ppb, #C9B08A); border-radius:4px; overflow:hidden; background:var(--pp2, #EAD9BC);}
-.sf-viewtog button{font:inherit; font-size:8.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--pink2, #8A7550); background:none; border:none; padding:3px 7px; cursor:pointer;}
+.sf-viewtog button{font:400 11px var(--font-ui); color:var(--pink2, #8A7550); background:none; border:none; padding:3px 7px; cursor:pointer;}
 .sf-viewtog button + button{border-left:1px solid var(--ppb, #C9B08A);}
 .sf-viewtog button:hover{background:var(--pp3, #DCC69E); color:var(--pink, #2C2415);}
 .sf-viewtog button.on{background:var(--acc, #5A4A2E); color:var(--acc-ink, #F4ECDD);}
@@ -1967,6 +1967,7 @@ details[open] > summary .se-chev{transform:rotate(-135deg); margin-top:4px;}
 .pv-list{flex:1; min-height:0; overflow-y:auto; padding:8px 14px 96px; -webkit-overflow-scrolling:touch;}
 .pv-row{width:100%; display:flex; align-items:center; gap:12px; min-height:60px; margin-bottom:8px; padding:10px 14px; border-radius:14px; background:var(--surface); text-align:left; color:var(--text);}
 .pv-row > i{flex:none; width:44px; height:44px; border-radius:10px; overflow:hidden; display:flex; align-items:center; justify-content:center; font-style:normal; font-size:18px; font-weight:700; background:color-mix(in srgb, var(--accent) 14%, transparent); color:var(--accent);}
+.pv-row > i.pv-tile{overflow:visible;} .pv-row > i.pv-tile:not(.ink-soft):not(.tone-light):not(.tone-dark){color:#1B1D1F;} .pv-row > i.pv-tile.ink-soft{color:rgba(255,255,255,.93);}
 .pv-row > i img{width:100%; height:100%; object-fit:cover;}
 .pv-row > span{flex:1; min-width:0;}
 .pv-row b{display:block; font-size:15.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
@@ -3103,7 +3104,7 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
   justify-content:center; font-size:17px; font-weight:700; color:#1B1D1F; background:var(--surface);
 }
 .stile-ic svg{width:20px; height:20px;}
-.stile-face{overflow:hidden; border-radius:50%; background:#EAD9BC; color:#5A4A2E; font-family:var(--font-serif);}
+.stile-face{overflow:hidden; background:#EAD9BC; color:#5A4A2E; font-family:var(--font-serif);}
 .stile-face img{width:100%; height:100%; object-fit:cover;}
 .smain{min-width:0; flex:1;}
 .stitle{font-size:14px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
@@ -3123,9 +3124,11 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
 
 /* breadcrumb chips */
 .crumbchip{
-  width:13px; height:13px; border-radius:4px; display:inline-block;
-  margin-right:6px; vertical-align:-2px; background:var(--border);
+  width:18px; height:18px; display:inline-flex; align-items:center; justify-content:center;
+  margin-right:6px; vertical-align:middle; font-size:11px; line-height:1; background:var(--border); color:#1B1D1F;
 }
+.crumbchip .pxic canvas{image-rendering:auto !important;}
+.crumbchip .bglyph::before{content:attr(data-ch);}
 
 /* link cards: favicon + video thumb */
 .card.type-link .fav{width:15px; height:15px; border-radius:3px; flex:none;}
@@ -4879,8 +4882,8 @@ body:has(#noteFull.sp-in :focus) #textBar{visibility:hidden !important;}
 /* ---- Edit board ---- */
 .bd-panel{width:min(520px, 100%) !important; gap:14px !important;}
 .bd-top{display:flex; align-items:center; gap:16px;}
-.bd-prevtile{width:76px; height:76px; border-radius:18px; flex:none; display:flex; align-items:center; justify-content:center;
-  font:700 34px/1 var(--font-serif); color:#1B1D1F; box-shadow:0 3px 10px rgba(0,0,0,.25);}
+.bd-prevtile{width:76px; height:76px; flex:none; display:flex; align-items:center; justify-content:center;
+  font:700 34px/1 var(--font-serif); color:#1B1D1F;}
 .bd-prevtile .ic{width:60%; height:60%;}
 .bd-prevtile.tone-light{color:#FAFCFF; text-shadow:0 1px 2px rgba(10,8,24,.4);}
 .bd-prevtile.tone-dark{color:#190A3D;}
@@ -4905,7 +4908,7 @@ body:has(#noteFull.sp-in :focus) #textBar{visibility:hidden !important;}
 .bd-tone{padding:4px 9px; border-radius:6px; cursor:pointer; font-size:11.5px; background:none; border:0; color:var(--text-dim);}
 .bd-tone.sel{background:var(--surface); color:var(--text); box-shadow:0 1px 2px rgba(0,0,0,.12);}
 .emoji-grid button.is-art{border-radius:9px; width:42px; height:42px; padding:0; margin:1px 0; justify-self:center; display:grid; place-items:center;}
-.emoji-grid button.is-art:hover{filter:brightness(1.08);} .emoji-grid button.is-art.sel{outline:2px solid var(--accent); outline-offset:2px;}
+.emoji-grid button.is-art:hover{filter:brightness(1.08);} .emoji-grid button.is-art.sel{outline:2px solid var(--accent); outline-offset:1px;}
 .emoji-grid button:not(.is-art) .ic{display:block; margin:auto;}
 .emoji-grid button.is-art .ic{width:36px; height:36px;}
 .bd-prevtile.ink-soft, .bd-prevtile.ink-soft .ic{color:rgba(255,255,255,.93);}
@@ -5461,9 +5464,9 @@ body.pan-mode :is(#canvas, .side-canvas), body.pan-mode :is(#canvas, .side-canva
 body.pan-mode :is(#canvas, .side-canvas).panning, body.pan-mode :is(#canvas, .side-canvas).panning *{cursor:grabbing !important;}
 #btnPan.on{background:color-mix(in srgb, var(--accent) 18%, transparent); color:var(--accent);}
 .pxic{display:flex; align-items:center; justify-content:center; position:relative; z-index:1; pointer-events:none;}
-.btile .pxic canvas, .bt-new .pxic canvas{width:100% !important; height:100% !important; image-rendering:pixelated;}
+.btile .pxic canvas, .bt-new:not(.is-art) .pxic canvas{width:100% !important; height:100% !important; image-rendering:pixelated;}
 /* b226: pixel art fills most of the tile (drawn icons stay at 60%) */
-.card.type-board .btile .ic.pxic, .bt-new > .ic.pxic{width:86%; height:86%;}
+.card.type-board .btile .ic.pxic, .bt-new:not(.is-art) > .ic.pxic{width:86%; height:86%;}
 .bd-prevtile .ic.pxic{width:84%; height:84%;}
 .bd-prevtile .pxic canvas{width:100% !important; height:100% !important; image-rendering:pixelated;}
 
@@ -7127,7 +7130,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b263";
+window.BUILD = "b264";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -8786,10 +8789,7 @@ function crumbEllipsis(boards){
     pop.innerHTML = "";
     for (const b of boards){
       const r = document.createElement("button"); r.className = "crumbpop-row";
-      const chip = document.createElement("span"); chip.className = "crumbchip";
-      const bc = boardCardFor(b.id);
-      if (bc && bc.accent) chip.style.background = bc.accent;
-      r.append(chip, document.createTextNode(b.title || "Untitled"));
+      r.append(boardChip(b.id), document.createTextNode(b.title || "Untitled"));
       r.addEventListener("click", () => { pop.classList.remove("open"); openBoard(b.id); });
       pop.appendChild(r);
     }
@@ -8851,9 +8851,7 @@ function renderCrumbs(){
     if (i){ const s = document.createElement("span"); s.className="sep"; s.textContent="›"; el.appendChild(s); }
     const btn = document.createElement("button");
     btn.dataset.boardId = b.id;      /* makes the crumb a drop target */
-    const chip = document.createElement("span"); chip.className = "crumbchip";
-    const bc = boardCardFor(b.id);
-    if (bc && bc.accent) chip.style.background = bc.accent;
+    const chip = boardChip(b.id);
     btn.appendChild(chip);
     /* b222: Home is the user's house icon; its name stays in the tip */
     if (b.id === state.rootBoardId){ chip.remove(); const h = document.createElement("span"); h.className = "crumbhome"; btn.appendChild(h); btn.title = b.title || "Home"; btn.setAttribute("aria-label", b.title || "Home"); }
@@ -12038,6 +12036,14 @@ function boardIconEl(ref, tone, res){
   if (isPxRef(ref)) return pxIconEl(ref, res);
   const g = document.createElement("span"); g.className = "bglyph" + (/^[\p{L}\p{N}]{1,2}$/u.test(ref) ? " bletter" : ""); g.textContent = ref; return g;
 }
+/* the little board tile beside a name in the top bar and its menus */
+function boardChip(bid, accent){
+  const chip = document.createElement("span"); chip.className = "crumbchip"; chip.setAttribute("aria-hidden", "true");
+  if (bid !== undefined && board(bid)) fillBoardTile(chip, boardCardFor(bid) || {id:bid, boardId:bid, type:"board", title:board(bid).title || ""});
+  else { paintedSquare(chip, accent || ""); if (accent) chip.style.background = accent; }
+  const g = chip.querySelector(".bglyph"); if (g){ g.dataset.ch = g.textContent; g.textContent = ""; }   /* the letter is a picture here: the button's text stays the board's name */
+  return chip;
+}
 /* gives a character's picture one of those squares, always the same one for that card */
 function paintedSquare(el, id){ el.classList.add("pshape"); el.dataset.shape = boardHash(id) % BOARD_SHAPES; return el; }
 function rerollBoardShape(c){
@@ -14649,12 +14655,9 @@ function bdRefreshIconUI(){
 function bdPaintPreview(){
   const t = $("#bdPreview"); if (!t) return;
   const title = $("#bdTitle").value.trim() || "Untitled board";
-  t.innerHTML = ""; t.className = "bd-prevtile" + (bdTone && bdTone !== "normal" ? " tone-" + bdTone : "");
-  t.style.background = bdAccent || "var(--surface-hi)";
-  if (bdAccent) t.style.setProperty("--bc", boardTileColor({accent:bdAccent})); else t.style.removeProperty("--bc");
-  t.classList.toggle("is-shiny", bdAccent === SHINY_CSS);
-  t.classList.toggle("ink-soft", (!bdTone || bdTone === "normal") && !!bdAccent && !accentIsLight(boardTileColor({accent:bdAccent})));
-  t.appendChild(boardIconEl(bdIconSel || autoIcon(title), bdTone, 64));
+  const c = card(boardEditingId) || {};
+  t.innerHTML = ""; t.className = "bd-prevtile"; t.style.background = "";
+  fillBoardTile(t, {id:c.id || "", boardId:c.boardId, shortcut:c.shortcut, tileShape:c.tileShape, type:"board", accent:bdAccent, icon:bdIconSel || autoIcon(title), iconTone:bdTone === "normal" ? null : bdTone});
   bdPaintArt();
 }
 /* the drawings in the grid sit on the board's color, as they will on the board */
@@ -14662,7 +14665,8 @@ function bdPaintArt(){
   for (const b of document.querySelectorAll("#bdEmojiGrid button.is-art")){
     const on = bdAccent || BOARD_JEWELS[0];
     if (b.dataset.on === on) continue;
-    b.dataset.on = on; b.style.setProperty("--bc", boardTileColor({accent:on})); b.style.background = on; b.replaceChildren(pxIconEl(b.dataset.pick, 36));
+    const fill = document.createElement("span"); fill.className = "bshape";
+    b.dataset.on = on; paintBoardTile(b, {accent:on}); b.dataset.shape = boardHash(b.dataset.pick) % BOARD_SHAPES; b.replaceChildren(fill, pxIconEl(b.dataset.pick, 36));
   }
 }
 function openBoardDialog(c){
@@ -14689,7 +14693,7 @@ function openBoardDialog(c){
       const h = document.createElement("div"); h.className = "bd-group"; h.textContent = name; grid.appendChild(h);
       for (const e of list){
         const b = document.createElement("button"); b.type = "button"; b.dataset.pick = e.ref; b.title = e.name;
-        if (isPxRef(e.ref)) b.classList.add("is-px", "is-art");   /* filled by bdPaintArt */
+        if (isPxRef(e.ref)) b.classList.add("is-px", "is-art", "bt-new");   /* filled by bdPaintArt */
         else if (isIconRef(e.ref)) b.appendChild(boardIconEl(e.ref, bdTone, 32));
         else b.textContent = e.ref;
         if (e.name) b.setAttribute("aria-label", e.name);
@@ -15797,8 +15801,7 @@ function renderCpCrumbs(c){
     }
     const btn = document.createElement("button");
     if (boardId !== undefined) btn.dataset.boardId = boardId;
-    const chip = document.createElement("span"); chip.className = "crumbchip";
-    if (accent) chip.style.background = accent;
+    const chip = boardChip(boardId, accent);
     btn.appendChild(chip);
     btn.appendChild(document.createTextNode(label || "Untitled"));
     if (isCurrent) btn.classList.add("current");
@@ -23015,8 +23018,8 @@ function renderTagPanel(){
     const tile = document.createElement("div"); tile.className = "stile";
     if (c.portraitDataUrl){
       const i = document.createElement("img"); picSrc(i, c.portraitDataUrl);
-      i.style.cssText = "width:100%;height:100%;object-fit:cover;border-radius:5px;";
-      tile.appendChild(i);
+      i.style.cssText = "width:100%;height:100%;object-fit:cover;";
+      tile.appendChild(i); paintedSquare(tile, c.id);
     } else tile.textContent = (c.name || "?").charAt(0).toUpperCase();
     const main = document.createElement("div"); main.className = "smain";
     const t = document.createElement("div"); t.className = "stitle"; t.textContent = c.name || "Unnamed";
@@ -26766,7 +26769,7 @@ function cardRow(c, query=""){
   /* a character sheet shows its headshot (or initial) and the character's name */
   if (c.type === "sheet"){
     const face = c.sheet?.portrait || c.sheet?.fullBody;
-    tile.textContent = ""; tile.classList.add("stile-face");
+    tile.textContent = ""; tile.classList.add("stile-face"); paintedSquare(tile, c.id);
     if (face && (/^data:image\//.test(face) || isAssetToken(face))){ const im = document.createElement("img"); picSrc(im, face); im.alt = ""; tile.appendChild(im); }
     else tile.textContent = (c.sheet?.name || "?").trim().charAt(0).toUpperCase() || "?";
   }
@@ -30681,7 +30684,7 @@ function pvBoards(){
 }
 function pvBoardRow(b){
   const row = bzEl("button", "pv-row"), i = bzEl("i"), s = bzEl("span"), n = (b.cardIds || []).length + (b.unsortedIds || []).length;
-  i.textContent = (b.title || "?").trim().slice(0, 1).toUpperCase(); if (b.accent && !isGradient(b.accent)){ i.style.background = b.accent; i.style.color = "#fff"; }
+  if (b.id === state.rootBoardId) i.appendChild(pxEl("home", 28)); else { i.className = "pv-tile"; fillBoardTile(i, boardCardFor(b.id) || {id:b.id, boardId:b.id, type:"board", title:b.title || ""}); }
   s.append(bzEl("b", "", b.id === state.rootBoardId ? "Home" : b.title || "Untitled"), bzEl("small", "", n + (n === 1 ? " item" : " items"))); row.append(i, s, bzEl("em", "", "\u203a"));
   row.dataset.board = b.id; row.addEventListener("click", () => { PV.board = b.id; PV.q = ""; PV.shown = 60; pvRender(); }); return row;
 }
@@ -44329,15 +44332,27 @@ function widgetAccent(v, title){
   const s = String(v || autoAccent(title) || "#8A8F98"), hexes = s.match(/#[0-9a-f]{6}|#[0-9a-f]{3}\b/gi) || [];
   return hexes.length ? hexes : ["#8A8F98"];
 }
+/* one of the six painted squares as a picture, read from the style sheet that holds them */
+const shapeImgs = {};
+function boardShapeImg(n){
+  return shapeImgs[n] || (shapeImgs[n] = (async () => {
+    const probe = document.createElement("i"); probe.className = "pshape"; probe.dataset.shape = n; probe.hidden = true; document.body.appendChild(probe);
+    const cs = getComputedStyle(probe), src = /url\("?([^")]+)"?\)/.exec(cs.webkitMaskImage || cs.maskImage || "")?.[1]; probe.remove();
+    const img = new Image(); img.src = src; await img.decode(); return img;
+  })());
+}
 /* a board as its tile: colour (or gradient), icon or letter, 128 px */
 async function widgetTile(bid){
   const tile = cardIndex().tile.get(bid), title = widgetBoardTitle(bid);
-  const icon = boardIcon(tile || {boardId:bid, title}), cols = widgetAccent(tile?.accent, title);
-  const key = cols.join() + "|" + icon + "|" + (tile?.iconTone || "") + "|" + title;
+  const icon = boardIcon(tile || {boardId:bid, title}), cols = widgetAccent(tile?.accent, title), shape = boardTileShape(tile || {id:bid});
+  const key = cols.join() + "|" + icon + "|" + (tile?.iconTone || "") + "|" + title + "|" + shape;
   if (widgetTileCache.has(key)) return widgetTileCache.get(key);
   const cv = document.createElement("canvas"); cv.width = cv.height = 128; const g = cv.getContext("2d");
   const grad = g.createLinearGradient(0, 0, 128, 128); cols.forEach((c, i) => grad.addColorStop(cols.length > 1 ? i / (cols.length - 1) : 0, c));
-  g.fillStyle = grad; g.beginPath(); g.roundRect(0, 0, 128, 128, 28); g.fill();
+  g.fillStyle = grad;
+  try { g.drawImage(await boardShapeImg(shape), 0, 0, 128, 128); g.globalCompositeOperation = "source-in"; g.fillRect(0, 0, 128, 128); }
+  catch (_){ delete shapeImgs[shape]; g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, 128, 128); g.fillRect(0, 0, 128, 128); }
+  g.globalCompositeOperation = "source-over";
   const ink = tile?.iconTone === "dark" ? "#2a2223" : "#ffffff";
   try {
     if (isIconRef(icon)){
@@ -45193,6 +45208,10 @@ addEventListener("keydown", e => {
 }, true);
 
 const PATCH_NOTES = [
+  ["b264", [
+    "Small board icons use the painted squares: top bar, search, Edit board, phone list, widgets.",
+    "Simple, Full and Beyond on D&D sheets use the main text font.",
+  ]],
   ["b263", [
     "Fixed: slow uploads were called stuck.",
     "Fixed: uploads over 5 minutes started over.",
