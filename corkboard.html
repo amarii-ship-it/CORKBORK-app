@@ -801,7 +801,6 @@ body.focus-mode #binFloat{display:none !important;}
 .tw-card .list-cal{font-size:11px;}
 /* adding an item: a plain row like the others, no box and no example text */
 .todo-item.todo-adding .todo-fakebox{width:14px; height:14px; margin-top:3px; flex:none; border:1.5px solid var(--text-dim); border-radius:3px; opacity:.7;}
-.todo-item.todo-adding input.todo-add-input{flex:1; min-width:0; border:none; background:transparent; outline:none; box-shadow:none; padding:0; margin:0; font:inherit; color:var(--text); border-radius:0;}
 /* each item's drag handle shows on hover */
 .todo-drag{flex:none; width:14px; color:var(--text-dim); cursor:grab; opacity:0; font-size:13px; line-height:20px; text-align:center; touch-action:none; user-select:none;}
 .todo-item:hover .todo-drag{opacity:.75;}
@@ -1694,6 +1693,7 @@ details[open] > summary .se-chev{transform:rotate(-135deg); margin-top:4px;}
 .popswatches.small{grid-template-columns:repeat(6, 1fr);}
 .popswatch{width:26px; height:26px; border-radius:5px; border:1px solid var(--border); cursor:pointer; position:relative;}
 .popswatch.none::after{content:""; position:absolute; left:2px; right:2px; top:50%; height:1.5px; background:var(--text-dim); transform:rotate(-45deg);}
+.popswatch.on{box-shadow:0 0 0 2px var(--surface), 0 0 0 4px var(--accent);}
 .popswatch:hover{outline:2px solid var(--accent); outline-offset:1px;}
 .popcustom{border:1px solid var(--border); border-radius:6px; padding:6px 10px; font-size:13px;}
 .popcustom:hover{background:var(--surface);}
@@ -2222,14 +2222,14 @@ body.focus-mode #drawBar{display:none;}
 .todo-item{display:flex; align-items:flex-start; gap:7px; padding:3px 0; font-size:14px; line-height:1.35;}
 .todo-item input[type=checkbox]{margin-top:3px; accent-color:var(--accent); width:14px; height:14px; flex:none;}
 .todo-item.done label{color:var(--text-dim); text-decoration:line-through;}
-.todo-item label{cursor:pointer; user-select:text; -webkit-user-select:text;}   /* item text can be selected and copied (U-030) */
-.todo-item input[type=text]{flex:1; min-width:0; font-size:14px; padding:1px 5px;}
+.todo-item label{cursor:text; user-select:text; -webkit-user-select:text;}   /* item text can be selected and copied (U-030) */
 .todo-item .rm{color:var(--text-dim); padding:0 4px; flex:none; visibility:hidden;}
 .todo-item:hover .rm{visibility:visible;}
 .todo-item .rm:hover{color:var(--text);}
 .todo-add{display:block; width:100%; text-align:left; color:var(--text-dim); font-size:13px; padding:4px 0; border-radius:4px;}
 .todo-add:hover{color:var(--text);}
-.todo-add-input{width:100%; font-size:14px; padding:2px 5px; margin:2px 0;}
+.todo-item .line-edit{flex:1; min-width:0; outline:none; cursor:text; user-select:text; -webkit-user-select:text; white-space:pre-wrap; overflow-wrap:anywhere;}
+.todo-editing .todo-tools{display:none;}
 
 /* entity cards (characters, items, places) */
 /* Entity cards. Structured like the character sheet: a header band that says
@@ -2651,6 +2651,7 @@ body.in-card #zoomCtl{z-index:170;}
 #twCount:empty{display:none;}
 /* ---- text tools in the left toolbar (U-024) ---- */
 body.text-editing .railtemp, body.text-editing #railTools, body.text-editing #railCardPage, body.text-editing #railCardEnd{display:none !important;}
+body.line-editing #txStyle, body.line-editing #txAlign, body.line-editing #txCode, body.line-editing #railText [data-cmd^="insert"]{display:none !important;}
 body.text-editing #railText{display:flex !important; flex-direction:column; align-items:center; gap:2px;}
 body.image-tools:not(.text-editing) .railtemp, body.image-tools:not(.text-editing) #railTools, body.image-tools:not(.text-editing) #railCardPage, body.image-tools:not(.text-editing) #railCardEnd{display:none !important;}
 body.image-tools:not(.text-editing) #railImage{display:flex !important; flex-direction:column; align-items:center; gap:2px;}
@@ -2978,7 +2979,7 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
 .gcell.drag-src{opacity:.35;}
 /* b208: Photos, every picture in CORKBORK in one window */
 #btnPhotos svg{width:20px; height:20px;}
-#btnPcf[hidden]{display:none;}
+#btnPcf[hidden], .set-row[hidden]{display:none;}
 #btnPhotos.on, #btnPcf.on{color:var(--accent); background:color-mix(in srgb, var(--accent) 16%, transparent);}
 #photos, #pcf{position:fixed; inset:0; z-index:8900; display:none; background:var(--canvas); color:var(--text); font-family:var(--font-ui);}
 #photos.open, #pcf.open{display:flex;}
@@ -5498,7 +5499,7 @@ img.pic-waiting:not([src]){visibility:hidden;}
       <button class="tool txt" data-cmd="underline" title="Underline (Ctrl+U)"><span class="txg" style="text-decoration:underline">U</span>Underline</button>
       <button class="tool txt" data-cmd="insertUnorderedList" title="Bulleted list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7h11 M9 12h11 M9 17h11"/><circle cx="4.5" cy="7" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="17" r="1" fill="currentColor"/></svg>Bullets</button>
       <button class="tool txt" data-cmd="insertOrderedList" title="Numbered list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 7h10 M10 12h10 M10 17h10 M4 5.5l1.2-.8V9 M3.7 14.6c.4-.6 1.8-.7 1.9.2.1.8-1.9 1.6-1.9 2.6h2"/></svg>Numbers</button>
-      <button class="tool txt" id="txAlign" title="Align: left, center, right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16 M4 10h10 M4 14h16 M4 18h10"/></svg>Align</button>
+      <button class="tool txt" id="txAlign" title="Align: left, center, right, justify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16 M4 10h10 M4 14h16 M4 18h10"/></svg>Align</button>
       <button class="tool txt" id="txCode" title="Code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l-5 5 5 5 M15 7l5 5-5 5"/></svg>Code</button>
       <button class="tool txt" id="txLink" title="Link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Link</button>
       <button class="tool txt" id="txColor" title="Text color"><span class="txg" style="border-bottom:3px solid var(--accent); line-height:1">A</span>Color</button>
@@ -6328,11 +6329,14 @@ img.pic-waiting:not([src]){visibility:hidden;}
             <div class="mp-seg set-seg" data-for="snapModeSel"></div>
             <select id="snapModeSel" hidden><option value="off">Off</option><option value="soft">Subtle</option><option value="strong">Strong</option></select></div>
           <label class="set-row"><div class="set-t"><b>Sticky blocks</b><span>Cards dropped next to a block will stick together.</span></div><input type="checkbox" id="blockSnapToggle"></label>
+          <div class="set-row" id="panFingersRow"><div class="set-t"><b>Move the board with</b><span>With two fingers, one finger selects and drags cards.</span></div>
+            <div class="mp-seg set-seg" data-for="panFingersSel"></div>
+            <select id="panFingersSel" hidden><option value="1">One finger</option><option value="2">Two fingers</option></select></div>
           <label class="set-row"><div class="set-t"><b>Workspace borders</b></div><input type="checkbox" id="boundedPanToggle"></label>
         </div>
         <div class="set-label">Drawing</div>
         <div class="set-card">
-          <label class="set-row"><div class="set-t"><b>Draw with a finger</b><span>Off: fingers scroll, the pen draws.</span></div><input type="checkbox" id="fingerDrawToggle"></label>
+          <label class="set-row"><div class="set-t"><b>Draw with a finger</b><span>Off: only the pen draws. Two fingers move the board.</span></div><input type="checkbox" id="fingerDrawToggle"></label>
         </div>
         <div class="set-label">Deleting</div>
         <div class="set-card">
@@ -6503,7 +6507,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b239";
+window.BUILD = "b241";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -8534,7 +8538,7 @@ function buildCardEl(c){
     box.appendChild(img);
     if (c.ink?.s?.length) box.appendChild(inkSvg(c.ink));
     el.appendChild(box);
-    const cap = document.createElement("div"); cap.className="caption"; cap.textContent = c.caption || "";
+    const cap = document.createElement("div"); cap.className="caption"; cap.innerHTML = lineHtml(c.caption, c.captionHtml);
     el.appendChild(cap);
   }
   else if (c.type === "link"){
@@ -9741,7 +9745,7 @@ worldEl.addEventListener("click", e => {
 });
 
 /* ---- todo: a live widget, no separate edit mode ---- */
-let focusAddTodo = null;   // card id whose add-input should be open after a render
+let focusAddTodo = null;   // {key:list, after, edit}: the row to be typing in after a redraw
 /* One list, three presentations. The data is the same rows either way, so the
    mode is purely how a row is marked: a checkbox you can tick, a bullet, or a
    number. Ticking only exists in check mode — a numbered shopping list has
@@ -9827,19 +9831,15 @@ function buildTodo(c, el, where = "board"){
       patchCard(c.id, { items: card(c.id).items.map(x => x.id === it.id ? {...x, done: cb.checked} : x) });
       markDirty(); renderBoard();
     });
-    const lb = document.createElement("label"); lb.textContent = it.text;
-    lb.title = mode === "check" ? "Click to tick · double-click to edit" : "Double-click to edit";
+    const lb = document.createElement("label"); lb.innerHTML = lineHtml(it.text, it.html);
+    lb.title = "Click to edit";
     stop(lb);
-    let clickTimer = null;    // delay the toggle so a double-click (edit) can win
-    lb.addEventListener("click", () => {
-      if (mode !== "check") return;        /* nothing to tick on a plain list */
-      if (String(getSelection() || "").trim()) return;   /* selecting text to copy isn't a tick */
-      clearTimeout(clickTimer);
-      clickTimer = setTimeout(() => { cb.checked = !cb.checked; cb.dispatchEvent(new Event("change")); }, 230);
-    });
-    lb.addEventListener("dblclick", e => {
-      e.stopPropagation(); clearTimeout(clickTimer);
-      editTodoItem(c, it, row, cb, lb);
+    /* one click puts the caret where you clicked; the box is what ticks (b240) */
+    lb.addEventListener("click", e => {
+      if (e.target.closest("a[href]")) return;
+      e.preventDefault();
+      if (String(getSelection() || "").trim()) return;   /* selecting text to copy isn't an edit */
+      editTodoItem(c, it, row, lb, fkey, caretOffsetIn(lb, e.clientX, e.clientY));
     });
     /* due date: a chip when set, a small button on hover when not */
     const due = document.createElement("button"); due.className = it.due ? "todo-due" : "due-btn";
@@ -9871,44 +9871,59 @@ function buildTodo(c, el, where = "board"){
   }
 
   const addWrap = document.createElement("div"); stop(addWrap);
-  const openAddInput = () => {
-    addWrap.innerHTML = "";
+  /* the row a new item is typed in: at the end, or right under another item */
+  const openAddInput = after => {
+    const under = after && [...list.children].find(r => r.dataset.item === after);
+    const wrap = under ? document.createElement("div") : addWrap;
+    if (under){ stop(wrap); under.after(wrap); } else { after = null; addWrap.innerHTML = ""; }
     const row = document.createElement("div"); row.className = "todo-item todo-adding";
     const box = document.createElement("span"); box.className = "todo-fakebox";
-    const inp = document.createElement("input");
-    inp.type = "text"; inp.className = "todo-add-input"; inp.setAttribute("aria-label", "New item");
+    const inp = lineField("todo-add-input", "");
+    inp.setAttribute("aria-label", "New item");
     if (mode === "check") row.appendChild(box);
     row.appendChild(inp);
     let committed = false;                       // re-rendering fires blur; commit only once
     const commit = keepOpen => {
-      if (committed) return;
+      if (committed || inp.dataset.gone) return;
       committed = true;
-      const v = inp.value.trim();
-      if (v){
+      const v = lineRead(inp), id = uid("t");
+      if (v.text){
         pushUndo();
-        patchCard(c.id, { items: [...card(c.id).items, { id: uid("t"), text: v, done: false }] });
+        const items = [...card(c.id).items], i = after ? items.findIndex(x => x.id === after) : -1;
+        items.splice(i < 0 ? items.length : i + 1, 0, { id, text:v.text, ...(v.html ? {html:v.html} : {}), done: false });
+        patchCard(c.id, { items });
         markDirty();
       }
-      focusAddTodo = keepOpen && v ? fkey : null;
+      focusAddTodo = keepOpen && v.text ? {key:fkey, after:after ? id : null} : null;
       /* with nothing added the card isn't redrawn, so put the add row back
          here: a used-up box stayed behind and ignored Enter until a reload (U-031) */
-      if (!v){ addWrap.innerHTML = ""; addWrap.appendChild(btn); }
+      if (!v.text){ if (under) wrap.remove(); else { addWrap.innerHTML = ""; addWrap.appendChild(btn); } }
       renderBoard();
     };
     inp.addEventListener("keydown", e => {
       e.stopPropagation();
-      if (e.key === "Enter") commit(true);
+      if (e.isComposing) return;
+      if (e.key === "Enter"){ e.preventDefault(); commit(true); }
       if (e.key === "Escape"){ inp.value = ""; commit(false); }
+      /* backspace in the empty row goes back up to the item before it */
+      const up = after ? card(c.id).items.find(x => x.id === after) : card(c.id).items.at(-1);
+      if ((e.key === "Backspace" || e.key === "ArrowUp") && !inp.value && up){
+        e.preventDefault(); focusAddTodo = {key:fkey, edit:up.id};
+        committed = true; if (under) wrap.remove(); else { addWrap.innerHTML = ""; addWrap.appendChild(btn); }
+        renderBoard(); todoFocusNow(c, list, fkey);
+      }
     });
-    inp.addEventListener("blur", () => commit(false));
-    addWrap.appendChild(row); inp.focus();
+    inp.addEventListener("paste", e => todoPaste(e, c, inp, fkey, null, after));
+    inp.addEventListener("blur", () => { if (!tbHoldEdit) commit(false); });
+    wrap.appendChild(row); inp.focus();
   };
+  list.openAdd = openAddInput;
   const btn = document.createElement("button"); btn.className = "todo-add"; btn.textContent = "＋ Add an item";
-  btn.addEventListener("click", openAddInput);
+  btn.addEventListener("click", () => openAddInput());
   addWrap.appendChild(btn);
   list.appendChild(addWrap);
   el.appendChild(list);
-  if (focusAddTodo === fkey){ focusAddTodo = null; requestAnimationFrame(openAddInput); }
+  if (focusAddTodo?.key === fkey) requestAnimationFrame(() => todoFocusNow(c, list, fkey));
 
   t.addEventListener("dblclick", e => {
     e.stopPropagation();
@@ -9937,23 +9952,65 @@ function todoDragItem(e, row, list, listId){
   };
   addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
 }
-function editTodoItem(c, it, row, cb, lb){
-  const inp = document.createElement("input"); inp.type = "text"; inp.value = it.text;
+/* open the row the last action asked for, in the list just drawn */
+function todoFocusNow(c, list, fkey){
+  const want = focusAddTodo; if (want?.key !== fkey || !list.isConnected) return;
+  focusAddTodo = null;
+  if (!want.edit) return list.openAdd(want.after);
+  const it = (card(c.id)?.items || []).find(x => x.id === want.edit), row = [...list.children].find(r => r.dataset.item === want.edit);
+  if (it && row) editTodoItem(c, it, row, row.querySelector("label"), fkey, want.at);
+}
+/* several copied lines become several items */
+function todoPaste(e, c, inp, fkey, id, after){
+  e.preventDefault(); e.stopPropagation();
+  const lines = (e.clipboardData?.getData("text/plain") || "").split(/\r?\n/).map(v => linePlain(v).replace(/^(?:[-*\u2022]|\d+[.)]|\[[ xX]?\])\s+/, "")).filter(Boolean);
+  if (lines.length < 2){ document.execCommand("insertText", false, linePlain(e.clipboardData?.getData("text/plain"))); return; }
+  document.execCommand("insertText", false, lines.shift());
+  const first = lineRead(inp), items = [...card(c.id).items], more = lines.map(text => ({id:uid("t"), text, done:false}));
+  let i = items.findIndex(x => x.id === (id || after));
+  const own = {...(id ? items[i] : {id:uid("t"), done:false}), text:first.text}; if (first.html) own.html = first.html; else delete own.html;
+  pushUndo();
+  if (id) items.splice(i, 1, own, ...more); else items.splice(i < 0 ? items.length : i + 1, 0, own, ...more);
+  inp.dataset.gone = "1";
+  patchCard(c.id, { items }); markDirty();
+  focusAddTodo = {key:fkey, edit:more.at(-1).id}; renderBoard();
+}
+function editTodoItem(c, it, row, lb, fkey, at){
+  const inp = lineField("todo-edit", it.text, it.html);
+  inp.setAttribute("aria-label", "Item");
   inp.addEventListener("pointerdown", e => e.stopPropagation());
-  row.replaceChild(inp, lb); inp.focus(); inp.select();
-  const commit = () => {
-    const v = inp.value.trim();
-    pushUndo();
-    patchCard(c.id, { items: v
-      ? card(c.id).items.map(x => x.id === it.id ? {...x, text: v} : x)
-      : card(c.id).items.filter(x => x.id !== it.id) });
-    markDirty(); renderBoard();
+  row.classList.add("todo-editing");
+  row.replaceChild(inp, lb); lineCaret(inp, at);
+  let done = false;
+  const commit = next => {
+    if (done || inp.dataset.gone) return; done = true;
+    const v = lineRead(inp), items = card(c.id)?.items || [], i = items.findIndex(x => x.id === it.id);
+    if (next) focusAddTodo = next;
+    if (i >= 0 && (v.text !== it.text || (v.html || "") !== (it.html ? lineRead(lineField("", it.text, it.html)).html || "" : ""))){
+      pushUndo();
+      const own = {...items[i], text:v.text}; if (v.html) own.html = v.html; else delete own.html;
+      patchCard(c.id, { items:v.text ? items.map(x => x.id === it.id ? own : x) : items.filter(x => x.id !== it.id) });
+      markDirty();
+    }
+    renderBoard();
+    if (!inp.isConnected) return;
+    /* nothing changed, so the list wasn't redrawn: put the words back here */
+    invalidateCardEls(c.id); renderBoard();
+    if (!inp.isConnected) return;
+    const list = row.parentElement;
+    inp.replaceWith(lb); row.classList.remove("todo-editing"); todoFocusNow(c, list, fkey);
   };
-  inp.addEventListener("blur", commit);
+  inp.addEventListener("blur", () => { if (!tbHoldEdit) commit(); });
+  inp.addEventListener("paste", e => todoPaste(e, c, inp, fkey, it.id));
   inp.addEventListener("keydown", e => {
     e.stopPropagation();
-    if (e.key === "Enter") inp.blur();
-    if (e.key === "Escape"){ inp.value = it.text; inp.blur(); }
+    if (e.isComposing) return;
+    const items = card(c.id)?.items || [], i = items.findIndex(x => x.id === it.id);
+    if (e.key === "Enter"){ e.preventDefault(); commit(inp.value ? {key:fkey, after:it.id} : null); }
+    else if (e.key === "Escape"){ lineEditable(inp, it.text, it.html); commit(); }
+    else if (e.key === "ArrowUp" && i > 0 && lineEdge(inp, -1)){ e.preventDefault(); commit({key:fkey, edit:items[i - 1].id}); }
+    else if (e.key === "ArrowDown" && lineEdge(inp, 1)){ e.preventDefault(); commit(items[i + 1] ? {key:fkey, edit:items[i + 1].id} : {key:fkey}); }
+    else if (e.key === "Backspace" && !inp.value){ e.preventDefault(); commit(i > 0 ? {key:fkey, edit:items[i - 1].id} : null); }
   });
 }
 
@@ -10007,7 +10064,7 @@ function buildColumnChild(col, k){
     const w = document.createElement("div"); w.className = "cc-img";
     const img = document.createElement("img"); lazySrc(img, k.dataUrl); img.alt = k.caption || "";
     w.appendChild(img);
-    if (k.caption){ const cap = document.createElement("div"); cap.className = "cc-cap"; cap.textContent = k.caption; w.appendChild(cap); }
+    if (k.caption){ const cap = document.createElement("div"); cap.className = "cc-cap"; cap.innerHTML = lineHtml(k.caption, k.captionHtml); w.appendChild(cap); }
     d.appendChild(w);
     d.addEventListener("dblclick", e => { e.stopPropagation(); openLightbox(k.id); });
   }
@@ -11553,7 +11610,7 @@ const ALLOWED_TAGS = { B:1, STRONG:1, I:1, EM:1, U:1, S:1, STRIKE:1, UL:1, OL:1,
   DIV:1, P:1, H1:1, H2:1, H3:1, BLOCKQUOTE:1, PRE:1, CODE:1, SPAN:1, A:1, SMALL:1, IMG:1, SUB:1, SUP:1, HR:1,
   TABLE:1, THEAD:1, TBODY:1, TR:1, TD:1, TH:1 };
 /* the document editor's layout survives too, from fixed lists of values */
-const ALIGN_TAGS = { P:1, DIV:1, H1:1, H2:1, H3:1, LI:1, BLOCKQUOTE:1, TD:1, TH:1 };
+const ALIGN_TAGS = { P:1, DIV:1, H1:1, H2:1, H3:1, LI:1, BLOCKQUOTE:1, PRE:1, TD:1, TH:1 };
 /* Parsed in a separate, inert document: nothing loads and no handler runs
    while it is being cleaned. Any failure returns plain escaped text. */
 function sanitizeHtml(html){
@@ -11626,6 +11683,61 @@ function sanitizeHtmlInner(html){
     }
   })(t);
   return t.innerHTML;
+}
+/* One line of text that can be bold, italic, colored and so on: list items and
+   picture captions (b240). The plain words stay in their own field and are what
+   search, export and older versions read. The formatted copy is used only while
+   it says the same words, so a plain edit made anywhere else always wins. */
+const LINE_TAGS = { B:1, STRONG:1, I:1, EM:1, U:1, S:1, STRIKE:1, SPAN:1, A:1 };
+const linePlain = s => String(s || "").replace(/\s+/g, " ").trim();
+function lineClean(html){
+  const t = document.implementation.createHTMLDocument("").createElement("div");
+  t.innerHTML = sanitizeHtml(html);
+  for (const el of [...t.querySelectorAll("*")]){
+    if (LINE_TAGS[el.tagName]){
+      if (el.tagName === "SPAN"){ el.style.fontSize = ""; if (!el.getAttribute("style")) el.replaceWith(...el.childNodes); }
+      continue;
+    }
+    if (el.tagName === "BR" || (ALIGN_TAGS[el.tagName] && el.previousSibling)) el.before(" ");
+    el.replaceWith(...el.childNodes);
+  }
+  return {html:t.innerHTML.replace(/&nbsp;/g, " ").trim(), text:linePlain(t.textContent), rich:!!t.querySelector("*")};
+}
+function lineHtml(text, html){
+  if (html){ const l = lineClean(html); if (l.rich && l.text === linePlain(text)) return l.html; }
+  return escapeHtml(text || "");
+}
+/* the box a line is typed in; .value works like a text field's */
+function lineField(cls, text, html){
+  const d = document.createElement("div"); d.className = "line-edit " + cls; d.spellcheck = true;
+  d.setAttribute("role", "textbox"); d.dataset.line = "1";
+  Object.defineProperty(d, "value", {get:() => linePlain(d.textContent), set:v => { d.textContent = v; }});
+  lineEditable(d, text, html); return d;
+}
+function lineEditable(d, text, html){
+  d.dataset.line = "1"; d.setAttribute("contenteditable", "true"); d.innerHTML = lineHtml(text, html);
+}
+function lineRead(d){ const l = lineClean(d.innerHTML); return {text:l.text, html:l.rich && l.text ? l.html : undefined}; }
+/* put the caret so many letters in; past the end means the end */
+function lineCaret(d, at){
+  d.focus();
+  const w = document.createTreeWalker(d, 4), rg = document.createRange(); let n, left = at;
+  rg.selectNodeContents(d); rg.collapse(false);
+  while (at != null && (n = w.nextNode())){ if (left <= n.length){ rg.setStart(n, left); rg.collapse(true); break; } left -= n.length; }
+  const sel = getSelection(); sel.removeAllRanges(); sel.addRange(rg);
+}
+/* is the caret on the first (-1) or last (1) line of a box that wraps? */
+function lineEdge(d, dir){
+  const sel = getSelection(); if (!sel.rangeCount) return true;
+  const r = sel.getRangeAt(0).getClientRects()[0], b = d.getBoundingClientRect(); if (!r) return true;
+  return dir < 0 ? r.top - b.top < r.height * .6 : b.bottom - r.bottom < r.height * .6;
+}
+function caretOffsetIn(el, x, y){
+  let n, o;
+  if (document.caretPositionFromPoint){ const p = document.caretPositionFromPoint(x, y); n = p?.offsetNode; o = p?.offset; }
+  else if (document.caretRangeFromPoint){ const p = document.caretRangeFromPoint(x, y); n = p?.startContainer; o = p?.startOffset; }
+  if (!n || !el.contains(n)) return null;
+  const rg = document.createRange(); rg.selectNodeContents(el); rg.setEnd(n, o); return rg.toString().length;
 }
 function escapeHtml(s){
   return (s || "").replace(/[&<>"]/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[m]));
@@ -12123,6 +12235,12 @@ let editing = false, activeEditor = null;
    Read the flag through this function, never directly. */
 function isEditing(deferRender=false){
   if (!editing) return false;
+  /* renaming has no activeEditor. Safari sends no blur when the box being typed
+     in is redrawn away, so the latch stayed up and no card could be dragged (U-077) */
+  if (!activeEditor){
+    const ae = document.activeElement;
+    if (!ae?.isContentEditable && !/^(INPUT|TEXTAREA|SELECT)$/.test(ae?.tagName || "")) editing = false;
+  }
   if (activeEditor && activeEditor.ed && !document.body.contains(activeEditor.ed))
     releaseStuckEditor(deferRender);
   return editing;
@@ -12489,6 +12607,7 @@ function docExec(cmd, val){
   docRestore();
   try { document.execCommand("styleWithCSS", false, !["indent","outdent","formatBlock"].includes(cmd)); } catch (_) {}
   try { document.execCommand(cmd, false, val ?? null); } catch (_) {}
+  if (val === "inherit" || val === "transparent") clearBlockColor(docEd(), cmd);
   docKeepRange(); docCount(); docSave(); docSync();
 }
 function docBlock(tag){
@@ -12625,18 +12744,8 @@ function docSize(dir){
 function docColor(cmd, anchor){
   docKeepRange();
   openMiniPop(anchor, box => {
-    for (const fam of (cmd === "foreColor" ? STRIP_FAMILIES : NOTE_COLOR_FAMILIES)){
-      const row = document.createElement("div"); row.className = "popfam";
-      for (const col of fam.colors){
-        const b = document.createElement("button"); b.type = "button"; b.className = "popswatch" + (col ? "" : " none");
-        if (col) b.style.background = col; b.title = col ? fam.name : "Default";
-        b.addEventListener("pointerdown", e => e.preventDefault());
-        b.addEventListener("click", () => { miniPopClose?.(); docExec(cmd, col || (cmd === "foreColor" ? "inherit" : "transparent"));
-          if (col) $(cmd === "foreColor" ? "#dbForeSw" : "#dbBackSw").style.background = col; });
-        row.appendChild(b);
-      }
-      box.appendChild(row);
-    }
+    textSwatches(box, cmd, col => { miniPopClose?.(); docExec(cmd, col || (cmd === "foreColor" ? "inherit" : "transparent"));
+      if (col) $(cmd === "foreColor" ? "#dbForeSw" : "#dbBackSw").style.background = col; });
   }, {width:250});
 }
 $("#dbFore").addEventListener("pointerdown", e => { e.preventDefault(); docKeepRange(); });
@@ -12973,12 +13082,13 @@ function editTitleInline(c, el, field, cb, placeholder, targetSel = RENAME_TARGE
   const target = el?.querySelector(targetSel);
   if (!target) return editTitleInlineBox(c, el, field, cb);
   editing = true;
-  const was = c[field] || "";
+  const was = c[field] || "", rich = field === "caption", wasHtml = rich ? lineHtml(was, c.captionHtml) : "";
   target.textContent = was;
   if (placeholder) target.dataset.ph = placeholder;
   target.classList.add("renaming");
   target.setAttribute("contenteditable", "plaintext-only");
   if (target.contentEditable !== "plaintext-only") target.setAttribute("contenteditable", "true");
+  if (rich) lineEditable(target, was, c.captionHtml);
   target.spellcheck = false;
   target.focus();
   const rg = document.createRange(); rg.selectNodeContents(target);
@@ -12996,14 +13106,16 @@ function editTitleInline(c, el, field, cb, placeholder, targetSel = RENAME_TARGE
     if (done) return; done = true;
     hint?.remove();
     editing = false;
+    const line = rich ? lineRead(target) : null;
     const v = cancelled ? was : target.textContent.replace(/\s+/g, " ").trim();
+    delete target.dataset.line;
     target.removeAttribute("contenteditable"); target.classList.remove("renaming");
     if (document.activeElement === target) target.blur();
-    if (v !== was){ pushUndo(); cb(v); markDirty(); }
+    if (v !== was || (rich && !cancelled && lineHtml(v, line.html) !== wasHtml)){ pushUndo(); cb(v, line?.html); markDirty(); }
     invalidateCardEls(c.id);
     renderAll();
   };
-  target.addEventListener("blur", finish, {once:true});
+  target.addEventListener("blur", () => { if (!(rich && tbHoldEdit)) finish(); });
   target.addEventListener("keydown", e => {
     e.stopPropagation();
     if (e.key === "Enter"){ e.preventDefault(); finish(); }
@@ -15737,7 +15849,7 @@ $("#cpPicker").addEventListener("input", e => applyNoteColor(e.target.value));
   $("#imComment").addEventListener("click", () => { const c = pic(); if (c) openComments(c.id, true); });
   $("#imDraw").addEventListener("click", () => { const c = pic(); if (c) setDrawMode(true); });
   $("#imCrop").addEventListener("click", () => { const c = pic(); if (!c) return; openLightbox(c.id); setTimeout(() => $("#lbEditBtn")?.click(), 0); });
-  $("#imCaption").addEventListener("click", () => { const c = pic(); if (!c) return; editTitleInline(c, picEl(c), "caption", v => patchCard(c.id, {caption:v}), "Write a caption\u2026", ".caption"); });
+  $("#imCaption").addEventListener("click", () => { const c = pic(); if (!c) return; editTitleInline(c, picEl(c), "caption", (v, html) => patchCard(c.id, {caption:v, captionHtml:html}), "Write a caption\u2026", ".caption"); });
   $("#imMeta").addEventListener("click", () => { const c = pic(); if (c) editImageMetadata(c); });
   $("#imMore").addEventListener("click", () => { const c = pic(); if (!c) return; const r = $("#imMore").getBoundingClientRect(); openCtx(r.right + 4, r.top, c); });
 }
@@ -15807,13 +15919,47 @@ function tbRestoreRange(){
   }
   return true;
 }
+const TB_BLOCK = /^(insert(Un)?orderedList|justify|formatBlock|indent|outdent)/i;
 function tbExec(cmd, val){
   if (!tbRestoreRange()) { toast("Click into a note first."); return; }
+  if (richTarget().dataset.line && TB_BLOCK.test(cmd)) return;   /* one line has no lists or alignment */
   try { document.execCommand(cmd, false, val ?? null); } catch(err){}
+  if (val === "inherit" || val === "transparent") clearBlockColor(richTarget(), cmd);
   tbSaveRange();
   tbSyncState();
   /* keep the note's height honest while formatting changes its line count */
   if (activeEditor) growNoteWhileTyping(activeEditor.cardId);
+}
+/* "Default" has to reach a color set on the whole paragraph too (pasted text
+   often has one); the browser's own command only touches the words in it */
+function clearBlockColor(root, cmd){
+  const sel = getSelection(); if (!root || !sel.rangeCount) return;
+  const rg = sel.getRangeAt(0), prop = cmd === "foreColor" ? "color" : "backgroundColor";
+  for (const el of root.querySelectorAll("p,div,h1,h2,h3,li,blockquote,pre,td,th")) if (el.style[prop] && rg.intersectsNode(el)) el.style[prop] = "";
+}
+/* the colors to pick from, the same in notes and documents. Highlights are
+   see-through, so the words stay readable in light and dark themes (b240) */
+const HIGHLIGHTS = [["Yellow", "rgba(255, 214, 64, 0.45)"], ["Orange", "rgba(255, 159, 67, 0.45)"], ["Red", "rgba(235, 87, 87, 0.4)"], ["Pink", "rgba(255, 120, 160, 0.4)"],
+  ["Purple", "rgba(165, 125, 235, 0.4)"], ["Blue", "rgba(86, 170, 240, 0.4)"], ["Green", "rgba(110, 200, 120, 0.4)"], ["Gray", "rgba(140, 140, 140, 0.35)"]];
+function textSwatches(box, cmd, pick){
+  const fore = cmd === "foreColor";
+  const fams = fore ? STRIP_FAMILIES : [{name:"None", colors:[null]}, {name:"", colors:HIGHLIGHTS.slice(0, 4).map(h => h[1])}, {name:"", colors:HIGHLIGHTS.slice(4).map(h => h[1])}];
+  const same = v => { const d = document.createElement("i"); d.style.color = v || ""; return d.style.color.replace(/\s/g, ""); };
+  let cur = ""; try { cur = same(document.queryCommandValue(fore ? "foreColor" : "backColor")); } catch (_) {}
+  for (const fam of fams){
+    const row = document.createElement("div"); row.className = "popfam";
+    for (const col of fam.colors){
+      const b = document.createElement("button"); b.type = "button";
+      b.className = "popswatch" + (col ? (same(col) === cur ? " on" : "") : " none");
+      if (col) b.style.background = col;
+      b.title = !col ? (fore ? "Default" : "No highlight") : fore ? fam.name : HIGHLIGHTS.find(h => h[1] === col)[0];
+      b.setAttribute("aria-label", b.title);
+      b.addEventListener("pointerdown", ev => ev.preventDefault());
+      b.addEventListener("click", () => pick(col));
+      row.appendChild(b);
+    }
+    box.appendChild(row);
+  }
 }
 /* Text being edited on a board (or a card's page) gets its tools in the left
    toolbar, as Milanote does; text in a window over everything (a document,
@@ -15823,11 +15969,18 @@ function railTextFor(t){
   if (t.closest("#noteFull, .overlay, #sheetEditor, #cmtPanel, #todoWin, #tagSide, #favPanel, #searchPanel, #twHiddenPop")) return false;
   const rail = $("#rail"); return !!rail && !!rail.offsetParent;
 }
+const ALIGN_ICONS = {left:"M4 6h16 M4 10h10 M4 14h16 M4 18h10", center:"M4 6h16 M7 10h10 M4 14h16 M7 18h10", right:"M4 6h16 M10 10h10 M4 14h16 M10 18h10", justify:"M4 6h16 M4 10h16 M4 14h16 M4 18h16"};
+function tbAlignNow(){
+  try { for (const [cmd, at] of [["justifyCenter", "center"], ["justifyRight", "right"], ["justifyFull", "justify"]]) if (document.queryCommandState(cmd)) return at; } catch (_) {}
+  return "left";
+}
 function syncRailText(){
   const t = richTarget(), on = railTextFor(t) && richOf(document.activeElement) === t;
   document.body.classList.toggle("text-editing", on);
   if (!on) $("#txStylePop")?.classList.remove("open");
+  document.body.classList.toggle("line-editing", on && !!t.dataset.line);
   if (!on) return;
+  $("#txAlign path").setAttribute("d", ALIGN_ICONS[tbAlignNow()]);
   for (const b of document.querySelectorAll("#railText .tool[data-cmd]")){
     let st = false; try { st = document.queryCommandState(b.dataset.cmd); } catch (_) {}
     b.classList.toggle("on", !!st);
@@ -16030,8 +16183,8 @@ $("#txStylePop").querySelectorAll("[data-block]").forEach(o => o.addEventListene
   syncRailText();
 }));
 $("#txAlign").addEventListener("click", () => {
-  let at = "left"; try { if (document.queryCommandState("justifyCenter")) at = "center"; else if (document.queryCommandState("justifyRight")) at = "right"; } catch (_) {}
-  tbExec(at === "left" ? "justifyCenter" : at === "center" ? "justifyRight" : "justifyLeft");
+  const at = tbAlignNow();
+  tbExec({left:"justifyCenter", center:"justifyRight", right:"justifyFull", justify:"justifyLeft"}[at]);
 });
 $("#txCode").addEventListener("click", () => {
   let block = "P"; try { block = (document.queryCommandValue("formatBlock") || "P").toUpperCase(); } catch (_) {}
@@ -16061,23 +16214,10 @@ function tbPickColor(cmd){
   if (!richTarget()){ toast("Click into a note first."); return; }
   const pop = $("#tbColorPop");
   pop.innerHTML = "";
-  const families = cmd === "foreColor" ? STRIP_FAMILIES : NOTE_COLOR_FAMILIES;
-  for (const fam of families){
-    const row = document.createElement("div"); row.className = "popfam";
-    for (const col of fam.colors){
-      const b = document.createElement("button");
-      b.className = "popswatch" + (col ? "" : " none");
-      if (col) b.style.background = col;
-      b.title = col ? fam.name + " " + col : "Default";
-      b.addEventListener("pointerdown", ev => ev.preventDefault());
-      b.addEventListener("click", () => {
-        pop.classList.remove("open");
-        tbExec(cmd, col || (cmd === "foreColor" ? "inherit" : "transparent"));
-      });
-      row.appendChild(b);
-    }
-    pop.appendChild(row);
-  }
+  textSwatches(pop, cmd, col => {
+    pop.classList.remove("open");
+    tbExec(cmd, col || (cmd === "foreColor" ? "inherit" : "transparent"));
+  });
   const railMode = document.body.classList.contains("text-editing");
   const r = (railMode ? (cmd === "foreColor" ? $("#txColor") : $("#txHighlight")) : (cmd === "foreColor" ? $("#tbFore") : $("#tbBack"))).getBoundingClientRect();
   const z = uiz();
@@ -17664,13 +17804,24 @@ let pinch = null;
    pinch and the pan fought and the board jumped about. Fingers are tracked
    in the capture phase, so a finger on a widget button still counts. */
 let gestureGen = 0;
+/* b241: on an iPad moving the board takes two fingers, so a hand sliding over a
+   picture doesn't pick it up. One finger on the bare board selects, like a
+   mouse. Settings has the one-finger way; phones keep it (this device only). */
+const IS_IPAD = /iPad/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const panFingers = () => { const v = SAFE_STORE.get("cb_panFingers"); return v === "1" ? 1 : v === "2" ? 2 : IS_IPAD ? 2 : 1; };
+/* a card already being carried stays under its finger while others move the board */
+const holdingCard = () => !!(drag?.moved && drag.touch && performance.now() - drag.since > 300);
 function pinchPoints(){
-  const pts = [...activePointers.values()].slice(0, 2);
+  const pts = [...activePointers].filter(([id]) => !(pinch?.hold && drag && id === drag.pid)).map(a => a[1]).slice(0, 2);
+  if (pts.length === 1) return {d:0, mx:pts[0].x, my:pts[0].y};
   return {d:Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y), mx:(pts[0].x + pts[1].x) / 2, my:(pts[0].y + pts[1].y) / 2};
 }
+const pinchNow = () => pinch = {...pinchPoints(), hold:pinch.hold && !!drag, live:pinch.live};
 function startPinch(){
+  if (holdingCard()){ pinch = {hold:true, live:true}; pinchNow(); return; }
   gestureGen++;
-  pinch = pinchPoints();
+  pinch = {live:!(drawMode && penSeen())}; pinchNow();
+  if (!pinch.live) pinch.from = [pinch.mx, pinch.my, pinch.d];
   if (drag){
     clearTimeout(drag.longpress);
     /* the dragged elements were moved by hand; rebuild them from the data */
@@ -17683,10 +17834,14 @@ function startPinch(){
 canvasEl.addEventListener("pointerdown", e => {
   if (e.pointerType !== "touch") return;
   /* a hand resting on the screen while the pen writes */
-  if (drawMode && (inkLive?.byPen || performance.now() - penUpAt < 250)){ e.stopImmediatePropagation(); e.preventDefault(); return; }
+  if (drawMode && penSeen() && (inkLive?.byPen || performance.now() - penUpAt < 500)){ e.stopImmediatePropagation(); e.preventDefault(); return; }
+  /* the first finger down: any other still listed lifted without the app
+     hearing it. Left in, it turned every touch into a pinch, so nothing could
+     be dragged until a restart (U-077) */
+  if (e.isPrimary && !holdingCard()){ activePointers.clear(); pinch = null; }
   activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (activePointers.size >= 2){
-    if (!pinch) startPinch(); else pinch = pinchPoints();
+    if (!pinch) startPinch(); else pinchNow();
     e.stopPropagation(); e.preventDefault();
   }
 }, true);
@@ -17702,7 +17857,7 @@ $("#btnPan")?.addEventListener("click", () => setPanMode(!panMode));
 addEventListener("keydown", e => { if (panMode && e.key === "Escape" && !document.querySelector(".overlay.open")) setPanMode(false); });
 canvasEl.addEventListener("dblclick", e => { if (panMode){ e.stopPropagation(); e.preventDefault(); } }, true);
 canvasEl.addEventListener("pointerdown", e => {
-  if (!panMode || e.pointerType === "touch" || e.button !== 0) return;
+  if (!panMode || drawMode || pinch || e.button !== 0) return;
   e.stopPropagation(); e.preventDefault(); startPan(e);
 }, true);
 canvasEl.addEventListener("pointerdown", onCanvasPointerDown);
@@ -17717,7 +17872,7 @@ function onCanvasPointerDown(e){
     return;
   }
   /* background */
-  if (e.button === 1 || spaceDown || e.pointerType === "touch"){ startPan(e); }
+  if (e.button === 1 || spaceDown || (e.pointerType === "touch" && panFingers() === 1)){ startPan(e); }
   else if (e.button === 0){ startMarquee(e); }
 }
 
@@ -17730,8 +17885,8 @@ function onCanvasPointerDown(e){
    goes into one transparent sketch card per draw session, which grows to
    fit. Ink is {vw, vh, s:[{c, w, o?, p:[x,y, x,y, …]}]}: a viewBox and its
    strokes. Strokes are vectors, so they stay sharp and sync like any card.
-   Two fingers still pan and zoom; once a pen has been used, fingers only pan unless Settings says otherwise
-   (a resting palm doesn't draw). */
+   Two fingers still pan and zoom; once a pen has been used, one finger does nothing unless Settings says it
+   draws (a resting palm doesn't draw or move the board). */
 const INK_COLOURS = ["#E5484D", "#F59E0B", "#22A06B", "#2F80ED", "#8B5CF6", "#EC4899", "#2A2C2E", "#FFFFFF"];
 const INK_SIZES = [2, 4, 9];               /* pen widths, in screen pixels at the zoom you draw at */
 const INK_HL_SIZES = [10, 18, 30];         /* highlighter */
@@ -17748,7 +17903,7 @@ function loadInkPrefs(){
   } catch (_) {}
 }
 let drawMode = false, inkSession = null, inkLive = null, inkHand = false, penUpAt = -1e9;
-/* Fingers draw until a pen touches the board; from then on they scroll.
+/* Fingers draw until a pen touches the board; from then on only the pen does.
    Settings › Board & canvas › Draw with a finger overrides either way. */
 const penSeen = () => SAFE_STORE.get("cb_penSeen") === "1";
 const fingerDraws = () => { const v = SAFE_STORE.get("cb_fingerDraw"); return v === "1" || (v !== "0" && !penSeen()); };
@@ -18261,6 +18416,8 @@ canvasEl.addEventListener("pointerdown", e => {
   if (pinch || (touch && activePointers.size >= 2)){ inkCancel(); return; }
   /* scrolling: the hand, Space, the pen's side button, or a finger that doesn't draw */
   if (inkHand || spaceDown || (pen && e.button === 2) || (touch && !fingerDraws())){
+    /* one finger never moves the board while drawing; two do */
+    if (touch && !inkHand && !spaceDown){ e.preventDefault(); e.stopImmediatePropagation(); return; }
     if (e.pointerType === "mouse" && e.button !== 0) return;
     e.preventDefault(); e.stopImmediatePropagation(); inkCancel(); startPan(e); return;
   }
@@ -18759,13 +18916,20 @@ function pinchStep(){
   pinchFrame = 0;
   if (!pinch || activePointers.size < 2) return;
   const {d, mx, my} = pinchPoints();
+  /* two still spots are a resting palm, not two fingers moving the board (U-076) */
+  if (!pinch.live){
+    const [x0, y0, d0] = pinch.from;
+    if (Math.hypot(mx - x0, my - y0) < 12 && Math.abs(d - d0) < 18) return;
+    pinch.live = true; Object.assign(pinch, {d, mx, my}); return;
+  }
   const r = canvasEl.getBoundingClientRect(), z = uiz();
   const nz = pinch.d > 0 ? clamp(zoom * d / pinch.d, 0.25, 2) : zoom;
   /* the board point under the old centre ends up under the new centre */
   const wx = ((pinch.mx - r.left) / z - panX) / zoom, wy = ((pinch.my - r.top) / z - panY) / zoom;
   zoom = nz; panX = (mx - r.left) / z - wx * nz; panY = (my - r.top) / z - wy * nz;
   applyViewport(false);
-  pinch = { d, mx, my };
+  Object.assign(pinch, {d, mx, my});
+  if (pinch.hold) drag?.again();
 }
 addEventListener("pointermove", e => {
   if (!activePointers.has(e.pointerId)) return;
@@ -18775,7 +18939,7 @@ addEventListener("pointermove", e => {
 const pointerGone = e => {
   activePointers.delete(e.pointerId);
   if (activePointers.size < 2 && pinch){ pinch = null; cancelAnimationFrame(pinchFrame); pinchFrame = 0; applyViewport(); }
-  else if (pinch) pinch = pinchPoints();
+  else if (pinch){ const from = pinch.from; pinchNow(); if (!pinch.live && from) pinch.from = [pinch.mx, pinch.my, pinch.d]; }
 };
 addEventListener("pointerup", pointerGone, true);
 addEventListener("pointercancel", pointerGone, true);
@@ -18785,17 +18949,20 @@ function startPan(e){
   canvasEl.classList.add("panning");
   const sx = e.clientX, sy = e.clientY, px = panX, py = panY, gen = gestureGen, touch = e.pointerType === "touch";
   let far = false;
-  const move = ev => { if (gen !== gestureGen) return up(); if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 6) far = true; const z = uiz(); panX = px + (ev.clientX - sx)/z; panY = py + (ev.clientY - sy)/z; applyViewport(); };
+  const move = ev => { if (ev.pointerId !== e.pointerId) return; if (gen !== gestureGen) return up(); if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 6) far = true; const z = uiz(); panX = px + (ev.clientX - sx)/z; panY = py + (ev.clientY - sy)/z; applyViewport(); };
+  /* the iPad cancels a touch it takes for a palm. Without hearing that, the
+     pan kept following whatever moved next and threw the board there (U-076) */
   const up = ev => {
+    if (ev && ev.pointerId !== e.pointerId) return;
     canvasEl.classList.remove("panning");
-    removeEventListener("pointermove", move); removeEventListener("pointerup", up);
+    removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
     /* b225: a touch tap on empty board (no pan, no pinch) clears the selection, like a mouse click does */
     if (touch && ev?.type === "pointerup" && !far && gen === gestureGen && selection.size) setSelection([]);
   };
-  addEventListener("pointermove", move); addEventListener("pointerup", up);
+  addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
 }
 
-/* marquee (mouse) */
+/* marquee (mouse, and one finger where moving the board takes two) */
 let marq = null;
 
 /* A gesture the window loses mid-flight (alt-tab, OS popup, browser dialog)
@@ -18829,19 +18996,23 @@ function startMarquee(e){
   const toCss = ev => ({ x: (ev.clientX - r.left)/z, y: (ev.clientY - r.top)/z });
   const p0 = toCss(e);
   marq = { x0: p0.x, y0: p0.y, x1: p0.x, y1: p0.y, moved: false, add: e.shiftKey };
+  const slop = e.pointerType === "touch" ? 10 : 4;
+  const drop = () => { removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", lost); mEl.style.display = "none"; };
+  const lost = ev => { if (ev.pointerId === e.pointerId){ marq = null; drop(); } };
   const move = ev => {
-    if (!marq){ removeEventListener("pointermove", move); removeEventListener("pointerup", up); mEl.style.display = "none"; return; }
+    if (ev.pointerId !== e.pointerId) return;
+    if (!marq){ drop(); return; }
     const p = toCss(ev);
-    if (Math.hypot(p.x-marq.x0, p.y-marq.y0) > 4) marq.moved = true;
+    if (Math.hypot(p.x-marq.x0, p.y-marq.y0) > slop) marq.moved = true;
     if (!marq.moved) return;
     mEl.style.display = "block";
     mEl.style.left = Math.min(marq.x0,p.x)+"px"; mEl.style.top = Math.min(marq.y0,p.y)+"px";
     mEl.style.width = Math.abs(p.x-marq.x0)+"px"; mEl.style.height = Math.abs(p.y-marq.y0)+"px";
     marq.x1 = p.x; marq.y1 = p.y;
   };
-  const up = () => {
-    removeEventListener("pointermove", move); removeEventListener("pointerup", up);
-    mEl.style.display = "none";
+  const up = ev => {
+    if (ev.pointerId !== e.pointerId) return;
+    drop();
     /* Script error #1 lived here: `marq` can already be null when this runs —
        a second pointerup after a pinch cancelled the gesture (line above
        sets marq = null on two-finger touch), or a blur-cancel mid-drag. The
@@ -18859,7 +19030,7 @@ function startMarquee(e){
     setSelection(marq.add ? [...selection, ...hit] : hit);
     marq = null;
   };
-  addEventListener("pointermove", move); addEventListener("pointerup", up);
+  addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", lost);
 }
 
 /* card drag + click/select + long-press context menu */
@@ -18912,7 +19083,8 @@ function startCardDrag(e, cardEl){
     if (riders.length) memberIds = [...memberIds, ...riders];
   }
   const members = memberIds.map(mid => ({ id: mid, x: card(mid).x, y: card(mid).y }));
-  drag = { id, sx, sy, moved: false, members, els: new Map(), longpress: null, headerGesture };
+  drag = { id, sx, sy, moved: false, members, els: new Map(), longpress: null, headerGesture, pid:e.pointerId, touch:e.pointerType === "touch", since:performance.now() };
+  const g0 = screenToWorld(sx, sy);   /* the spot on the board under the pointer; the board can move during the drag */
   for (const m of members){
     const el = worldEl.querySelector(`.card[data-id="${m.id}"]`);
     if (el) drag.els.set(m.id, el);
@@ -18934,7 +19106,8 @@ function startCardDrag(e, cardEl){
   /* U-070: the button came up somewhere this card never heard (a redraw lost
      its pointer capture): end the drag where it last was, instead of
      following the mouse */
-  const move = ev => { if (ev.pointerType === "mouse" && !(ev.buttons & 1)){ if (drag?.moved) up(lastEv); else { if (drag) setDepositing(drag.members.map(m => m.id), false); cancel(); } return; } moveEv = lastEv = ev; if (!moveRaf) moveRaf = requestAnimationFrame(flushMove); };
+  const mine = drag;
+  const move = ev => { if (ev.pointerId !== e.pointerId) return; if (drag !== mine){ stopListening(); return; } if (ev.pointerType === "mouse" && !(ev.buttons & 1)){ if (drag?.moved) up(lastEv); else { if (drag) setDepositing(drag.members.map(m => m.id), false); cancel(); } return; } moveEv = lastEv = ev; if (!moveRaf) moveRaf = requestAnimationFrame(flushMove); };
   const flushMove = () => {
     cancelAnimationFrame(moveRaf); moveRaf = 0;
     const ev = moveEv; moveEv = null; if (ev) step(ev);
@@ -18943,6 +19116,7 @@ function startCardDrag(e, cardEl){
     if (!drag) return;
     const z = uiz();
     const dx = (ev.clientX - sx)/z, dy = (ev.clientY - sy)/z;
+    const gw = screenToWorld(ev.clientX, ev.clientY), wx = gw.x - g0.x, wy = gw.y - g0.y;
     if (!drag.moved && Math.hypot(dx,dy) > 4){
       drag.moved = true;
       shareHere(drag.id);
@@ -18965,7 +19139,7 @@ function startCardDrag(e, cardEl){
     let offX = 0, offY = 0;
     drag.align = null;
     if (alignOn && lc){
-      const nx = lead.x + dx/zoom, ny = lead.y + dy/zoom;
+      const nx = lead.x + wx, ny = lead.y + wy;
       const touch = ev.pointerType === "touch", ids = drag.members.map(m => m.id);
       const sn = level === "soft" ? computeSoftSnap(ids, nx, ny, lc.w, Number.isFinite(lc.h) ? lc.h : 0, touch ? 7 : 4) : computeSnap(ids, nx, ny, lc.w, lc.h, touch ? 11 : 7);
       offX = sn.x - nx; offY = sn.y - ny;
@@ -18973,20 +19147,20 @@ function startCardDrag(e, cardEl){
     } else clearGuides();
     for (const m of drag.members){
       const el = drag.els.get(m.id); if (!el) continue;
-      el.style.left = (m.x + dx/zoom + offX) + "px";
-      el.style.top  = (m.y + dy/zoom + offY) + "px";
+      el.style.left = (m.x + wx + offX) + "px";
+      el.style.top  = (m.y + wy + offY) + "px";
     }
     /* stick to a block's edge: the target edge glows, and the drop lands flush (wins over alignment) */
     drag.blockSnap = null;
     for (const el of worldEl.querySelectorAll(".stick-target")) el.classList.remove("stick-target");
     if (stickSnapOn() && lc && !(ev.ctrlKey || ev.metaKey)){
       const ids = drag.members.map(m => m.id);
-      const hit = blockSnapOffset({x:lead.x + dx/zoom, y:lead.y + dy/zoom, w:lc.w, h:lc.h}, ids, drag.members.some(m => card(m.id)?.type === "block"));
+      const hit = blockSnapOffset({x:lead.x + wx, y:lead.y + wy, w:lc.w, h:lc.h}, ids, drag.members.some(m => card(m.id)?.type === "block"));
       if (hit){
         drag.blockSnap = hit; clearGuides();
         for (const m of drag.members){
           const el = drag.els.get(m.id); if (!el) continue;
-          el.style.left = (m.x + dx/zoom + hit.dx) + "px"; el.style.top = (m.y + dy/zoom + hit.dy) + "px";
+          el.style.left = (m.x + wx + hit.dx) + "px"; el.style.top = (m.y + wy + hit.dy) + "px";
         }
         worldEl.querySelector(`.card[data-id="${hit.target}"]`)?.classList.add("stick-target");
       }
@@ -19013,12 +19187,19 @@ function startCardDrag(e, cardEl){
     setDepositing(dIds, !!(bEl || eEl));
     highlightCrumbAt(ev);          /* a crumb is a valid destination too */
   };
+  const stopListening = () => {
+    cancelAnimationFrame(moveRaf); moveRaf = 0; moveEv = null; clearTimeout(mine.longpress);
+    removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", lost);
+  };
+  /* the device took the touch away: the card goes back where it was */
+  const lost = ev => { if (ev.pointerId !== e.pointerId) return; stopListening(); if (drag === mine) cancelGestures(); };
+  mine.again = () => { if (drag === mine && lastEv !== e){ moveEv = lastEv; flushMove(); } };
   const up = ev => {
+    if (ev.pointerId !== e.pointerId) return;
+    if (drag !== mine){ stopListening(); return; }
     flushMove();
     try { cardEl.releasePointerCapture(ev.pointerId); } catch(err){ /* capture already lost */ }
-    cardEl.removeEventListener("pointermove", move);
-    cardEl.removeEventListener("pointerup", up);
-    clearTimeout(drag?.longpress);
+    stopListening();
     $("#drawer").classList.remove("droptarget"); $("#drawerFab").classList.remove("droptarget");
     if (drag) setDepositing(drag.members.map(m => m.id), false);
     if (!drag) return;
@@ -19085,7 +19266,7 @@ function startCardDrag(e, cardEl){
       selection.clear();
     } else {
       const z = uiz();
-      const dx = (ev.clientX - sx)/(z*zoom), dy = (ev.clientY - sy)/(z*zoom);
+      const gw = screenToWorld(ev.clientX, ev.clientY), dx = gw.x - g0.x, dy = gw.y - g0.y;
       const gridOn = snapLevel(ev) === "strong";   /* subtle leaves a card where you put it */
       const bs = drag.blockSnap, al = drag.align;
       /* grid only on an axis the alignment didn't already settle, computed once
@@ -19109,13 +19290,13 @@ function startCardDrag(e, cardEl){
     if (stuck) stickPulse(stuck);
   };
   const cancel = () => {
-    cancelAnimationFrame(moveRaf); moveRaf = 0; moveEv = null;
-    cardEl.removeEventListener("pointermove", move);
-    cardEl.removeEventListener("pointerup", up);
+    stopListening();
     drag = null;
   };
-  cardEl.addEventListener("pointermove", move);
-  cardEl.addEventListener("pointerup", up);
+  /* on the window, not the card: a redraw can replace the card's element mid-press */
+  addEventListener("pointermove", move);
+  addEventListener("pointerup", up);
+  addEventListener("pointercancel", lost);
 }
 function overDrawer(ev){
   const open = !$("#drawer").classList.contains("collapsed");
@@ -19517,6 +19698,7 @@ document.addEventListener("pointerdown", e => {
   const ae = document.activeElement;
   const editable = el => !!el?.closest?.("input, textarea, select, [contenteditable]:not([contenteditable='false'])");
   if (editable(e.target)) return;
+  if (ae?.isContentEditable && e.target.closest?.("#railText, #txStylePop, #textBarWrap, #tbColorPop")) return;   /* the text's own tools */
   if (ae && ae !== document.body && editable(ae) && !ae.contains(e.target)) ae.blur();
   if (e.target.closest?.("#canvas") && document.activeElement !== canvasEl){
     try { canvasEl.focus({preventScroll:true}); } catch (_) {}
@@ -19910,7 +20092,7 @@ function createFromTool(type, p){
   /* card placed: open the entity dialog for first-time setup, NOT the full page */
   if (type === "card"){ setTimeout(() => { const el=worldEl.querySelector(`.card[data-id="${c.id}"]`); if(el) el.classList.add('new-card'); }, 0); }
   /* a fresh board just appears, in a jewel gradient; Edit is on its right-click menu */
-  if (type === "todo"){ focusAddTodo = c.id; renderBoard(); }
+  if (type === "todo"){ focusAddTodo = {key:"board:" + c.id}; invalidateCardEls(c.id); renderBoard(); }
   if (type === "comment") openComments(c.id, true);
   if (type === "doc") openNoteFull(c.id);
   if (type === "sketch"){ setDrawMode(true); if (inkPrefs.tool !== "pen" && inkPrefs.tool !== "hl"){ inkPrefs.tool = "pen"; renderDrawBar(); } }
@@ -24401,7 +24583,7 @@ function renderTodoWin(force){
   const links = {}; for (const c of Object.values(state.cards)) if (c?.type === "todo" && c.linkTo) links[c.linkTo] = (links[c.linkTo] || 0) + 1;
   const hiddenN = todoWinLists(true).length;
   for (const id of [...twSel]) if (!lists.some(c => c.id === id)) twSel.delete(id);
-  const sig = lists.map(c => c.id + ":" + (c.updatedAt || 0) + ":" + findCardBoard(c.id) + ":" + (links[c.id] || 0) + ":" + folded.has(c.id)).join("|") + "|" + (focusAddTodo || "") + "|" + (prefs.order || []).join(",") + "|h" + hiddenN + "|s" + [...twSel].join(",");
+  const sig = lists.map(c => c.id + ":" + (c.updatedAt || 0) + ":" + findCardBoard(c.id) + ":" + (links[c.id] || 0) + ":" + folded.has(c.id)).join("|") + "|" + (focusAddTodo ? JSON.stringify(focusAddTodo) : "") + "|" + (prefs.order || []).join(",") + "|h" + hiddenN + "|s" + [...twSel].join(",");
   if (!force && sig === todoWinSig) return;
   todoWinSig = sig;
   const body = $("#twBody"), top = body.scrollTop; body.innerHTML = "";
@@ -25870,7 +26052,7 @@ const PX_SLOTS = [
   ['.wp-ic[data-w="countdown"]', "hourglass", 22], ['.wd-ic[data-w="countdown"]', "hourglass", 18],
   /* the top bar */
   ["#crumbs .crumbhome", "home", 22], ["#btnSearch", "search", 22], ["#btnLabels", "tags", 22], ["#btnPhotos", "photos", 22],
-  ["#btnTodos", "todos", 22], ["#btnSettings", "settings", 22], ["#btnRecenter", "recenter", 22],
+  ["#btnTodos", "calendar", 22], ["#btnSettings", "settings", 22], ["#btnRecenter", "recenter", 22],
   ['.tool[data-type="card"]', "card"], ['.tool[data-type="sheet"]', "sheet"], ['.tool[data-type="table"]', "table"], ["#railMore", "more"],
   ["#bugOpen", "bug", 26]];
 /* drawn in their own colours in every theme: the mood faces and the "3 done" smirk */
@@ -26633,6 +26815,7 @@ function syncSnapUi(){
 $("#btnSnap").addEventListener("click", () => setSnap(nextSnap(), true));
 syncSnapUi();   /* the bar button must show the saved state from the first paint */
 $("#snapModeSel").addEventListener("change", e => setSnap(e.target.value));
+$("#panFingersSel").addEventListener("change", e => SAFE_STORE.set("cb_panFingers", e.target.value));
 $("#fingerDrawToggle").addEventListener("change", e => SAFE_STORE.set("cb_fingerDraw", e.target.checked ? "1" : "0"));
 $("#boundedPanToggle").addEventListener("change", e => {
   state.settings = Object.assign({}, state.settings, { boundedPan: e.target.checked });
@@ -30861,7 +31044,7 @@ const TOUR_STEPS = [
     done(){ return !!board(TOUR.sub)?.cardIds.includes(TOUR.note); }},
   {target:() => $("#crumbs"), title:"Go back up", text:"Click <b>Practice board</b> at the top.", at:() => TOUR.sub, touchText:"Tap <b>Practice board</b> at the top.",
     done(){ return currentBoardId === TOUR.bid; }},
-  {title:"Move around", text:"Scroll to move. <b>Ctrl</b>+scroll to zoom.", touchText:"Drag with one finger to move. Pinch to zoom.",
+  {title:"Move around", text:"Scroll to move. <b>Ctrl</b>+scroll to zoom.", get touchText(){ return panFingers() === 2 ? "Drag with two fingers to move. Pinch to zoom." : "Drag with one finger to move. Pinch to zoom."; },
     start(){ TOUR.base = {panX, panY, zoom}; },
     done(){ const b = TOUR.base; return !!b && (Math.hypot(panX - b.panX, panY - b.panY) > 120 || Math.abs(zoom / b.zoom - 1) > .15); }},
   {end:true, title:"That's the basics", text:"Hover over a tool to see what it does. An explanation of ALL tools can be found under <b>Settings \u2192 Toolbar</b>. Happy BORKing!",
@@ -31001,6 +31184,7 @@ function fillSettings(){
   $("#deleteToRecycleToggle").checked = !!state.settings?.deleteToRecycle;
   $("#blockSnapToggle").checked = state.settings?.blockSnap !== false;
   $("#fingerDrawToggle").checked = fingerDraws();
+  $("#panFingersSel").value = String(panFingers()); $("#panFingersRow").hidden = !(navigator.maxTouchPoints > 0);
   $("#tipsToggle").checked = !tipsOff();
   $("#boundedPanToggle").checked = state.settings?.boundedPan !== false;
   refreshSyncUI();
@@ -36720,7 +36904,7 @@ function lbRender(){
   if(c.archiveRef||c.pcRef||c.driveRef){const id=c.id;cardSourceUrl(c,true).then(url=>{
     if(LB.mode==="view"&&lbCard()?.id===id)$("#lbImg").src=url;
   }).catch(()=>{});}
-  $("#lbCaption").textContent = c.caption || "";
+  $("#lbCaption").innerHTML = lineHtml(c.caption, c.captionHtml);
   $("#lbCapInput").style.display = "none";
   const edit = LB.mode === "edit";
   $("#lbPrev").disabled = $("#lbNext").disabled = LB.list.length < 2;
@@ -40364,6 +40548,21 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b241", [
+    "iPad: two fingers move the board. One finger selects and drags cards. Settings \u203a Board & canvas: Move the board with.",
+    "iPad: a card you're holding stays in your hand while other fingers move the board.",
+    "Drawing: one finger no longer moves the board. Two do.",
+    "Fixed: a resting palm threw the board to another spot.",
+    "Fixed: cards sometimes couldn't be dragged until a restart.",
+    "The to-dos button uses the calendar icon.",
+  ]],
+  ["b240", [
+    "Lists: click an item to edit it. The box ticks it. Enter adds an item underneath, arrow keys move between items.",
+    "Lists: paste several lines to add several items.",
+    "Bold, italic, color and links in list items and picture captions.",
+    "Highlights are see-through, so text stays readable. Justify in notes.",
+    "Fixed: a new list didn't start with a row to type in. Default didn't clear the color of pasted text.",
+  ]],
   ["b239", [
     "Snapping has three modes: off, subtle, strong. Click the grid button or press [S].",
     "Subtle: cards move freely and only lock when they're close to another card.",
@@ -40385,28 +40584,6 @@ const PATCH_NOTES = [
     "Computer files (top bar, Chrome and Edge on a computer): see folders on this computer as icons or a list.",
     "Computer files: Open as board. The files stay in the folder, and the board stays on this computer.",
     "Boards from a folder have a small computer icon. Hover to see the computer and folder.",
-  ]],
-  ["b234", [
-    "Drawing: long strokes stay fast, and nothing saves mid-stroke.",
-    "Drawing: Scroll button on the draw bar [H]. A pen's side button scrolls, its eraser end erases.",
-    "Drawing: a resting palm no longer cancels a stroke or moves the board.",
-    "Settings \u203a Board & canvas: Draw with a finger.",
-    "Fixed: pen strokes had a notch at each end.",
-  ]],
-  ["b233", [
-    "New First time setup: backup folder, Google Drive, font, then Play or Skip tutorial.",
-    "Click the fog around a document to close it.",
-  ]],
-  ["b232", [
-    "New home page for people without boards yet. Browsers with boards skip it.",
-    "The archive folder updates itself after edits. Settings shows its status.",
-    "Computers load only the open board's pictures at startup.",
-    "Shared board links open without asking on computers and iPads.",
-    "Sea glass is the default theme.",
-  ]],
-  ["b231", [
-    "Photos: each tag's switch is in that tag's color; the Tags list is smaller.",
-    "New tags get a random vivid color.",
   ]],
 ];
 function renderPatchNotes(){
