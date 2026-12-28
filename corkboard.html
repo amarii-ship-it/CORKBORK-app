@@ -7127,7 +7127,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b262";
+window.BUILD = "b263";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -41368,6 +41368,30 @@ async function fetchWithin(url, opts = {}, ms = 90000){
     const err = new Error(new URL(url, location.href).host + " didn't answer for " + Math.round(wait / 1000) + " s"); err.timeout = true; throw err;
   } finally { clearTimeout(t); }
 }
+/* U-084: something moved, so the step isn't stuck */
+function syncMoving(){ if (SYNC.stageAt) SYNC.stageAt = Date.now(); }
+/* U-084: fetch can't say how far an upload has got, so a big boards file on a
+   slow connection looked stuck, and past 5 minutes it was cut off and started
+   again from nothing. This sends the same request, reports the bytes as they
+   go, and gives up only when none have moved for a while. */
+function sendWithin(url, opts, onSent){
+  const quiet = window.__fetchTimeoutMs ?? 90000, answer = window.__fetchTimeoutMs ?? 300000;
+  return new Promise((res, rej) => {
+    const x = new XMLHttpRequest(); let timer, wait, timedOut = false;
+    const watch = ms => { clearTimeout(timer); wait = ms; timer = setTimeout(() => { timedOut = true; x.abort(); }, ms); };
+    x.open(opts.method || "POST", url); x.responseType = "blob";
+    for (const [k, v] of Object.entries(opts.headers || {})) x.setRequestHeader(k, v);
+    x.upload.onprogress = e => { watch(quiet); onSent?.(e.loaded, e.total); };
+    x.upload.onload = () => watch(answer);   /* all sent; Drive is saving it */
+    x.onprogress = () => watch(quiet);
+    x.onload = () => { clearTimeout(timer);
+      const headers = new Headers(); for (const l of x.getAllResponseHeaders().trim().split(/\r?\n/)){ const i = l.indexOf(":"); if (i > 0) try { headers.append(l.slice(0, i), l.slice(i + 1).trim()); } catch (_) {} }
+      res(new Response([204, 205, 304].includes(x.status) ? null : x.response, {status:x.status, headers})); };
+    x.onerror = () => { clearTimeout(timer); rej(new TypeError("Failed to fetch")); };
+    x.onabort = () => { clearTimeout(timer); const e = new Error(new URL(url, location.href).host + " didn't answer for " + Math.round(wait / 1000) + " s"); e.timeout = timedOut; rej(e); };
+    watch(quiet); x.send(opts.body);
+  });
+}
 function loadGIS(){
   return new Promise((res, rej) => {
     if (window.google?.accounts?.oauth2) return res();
@@ -41521,10 +41545,15 @@ const SYNC_POLL_MS = 60 * 1000;
    odd 5xx when many files go up at once; those are waited out and retried. */
 const DRIVE_RETRY_MS = [1000, 2000, 4000, 8000, 16000];
 async function driveFetch(path, opts = {}){
+  /* only bytes past the furthest try count as progress; sending the same ones again doesn't */
+  let most = 0; const sent = (n, total) => { if (n <= most) return; most = n; syncMoving(); opts.onSent?.(n, total); };
   for (let attempt = 0; ; attempt++){
     const t = await getToken(false);
     let r;
-    try { r = await fetchWithin(DRIVE_API + path, {...opts, headers:{...(opts.headers || {}), Authorization:"Bearer " + t}}, path.startsWith("/upload") ? 300000 : 90000); }
+    try {
+      const {onSent, ...o} = opts; o.headers = {...(o.headers || {}), Authorization:"Bearer " + t};
+      r = path.startsWith("/upload") && o.body != null ? await sendWithin(DRIVE_API + path, o, sent) : await fetchWithin(DRIVE_API + path, o);
+    }
     catch (e){
       if (!e.timeout || attempt >= DRIVE_RETRY_MS.length) throw e.timeout ? new Error("Google Drive " + e.message.replace(/^\S+ /, "")) : e;
       continue;   /* no answer: ask again */
@@ -41535,8 +41564,8 @@ async function driveFetch(path, opts = {}){
       if (attempt === 0 && authWorkerUrl() && SAFE_STORE.get("cb_refresh")) continue;
       throw Object.assign(new Error("Google needs a fresh sign-in."), {needsSignIn:true});
     }
-    if (r.ok) return r;
-    let err = null; try { err = (await r.json())?.error || null; } catch (_) {}
+    if (r.ok){ syncMoving(); return r; }
+    let err = null; try { err = JSON.parse(await readTextWithin(r))?.error || null; } catch (_) {}
     const reason = err?.errors?.[0]?.reason || "";
     const busy = [408, 429, 500, 502, 503, 504].includes(r.status) || (r.status === 403 && /rateLimit/i.test(reason));
     if (busy && attempt < DRIVE_RETRY_MS.length){
@@ -41547,7 +41576,7 @@ async function driveFetch(path, opts = {}){
     const e = new Error("Drive error " + r.status + (why ? " — " + why : "")); e.status = r.status; e.reason = reason; e.path = path; throw e;
   }
 }
-const driveJson = async (path, opts) => (await driveFetch(path, opts)).json();
+const driveJson = async (path, opts) => JSON.parse(await readTextWithin(await driveFetch(path, opts)));
 const driveQ = s => encodeURIComponent(s);
 async function driveFind(role, parentId){
   const q = `appProperties has { key='corkbork' and value='${role}' } and trashed=false` + (parentId ? ` and '${parentId}' in parents` : "");
@@ -41594,7 +41623,7 @@ async function driveUploadBlob(meta, blob, onProgress){
   let at = 0;
   while (at < blob.size){
     const end = Math.min(blob.size, at + DRIVE_CHUNK);
-    const r = await fetchWithin(session, {method:"PUT", headers:{"Content-Range":`bytes ${at}-${end - 1}/${blob.size}`}, body:blob.slice(at, end)}, 300000);
+    const r = await sendWithin(session, {method:"PUT", headers:{"Content-Range":`bytes ${at}-${end - 1}/${blob.size}`}, body:blob.slice(at, end)}, syncMoving);
     if (r.status === 308){ const range = r.headers.get("Range"); at = range ? Number(range.split("-")[1]) + 1 : end; onProgress?.(at / blob.size); continue; }
     if (!r.ok) throw new Error("Drive upload stopped (" + r.status + ").");
     return r.json();
@@ -41841,6 +41870,17 @@ async function readWithProgress(r, what){
   finally { SYNC.progress = null; SYNC.detail = ""; }
   parts.push(dec.decode());
   return parts.join("");
+}
+/* U-084: a boards file worth waiting for shows how much of it has gone up */
+function syncSentBoards(){
+  let shown = 0;
+  return (sent, total) => {
+    if (total < 262144 || Date.now() - shown < 250) return;
+    shown = Date.now(); const mb = n => (n / 1048576).toFixed(1);
+    SYNC.progress = Math.min(99, Math.floor(sent / total * 100));
+    SYNC.detail = "Saving your boards to Drive: " + mb(sent) + " of " + mb(total) + " MB";
+    refreshSyncUI(); tabShareSoon();
+  };
 }
 function syncProgress(verb, done, total){
   SYNC.stageAt = Date.now();   /* moving along: not stuck */
@@ -42381,8 +42421,9 @@ async function purgePrivateFromDrive(catalogue, meta){
 }
 async function dropOldCatalogueVersions(fileId){
   const revs = await latestRevisions(fileId);
-  for (const id of revs.slice(0, -1))
+  await runPool(revs.slice(0, -1), DRIVE_PARALLEL, async id => {
     try { await driveFetch(`/drive/v3/files/${fileId}/revisions/${id}`, {method:"DELETE"}); } catch (_) {}
+  });
 }
 
 function syncUserBusy(){
@@ -42425,7 +42466,7 @@ async function syncLibraryFile(layout, L, file){
   const newer = (l, r) => (l.updatedAt || 0) >= (r.updatedAt || 0);
   if (file && file.headRevisionId !== st.rev){
     let remote;
-    try { remote = JSON.parse(await (await driveFetch(`/drive/v3/files/${file.id}?alt=media`)).text())[L.field] || {}; }
+    try { remote = JSON.parse(await readTextWithin(await driveFetch(`/drive/v3/files/${file.id}?alt=media`)))[L.field] || {}; }
     catch (_) { throw new Error("Drive's " + L.what + " is not readable."); }
     /* no awaits from here to the assignment, so an edit can't slip between */
     const merged = tabMergeMap(st.base, state[L.prop] || {}, remote, newer);
@@ -42522,8 +42563,10 @@ async function cloudSyncOnce(){
       if (unchanged){ if (baseRev !== meta.rev){ await idbSet(SYNC_BASE_KEY, base); await setSyncMeta({rev:readRev, assets:meta.assets}); } break; }
       const body = JSON.stringify(catalogue);
       let written;
-      if (file) written = await driveJson(`/upload/drive/v3/files/${file.id}?uploadType=media&fields=id,headRevisionId`,
-        {method:"PATCH", headers:{"Content-Type":"application/json"}, body});
+      if (file) try {
+        written = await driveJson(`/upload/drive/v3/files/${file.id}?uploadType=media&fields=id,headRevisionId`,
+          {method:"PATCH", headers:{"Content-Type":"application/json"}, body, onSent:syncSentBoards()});
+      } finally { SYNC.progress = null; SYNC.detail = ""; }
       else written = file = await driveCreate({name:"workspace.json", parents:[layout.root], appProperties:{corkbork:"catalogue"}}, body);
       /* did another device write between our read and our write? */
       let intervening = null;
@@ -42537,7 +42580,7 @@ async function cloudSyncOnce(){
       await idbSet(SYNC_BASE_KEY, catalogue); await setSyncMeta({rev:readRev, assets:meta.assets, open:meta.open || ""});
       if (!intervening) break;
       /* that write was overwritten by ours: merge it in and write again */
-      const lost = JSON.parse(await (await driveFetch(`/drive/v3/files/${file.id}/revisions/${intervening}?alt=media`)).text());
+      const lost = JSON.parse(await readTextWithin(await driveFetch(`/drive/v3/files/${file.id}/revisions/${intervening}?alt=media`)));
       await mergeRemoteCatalogue(readBase, lost, meta);
       readBase = catalogue;
     }
@@ -42706,8 +42749,13 @@ function syncAlert(st){
   if (SYNC.status === "reconnect") toast(a.text, 12000, {label:"Sign in", fn:() => $("#syncNow").click()});
   else toast(a.title + ". " + a.text, 12000, details);
 }
-/* U-060: watch for a step that goes quiet */
+/* U-060: watch for a step that goes quiet.
+   U-084: an iPad freezes the page while another app is in front. That time
+   isn't sync being stuck, so it doesn't count. */
+let syncWatchAt = Date.now();
 setInterval(() => {
+  const every = window.__syncWatchMs ?? 5000, away = Date.now() - syncWatchAt - every; syncWatchAt = Date.now();
+  if (away > 10000 && SYNC.stageAt) SYNC.stageAt = Math.min(Date.now(), SYNC.stageAt + away);
   if (!SYNC.clientId || !syncAvailable()) return;
   const busy = SYNC.status === "syncing" || SYNC.status === "off";
   const quiet = busy && !!SYNC.stageAt && Date.now() - SYNC.stageAt > (window.__syncSlowMs ?? 90000);
@@ -45145,6 +45193,11 @@ addEventListener("keydown", e => {
 }, true);
 
 const PATCH_NOTES = [
+  ["b263", [
+    "Fixed: slow uploads were called stuck.",
+    "Fixed: uploads over 5 minutes started over.",
+    "Sync shows how much of your boards has been sent.",
+  ]],
   ["b262", [
     "Music window: plays your own music and videos, controls Spotify.",
     "Spotify playlists, albums and songs as cards. Play, shuffle, skip, tag, sort.",
@@ -45173,13 +45226,6 @@ const PATCH_NOTES = [
   ]],
   ["b258", [
     "Fixed gradients and Shiny not showing on boards.",
-  ]],
-  ["b257", [
-    "Adding a photo you already have reuses the stored one.",
-    "Settings \u203a Board & canvas \u203a Duplicate photos: find copies and keep one.",
-    "The backup folder keeps one copy of a file used on several cards.",
-    "The top bar folder matches the other icons.",
-    "Subtle and strong snapping swapped pictures.",
   ]],
 ];
 function renderPatchNotes(){
