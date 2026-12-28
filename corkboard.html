@@ -2068,6 +2068,23 @@ body.focus-mode #focusExit{display:flex;}
 .card.type-todo:hover .rsz{opacity:1; pointer-events:auto;}
 .card.type-todo .rsz-e{position:absolute; top:10px; bottom:22px; right:-5px; width:10px; cursor:ew-resize; z-index:2;}
 .card.is-pinned .rsz-e{display:none;}
+.rsz-h{position:absolute; z-index:3; touch-action:none;}
+.rsz-h[data-d="n"], .rsz-h[data-d="s"]{left:12px; right:12px; height:11px; cursor:ns-resize;}
+.rsz-h[data-d="e"], .rsz-h[data-d="w"]{top:12px; bottom:12px; width:11px; cursor:ew-resize;}
+.rsz-h[data-d="e"]{bottom:22px;} .rsz-h[data-d="s"]{right:22px;}
+.rsz-h[data-d="n"], .rsz-h[data-d="ne"], .rsz-h[data-d="nw"]{top:-4px;} .rsz-h[data-d="s"], .rsz-h[data-d="sw"]{bottom:-4px;}
+.rsz-h[data-d="e"], .rsz-h[data-d="ne"]{right:-4px;} .rsz-h[data-d="w"], .rsz-h[data-d="nw"], .rsz-h[data-d="sw"]{left:-4px;}
+.rsz-h[data-d="ne"], .rsz-h[data-d="nw"], .rsz-h[data-d="sw"]{width:16px; height:16px; cursor:nesw-resize;} .rsz-h[data-d="nw"]{cursor:nwse-resize;}
+@media (pointer:coarse){ .rsz-h[data-d="ne"], .rsz-h[data-d="nw"], .rsz-h[data-d="sw"]{width:22px; height:22px;} }
+.card.type-line .rsz-h{display:none;}
+/* the gap between two cards while one is dragged: a line with end marks and its size */
+.gapguide{position:absolute; pointer-events:none; height:0; border-top:calc(1.5px * var(--k)) solid var(--accent);}
+.gapguide.tall{width:0; border-top:none; border-left:calc(1.5px * var(--k)) solid var(--accent);}
+.gapguide::before, .gapguide::after{content:""; position:absolute; background:var(--accent); width:calc(1.5px * var(--k)); height:calc(9px * var(--k)); top:calc(-5.25px * var(--k));}
+.gapguide::before{left:0;} .gapguide::after{right:0;}
+.gapguide.tall::before, .gapguide.tall::after{height:calc(1.5px * var(--k)); width:calc(9px * var(--k)); left:calc(-5.25px * var(--k)); right:auto;}
+.gapguide.tall::before{top:0;} .gapguide.tall::after{top:auto; bottom:0;}
+.gapguide span{position:absolute; left:50%; top:50%; transform:translate(-50%, -50%) scale(var(--k)); padding:1px 5px; border-radius:4px; background:var(--accent); color:var(--accent-ink, #fff); font:700 11px/1.35 var(--font-ui); white-space:nowrap;}
 .card .rsz::after{
   content:""; position:absolute; right:3px; bottom:3px; width:7px; height:7px;
   border-right:2px solid var(--text-dim); border-bottom:2px solid var(--text-dim);
@@ -5326,6 +5343,7 @@ img.pic-waiting:not([src]){visibility:hidden;}
       </div>
       <div class="shortcut-group"><h3>Work</h3>
         <div class="shortcut-row"><span>Copy / cut / paste</span><kbd>Ctrl+C / X / V</kbd></div>
+        <div class="shortcut-row"><span>Move the selected cards a little / more</span><kbd>Arrows / Shift+Arrows</kbd></div>
         <div class="shortcut-row"><span>Undo / redo</span><kbd>Ctrl+Z / Y</kbd></div>
         <div class="shortcut-row"><span>Search</span><kbd>Ctrl+K</kbd></div>
         <div class="shortcut-row"><span>Fit view</span><kbd>Z</kbd></div>
@@ -6507,7 +6525,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b242";
+window.BUILD = "b243";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -8448,6 +8466,7 @@ function drawView(){
   drawConnectors();
   { const v = view; requestAnimationFrame(() => withView(v, fitAutoHeights)); }
   renderStickLinks();
+  placeResizeHandles();
   if (tagFilter || document.body.classList.contains("tag-filtering")) applyTagFilter();
   if (shareSessions.size) shareDecorate();
 }
@@ -12248,10 +12267,29 @@ function setSelection(ids){
     el.classList.toggle("selected", selection.has(el.dataset.id)));
   cullCards();
   raiseSelection();
+  placeResizeHandles();
   updateRail();
   renderStickLinks();
 }
 
+/* b243: every edge and corner of the one selected card can be dragged. One set
+   of handles moves from card to card; pictures and other fixed shapes get only
+   the corners, lists and columns (their height follows what's in them) only the sides */
+const RSZ_CORNERS = ["ne", "nw", "sw"], RSZ_SIDES = ["n", "e", "s", "w"];
+function resizeDirs(c){
+  if (!c || c.pinned || c.type === "line" || c.type === "board" || shareReadOnly()) return [];
+  if (c.type === "todo" || c.type === "column") return ["e", "w"];
+  if (c.type === "grid") return albumFree.has(c.id) ? ["e", "w"] : [];
+  if (c.type === "heading" || c.type === "image" && !c.freeResize || c.type === "widget" && WIDGET_SCALED.has(c.widget)) return RSZ_CORNERS;
+  return [...RSZ_SIDES, ...RSZ_CORNERS];
+}
+function placeResizeHandles(){
+  const id = selection.size === 1 ? [...selection][0] : null, el = id && elForCard(id), dirs = el ? resizeDirs(card(id)) : [];
+  for (const h of worldEl.querySelectorAll(".rsz-h")) if (h.parentNode !== el || !dirs.includes(h.dataset.d)) h.remove();
+  for (const d of dirs) if (!el.querySelector(':scope > .rsz-h[data-d="' + d + '"]')){
+    const h = document.createElement("div"); h.className = "rsz-h"; h.dataset.d = d; el.appendChild(h);
+  }
+}
 /* Selecting brings to front — normal click and marquee both come through
    setSelection, so one implementation covers both. The z write goes through
    patchCard (it is real, persisted stacking data) but deliberately does NOT
@@ -17673,13 +17711,48 @@ function updateConnectorsDuringDrag(){
     if (line){ line.setAttribute("x1",p1.x); line.setAttribute("y1",p1.y); line.setAttribute("x2",p2.x); line.setAttribute("y2",p2.y); }
   });
 }
-function clearGuides(){ guidesEl.innerHTML = ""; }
+function clearGuides(){ if (guidesEl.firstChild) guidesEl.textContent = ""; }
 function drawGuide(vertical, at, from, to){
   const g = document.createElement("div");
   g.style.cssText = "position:absolute;background:var(--accent);opacity:.22;" +
     (vertical ? `left:${at}px;top:${from}px;width:${1.2/zoom}px;height:${to-from}px;`
               : `top:${at}px;left:${from}px;height:${1.2/zoom}px;width:${to-from}px;`);
   guidesEl.appendChild(g);
+}
+/* b243: the space between two cards, with its size. `across` is a side-to-side gap */
+function drawGap(across, from, to, at){
+  if (to - from < 2) return;
+  const g = document.createElement("div"); g.className = "gapguide" + (across ? "" : " tall"); g.style.setProperty("--k", 1 / zoom);
+  g.style.cssText += across ? `;left:${from}px;top:${at}px;width:${to - from}px` : `;top:${from}px;left:${at}px;height:${to - from}px`;
+  const n = document.createElement("span"); n.textContent = Math.round(to - from); g.appendChild(n);
+  guidesEl.appendChild(g);
+}
+/* equal spacing along one axis: halfway between two cards, or as far from the
+   next card as that one is from the one after it. Works on {a, z} spans (near
+   and far edge along the axis) so rows and columns share it. */
+function spacingSpot(pos, size, before, after, T){
+  const out = [], L = before[0], R = after[0], L2 = L && before.find(o => o.z <= L.a), R2 = R && after.find(o => o.a >= R.z);
+  if (L && R && R.a - L.z > size) out.push({at:L.z + (R.a - L.z - size) / 2, gaps:p => [[L.z, p], [p + size, R.a]]});
+  if (L2 && L.a - L2.z > 1) out.push({at:L.z + (L.a - L2.z), gaps:p => [[L2.z, L.a], [L.z, p]]});
+  if (R2 && R2.a - R.z > 1) out.push({at:R.a - (R2.a - R.z) - size, gaps:p => [[p + size, R.a], [R.z, R2.a]]});
+  let best = null;
+  for (const o of out){ const d = Math.abs(o.at - pos); if (d < T && (!best || d < Math.abs(best.at - pos))) best = o; }
+  return best;
+}
+/* move x and y the last bit to an equal gap where nothing else has claimed the
+   axis; draw the gaps. Cards must sit in the same row (or column) as the box. */
+function snapSpacing(others, x, y, w, h, T, freeX, freeY){
+  for (const across of [true, false]){
+    const pos = across ? x : y, size = across ? w : h;
+    const span = o => across ? {a:o.x, z:o.x + o.w} : {a:o.y, z:o.y + o.h};
+    const mates = others.filter(o => across ? o.y < y + h && o.y + o.h > y : o.x < x + w && o.x + o.w > x).map(span);
+    const before = mates.filter(o => o.z <= pos + 1).sort((p, q) => q.z - p.z), after = mates.filter(o => o.a >= pos + size - 1).sort((p, q) => p.a - q.a);
+    const hit = spacingSpot(pos, size, before, after, (across ? freeX : freeY) ? T : 1); if (!hit) continue;
+    if (across) x = hit.at; else y = hit.at;
+    const at = across ? y + h / 2 : x + w / 2;
+    for (const [from, to] of hit.gaps(hit.at)) drawGap(across, from, to, at);
+  }
+  return {x, y};
 }
 /* ---- one meaning of "snapping" -----------------------------------------
    Ctrl used to mean opposite things depending on where you were: it ENABLED
@@ -17748,17 +17821,24 @@ function computeSoftSnap(dragIds, nx, ny, w, h, px=4){
   const x = nx + (bx?.d || 0), y = ny + (by?.d || 0);
   if (bx) drawGuide(true, bx.at, Math.min(y, bx.o.y), Math.max(y + h, bx.o.y + bx.o.h));
   if (by) drawGuide(false, by.at, Math.min(x, by.o.x), Math.max(x + w, by.o.x + by.o.w));
-  return {x, y, lx:!!bx, ly:!!by};
+  /* subtle mode measures the gaps to cards right beside it, and centers between two of them */
+  const near = softNear({x, y, w, h}, skip), even = snapSpacing(near.map(n => n.o), x, y, w, h, T, !bx, !by);
+  if (even.x === x && even.y === y && !guidesEl.querySelector(".gapguide")) for (const {o, side} of near){
+    if (side && bx) drawGap(true, Math.min(o.x + o.w, x + w), Math.max(o.x, x), Math.max(o.y, y) + (Math.min(o.y + o.h, y + h) - Math.max(o.y, y)) / 2);
+    if (!side && by) drawGap(false, Math.min(o.y + o.h, y + h), Math.max(o.y, y), Math.max(o.x, x) + (Math.min(o.x + o.w, x + w) - Math.max(o.x, x)) / 2);
+  }
+  return {x:even.x, y:even.y, lx:!!bx || even.x !== x, ly:!!by || even.y !== y};
 }
 /* the same for the edges that move while resizing */
-function computeSoftResize(id, x, y, w, h, px=4){
+function computeSoftResize(id, x, y, w, h, px=4, dir="se"){
   clearGuides();
+  const W = dir.includes("w"), N = dir.includes("n"), noX = !/[ew]/.test(dir), noY = !/[ns]/.test(dir);
   const T = px / zoom, skip = new Set([id]); let bx = null, by = null;
-  const tryX = (at, o) => { const d = at - (x + w); if (Math.abs(d) < T && (!bx || Math.abs(d) < Math.abs(bx.d))) bx = {d, at, o}; };
-  const tryY = (at, o) => { const d = at - (y + h); if (Math.abs(d) < T && (!by || Math.abs(d) < Math.abs(by.d))) by = {d, at, o}; };
+  const tryX = (at, o) => { const d = noX ? Infinity : W ? x - at : at - (x + w); if (Math.abs(d) < T && (!bx || Math.abs(d) < Math.abs(bx.d))) bx = {d, at, o}; };
+  const tryY = (at, o) => { const d = noY ? Infinity : N ? y - at : at - (y + h); if (Math.abs(d) < T && (!by || Math.abs(d) < Math.abs(by.d))) by = {d, at, o}; };
   for (const {o, side} of softNear({x, y, w, h}, skip)){
     const g = softGap(o, side, skip);
-    if (side){ tryX(o.x - g, o); tryY(o.y + o.h, o); } else { tryY(o.y - g, o); tryX(o.x + o.w, o); }
+    if (side){ tryX(W ? o.x + o.w + g : o.x - g, o); tryY(N ? o.y : o.y + o.h, o); } else { tryY(N ? o.y + o.h + g : o.y - g, o); tryX(W ? o.x : o.x + o.w, o); }
   }
   if (bx) drawGuide(true, bx.at, Math.min(y, bx.o.y), Math.max(y + h, bx.o.y + bx.o.h));
   if (by) drawGuide(false, by.at, Math.min(x, by.o.x), Math.max(x + w, by.o.x + by.o.w));
@@ -17775,8 +17855,9 @@ function snapToCorks(x, y){
 
    Ctrl is opt-IN here, matching the align-snap on drag — resizing to an
    arbitrary size stays the default and nothing grabs unless asked. */
-function computeResizeSnap(id, x, y, w, h){
+function computeResizeSnap(id, x, y, w, h, dir="se"){
   clearGuides();
+  const W = dir.includes("w"), N = dir.includes("n"), noX = !/[ew]/.test(dir), noY = !/[ns]/.test(dir);
   const T = 7 / zoom;
   const others = cur().cardIds.filter(o => o !== id).map(o => card(o)).filter(Boolean);
   if (!others.length) return { w, h };
@@ -17784,11 +17865,11 @@ function computeResizeSnap(id, x, y, w, h){
   let bestX = null, bestY = null;
   for (const o of others){
     for (const ox of [o.x, o.x + o.w, o.x + o.w/2]){
-      const d = ox - right;
+      const d = noX ? Infinity : W ? x - ox : ox - right;
       if (Math.abs(d) < T && (!bestX || Math.abs(d) < Math.abs(bestX.d))) bestX = { d, at: ox, o };
     }
     for (const oy of [o.y, o.y + o.h, o.y + o.h/2]){
-      const d = oy - bottom;
+      const d = noY ? Infinity : N ? y - oy : oy - bottom;
       if (Math.abs(d) < T && (!bestY || Math.abs(d) < Math.abs(bestY.d))) bestY = { d, at: oy, o };
     }
   }
@@ -17837,22 +17918,8 @@ function computeSnap(dragIds, nx, ny, w, h, px=7){
     const left = Math.min(nx, bestY.o.x) - 24, right = Math.max(nx + w, bestY.o.x + bestY.o.w) + 24;
     drawGuide(false, bestY.at, left, right);
   }
-  /* equal spacing: neighbors overlapping vertically on both sides */
-  const rowMates = others.filter(o => o.y < ry + h && o.y + o.h > ry);
-  const lefts  = rowMates.filter(o => o.x + o.w <= rx).sort((a,b) => (b.x + b.w) - (a.x + a.w));
-  const rights = rowMates.filter(o => o.x >= rx + w).sort((a,b) => a.x - b.x);
-  if (lefts.length && rights.length){
-    const L = lefts[0], R = rights[0];
-    const total = R.x - (L.x + L.w);
-    const target = L.x + L.w + (total - w) / 2;
-    if (Math.abs(target - rx) < T && total > w){
-      rx = target;
-      const midY = ry + h/2;
-      drawGuide(false, midY, L.x + L.w, rx);
-      drawGuide(false, midY, rx + w, R.x);
-    }
-  }
-  return { x: rx, y: ry };
+  const even = snapSpacing(others, rx, ry, w, h, T, !bestX, !bestY);
+  return { ...even, lx:!!bestX || even.x !== rx, ly:!!bestY || even.y !== ry };
 }
 
 /* ---------------- pointer interactions ---------------- */
@@ -17937,7 +18004,7 @@ function onCanvasPointerDown(e){
   if (pinch) return;
 
   if (cardEl){
-    if (e.target.classList.contains("rsz") || e.target.classList.contains("rsz-e")) startResize(e, cardEl);
+    if (e.target.closest(".rsz, .rsz-e, .rsz-h")) startResize(e, cardEl);
     else startCardDrag(e, cardEl);
     return;
   }
@@ -19356,7 +19423,9 @@ function startCardDrag(e, cardEl){
     clearGuides();
     for (const el of worldEl.querySelectorAll(".stick-target")) el.classList.remove("stick-target");
     const stuck = drag.blockSnap ? [drag.id, drag.blockSnap.target] : null;
+    const from = [...drag.els].map(([mid, el]) => [mid, parseFloat(el.style.left), parseFloat(el.style.top)]);
     drag = null; shareHere(null); markDirty(); renderAll();
+    settleCards(from);
     if (stuck) stickPulse(stuck);
   };
   const cancel = () => {
@@ -19368,6 +19437,15 @@ function startCardDrag(e, cardEl){
   addEventListener("pointerup", up);
   addEventListener("pointercancel", lost);
 }
+/* the last few pixels to the grid are eased, not jumped */
+function settleCards(from){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (const [id, x, y] of from.slice(0, 60)){
+    const c = card(id), el = c && cur().cardIds.includes(id) && elForCard(id); if (!el?.animate) continue;
+    const dx = x - c.x, dy = y - c.y; if (Math.hypot(dx, dy) < 1 || Math.hypot(dx, dy) > 60) continue;
+    el.animate([{translate:dx + "px " + dy + "px"}, {translate:"0px 0px"}], {duration:130, easing:"cubic-bezier(.2,.8,.3,1)"});
+  }
+}
 function overDrawer(ev){
   const open = !$("#drawer").classList.contains("collapsed");
   const target = open ? $("#drawer") : $("#drawerFab");
@@ -19377,6 +19455,20 @@ function overDrawer(ev){
   return hit;
 }
 
+/* b243: arrow keys move what's selected. One undo step for a run of presses */
+let nudgeRun = null;
+function nudgeSelection(key, by){
+  if (shareReadOnly()) return;
+  const ids = [...selection].filter(id => card(id) && !card(id).pinned && cur().cardIds.includes(id)); if (!ids.length) return;
+  const all = new Set(ids);
+  if (ids.length === 1 && card(ids[0]).type === "block") for (const id of blockRiders(ids[0])) all.add(id);
+  const sig = [...all].sort().join(), t = performance.now();
+  if (!nudgeRun || nudgeRun.sig !== sig || t - nudgeRun.t > 1000 || nudgeRun.top !== undoStack.at(-1)){ pushUndo(); nudgeRun = {sig}; }
+  nudgeRun.t = t; nudgeRun.top = undoStack.at(-1);
+  const dx = key === "ArrowLeft" ? -by : key === "ArrowRight" ? by : 0, dy = key === "ArrowUp" ? -by : key === "ArrowDown" ? by : 0;
+  for (const id of all) patchCard(id, {x:Math.round(card(id).x + dx), y:Math.round(card(id).y + dy)});
+  markDirty(); renderBoard();
+}
 /* resize */
 function startResize(e, cardEl){
   e.stopPropagation();
@@ -19391,7 +19483,8 @@ function startResize(e, cardEl){
   if (isEditingThis) e.preventDefault();   /* stops the handle from stealing focus and ending the edit */
   const sx = e.clientX, sy = e.clientY, w0 = c.w;
   /* b213: a list's right edge changes only its width */
-  const xOnly = !!e.target.classList?.contains("rsz-e");
+  const dir = e.target.dataset?.d || (e.target.classList?.contains("rsz-e") ? "e" : "se");
+  const xOnly = dir === "e" || dir === "w", yOnly = dir === "n" || dir === "s", west = dir.includes("w"), north = dir.includes("n");
   let h0 = c.h;
   const natRatio = c.naturalW && c.naturalH ? c.naturalW / c.naturalH : (w0 / h0);
   const isCol = c.type === "column" || c.type === "grid";
@@ -19406,6 +19499,7 @@ function startResize(e, cardEl){
     else { const mh = cardEl.style.minHeight; cardEl.style.minHeight = "0px"; colNat = cardEl.offsetHeight; cardEl.style.minHeight = mh; }
     if (!c.squish) h0 = Math.max(h0, colNat);
   }
+  const follows = xOnly && !!AUTO_H_TYPES[c.type] && c.autoH !== false;
   try { cardEl.setPointerCapture(e.pointerId); } catch (_) {}
   const gen = gestureGen;
   const move = ev => { if (ev.pointerType === "mouse" && !(ev.buttons & 1)){ up(ev); return; }
@@ -19416,12 +19510,13 @@ function startResize(e, cardEl){
       cardEl._w = cardEl._h = cardEl._fscale = undefined; clearGuides(); invalidateCardEls(id); renderBoard(); return;
     }
     const z = uiz();
-    let w = Math.max(minW, w0 + (ev.clientX - sx)/(z*zoom));
-    let h = Math.max(60,  h0 + (ev.clientY - sy)/(z*zoom));
+    let w = yOnly ? w0 : Math.max(minW, w0 + (west ? -1 : 1) * (ev.clientX - sx)/(z*zoom));
+    let h = xOnly ? h0 : Math.max(60,  h0 + (north ? -1 : 1) * (ev.clientY - sy)/(z*zoom));
     /* Ctrl = snap the growing edges to other cards, with guides. Same
        modifier and same guide treatment as align-snap while dragging. */
     if (snapOn(ev)){
-      const sn = snapLevel(ev) === "soft" ? computeSoftResize(id, c.x, c.y, w, h) : computeResizeSnap(id, c.x, c.y, w, h);
+      const bx = west ? c.x + w0 - w : c.x, by = north ? c.y + h0 - h : c.y;
+      const sn = snapLevel(ev) === "soft" ? computeSoftResize(id, bx, by, w, h, 4, dir) : computeResizeSnap(id, bx, by, w, h, dir);
       w = Math.max(minW, sn.w); h = Math.max(60, sn.h);
     } else clearGuides();
     /* An image keeps its proportions unless it has been double-clicked into
@@ -19472,7 +19567,12 @@ function startResize(e, cardEl){
     }
     else if (isCol) cardEl.style.minHeight = h + "px";
     else cardEl.style.height = h + "px";
+    /* a note that follows its text keeps doing so when only its width changes */
+    if (follows){ const need = measureAutoHeight(cardEl); if (need){ h = need; cardEl.style.height = h + "px"; } }
+    if (west) cardEl.style.left = (c.x + w0 - w) + "px";
+    if (north) cardEl.style.top = (c.y + h0 - h) + "px";
     cardEl._w = w; cardEl._h = h;
+    updateConnectorsDuringDrag();
   };
   const up = ev => {
     try { cardEl.releasePointerCapture(ev.pointerId); } catch (_) {}
@@ -19483,13 +19583,15 @@ function startResize(e, cardEl){
     if (cardEl._w){
       pushUndo();
       const patch = { w: Math.round(cardEl._w), h: Math.round(cardEl._h) };
+      if (west) patch.x = Math.round(c.x + w0 - cardEl._w);
+      if (north) patch.y = Math.round(c.y + h0 - cardEl._h);
       if (cardEl._fscale) patch.fontScale = Number(cardEl._fscale.toFixed(3));
       if (cardEl._gscale) patch.gscale = Number(cardEl._gscale.toFixed(3));
       if (squishable){ patch.squish = !!cardEl._squish; patch.fullH = cardEl._squish ? Math.round(colNat) : 0; cardEl._squish = undefined; }
-      cardEl._gscale = undefined;
+      cardEl._gscale = cardEl._w = cardEl._h = undefined;
       /* dragging the corner is the user claiming the height: stop auto-growing
          it. "Fit to text" in the right-click menu gives it back. */
-      if (AUTO_H_TYPES[c.type]) patch.autoH = false;
+      if (AUTO_H_TYPES[c.type] && !follows) patch.autoH = false;
       patchCard(id, patch); markDirty();
       /* while the note is still being edited, don't rebuild the board —
          that would destroy the editor and any unsaved typing */
@@ -19952,6 +20054,9 @@ document.addEventListener("keydown", e => {
      was last on the system clipboard — a URL, usually — won every time. */
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "a"){
     e.preventDefault(); getSelection()?.removeAllRanges(); setSelection([...cur().cardIds]); renderBoard?.(); return;   /* b225: every card, not the page's text */
+  }
+  if (/^Arrow/.test(e.key) && selection.size && !e.ctrlKey && !e.metaKey && !e.altKey){
+    e.preventDefault(); nudgeSelection(e.key, e.shiftKey ? 10 : 1); return;
   }
   if (e.key === "Delete" || e.key === "Backspace"){
     if (selection.size){
@@ -40618,6 +40723,12 @@ async function bootHydrateRest(){
 
 /* Terse by design: one line per change, newest build first. */
 const PATCH_NOTES = [
+  ["b243", [
+    "Dragging shows the gaps between cards and their size, and locks to equal gaps in rows and columns.",
+    "Arrow keys move the selected cards by 1. Shift+arrows by 10.",
+    "Resize a selected card from any side or corner.",
+    "Cards ease onto the grid when dropped.",
+  ]],
   ["b241", [
     "iPad: two fingers move the board. One finger selects and drags cards. Settings \u203a Board & canvas: Move the board with.",
     "iPad: a card you're holding stays in your hand while other fingers move the board.",
@@ -40649,11 +40760,6 @@ const PATCH_NOTES = [
     "Tips: hover over a tool you haven't used to see what it does. Off switch in Settings \u203a Help.",
     "Boards with many cards open, move and zoom faster.",
     "Settings \u203a Toolbar: What each tool does lists every tool.",
-  ]],
-  ["b235", [
-    "Computer files (top bar, Chrome and Edge on a computer): see folders on this computer as icons or a list.",
-    "Computer files: Open as board. The files stay in the folder, and the board stays on this computer.",
-    "Boards from a folder have a small computer icon. Hover to see the computer and folder.",
   ]],
 ];
 function renderPatchNotes(){
