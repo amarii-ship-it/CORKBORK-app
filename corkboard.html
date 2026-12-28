@@ -1218,7 +1218,7 @@ svg.bz-ic{width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:
 .bz.bz-arranging .bz-main > .bz-col{outline:1.5px dashed color-mix(in srgb, var(--acc) 45%, transparent); outline-offset:3px; border-radius:6px;}
 .bz.bz-arranging .bz-main [data-bz]{cursor:grab; touch-action:none; user-select:none; position:relative;}
 .bz.bz-arranging .bz-main [data-bz] *{pointer-events:none;}
-.bz.bz-arranging .bz-main [data-bz]::after{content:"\2725"; position:absolute; top:4px; right:6px; font-size:11px; color:var(--acc);}
+.bz.bz-arranging .bz-main [data-bz]::after{content:""; position:absolute; top:5px; right:6px; width:12px; height:12px; background:var(--acc); -webkit-mask:var(--px-shuffle) center/100% 100% no-repeat; mask:var(--px-shuffle) center/100% 100% no-repeat; image-rendering:pixelated;}
 .bz .bz-dragging{background:var(--pp0, #FBF6EC); z-index:50; transition:none; box-shadow:0 10px 26px rgba(0,0,0,.28); cursor:grabbing;}
 .bz .bz-drop{height:4px; border-radius:2px; background:var(--acc); flex:none;}
 .se-bgdesc{font-style:italic; color:var(--pink2, #6b5a3a); margin:6px 0 10px; line-height:1.5;}
@@ -2485,8 +2485,43 @@ body.focus-mode #drawBar{display:none;}
 .card.type-card .estatus{position:absolute; left:-3px; top:-3px; font-size:14px; line-height:1;}
 
 /* labels row on any card */
-.lchips{display:flex; gap:5px; flex-wrap:wrap; padding:4px 9px 6px; flex:none;}
-.card.type-board .lchips{justify-content:center; padding-top:2px;}
+/* a card's tags: small ribbons hanging from its bottom left corner, tucked
+   behind each other; pointing at them spreads them out */
+.lchips{position:absolute; left:9px; top:100%; margin-top:-3px; width:12px; height:15px; z-index:5; flex:none;}
+.lchip{position:absolute; left:0; top:0; width:15px; height:18px; padding:0; border:0; background:none; line-height:0; cursor:pointer; pointer-events:auto;
+  z-index:calc(60 - var(--i)); transform:translateX(calc(var(--c) * 4px)); transition:transform .14s ease;}
+.lchip > .pxel{position:absolute; left:50%; top:0; transform:translateX(-50%); pointer-events:none; filter:drop-shadow(0 0 .6px rgba(0,0,0,.75)) drop-shadow(0 1px 1px rgba(0,0,0,.25));}
+.lchip.pale-on-dark > .pxel{filter:drop-shadow(0 0 .8px rgba(255,255,255,.95));}
+.lchip > .rb{background-size:100% 100%; image-rendering:pixelated;}
+.lchip > .rb-x{display:none;}
+.lchips:hover .lchip, .lchips.open .lchip{transform:translate(calc(var(--x) * 16px), calc(var(--y) * 19px));}
+.lchips:hover, .lchips.open{z-index:80;}
+.lchips .lchip:hover, .lchips .lchip.armed{z-index:90;}
+.lchip:hover > .rb-x, .lchip.armed > .rb-x{display:inline-flex; top:-3px;}
+.lchip:hover > .rb-x + .rb, .lchip.armed > .rb-x + .rb{display:none;}
+.lchip-tip{display:none; position:absolute; z-index:95; pointer-events:none; white-space:nowrap; padding:2px 7px; border-radius:6px; font-size:11.5px; line-height:1.4;
+  background:var(--surface-hi); color:var(--text); box-shadow:0 2px 8px rgba(0,0,0,.28);}
+.lchips:hover .lchip-tip.on, .lchips.open .lchip-tip.on{display:block;}
+@media (hover:none){ .lchips:not(.open) .lchip:hover > .rb-x{display:none;} .lchips:not(.open) .lchip:hover > .rb-x + .rb{display:inline-flex;} }
+/* the ribbons hang outside the card, so what used to be cut off by its edge is cut by its own box */
+.card.has-marks, .card.type-block.has-marks, .card.type-column.col-squish.has-marks{overflow:visible;}
+.card.type-block.has-marks > .bk-body, .card.type-file.has-marks > :not(.lchips):not(.rsz), .card.type-column.col-squish.has-marks > .colchildren{min-height:0; overflow:hidden;}
+.card.type-link.has-marks > .vthumb:nth-last-child(-n+4){border-radius:0 0 5px 5px;}
+.card.type-heading > .lchips{margin-top:-8px;}
+.card.type-doc .doc-icon{position:relative;}
+.doc-icon > .lchips{left:5px; margin-top:-11px;}
+/* on a board they sit beside its name and spread away from it */
+.btline{display:flex; align-items:center; justify-content:center; gap:9px; max-width:100%; min-width:0; pointer-events:none;}
+.btline .btitle{min-width:0;}
+.btline .lchips{position:relative; left:auto; top:auto; margin:0 0 0 calc(var(--deep) * 4px);}
+.btline .lchip{transform:translateX(calc(var(--c) * -4px));}
+.btline .lchips:hover .lchip, .btline .lchips.open .lchip{transform:translate(calc(var(--x) * -16px), calc(var(--y) * 19px));}
+/* inside albums and columns they stay within the picture or row */
+.gcell > .lchips, .colchild > .lchips{top:auto; bottom:2px; left:5px;}
+.gcell > .lchips:hover .lchip, .gcell > .lchips.open .lchip, .colchild > .lchips:hover .lchip, .colchild > .lchips.open .lchip{transform:translate(calc(var(--x) * 16px), calc(var(--y) * -19px));}
+.gcell > .lchips .lchip-tip, .colchild > .lchips .lchip-tip{display:none !important;}
+.gcell.g-board > .lchips{bottom:auto; top:calc(58px * var(--gs, 1) - 14px); left:calc(50% - 25px * var(--gs, 1));}
+.colchild:has(> .lchips){position:relative; padding-bottom:19px;}
 /* filtering by a tag: everything else on the board fades back */
 body.tag-filtering .card:not(.tag-hit){opacity:.18; filter:grayscale(.5);}
 body.tag-filtering .card.tag-hit{box-shadow:0 0 0 2px var(--accent), 0 8px 22px rgba(0,0,0,.12);}
@@ -2498,21 +2533,43 @@ body.tag-filtering .card.tag-hit{box-shadow:0 0 0 2px var(--accent), 0 8px 22px 
 .tag-dot{display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px;}
 .bd-tags{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:4px;}
 .bd-tagchips{display:contents;}
-.bd-tagchip{max-width:none; padding:2px 4px 2px 8px; border-radius:99px; background:color-mix(in srgb, var(--text) 7%, transparent); color:var(--text); font-size:12px;}
+.bd-tagchip{display:inline-flex; align-items:center; gap:4px; white-space:nowrap; padding:2px 4px 2px 8px; border-radius:99px; background:color-mix(in srgb, var(--text) 7%, transparent); color:var(--text); font-size:12px;}
 .bd-tagchip button{padding:0 4px; color:var(--text-dim);}
 #bdTagInput{flex:1; min-width:160px;}
-.lchip{display:flex; align-items:center; gap:4px; font-size:10.5px; color:var(--text-dim); max-width:110px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;}
-.lchip::before{content:""; width:7px; height:7px; border-radius:50%; background:var(--dot, var(--accent)); flex:none;}
-/* b199: a tag on a card can be taken off with its ×, shown on hover (or while the card is selected, for touch) */
-.lchip .lchip-x{display:none; border:0; background:none; color:var(--text-dim); font:inherit; font-size:12px; line-height:1; padding:0 1px; cursor:pointer; flex:none;}
-.lchip:hover .lchip-x, .card.selected .lchip .lchip-x{display:inline;}
-.lchip .lchip-x:hover{color:var(--text);}
+/* tags to pick from: ribbon and name, set close, each group under its own tag */
+.tcloud{display:flex; flex-wrap:wrap; gap:3px;}
+.tchip{display:inline-flex; align-items:center; gap:5px; max-width:190px; padding:3px 8px 3px 5px; border-radius:7px; font-size:12.5px; line-height:1.3; color:var(--text); background:color-mix(in srgb, var(--dot) 13%, transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--text) 8%, transparent);}
+.tchip:hover{background:color-mix(in srgb, var(--dot) 28%, transparent);}
+.tchip.on{background:color-mix(in srgb, var(--dot) 32%, transparent); box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--dot) 72%, var(--text));}
+.tchip .pxel{filter:drop-shadow(0 0 .6px rgba(0,0,0,.6)); vertical-align:0;}
+.tchip-n{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.shead .ssub{margin-left:6px; font-weight:400; font-size:11px; opacity:.75; text-transform:none;}
+.tchip small{color:var(--text-dim); font-size:11px; white-space:nowrap;}
+.tchip-k{color:var(--text-dim); font-size:11px;}
+.tgroup{display:flex; flex-direction:column; gap:3px; margin-top:5px;}
+.tgroup > .tghead{display:flex; align-items:center; gap:2px;}
+.tghead .tchip:not(.on){box-shadow:none;}
+.tghead .tchip{font-weight:650; background:none;}
+.tghead .tchip.on, .tghead .tchip:hover{background:color-mix(in srgb, var(--dot) 24%, transparent);}
+.tgfold{width:18px; height:22px; padding:0; border-radius:5px; color:var(--text-dim); font-size:15px; line-height:1; flex:none; display:inline-flex; align-items:center; justify-content:center; transform:rotate(90deg); transition:transform .12s;}
+.tgfold.shut{transform:none;} .tgfold.none{visibility:hidden;}
+.tgfold:hover{color:var(--text);}
+.tgbody{margin-left:8px; padding-left:9px; border-left:2px solid color-mix(in srgb, var(--dot) 55%, transparent);}
+.tgin{display:inline-flex; gap:1px; margin-left:3px;}
+#labelPop{width:270px;}
+#ctx .ctxpop.tagpop, #phTagPop.tagpop{width:276px; max-height:min(70vh, 560px); overflow-y:auto;}
+.tagpop .tcloud, .tagpop .tgroup{padding:0 5px;} .tagpop .tgroup .tgroup, .tagpop .tgroup .tcloud{padding:0;}
+#ctx .tagpop .tchip, #phTagPop.tagpop .tchip{width:auto; padding:3px 8px 3px 5px; font-size:12.5px; gap:5px;}
+#ctx .tagpop .tgfold, #phTagPop.tagpop .tgfold{width:18px; padding:0;}
+.tagfind{margin:2px 5px 4px; padding:5px 8px; font-size:12.5px; width:calc(100% - 10px); box-sizing:border-box;}
+@media (pointer:coarse){ .tchip, #ctx .tagpop .tchip{min-height:36px; padding-right:11px;} .tgfold{width:30px !important; height:36px;} }
 .card.tag-bordered:not(.selected){outline:2.5px solid var(--tagborder); outline-offset:1px;}
 #ctx .ctx-head{font-size:11px; font-weight:700; color:var(--text-dim); padding:6px 10px 2px;}
 #ctx .ctx-dot{width:10px; height:10px; border-radius:50%; margin:2px; flex:none;}
 #ctx .ctx-check{margin-left:auto; color:var(--text-dim); font-size:12px;}
 #ctx .ctx-sws{display:flex; flex-wrap:wrap; gap:7px; padding:4px 10px 8px; max-width:236px;}
 #ctx .ctx-sws button{width:22px; height:22px; padding:0; border-radius:50%; border:2px solid transparent; flex:none;}
+#ctx .ctx-sws button:not(.more){box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--text) 22%, transparent);}
 #ctx .ctx-sws button.on{border-color:var(--text);}
 #ctx .ctx-sws button.more{background:conic-gradient(#e85d5d,#e8c45d,#6dd38a,#5db8e8,#9a6de8,#e85d5d); color:#fff; font-weight:800; font-size:14px; display:grid; place-items:center; text-shadow:0 0 3px #0008;}
 .tagmgr{display:flex; flex-direction:column; gap:2px; border:1px solid var(--border); border-radius:12px; padding:6px; background:var(--panel);}
@@ -2602,7 +2659,6 @@ body.tag-filtering .card.tag-hit{box-shadow:0 0 0 2px var(--accent), 0 8px 22px 
 .card.type-board .btitle,
 .card.type-board .bcount,
 .card.type-board .bshort,
-.card.type-board .lchips,
 .card.type-board .inline-title{pointer-events:auto;}
 /* the resize handle keeps its own opacity-gated rule below; re-assert it here
    because the parent is now pointer-events:none */
@@ -2730,7 +2786,7 @@ body.focus-mode #sharedNotice, #drawerFab.hidden ~ #sharedNotice{display:none;}
   touch-action:none; user-select:none; -webkit-user-select:none;
   overflow:hidden; max-height:96px; flex:none;
 }
-.ditem.d-img{padding:0; max-height:none; background:var(--surface);}
+.ditem.d-img{padding:0; max-height:none; width:90%; align-self:center; background:var(--surface);}
 #pickPop{position:fixed; z-index:180; display:none; flex-direction:column; min-width:190px; padding:5px; border-radius:9px;
   background:var(--surface-hi); border:1px solid var(--border); box-shadow:0 10px 28px rgba(0,0,0,.3);}
 #pickPop.open{display:flex;}
@@ -2761,7 +2817,7 @@ body.focus-mode #sharedNotice, #drawerFab.hidden ~ #sharedNotice{display:none;}
 .dp-thumb{width:100%; max-height:150px; object-fit:cover; border-radius:5px; margin-bottom:6px; display:block;}
 .dp-fileic{font-size:24px; width:46px; text-align:center;}
 img.pic-waiting{background:color-mix(in srgb, var(--text) 8%, transparent); min-height:60px;}
-.ditem.d-img img{width:100%; height:auto; max-height:70vh; object-fit:contain; display:block; border-radius:5px; pointer-events:none;}
+.ditem.d-img img{width:100%; height:auto; aspect-ratio:3 / 2; object-fit:cover; object-position:50% 30%; display:block; border-radius:5px; pointer-events:none;}
 .ditem .dkind{font-size:11px; color:var(--text-dim); margin-bottom:2px;}
 #drawer.droptarget{outline:2px solid var(--accent); outline-offset:-2px;}
 #drawerEmpty{font-size:12px; color:var(--text-dim); padding:6px 2px; line-height:1.5;}
@@ -3032,6 +3088,7 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
 .sgone .stile{opacity:.5;}
 .lmdot{width:16px; height:16px; border-radius:50%; flex:none; border:1px solid var(--border);}
 .lmmain{background:none; border:none; text-align:left; cursor:pointer; padding:0;}
+#labelBrowse .lmmain{flex-direction:row; display:flex; align-items:baseline; gap:8px;} #labelBrowse .lmmain .spath{flex:none;} #labelBrowse .lmrow .srow{padding-top:3px; padding-bottom:3px; gap:6px;}
 .lmbtn{color:var(--text-dim); padding:2px 5px; border-radius:5px; flex:none; font-size:12px;}
 .lmbtn:hover{background:var(--surface); color:var(--text);}
 
@@ -5267,7 +5324,6 @@ body{font-variant-ligatures:no-common-ligatures;}
 .vthumb.noimg{aspect-ratio:16/9; background:color-mix(in srgb, var(--text) 82%, var(--surface)); position:relative;}
 .vthumb.noimg::before{content:"YouTube"; position:absolute; left:10px; bottom:8px; font-size:12px; color:color-mix(in srgb, var(--surface) 85%, transparent);}
 .md-legend{flex-wrap:nowrap !important;}
-.lchip-n{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 body:has(#todoWin.open) #drawerFab{visibility:hidden;}   /* b225: it peeked out past the To-dos window */
 .card.type-line.selected .line-label{transform:translate(-50%, calc(-50% - 18px));}   /* b225: clear of the bend handle while selected */
 .ph-tg{white-space:nowrap; font-size:13px;} .ph-tg > span{overflow:hidden; text-overflow:ellipsis; min-width:0;}   /* b225: the pixel font wrapped these labels */
@@ -5982,7 +6038,7 @@ img.pic-waiting:not([src]){visibility:hidden;}
 <div id="labelPop" class="railpop">
   <div class="poplabel">Tags</div>
   <input id="labelNew" type="text" placeholder="Find or add a tag">
-  <div id="labelList" style="display:flex; flex-direction:column; gap:4px; max-height:220px; overflow-y:auto;"></div>
+  <div id="labelList" style="display:flex; flex-direction:column; gap:4px; max-height:min(56vh, 440px); overflow-y:auto;"></div>
 </div>
 
 <!-- full-page card canvas -->
@@ -6903,7 +6959,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b258";
+window.BUILD = "b259";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -9059,30 +9115,83 @@ function subBoardCounts(bid){
   return n === 1 ? "1 item" : n + " items";
 }
 
-/* A card's tag marks and border. Painted when the card is built and again on
+/* A card's tags are the user's ribbon drawing in each tag's color, no names.
+   Pointing at one swaps in the ribbon with an X (made then, not for every card)
+   and names it; a press takes the tag off. On touch: tap to spread, tap one
+   to see its name, tap it again to take it off. */
+const TAG_ROW = 8;
+function tagMarks(tags){
+  const row = document.createElement("div"); row.className = "lchips"; row.style.setProperty("--deep", Math.min(3, tags.length - 1));
+  tags.forEach((l, i) => {
+    const m = document.createElement("button"); m.type = "button"; m.tabIndex = -1; m.className = "lchip"; m.dataset.tag = l.id; m.setAttribute("aria-label", "Remove tag " + l.name);
+    const color = safeCssColor(l.color) || "#8A8F98"; m.style.setProperty("--dot", color);
+    m.classList.toggle("pale-on-dark", pxDarkRibbon(color));
+    m.style.setProperty("--i", i); m.style.setProperty("--c", Math.min(i, 3)); m.style.setProperty("--x", i % TAG_ROW); m.style.setProperty("--y", Math.floor(i / TAG_ROW));
+    const rb = document.createElement("i"); rb.className = "pxel rb"; rb.dataset.rc = color; ribbonPaint(color); m.appendChild(rb); row.appendChild(m);
+  });
+  return row;
+}
+/* One picture per tag color, in a style rule every card shares: a board can hold
+   thousands of ribbons. Painted again when the screen's scale changes. */
+const ribbonColors = new Set(); let ribbonSheet = null, ribbonScale = 0;
+function ribbonPaint(color){ if (ribbonColors.has(color)) return; ribbonColors.add(color); ribbonRule(color); }
+function ribbonRule(color){
+  if (!pxIconData.ribbon){ pxIconsSoon(); return; }
+  if (!ribbonSheet){ const st = document.createElement("style"); document.head.appendChild(st); ribbonSheet = st.sheet; }
+  const el = document.createElement("i"); el.dataset.pxtone = color; pxBigPaint(el, "ribbon", 16, ribbonScale = (devicePixelRatio || 1) * uiz());
+  const cv = el.querySelector("canvas");
+  ribbonSheet.insertRule(".rb[data-rc=" + JSON.stringify(color) + "]{width:" + cv.style.width + "; height:" + cv.style.height + "; background-image:url(" + cv.toDataURL() + ")}", ribbonSheet.cssRules.length);
+}
+function ribbonsAgain(){
+  if (!pxIconData.ribbon || !ribbonColors.size || (ribbonSheet?.cssRules.length === ribbonColors.size && ribbonScale === (devicePixelRatio || 1) * uiz())) return;
+  while (ribbonSheet?.cssRules.length) ribbonSheet.deleteRule(0);
+  for (const c of ribbonColors) ribbonRule(c);
+}
+/* a near-black ribbon gets a light edge, the rest a dark one, so every color shows on every theme */
+const darkRibbons = new Map();
+function pxDarkRibbon(color){
+  if (!darkRibbons.has(color)){ const [r, g, b] = cssRgb3(color); darkRibbons.set(color, r * .3 + g * .59 + b * .11 < 52); }
+  return darkRibbons.get(color);
+}
+function tagMarkPoint(m){
+  const row = m.closest(".lchips"), l = state.labels?.[m.dataset.tag]; if (!row || !l) return;
+  if (!m.querySelector(".rb-x")){ const x = pxEl("ribbonX", 26, safeCssColor(l.color) || "#8A8F98"); x.classList.add("rb-x"); m.prepend(x); }
+  let tip = row.querySelector(".lchip-tip"); if (!tip){ tip = document.createElement("span"); tip.className = "lchip-tip"; row.appendChild(tip); }
+  if (tip.dataset.tag === l.id && tip.textContent === l.name) return;
+  const n = row.querySelectorAll(".lchip").length, left = !!row.closest(".btline"), x = +m.style.getPropertyValue("--x");
+  tip.dataset.tag = l.id; tip.textContent = l.name; tip.classList.add("on");
+  tip.style.top = Math.ceil(n / TAG_ROW) * 19 + 6 + "px"; tip.style.left = left ? "auto" : x * 16 - 2 + "px"; tip.style.right = left ? x * 16 - 4 + "px" : "auto";
+}
+const cardTagList = c => (TAGGABLE.has(c?.type) && c.labelIds || []).map(id => state.labels?.[id]).filter(Boolean);
+const tagSig = tags => tags.map(l => [l.id, l.color, l.name, l.border ? 1 : 0, l.pinned ? 1 : 0, l.hidden ? 1 : 0].join("\u0001")).join("\u0002");
+/* A card's ribbons and border. Painted when the card is built and again on
    the same element whenever its tags, or how they look, have changed. */
 function syncCardTags(c, el){
-  const tags = (TAGGABLE.has(c.type) && c.labelIds || []).map(id => state.labels?.[id]).filter(Boolean);
-  const sig = tags.map(l => [l.id, l.color, tagPath(l), l.border ? 1 : 0, l.pinned ? 1 : 0, l.hidden ? 1 : 0].join("\u0001")).join("\u0002");
+  if (c.type === "grid" || c.type === "column") for (const cell of el.querySelectorAll(".gcell[data-id], .colchild[data-id]")) syncCellTags(cell);
+  const tags = cardTagList(c), sig = tagSig(tags);
   if ((el._tagSig || "") === sig || !el._tagSpot) return;
   el._tagSig = sig;
   el._tagRow?.remove(); el._tagRow = null;
-  const row = document.createElement("div"); row.className = "lchips";
+  /* b199: a tag can color the card's border (a pinned one wins), or be hidden on cards */
   let border = null;
-  for (const l of tags){
-    /* b199: a tag can color the card's border (a pinned one wins), or be hidden on cards */
-    if (l.border && (!border || (l.pinned && !border.pinned))) border = l;
-    if (l.hidden) continue;
-    const ch = document.createElement("span"); ch.className = "lchip"; ch.dataset.tag = l.id;
-    ch.style.setProperty("--dot", l.color); ch.title = tagPath(l);
-    const x = document.createElement("button"); x.type = "button"; x.className = "lchip-x"; x.textContent = "\u00d7"; x.title = "Remove this tag";
-    const nm = document.createElement("span"); nm.className = "lchip-n"; nm.textContent = l.name;   /* b225: in its own span so a long name ends in … */
-    ch.append(nm, x);
-    row.appendChild(ch);
+  for (const l of tags) if (l.border && (!border || (l.pinned && !border.pinned))) border = l;
+  const shown = tags.filter(l => !l.hidden);
+  if (shown.length){
+    const row = el._tagRow = tagMarks(shown), line = el.querySelector(":scope > .bwrap > .btline, :scope > .doc-icon");
+    line ? line.prepend(row) : el._tagSpot.before(row);
   }
-  if (row.childElementCount){ el._tagSpot.before(row); el._tagRow = row; }
+  el.classList.toggle("has-marks", !!shown.length);
   el.classList.toggle("tag-bordered", !!border);
   if (border) el.style.setProperty("--tagborder", safeCssColor(border.color) || "#8A8F98"); else el.style.removeProperty("--tagborder");
+}
+/* the same inside an album or a column */
+function syncCellTags(cell){
+  const c = card(cell.dataset.id); if (!c) return;
+  const real = cell.querySelector(".cc-real"); if (real?._tagSpot) return syncCardTags(c, real);
+  const tags = cardTagList(c).filter(l => !l.hidden), sig = tagSig(tags);
+  if ((cell._tagSig || "") === sig) return;
+  cell._tagSig = sig; cell._tagRow?.remove(); cell._tagRow = null;
+  if (tags.length) cell.appendChild(cell._tagRow = tagMarks(tags));
 }
 /* a list drawn again keeps the pictures it already had on screen */
 function keepPictures(from, to){
@@ -9283,7 +9392,8 @@ function buildCardEl(c){
     const n = document.createElement("div"); n.className = "bcount";
     n.textContent = !b ? "board was deleted"
       : (board(c.boardId)?.share ? "\u{1F465} shared · " : board(c.boardId)?.joined ? "\u{1F465} shared with you · " : boardIsPrivate(c.boardId) ? "\u{1F512} private · " : "") + (c.shortcut ? "shortcut · " : "") + subBoardCounts(c.boardId);
-    wrap.append(tile, t, n); el.appendChild(wrap);
+    const line = document.createElement("div"); line.className = "btline"; line.appendChild(t);
+    wrap.append(tile, line, n); el.appendChild(wrap);
   }
 
   el._tagSpot = document.createComment("tags"); el.appendChild(el._tagSpot); syncCardTags(c, el);
@@ -11779,6 +11889,8 @@ const PALETTES = [
    Take the first eight Jewel colours so this row cannot drift back to muted
    tones or grow past one compact line when the full Jewel library expands. */
 const ACCENTS = PALETTES.find(p => p.name === "Jewel").colors.slice(0, 8);
+/* tags get two more grays than the shared set */
+const TAG_PALETTES = PALETTES.map(p => p.name === "Neutral" ? {...p, colors:["#FFFFFF","#D0D0D0","#9A9A9A","#5E5E5E","#141414"]} : p);
 /* b231: new tags: the Vivid palette and the bright half of Jewel */
 const TAG_VIVID = [...PALETTES.find(p => p.name === "Vivid").colors, ...PALETTES.find(p => p.name === "Jewel").colors.slice(8)].map(c => c.toUpperCase());
 /* ---------------- D&D sheet: rules helpers -------------------------------
@@ -12191,7 +12303,8 @@ function drawerPreview(c, d){
   d.classList.add("dk-" + c.type);
   if (c.type === "image"){
     const i = el("img"), w = c.naturalW || c.w, h = c.naturalH || (c.h - (c.caption ? 28 : 0));
-    if (w > 0 && h > 0) i.style.aspectRatio = w + " / " + h;
+    /* a tall picture shows in a 3:2 frame so it doesn't fill the tray; a wide one keeps its shape */
+    if (w > 0 && h > 0 && w / h > 1.5) i.style.aspectRatio = w + " / " + h;
     lazySrc(i, c.dataUrl); i.title = c.caption || ""; i.alt = c.caption || ""; d.appendChild(i); return;
   }
   if (c.type === "board"){
@@ -12255,7 +12368,9 @@ function renderDrawer(){
     e.textContent = "Nothing here. Multiple dropped files land in this tray until you place them.";
     list.appendChild(e); return;
   }
-  for (const id of b.unsortedIds){
+  /* boards first; the saved order is left alone */
+  const isBoard = id => card(id)?.type === "board";
+  for (const id of [...b.unsortedIds.filter(isBoard), ...b.unsortedIds.filter(id => !isBoard(id))]){
     const c = card(id);
     const d = document.createElement("div"); d.className = "ditem" + (c.type === "image" ? " d-img" : ""); d.dataset.id = id;
     drawerPreview(c, d);
@@ -14142,7 +14257,7 @@ function iconName(ref){
   return isIconRef(ref) ? ref.slice(3).replace(/^./, x => x.toUpperCase()) : ref;
 }
 /* names for the drawings whose key doesn't say it well */
-const PX_NAMES = {goblin:"Portrait", sheet:"Dragon", heart:"Red heart", paleHeart:"Pale heart", bang:"Exclamation mark", question:"Question mark", smallClock:"Small clock", ribbonX:"Ribbon with an X",
+const PX_NAMES = {goblin:"Portrait", sheet:"Dragon", heart:"Red heart", paleHeart:"Pale heart", bang:"Exclamation mark", question:"Question mark", smallClock:"Small clock", playSmall:"Small play", pauseSmall:"Small pause", skipSmall:"Small skip", ribbonX:"Ribbon with an X",
   sendOut:"Send out", bringIn:"Bring in", thinArrow:"Thin arrow", chunkyArrow:"Chunky arrow", arrow:"Diagonal arrow", mood:"Devil", moodAwful:"Crying", moodBad:"Angry", moodOkay:"Not sure", moodOkay2:"Okay",
   moodGood:"Good", moodGreat:"Great", threeDone:"Smirk", placeholder:"Unimpressed", card:"Playing card", list:"Check box, red", todos:"Check box", deleteBin:"Red bin", recycleBin:"Bin", pan:"Pointer",
   more:"Three dots", snapOff:"Grid, off", snapSoft:"Grid, outlined", snapStrong:"Grid, bright", doc:"Document", settings:"Gear", recenter:"Center"};
@@ -14153,7 +14268,7 @@ const ICON_GROUPS = [
   ["Animals", ["dog", "borb", "littleBird", "littleBirdExposed", "mourn", "rainbowCat", "bug", "sheet"]],
   ["Eyes", ["eye", "coloredEye", "redEye", "goldEye", "mel", "athena"]],
   ["Things", ["loveHeart", "heart", "feather", "crown", "ribbon", "ribbonX", "tanFolder"]],
-  ["Basic symbols", ["paleHeart", "play", "pause", "skip", "question", "bang", "dot", "thinArrow", "chunkyArrow", "bringIn", "sendOut", "locked", "unlocked", "visible", "hidden", "smallClock"]],
+  ["Basic symbols", ["paleHeart", "play", "pause", "skip", "playSmall", "pauseSmall", "skipSmall", "question", "bang", "dot", "shuffle", "thinArrow", "chunkyArrow", "bringIn", "sendOut", "locked", "unlocked", "visible", "hidden", "smallClock"]],
   ["Faces", ["smile", "smileTongue", "goblin", "mood", "moodGood", "moodOkay2", "moodOkay", "moodGreat", "moodBad", "moodAwful", "threeDone", "placeholder"]]
 ];
 let spriteBuilt = false;
@@ -14332,7 +14447,7 @@ function bdRenderTags(){
   const box = $("#bdTagChips"); if (!box) return;
   box.innerHTML = "";
   const chip = (name, color, onRemove) => {
-    const ch = document.createElement("span"); ch.className = "lchip bd-tagchip"; ch.style.setProperty("--dot", color); ch.textContent = name;
+    const ch = document.createElement("span"); ch.className = "bd-tagchip"; ch.append(pxEl("ribbon", 14, color), name);
     const x = document.createElement("button"); x.type = "button"; x.textContent = "\u2715"; x.title = "Remove"; x.addEventListener("click", onRemove);
     ch.appendChild(x); box.appendChild(ch);
   };
@@ -16263,8 +16378,7 @@ function renderLabelPop(){
   const box = $("#labelList"); box.innerHTML = "";
   const ids = [...selection];
   const q = ($("#labelNew")?.value || "").trim().toLowerCase();
-  const labels = tagsInOrder().map(x => x.l).filter(l => !q || l.name.toLowerCase().includes(q));
-  if (!labels.length){
+  if (!tagsInOrder().some(({l}) => !q || l.name.toLowerCase().includes(q))){
     const m = document.createElement("div"); m.className = "meta"; m.textContent = q ? "Press Enter to add \u201c" + $("#labelNew").value.trim() + "\u201d." : "No tags yet. Type one above.";
     box.appendChild(m);
   }
@@ -16272,34 +16386,57 @@ function renderLabelPop(){
   const sugg = !q && ids.length === 1 && tagSuggestPref("picker") ? suggestTagsFor(card(ids[0]), {withSkipped:true}) : [];
   if (sugg.length){
     const h = document.createElement("div"); h.className = "meta"; h.style.margin = "2px 4px 4px"; h.textContent = "Suggested"; box.appendChild(h);
-    for (const {lid, why} of sugg){
-      const l = state.labels[lid];
-      const row = document.createElement("button"); row.className = "labelrow";
-      const dot = document.createElement("span"); dot.className = "ldot"; dot.style.background = l.color;
-      const nm = document.createElement("span"); nm.textContent = tagPath(l);
-      const w = document.createElement("span"); w.className = "lcheck"; w.style.opacity = ".7"; w.style.fontSize = "11px"; w.textContent = SUGGEST_WHY[why];
-      row.append(dot, nm, w);
-      row.addEventListener("click", () => { setCardTag(ids, lid, true); renderLabelPop(); });
-      box.appendChild(row);
-    }
+    const cloud = document.createElement("div"); cloud.className = "tcloud"; box.appendChild(cloud);
+    for (const {lid, why} of sugg) cloud.appendChild(tagChip(state.labels[lid], {title:SUGGEST_WHY[why], pick:() => { setCardTag(ids, lid, true); renderLabelPop(); }}));
     const h2 = document.createElement("div"); h2.className = "meta"; h2.style.margin = "6px 4px 4px"; h2.textContent = "All tags"; box.appendChild(h2);
   }
-  for (const l of labels){
-    const allHave = ids.length && ids.every(id => card(id)?.labelIds?.includes(l.id));
-    const row = document.createElement("button"); row.className = "labelrow" + (allHave ? " on" : "");
-    const dot = document.createElement("span"); dot.className = "ldot"; dot.style.background = l.color;
-    const nm = document.createElement("span"); nm.textContent = tagPath(l);
-    const ck = document.createElement("span"); ck.className = "lcheck"; ck.textContent = "✓";
-    row.append(dot, nm, ck);
-    row.addEventListener("click", () => {
-      pushUndo();
-      setCardTag(ids, l.id, !allHave);
-      renderLabelPop();
-      worldEl.querySelectorAll(".card").forEach(el2 =>
-        el2.classList.toggle("selected", selection.has(el2.dataset.id)));
-    });
-    box.appendChild(row);
-  }
+  const has = l => ids.filter(id => card(id)?.labelIds?.includes(l.id)).length;
+  tagTree(box, {q, mark:l => { const n = has(l); return !n ? "" : n === ids.length ? "on" : "mixed"; }, redraw:renderLabelPop, pick:l => {
+    setCardTag(ids, l.id, has(l) < ids.length);
+    renderLabelPop();
+    worldEl.querySelectorAll(".card").forEach(el2 =>
+      el2.classList.toggle("selected", selection.has(el2.dataset.id)));
+  }});
+}
+/* one tag to pick: its ribbon and its own name. The tags it sits in are in the tooltip. */
+function tagChip(l, {pick, menu, mark = "", title = "", inside = false} = {}){
+  const b = document.createElement("button"); b.type = "button"; b.className = "tchip" + (mark ? " on" : ""); b.dataset.tag = l.id; b.title = title || (l.parentId ? tagPath(l) : "");
+  const color = safeCssColor(l.color) || "#8A8F98"; b.style.setProperty("--dot", color);
+  const n = document.createElement("span"); n.className = "tchip-n"; n.textContent = l.name; b.append(pxEl("ribbon", 16, color), n);
+  const up = inside && state.labels[l.parentId]; if (up){ const s = document.createElement("small"); s.textContent = "in " + up.name; b.appendChild(s); }
+  if (mark){ const k = document.createElement("span"); k.className = "tchip-k"; k.textContent = mark === "mixed" ? "\u2013" : "\u2713"; b.appendChild(k); }
+  b.addEventListener("click", e => { e.stopPropagation(); pick(l); });
+  if (menu) b.addEventListener("contextmenu", e => { e.preventDefault(); e.stopPropagation(); menu(l, e); });
+  return b;
+}
+/* Every tag, close together: tags with none inside sit side by side, and a tag
+   with others inside heads its own group, which folds. Typing finds by name. */
+function tagTree(box, {q = "", mark = () => "", pick, menu, redraw, skip = () => false}){
+  const all = tagsInOrder().map(x => x.l), up = l => state.labels[l.parentId] ? l.parentId : null, seen = new Set();
+  const chip = (l, o) => tagChip(l, {pick, menu, mark:mark(l), ...o});
+  const cloud = (into, list, o) => { if (!list.length) return; const d = document.createElement("div"); d.className = "tcloud"; for (const l of list) d.appendChild(chip(l, o)); into.appendChild(d); };
+  if (q){ cloud(box, all.filter(l => !skip(l) && l.name.toLowerCase().includes(q)), {inside:true}); return; }
+  const draw = (into, pid) => {
+    const kids = all.filter(l => up(l) === pid && !seen.has(l.id)); for (const l of kids) seen.add(l.id);
+    const heads = kids.filter(l => all.some(k => up(k) === l.id && !seen.has(k.id)));
+    cloud(into, kids.filter(l => !heads.includes(l) && !skip(l)));
+    for (const l of heads){
+      const g = document.createElement("div"); g.className = "tgroup"; g.style.setProperty("--dot", safeCssColor(l.color) || "#8A8F98");
+      const key = "taggroup:" + l.id, shut = searchFolded(key), h = document.createElement("div"); h.className = "tghead";
+      const f = document.createElement("button"); f.type = "button"; f.className = "tgfold" + (shut ? " shut" : ""); f.textContent = "\u203a"; f.title = shut ? "Unfold" : "Fold"; f.setAttribute("aria-expanded", String(!shut));
+      f.addEventListener("click", e => { e.stopPropagation(); setSearchFolded(key, !shut); redraw?.(); });
+      h.append(f, chip(l)); g.appendChild(h);
+      if (shut){
+        /* a folded group still shows which of its tags are on */
+        const on = [...tagFamily(l.id)].filter(id => id !== l.id && mark(state.labels[id])).map(id => state.labels[id]);
+        if (on.length){ const r = document.createElement("span"); r.className = "tgin"; for (const k of on.slice(0, 6)){ const e = pxEl("ribbon", 14, safeCssColor(k.color) || "#8A8F98"); e.title = k.name; r.appendChild(e); } h.appendChild(r); }
+        for (const id of tagFamily(l.id)) seen.add(id);
+      } else { const body = document.createElement("div"); body.className = "tgbody"; draw(body, l.id); g.appendChild(body); }
+      into.appendChild(g);
+    }
+  };
+  draw(box, null);
+  cloud(box, all.filter(l => !seen.has(l.id) && !skip(l)));   /* a parent loop: shown flat */
 }
 $("#labelNew").addEventListener("input", () => renderLabelPop());
 $("#labelNew").addEventListener("keydown", e => {
@@ -17194,7 +17331,7 @@ const CTX_ICONS = [
 ];
 /* rows that show one of the user's symbols, first match wins */
 const CTX_ART = [
-  [/^Hide|see-through/, "hidden"], [/^Show/, "visible"], [/[Ff]avorite/, "paleHeart"], [/^(Time zone|Length)/, "smallClock"],
+  [/^Hide|see-through/, "hidden"], [/^Show/, "visible"], [/[Ff]avorite/, "paleHeart"], [/^(Refresh|Reroll)/, "shuffle"], [/^(Time zone|Length)/, "smallClock"],
   [/^Unlock$|Make public/, "unlocked"], [/^Lock$|^Private|Make private/, "locked"],
   [/^(Download|Save to Library|In Library|Put back)/, "bringIn"], [/^(Send to|Export|Shar)/, "sendOut"],
   [/^(Open(?! (card page|D&D))|View (full|in)|Go to|Front$|Back$|Unsorted$)/, "thinArrow"]
@@ -22760,24 +22897,37 @@ function labelUseCount(lid){
   for (const c of Object.values(state.cards)) if (c.labelIds?.includes(lid)) n++;
   return n;
 }
+/* the tag lists fold a tag's own tags away under it, the same everywhere */
+function tagFoldedAway(l){
+  for (let at = state.labels?.[l.parentId], n = 0; at && n < 20; at = state.labels[at.parentId], n++) if (searchFolded("taggroup:" + at.id)) return true;
+  return false;
+}
+function tagFoldBtn(l, redraw){
+  const key = "taggroup:" + l.id, shut = searchFolded(key), f = document.createElement("button"); f.type = "button";
+  f.className = "tgfold" + (shut ? " shut" : "") + (tagKids(l.id).length ? "" : " none"); f.textContent = "\u203a"; f.title = shut ? "Unfold" : "Fold";
+  f.addEventListener("click", e => { e.stopPropagation(); setSearchFolded(key, !shut); redraw(); });
+  return f;
+}
 function renderLabelBrowse(){
   const box = $("#labelBrowse"); box.innerHTML = "";
-  const labels = tagsInOrder().map(x => x.l);
+  const labels = tagsInOrder();
   if (!labels.length){
     const m = document.createElement("div"); m.className = "snone";
     m.textContent = "No tags yet. Type one below, or select cards and press this Tags button to tag them.";
     box.appendChild(m); return;
   }
-  for (const l of labels){
+  for (const {l, depth} of labels){
+    if (tagFoldedAway(l)) continue;
     const wrap = document.createElement("div"); wrap.className = "lmrow";
-    const row = document.createElement("div"); row.className = "srow";
+    const row = document.createElement("div"); row.className = "srow"; row.style.marginLeft = depth * 14 + "px";
+    row.appendChild(tagFoldBtn(l, renderLabelBrowse));
     const dot = document.createElement("button"); dot.className = "lmdot"; dot.title = "Change color";
     dot.appendChild(pxEl("ribbon", 20, safeCssColor(l.color) || "accent"));
     const main = document.createElement("button"); main.className = "smain lmmain"; main.title = "Show everything with this tag";
-    const t = document.createElement("div"); t.className = "stitle"; t.textContent = tagPath(l);
+    const t = document.createElement("div"); t.className = "stitle"; t.textContent = l.name;
     const n = labelUseCount(l.id);
     const p = document.createElement("div"); p.className = "spath";
-    p.textContent = n + (n === 1 ? " card" : " cards");
+    p.textContent = n; p.title = n + (n === 1 ? " card" : " cards");
     main.append(t, p);
     const ed = document.createElement("button"); ed.className = "lmbtn"; ed.textContent = "✎"; ed.title = "Rename";
     const rm = document.createElement("button"); rm.className = "lmbtn"; rm.appendChild(pxEl("ribbonX", 20)); rm.title = "Delete tag"; rm.setAttribute("aria-label", "Delete tag");
@@ -22939,6 +23089,7 @@ function tagColorRows(into, lid, done){
   };
   const fromBoard = boardColors();
   row("From this board", fromBoard, false);
+  row("White, gray, black", TAG_PALETTES.find(p => p.name === "Neutral").colors, false);
   row("More colors", ACCENTS.filter(c => !fromBoard.some(x => x.toLowerCase() === c.toLowerCase())), true);
 }
 /* right-click a tag on a card: its color, name and options */
@@ -22959,27 +23110,20 @@ function openTagChipMenu(x, y, lid, cid){
 }
 /* the Tags side menu on a card's right-click: what it has, with colors, then the rest */
 function buildTagSubmenu(pop, ids, openPicker){
+  let q = ""; pop.classList.add("tagpop");
   const fill = () => {
-    pop.innerHTML = "";
+    const top = pop.scrollTop; pop.innerHTML = "";
     const on = new Set(ids.flatMap(id => card(id)?.labelIds || []));
     /* b225: with several cards, a tag only some of them have shows as mixed (–); clicking it adds it to all */
     const onAll = l => ids.every(id => (card(id)?.labelIds || []).includes(l.id));
-    const row = (l, checked) => {
-      const mixed = checked && !onAll(l);
-      const b = document.createElement("button"); b.type = "button";
-      const d = document.createElement("span"); d.className = "ctx-dot"; d.style.background = safeCssColor(l.color) || "#8A8F98";
-      const t = document.createElement("span"); t.className = "ctx-t"; t.textContent = tagPath(l);
-      b.append(d, t);
-      if (checked){ const k = document.createElement("span"); k.className = "ctx-check"; k.textContent = mixed ? "\u2013" : "✓"; b.appendChild(k); }
-      b.addEventListener("click", e => { e.stopPropagation(); setCardTag(ids, l.id, mixed || !checked); fill(); });
-      b.addEventListener("contextmenu", e => { e.preventDefault(); e.stopPropagation(); openTagChipMenu(e.clientX, e.clientY, l.id, ids.length === 1 ? ids[0] : null); });
-      pop.appendChild(b);
-    };
+    const markOf = l => !on.has(l.id) ? "" : onAll(l) ? "on" : "mixed";
+    const pick = l => { setCardTag(ids, l.id, markOf(l) !== "on"); fill(); };
+    const menu = (l, e) => openTagChipMenu(e.clientX, e.clientY, l.id, ids.length === 1 ? ids[0] : null);
+    const chips = list => { const d = document.createElement("div"); d.className = "tcloud"; for (const l of list) d.appendChild(tagChip(l, {pick, menu, mark:markOf(l)})); pop.appendChild(d); };
     const head = text => { const h = document.createElement("div"); h.className = "ctx-head"; h.textContent = text; pop.appendChild(h); };
     const all = tagsInOrder().map(x => x.l), mine = all.filter(l => on.has(l.id));
     const sugg = ids.length === 1 && tagSuggestPref("picker") ? suggestTagsFor(card(ids[0]), {withSkipped:true}).map(x => state.labels[x.lid]) : [];
-    const rest = all.filter(l => !on.has(l.id) && !sugg.includes(l));
-    if (mine.length){ head(ids.length > 1 ? "On these" : "On this card"); for (const l of mine) row(l, true); }
+    if (mine.length){ head(ids.length > 1 ? "On these" : "On this card"); chips(mine); }
     /* b200: a board can lend its tags to everything inside it */
     const one = ids.length === 1 ? card(ids[0]) : null;
     if (one?.type === "board" && !one.shortcut && mine.length){
@@ -22989,27 +23133,50 @@ function buildTagSubmenu(pop, ids, openPicker){
       b.addEventListener("click", e => { e.stopPropagation(); pushUndo(); patchCard(one.id, {tagInside:!one.tagInside}); markDirty(); afterTagChange(); closeCtx(); });
       pop.appendChild(b);
     }
-    if (sugg.length){ head("Suggested"); for (const l of sugg) row(l, false); }
-    if (rest.length){ head("Add"); for (const l of rest.slice(0, 12)) row(l, false); }
+    if (sugg.length){ head("Suggested"); chips(sugg); }
+    if (all.length){
+      head("All tags");
+      const list = document.createElement("div");
+      const draw = () => { list.innerHTML = ""; tagTree(list, {q:q.trim().toLowerCase(), mark:markOf, pick, menu, redraw:draw}); };
+      if (all.length > 12){
+        const find = document.createElement("input"); find.type = "text"; find.className = "tagfind"; find.placeholder = "Find a tag"; find.value = q; find.setAttribute("aria-label", "Find a tag");
+        find.addEventListener("input", () => { q = find.value; draw(); });
+        find.addEventListener("keydown", e => { if (e.key !== "Escape") e.stopPropagation(); if (e.key === "Enter") list.querySelector(".tchip")?.click(); });
+        for (const ev of ["pointerdown", "click"]) find.addEventListener(ev, e => e.stopPropagation());
+        pop.appendChild(find);
+      }
+      draw(); pop.appendChild(list);
+    }
     const plain = (label, fn) => { const b = document.createElement("button"); b.type = "button"; ctxLabel(b, label); b.addEventListener("click", () => { closeCtx(); fn(); }); pop.appendChild(b); };
-    if (rest.length > 12) plain("More tags…", openPicker);
     plain("New tag…", openPicker);
+    pop.scrollTop = top;
   };
   fill();
 }
-/* a tag on a card: × takes it off, right-click opens its menu */
-/* the card would take the press (and the right-click with it): a press on × or a right-press on a tag stays with the tag */
-document.addEventListener("pointerdown", e => { if (e.target.closest?.(".lchip-x") || (e.button === 2 && e.target.closest?.(".card .lchip"))) e.stopPropagation(); }, true);
+/* a ribbon on a card: a press takes the tag off, right-click opens its menu */
+/* the card would take the press (and the right-click with it): a press on a ribbon stays with the ribbon */
+let tagPress = "mouse";
+document.addEventListener("pointerdown", e => {
+  const m = e.target.closest?.(".card .lchip"); if (m){ tagPress = e.pointerType || "mouse"; e.stopPropagation(); }
+  for (const r of document.querySelectorAll(".lchips.open")) if (!r.contains(e.target)){ r.classList.remove("open"); r.querySelector(".armed")?.classList.remove("armed"); }
+}, true);
+document.addEventListener("pointerover", e => { if (e.pointerType === "touch") return; const m = e.target.closest?.(".card .lchip"); if (m) tagMarkPoint(m); }, true);
+document.addEventListener("dblclick", e => { if (e.target.closest?.(".card .lchip")){ e.stopPropagation(); e.preventDefault(); } }, true);
 document.addEventListener("click", e => {
-  const x = e.target.closest?.(".lchip-x"); if (!x) return;
+  const m = e.target.closest?.(".card .lchip"); if (!m) return;
   e.stopPropagation(); e.preventDefault();
-  const cid = x.closest(".card")?.dataset.id, lid = x.closest(".lchip")?.dataset.tag;
-  if (cid && lid) setCardTag([cid], lid, false);
+  const row = m.closest(".lchips");
+  if (tagPress === "touch"){
+    if (!row.classList.contains("open")){ row.classList.add("open"); return; }
+    if (!m.classList.contains("armed")){ row.querySelector(".armed")?.classList.remove("armed"); tagMarkPoint(m); m.classList.add("armed"); return; }
+  }
+  const cid = m.closest(".gcell[data-id], .colchild[data-id], .card[data-id]")?.dataset.id;
+  if (cid) setCardTag([cid], m.dataset.tag, false);
 }, true);
 document.addEventListener("contextmenu", e => {
   const ch = e.target.closest?.(".card .lchip"); if (!ch) return;
   e.preventDefault(); e.stopPropagation();
-  openTagChipMenu(e.clientX, e.clientY, ch.dataset.tag, ch.closest(".card")?.dataset.id);
+  openTagChipMenu(e.clientX, e.clientY, ch.dataset.tag, ch.closest(".gcell[data-id], .colchild[data-id], .card[data-id]")?.dataset.id);
 }, true);
 
 /* Settings › Tags: drag a tag onto another to put it inside; between two to
@@ -23031,6 +23198,7 @@ function renderTagManager(){
   const list = tagsInOrder();
   if (!list.length){ const m = document.createElement("div"); m.className = "meta"; m.style.padding = "6px 8px"; m.textContent = "No tags yet. Add one below, or right-click anything and choose Tags."; box.appendChild(m); }
   for (const {l, depth} of list){
+    if (tagFoldedAway(l) && tagMgrOpen !== l.id) continue;
     const row = document.createElement("div"); row.className = "tm-row"; row.dataset.id = l.id; row.style.marginLeft = depth * 22 + "px";
     const grip = document.createElement("span"); grip.className = "tm-grip"; grip.textContent = "⋮⋮"; grip.title = "Drag to move or nest";
     grip.addEventListener("pointerdown", e => tagMgrDrag(e, l.id));
@@ -23047,7 +23215,7 @@ function renderTagManager(){
       inp.addEventListener("blur", () => commit(true));
     });
     const count = document.createElement("span"); count.className = "tm-count"; count.textContent = labelUseCount(l.id);
-    row.append(grip, dot, name, count);
+    row.append(grip, tagFoldBtn(l, renderTagManager), dot, name, count);
     if (l.parentId && state.labels[l.parentId]){
       const out = document.createElement("button"); out.type = "button"; out.className = "tm-btn"; out.textContent = "Take out"; out.title = "Make it a top-level tag";
       out.addEventListener("click", () => moveTag(l.id, {parentId:null}));
@@ -23119,8 +23287,7 @@ function renderTagColors(){
   }
   box.appendChild(chips);
   const some = tagColorPick.size > 0;
-  for (const p of PALETTES){
-    if (p.name === "Neutral") continue;
+  for (const p of TAG_PALETTES){
     const row = bzEl("div", "tcp-row"), sw = bzEl("div", "tcp-sw");
     for (const c of p.colors){
       const b = bzEl("button"); b.type = "button"; b.style.background = c; b.disabled = !some; b.title = c; b.setAttribute("aria-label", p.name + " " + c);
@@ -23328,7 +23495,7 @@ function refreshTagSuggest(){
   const c = card([...selection][0]); if (!c || !cur().cardIds.includes(c.id)) return;
   const list = suggestTagsFor(c); if (!list.length) return;
   const el = document.createElement("div"); el.className = "tag-suggest";
-  el.style.left = c.x + "px"; el.style.top = (c.y + (c.h || elForCard(c.id)?.offsetHeight || 100) + 6) + "px";
+  el.style.left = c.x + "px"; el.style.top = (c.y + (c.h || elForCard(c.id)?.offsetHeight || 100) + (elForCard(c.id)?.classList.contains("has-marks") && c.type !== "board" ? 20 : 6)) + "px";
   el.append("Suggested:");
   for (const {lid, why} of list){
     const l = state.labels[lid];
@@ -23374,7 +23541,7 @@ function smartAlbumSig(c){
   return sig;
 }
 function smartRuleText(r){
-  const names = (r.tags || []).map(t => state.labels?.[t]).filter(Boolean).map(tagPath);
+  const names = (r.tags || []).map(t => state.labels?.[t]).filter(Boolean).map(l => l.name);
   const what = r.kind === "image" ? "Pictures" : r.kind === "board" ? "Boards" : r.kind === "link" ? "Links" : "Pictures, boards and links";
   return what + " tagged " + (names.length ? names.join(r.any ? " or " : " and ") : "(no tags)") + " · " + (r.sort === "name" ? "A–Z" : "newest first");
 }
@@ -24554,7 +24721,7 @@ function phRenderTagSwitches(items){
   wrap.dataset.key = key; wrap.innerHTML = "";
   for (const t of ids){
     const lab = document.createElement("label"); lab.className = "ph-tg";
-    const name = document.createElement("span"); name.textContent = tagPath(state.labels[t]);
+    const name = document.createElement("span"); name.textContent = state.labels[t].name; lab.title = state.labels[t].parentId ? tagPath(state.labels[t]) : "";
     const inp = document.createElement("input"); inp.type = "checkbox"; inp.checked = phTagOn(t); inp.dataset.tag = t;
     /* b231: the switch wears the tag's own color (no color: the accent) */
     lab.style.setProperty("--tagc", safeCssColor(state.labels[t].color) || "var(--accent)");
@@ -25896,6 +26063,7 @@ function searchSection(out, key, label, list, opts = {}){
   const chev = document.createElement("span"); chev.className = "schev"; chev.textContent = "\u203a"; h.appendChild(chev);
   if (opts.dot){ const d = document.createElement("span"); d.className = "sdot"; d.style.background = opts.dot; h.appendChild(d); }
   h.appendChild(document.createTextNode(label));
+  if (opts.sub){ const u = document.createElement("small"); u.className = "ssub"; u.textContent = opts.sub; h.appendChild(u); }
   const n = document.createElement("span"); n.className = "scount"; n.textContent = list.length; h.appendChild(n);
   h.addEventListener("click", e => { e.stopPropagation(); const top = out.scrollTop; setSearchFolded(key, !folded); opts.redraw(); out.scrollTop = top; });
   out.appendChild(h);
@@ -26000,7 +26168,7 @@ function renderTagSide(q){
     const tagMatch = !q || l.name.toLowerCase().includes(q);
     const fam = tagFamily(l.id);
     const list = items.filter(it => it.labels.some(t => fam.has(t)) && (tagMatch || it.name.toLowerCase().includes(q)));
-    searchSection(out, "tag:" + l.id, tagPath(l), sortSearchItems(list), {dot:safeCssColor(l.color) || ACCENTS[0], redraw:() => renderTagSide($("#tagSideInput").value)});
+    searchSection(out, "tag:" + l.id, l.name, sortSearchItems(list), {sub:state.labels[l.parentId] ? "in " + state.labels[l.parentId].name : "",dot:safeCssColor(l.color) || ACCENTS[0], redraw:() => renderTagSide($("#tagSideInput").value)});
   }
   if (!out.children.length){
     const n = document.createElement("div"); n.className = "snone";
@@ -27800,7 +27968,11 @@ const PX_ICONS = {
   ribbon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGEAAABhCAYAAADGBs+jAAABWGlDQ1BJQ0MgUHJvZmlsZQAAeJx9kLFLw1AQxr9WpaB1EB0cHDKJQ5SSCro4tBVEcQhVweqUvqapkMZHkiIFN/+Bgv+BCs5uFoc6OjgIopPo5uSk4KLleS+JpCJ6j+N+fO+74zggOW5wbvcDqDu+W1zKK5ulLSX1jAS9IAzm8Zyur0r+rj/j/T703k7LWb///43Biukxqp+UGcZdH0ioxPqezyXvE4+5tBRxS7IV8onkcsjngWe9WCC+JlZYzagQvxCr5R7d6uG63WDRDnL7tOlsrMk5lBNYxA48cNgw0IQCHdk//LOBv4BdcjfhUp+FGnzqyZEiJ5jEy3DAMAOVWEOGUpN3ju53F91PjbWDJ2ChI4S4iLWVDnA2Rydrx9rUPDAyBFy1ueEagdRHmaxWgddTYLgEjN5Qz7ZXzWrh9uk8MPAoxNskkDoEui0hPo6E6B5T8wNw6XwBA6diE8HYWhMAAAJ/SURBVHja7Z09buMwEEZHhADDUOMiyBH2UOlzqu33UDlCkEKNYKjKNlGWqyiOLVOcj+J7lezYkjGPw+HQPzEDAAAAAAAAAAAAAAAAeRrlF/ene3yf3zfYadW5OuvNzOxpeG2Q8EOg1wb5Vh4O/efxefSV03gEfE2gp5F8C/PrdNbb8fDv9tt4+pRxHv9/bk4pbY6L/O5+fQR/m2Bfc644+PHfJxHHw1cRu5KQIuBLQbyX48HMxt68aXMFe7BT0lGeVIT5ZUH2TLhHxHdBujVD4vNskV1rCLkvONgp6QroPF43ipceNxfiJaW1nbAkIg5qfBw/9jz6Z0SwCvCc76vKhEt14tLtSZBnRrR7DXzu58tPRyr7NarTklsmpO4bLgV4GuUqS9IqC7M62SUods1kgmCRrqJjVhKhIIxmraZMyFkLpqBfM8oVBLlmQq6piZrgPAWVUKTdJeTIBnURuy7MS/O9YpGmY0YCy1MyAQn5ijPNmlPDRibQNyBh7fTkNW1lk6D4kfQ4+J51I5ABTEdQqwS14kwmIKG+IiwhgYZNOBNqfpeNmoAEQAISAAlIADcJSjupSk2bXCak/ootmUDDRk1AAuxHQg01olUO/trHlrZTW/R09DS8NkvL3tKyJ5QsYDp+Hl6akldbLhLu/T27pdFfsohQcgbsRUQxEjrrr9r2KFFE2JOAUkWEvQmIRXwno3oJtwQ0xXp/LkNx+SqfCam2v+dZoSRCVsLaaahEEUEx+FtuOyiKkM2EnO/CeYsIalmQQ8DSqumnjnxLWqXg5wxALGL6VXsvWu/Ae47AlEvhe3BrZuL/IKLyKYzpNSl/v25TEQAAAAAAAAAAIMdfcIn3weMS2C0AAAAASUVORK5CYII=",
   ribbonX:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGEAAABhCAYAAADGBs+jAAABWGlDQ1BJQ0MgUHJvZmlsZQAAeJx9kLFLw1AQxr9WpaB1EB0cHDKJQ5SSCro4tBVEcQhVweqUvqapkMZHkiIFN/+Bgv+BCs5uFoc6OjgIopPo5uSk4KLleS+JpCJ6j+N+fO+74zggOW5wbvcDqDu+W1zKK5ulLSX1jAS9IAzm8Zyur0r+rj/j/T703k7LWb///43Biukxqp+UGcZdH0ioxPqezyXvE4+5tBRxS7IV8onkcsjngWe9WCC+JlZYzagQvxCr5R7d6uG63WDRDnL7tOlsrMk5lBNYxA48cNgw0IQCHdk//LOBv4BdcjfhUp+FGnzqyZEiJ5jEy3DAMAOVWEOGUpN3ju53F91PjbWDJ2ChI4S4iLWVDnA2Rydrx9rUPDAyBFy1ueEagdRHmaxWgddTYLgEjN5Qz7ZXzWrh9uk8MPAoxNskkDoEui0hPo6E6B5T8wNw6XwBA6diE8HYWhMAAALpSURBVHja7Z09cqNAEIWbKaoomUTB1h5hb+B0D+J8T+Xcl/ENfATXBiRIRWQnizyLBxjQMP0a3hfpB0uq903P9KAfixBCCCGEEEIIIYQQQgghhBB4CuQX91L//Bje1sp51WPV0oiIyFP7XlDCTNBrQ17Kj6q5Xb52unIKjcDXBN2P5CUMn6eWRk7V1/W/3fkm49r9/7c5pZQ5nuS5/vUv/G3CjnksP3z//l7EqfouYlcSUgQeCvFeTpWIdI1oU+YKu5Vz0lGeVIToVUH2SrhHxFhISyvEf5wtqmsNLvcTtnJO2gFdu7hRHDpuKERLSik7ISTCD9W/7B977fQrwskB0JzvD1UJU+vE1PVekGZFlHsMvg92SaiaU1KW6UjrlMBwMUadltQqIfW+ISZglJbU7ML8Kg/yKg+zx1gku4Q1o98Pdyzo/naLIkxUwqNcJkf83HVKCKwFKUWEAv9dXaLnf4R1wtRmba4iQsdY2Kxlk5CqEwqFPLxvyT4BQZBqJaQ8kTclh2tCxhY2NMJR9wZQEpZWw1TnE7oPfT0wVwnDkB/lMrlYhwQgSnGWBcR2TehTksk1IbQIx7SvlJAo+JgW1Vq3BPF+QuwZ1ZhgxzZryFNS1kpA/MgLp6OMIO8b3BFH3libqtW+ZpOA+JF0P3zN/YNjBXA6IkeVgLY4sxIo4XiLMIQEbtiAKyHXFwYpgVACJRBKoARCCZTggXQmFWnTBlcJqb9iy0rgho1rAiWQ/Ug4whpRIoe/9lhrZ2pNT0dP7XsRanutVY+zLKC//Kd9Kyx3WyoS7v09u9DotyzCWa6AvYgwI6GWJuq0h0URbk8CrIpwexPgixiTcXgJSwJN0e8PZSC2r/CVkOr097AqkETASlg7DVkU4RDD3/K0A6II2ErI+S6ctgiHVgU5BIS6prkd+ZaUSOHnDMAX0f+qvRaldvCaIzBlK3wPapsZ/z+IoHwKo39NyN+v21QEIYQQQgghhBBCCIHjEzruJ4IiVIOhAAAAAElFTkSuQmCC",
   crown:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGEAAABhCAYAAADGBs+jAAABWGlDQ1BJQ0MgUHJvZmlsZQAAeJx9kLFLw1AQxr9WpaB1EB0cHDKJQ5SSCro4tBVEcQhVweqUvqapkMZHkiIFN/+Bgv+BCs5uFoc6OjgIopPo5uSk4KLleS+JpCJ6j+N+fO+74zggOW5wbvcDqDu+W1zKK5ulLSX1jAS9IAzm8Zyur0r+rj/j/T703k7LWb///43Biukxqp+UGcZdH0ioxPqezyXvE4+5tBRxS7IV8onkcsjngWe9WCC+JlZYzagQvxCr5R7d6uG63WDRDnL7tOlsrMk5lBNYxA48cNgw0IQCHdk//LOBv4BdcjfhUp+FGnzqyZEiJ5jEy3DAMAOVWEOGUpN3ju53F91PjbWDJ2ChI4S4iLWVDnA2Rydrx9rUPDAyBFy1ueEagdRHmaxWgddTYLgEjN5Qz7ZXzWrh9uk8MPAoxNskkDoEui0hPo6E6B5T8wNw6XwBA6diE8HYWhMAAANtSURBVHja7ZxPa9swGMYVs1PGBqMjdDO7tZgcQ8HnnHbPdfkI+zz9Cr72C+TQcy49h7JTMBuBEdhYjvEOrTxNtWJJfvXHzvMD0xICst5Hz/vKiizGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMCMUR9usphPKv7/l/vd6KxF4MHwFQgx+DJDEiOxCcip4LgSYLbI2GyRMZ/3EJUIYodni4zty8SbAHLwhyiEUTTFANxeXzoPgNieyhXFfFL1XYxOQ/r2+rKiFoMHVCWASqQ+C5HYjMosT1+I0bXQmgowJCGsnZDlaX3puKLIpxU7XCgDZSPAUISwEiHNxy8EOeWKIp/+++xw4bV+uJw8iFewmtDkDDno/wlAmIZOCWESFJMgrpY31Wp5U8mzt64OtBZBdoPsiiKfVioBmp45qEYyRVBUAsizM6p7Jp3w78ot25VbxsY/n65A6Ahh4gDXdaaTCCo31KiEeC7Q1C7QFcLks2I+qSbpJ6f1qLMTtIQ44QqXBVUWwnb078qtfn9DpSOtGwuYnmyKtes2nNSENB+zNtvWQjz/9TGtNGlD5RTeLxcuIC/MaT5mb15/aBHiGKxQD3LtqImrz29bhNgHCYxte65d4EQELkRrago4dXVS8zrwSveLD3cbo06k+Zh9PGbs2+oX+/3nez01nS3f92I9x4cDnDqBM0qeXBFTTtZ50vUpgJEThlYcZ4uMletDkPQTTIQY8R3sIOno3LDdAQIR4AQAEYh4uNtABDgBQIS+z4wgApwAIEIkMyNtEXi+o2gQwAkQATMjIhGQkuhjkfhSGxCnI9WPIcBzTThnIcr1oe4/RYYwEoE3uFmXcERoJ7xLj2frCBf9TWK9sZhTEPVkxVgEVcNDFqKpb+JO7SBO2JdJXRfaRgvSjyMRvj7+GJ1DelL1Y1duSZ+bOu074pZs2ncqdiCW/T2x1jjrwiy6oX5XzaCo9aX4+oDEUvKLFbo7smNxiEng+WCjTEfk60GqV4a6bJWnFksn6E0TD/58RL2O5vXwKJfvLOgI1Rb8psC7DL5XEVQOCfkiSVMN4+c4iSsCPlaPgy1P29YRyqC7ePrtlQinBBFPFpOP9WlKIfJ3VAGP9TeRKG9KPimGpwfVsW9i+uhT8KMWQUectqd2AAAAAAAAAAAAAAAAAAAAAEj5C+y9ndZMDecsAAAAAElFTkSuQmCC",
-  /* the same kind of symbol, drawn at 32 pixels */
+  /* the same kind of symbol, drawn at 32 pixels (shuffle is 97) */
+  playSmall:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAdUlEQVR42u2VsQ3AIAwE4ZUB2H9KTwCpIkWpYvuJi/x1SMCfLIxbE0L8nf524zRb9zXG6AwBRA8+hT4XYEkge0FWAowyTrMVFQHzRUckwG4rrwR29LZHYotAeQXKBTy/JCrD6QKR+YDKcJpAZjIeVcFCCHFxAhv5I9xMn13wAAAAAElFTkSuQmCC",
+  skipSmall:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAeUlEQVR42u2VQQrAIAwEdekD/P8r8wLtSSiCNUqTHLpzkiBk1MSkRAj5O1m7sYq0vkYpeYw94zvgy9OMQu4CJxKweNcdCVgVVxVpGhFYV/lKAh6t9iYBr36fSbgJhN9AuMDsl0RkcheB1XxAZHJTAe1kvKISE0JI5wYIcCfcMu8PUQAAAABJRU5ErkJggg==",
+  pauseSmall:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAO0lEQVR42u3QsQ0AIAgAQXQC95+SCdTK1mhFc1eRQPEhAqBY+zmemevMfYz2urvp1R8QIECAAAHlAQBsuVAIGlW/zcYAAAAASUVORK5CYII=",
+  shuffle:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGEAAABhCAYAAADGBs+jAAABWGlDQ1BJQ0MgUHJvZmlsZQAAeJx9kLFLw1AQxr9WpaB1EB0cHDKJQ5SSCro4tBVEcQhVweqUvqapkMZHkiIFN/+Bgv+BCs5uFoc6OjgIopPo5uSk4KLleS+JpCJ6j+N+fO+74zggOW5wbvcDqDu+W1zKK5ulLSX1jAS9IAzm8Zyur0r+rj/j/T703k7LWb///43Biukxqp+UGcZdH0ioxPqezyXvE4+5tBRxS7IV8onkcsjngWe9WCC+JlZYzagQvxCr5R7d6uG63WDRDnL7tOlsrMk5lBNYxA48cNgw0IQCHdk//LOBv4BdcjfhUp+FGnzqyZEiJ5jEy3DAMAOVWEOGUpN3ju53F91PjbWDJ2ChI4S4iLWVDnA2Rydrx9rUPDAyBFy1ueEagdRHmaxWgddTYLgEjN5Qz7ZXzWrh9uk8MPAoxNskkDoEui0hPo6E6B5T8wNw6XwBA6diE8HYWhMAAAGISURBVHja7dsxbsMwDEbhWPCUCyT3P11zga7tUBToUARtgoi/xe9NyWSbT5RIWT6dAAAAAAAAAACIZuvwkO9vt4/v3+frJe6ZRycBv/0nYbKAVBHLZ8J/BZHQVERrCSkilpbw10qoWkT7TPgpokrGtkLwqjKojYSq0TlTxC7g9WwCXJ8Ng4AGfQIBSlRrQkL5+Og9tK2Oquv1quuajgLE751HfMo9yISAQdDyzVpaFu5Gvz6hvYCWEhx5ISCzY04NzDKZIMCmIxKgT3hqzWq3gVf10ufedWcffxkywJoAEkgomx7sHYEEEg4yPSwn4Xy9bPeC3OVERUTHbDPPmkACSIjvX/b0B3/VWuI75gMEpqWEzt8xDAIa9QmCH5gJjsMUS5ABhdNRRfCPIHwIRpNMmCXgqKI3gakvDOwdadZkAQkh/cmUiyWtC4kN4G5EN6iOXpkNq2xrTH2IR0R02D8as6cHpy5CqiMiQkpUIkL6BCJCmjUiwg8Ee7NWLEKGAAAAAAAAAAC++ARcLLjPSaaXcAAAAABJRU5ErkJggg==",
   sendOut:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAkklEQVR42u1WOQ6AMAxzSiWegPj/xscQT2AqE1IHRBOR9BDx1Cl27EQN8HeQdsFzP9L9ntelWD9qk0oRW5B+ioBLzLEfAIJUALcwFyIBaUuTtgiyGj6zCLSHUGUN8261hLEcqEZmSR4wIjStDy3Ju4jABTjGugk5Kyj9qqnm/j+JoxrEb85Qi66LAqy77uoqdjguAqdNSYED/C8AAAAASUVORK5CYII=",
   bringIn:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAmElEQVR42u1WQQrAIAyzZeATxP8/TnyCJ3fdYWOrje0EcxVtGpNqCBsroZXaW6kdeSZLis9oikeKI8l8IhBzopgTuSlwJYJWgaUbnpQYJcTaVGjVYO9oM2I2aPYflsWgKZCsmaTA1ANIEpAUaAixR1Ho87w/KcuD0HcuNSdZGu6OHFk5/UkZ8uj6lcDsrodNKCH3i0m5sQROKt5HtVdfxy8AAAAASUVORK5CYII=",
   thinArrow:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAX0lEQVR42mNgGAWjYBSMglEw0gEjNQ37+fzlfxibXVKcKLOZaOUzZMfQzQHovibGEYzU8gkpDqNLFAxIIsQWYoQSI9NAWs7AwMDAQotgJTYLjoJRMApGwSgYBQwMDAwARlYYEJGQLnkAAAAASUVORK5CYII=",
@@ -27882,13 +28054,15 @@ const pxIconData = {};
 /* The 97-pixel drawings and the 32-pixel symbols: [left, top, side] of the square that holds each one.
    They are redrawn on a coarser grid to fit the size asked for (pxReduce), so
    they sit next to the 32-pixel ones without smoothing. */
-const PX_BIG = {barFolder:[0, 0, 80], sendOut:[3, 2, 26], bringIn:[3, 2, 26], thinArrow:[8, 7, 18], chunkyArrow:[8, 8, 18], locked:[4, 5, 22], unlocked:[4, 5, 22], play:[12, 8, 80], pause:[10, 9, 80], skip:[10, 9, 80], question:[4, 8, 80], bang:[6, 6, 80], dot:[38, 38, 22], paleHeart:[24, 25, 48], smallClock:[22, 22, 54], hidden:[8, 9, 80], visible:[13, 13, 72], ribbon:[10, 14, 74], ribbonX:[10, 14, 74], crown:[6, 12, 80]};
+const PX_BIG = {playSmall:[8, 8, 16], skipSmall:[9, 7, 18], pauseSmall:[8, 7, 16], shuffle:[12, 13, 72], barFolder:[0, 0, 80], sendOut:[3, 2, 26], bringIn:[3, 2, 26], thinArrow:[8, 7, 18], chunkyArrow:[8, 8, 18], locked:[4, 5, 22], unlocked:[4, 5, 22], play:[12, 8, 80], pause:[10, 9, 80], skip:[10, 9, 80], question:[4, 8, 80], bang:[6, 6, 80], dot:[38, 38, 22], paleHeart:[24, 25, 48], smallClock:[22, 22, 54], hidden:[8, 9, 80], visible:[13, 13, 72], ribbon:[10, 14, 74], ribbonX:[10, 14, 74], crown:[6, 12, 80]};
 /* the simple symbols: a lit face and a shaded side, in the set that reads best on
    what's behind them (the user's three: pale, indigo, and a warm dark for tan and
    yellow). data-pxtone picks one instead: light, dark, warm, accent, text, or
    current for the color of the text around it. Holes stay holes, so the clock's
    hands show in every color. */
-const PX_SYMS = new Set(["play", "pause", "skip", "question", "bang", "dot", "paleHeart", "smallClock", "hidden", "visible", "sendOut", "bringIn", "thinArrow", "chunkyArrow", "locked", "unlocked", "barFolder"]);
+const PX_SYMS = new Set(["play", "pause", "skip", "question", "bang", "dot", "paleHeart", "smallClock", "hidden", "visible", "sendOut", "bringIn", "thinArrow", "chunkyArrow", "locked", "unlocked", "barFolder", "playSmall", "skipSmall", "pauseSmall", "shuffle"]);
+/* drawn again for small spots: used below 20 pixels in place of the big one */
+const PX_SMALL = {play:"playSmall", pause:"pauseSmall", skip:"skipSmall"};
 const PX_TONES = {light:["#F6E8E9", "#AB9798"], dark:["#2B2552", "#867FB4"], warm:["#561B1E", "#B45850"], accent:["var(--accent)"], text:["var(--text)"], current:["currentColor"]};
 /* pale, indigo or warm: whichever has the most contrast with the color behind it */
 function pxToneOn(el){
@@ -27957,18 +28131,23 @@ function pxRibbonShade(key, color){
   const [r, g, b] = cssRgb3(color), d0 = pxReduce(key, 24).d, seen = {}; let top = [0, 0, 0], most = 0;   /* its main red */
   for (let i = 0; i < d0.length; i += 4) if (d0[i + 3]){ const c = [d0[i], d0[i + 1], d0[i + 2]]; if ((seen[c] = (seen[c] || 0) + 1) > most){ most = seen[c]; top = c; } }
   const lum = c => c[0] * .3 + c[1] * .59 + c[2] * .11;
-  return (R, G, B) => { const d = (lum([R, G, B]) - lum(top)) * 1.7, f = v => Math.max(0, Math.min(255, Math.round(v + d * (.35 + v / 255)))); return "rgb(" + f(r) + "," + f(g) + "," + f(b) + ")"; };
+  const base = lum([r, g, b]);
+  return (R, G, B) => {
+    /* the drawn X has to read on any color, at this size: well darker, or lighter on a near-black ribbon */
+    if (key === "ribbonX" && lum([R, G, B]) < lum(top) - 9) return "rgb(" + [r, g, b].map(v => Math.round(base < 70 ? v + (255 - v) * .62 : v * .42)).join(",") + ")";
+    const d = (lum([R, G, B]) - lum(top)) * 1.7, f = v => Math.max(0, Math.min(255, Math.round(v + d * (.35 + v / 255)))); return "rgb(" + f(r) + "," + f(g) + "," + f(b) + ")";
+  };
 }
 /* draws one of the 97-pixel set into its host element */
 function pxBigPaint(el, key, size, scale){
-  const fit = pxFit(size || (el.closest(".railfly, #morePop") ? 30 : 40), scale, key), sym = PX_SYMS.has(key), tone = el.dataset.pxtone || "";
+  const art = size && size < 20 && PX_SMALL[key] || key, fit = pxFit(size || (el.closest(".railfly, #morePop") ? 30 : 40), scale, art), sym = PX_SYMS.has(key), tone = el.dataset.pxtone || "";
   let cv = el.querySelector(":scope > .pxicon");
   if (cv && (cv.tagName === "CANVAS") === sym){ cv.remove(); cv = null; }
   if (!cv){ cv = document.createElement(sym ? "i" : "canvas"); cv.setAttribute("aria-hidden", "true"); el.insertBefore(cv, el.firstChild); }
   cv.className = "pxicon" + (sym ? " pxs" : ""); cv.dataset.k = key + tone;
   cv.style.width = cv.style.height = fit.css + "px";
   if (sym){
-    cv.style.setProperty("--m", pxMask(key, fit.n, "face")); cv.style.setProperty("--ms", pxMask(key, fit.n, "side"));
+    cv.style.setProperty("--m", pxMask(art, fit.n, "face")); cv.style.setProperty("--ms", pxMask(art, fit.n, "side"));
     if (!el.isConnected){ delete cv.dataset.t; pxIconsSoon(); return; }   /* colored once it's on the page and there's something behind it */
     const [face, side] = PX_TONES[cv.dataset.t = PX_TONES[tone] ? tone : pxToneOn(el)];
     cv.style.setProperty("--pf", face); side ? cv.style.setProperty("--ps", side) : cv.style.removeProperty("--ps");
@@ -27990,7 +28169,7 @@ function pxEl(key, size, tone){
 /* the symbols that CSS draws itself (play buttons over videos, status dots) */
 function pxCssVars(scale){
   let st = document.getElementById("pxVars"); if (!st){ st = document.createElement("style"); st.id = "pxVars"; document.head.appendChild(st); }
-  const css = ":root{" + [["play", 20], ["dot", 10], ["question", 48]].filter(([k]) => pxIconData[k]).map(([k, s]) => "--px-" + k + ":" + pxMask(k, pxFit(s, scale, k).n)).join(";") + "}";
+  const css = ":root{" + [["play", 20], ["shuffle", 12], ["dot", 10], ["question", 48]].filter(([k]) => pxIconData[k]).map(([k, s]) => "--px-" + k + ":" + pxMask(k, pxFit(s, scale, k).n)).join(";") + "}";
   if (st.textContent !== css) st.textContent = css;
 }
 let pxIconSig = "", pxIconQueued = false;
@@ -28065,6 +28244,7 @@ function pxThemeImg(key){
 }
 function pxIconsApply(force){
   if (!Object.keys(pxIconData).length) return;
+  ribbonsAgain();
   const text = pxIconColor("var(--text)"), acc = pxIconColor("var(--accent)");
   const scale = (devicePixelRatio || 1) * uiz();
   const hosts = PX_SLOTS.flatMap(([sel, key, size]) => [...document.querySelectorAll(sel)].map(el => ({el, key, size})))
@@ -34240,8 +34420,9 @@ function buildBeyondSheet(c, host, {face = false} = {}){
   const play = bzEl("div", "bz-grp");
   play.append(btn("☾ Short rest", () => shortRestDialog(id), "", "Spend hit dice to heal; short-rest uses come back"), btn("☾ Long rest", () => longRest(id), "", "Hit points, spell slots and uses back, and half your hit dice"));
   const out = bzEl("div", "bz-grp");
-  const arr = btn(bzArrange.has(id) ? "Done arranging" : "\u2725 Arrange", () => { bzArrange.has(id) ? bzArrange.delete(id) : bzArrange.add(id); invalidateCardEls(id); if (seCardId === id && $("#sheetEditor").classList.contains("open")) renderSheetEditor(); renderBoard(); },
+  const arr = btn(bzArrange.has(id) ? "Done arranging" : "Arrange", () => { bzArrange.has(id) ? bzArrange.delete(id) : bzArrange.add(id); invalidateCardEls(id); if (seCardId === id && $("#sheetEditor").classList.contains("open")) renderSheetEditor(); renderBoard(); },
     bzArrange.has(id) ? "on" : "", "Drag the boxes to move them; the layout is kept with this sheet");
+  arr.prepend(pxEl("shuffle", 14, "current"));
   out.append(arr);
   if (bzArrange.has(id)) out.append(btn("Reset layout", () => sheetPatch(id, {layout:undefined}), "", "Put the boxes back where they started"));
   if (face){
@@ -44107,6 +44288,14 @@ addEventListener("keydown", e => {
 }, true);
 
 const PATCH_NOTES = [
+  ["b259", [
+    "Unsorted: boards are at the top.",
+    "Unsorted: pictures are smaller and wider.",
+    "Tags are ribbons at the bottom left. Hover to spread them, click one to remove it.",
+    "Tag lists are grouped and fold.",
+    "New tag colors: white, grays, black.",
+    "Small play and pause icons on timer buttons. Shuffle on Arrange, Refresh and Reroll.",
+  ]],
   ["b258", [
     "Fixed gradients and Shiny not showing on boards.",
   ]],
@@ -44136,16 +44325,6 @@ const PATCH_NOTES = [
   ["b254", [
     "New PNGs take about a third less room. Same pixels, and they still download as PNGs.",
     "Small pictures load faster on a new device.",
-  ]],
-  ["b253", [
-    "New: split view. Turn it on in Settings \u203a Board & canvas.",
-    "Split view: two to four windows, moved by their three dots.",
-    "Split view: click a board for a small view, double-click to open.",
-    "Split view: double-click a note to open it beside the board.",
-  ]],
-  ["b252", [
-    "iPad: one finger moves the board again.",
-    "iPad: short hold picks up a card. Selected cards move right away.",
   ]],
 ];
 function renderPatchNotes(){
