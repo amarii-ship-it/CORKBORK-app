@@ -5167,6 +5167,8 @@ body.in-card #rail .railfly .tool > span:not(.railtri){display:none;}
 .card.type-board .btile{background:none !important; box-shadow:none !important; border-radius:0 !important; animation:none !important; isolation:isolate;}
 .card.type-board .btile > .bshape, .card.type-board .btile > .bring, .bt-new > .bshape{position:absolute; -webkit-mask-size:100% 100%; mask-size:100% 100%; -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat; pointer-events:none;}
 .card.type-board .btile > .bshape, .bt-new > .bshape{inset:0; background:color-mix(in oklab, var(--bc) 90%, #7d6e5e); z-index:0;}
+/* U-082: a gradient board shows its gradient, with the same matte wash */
+.card.type-board .btile.has-grad > .bshape, .bt-new.has-grad > .bshape{background:linear-gradient(rgba(125,110,94,.1), rgba(125,110,94,.1)), var(--bgrad);}
 /* b223: no outlines on cards inside a column either, unless selected */
 .colchild{border-color:transparent !important;}
 .colchild.selected, .colchild.sel{border-color:var(--accent) !important;}
@@ -6901,7 +6903,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b257";
+window.BUILD = "b258";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -9252,10 +9254,10 @@ function buildCardEl(c){
     const title = b ? (b.title || "Untitled board") : (c.title || "Untitled board");
     const wrap = document.createElement("div"); wrap.className = "bwrap";
     const tile = document.createElement("div"); tile.className = "btile";
-    const col = boardTileColor(c);
+    const col = paintBoardTile(tile, c);
     if (c.iconTone) tile.classList.add("tone-" + c.iconTone);
     else if (!accentIsLight(col)) tile.classList.add("ink-soft");
-    tile.style.setProperty("--bc", col); tile.dataset.shape = boardTileShape(c);
+    tile.dataset.shape = boardTileShape(c);
     if (!b) tile.style.opacity = ".45";
     /* b219: the shape, its thin tinted outline and the icon: yours, or one picked from the name (b244) */
     const ring = document.createElement("span"); ring.className = "bring";
@@ -11717,24 +11719,21 @@ const BOARD_JEWELS = ["#8E3B46", "#A8493F", "#B7832F", "#5F7A3A", "#2F7A5C", "#2
 const BOARD_SHAPES = 6;
 const boardJewel = () => BOARD_JEWELS[Math.floor(Math.random() * BOARD_JEWELS.length)];
 function boardHash(s){ let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h); }
-/* a gradient or shiny colour shows as its first colour, flat */
+/* the one color a tile's icon and lettering go by; for a gradient or Shiny, the average of its colors */
 function boardTileColor(c){
   const a = c.accent || "";
   if (/^#[0-9a-f]{3,8}$/i.test(a) || /^(rgb|hsl|oklch|oklab)\(/i.test(a)) return a;
-  const first = /#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/i.exec(a);
-  /* a gradient becomes the matte jewel nearest its first colour's hue */
-  return first ? boardNearestJewel(first[0]) : BOARD_JEWELS[boardHash(c.boardId || c.id) % BOARD_JEWELS.length];
+  const cols = (a.match(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi) || []).map(h => hexRgb(h.length === 4 ? h.replace(/[0-9a-f]/gi, "$&$&") : h)).filter(Boolean);
+  if (!cols.length) return BOARD_JEWELS[boardHash(c.boardId || c.id) % BOARD_JEWELS.length];
+  return "#" + [0, 1, 2].map(i => Math.round(cols.reduce((t, x) => t + x[i], 0) / cols.length).toString(16).padStart(2, "0")).join("");
 }
-function boardHue(hex){
-  let h = hex.replace("#", ""); if (h.length === 3) h = [...h].map(x => x + x).join("");
-  const [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
-  if (!d) return 0;
-  const hue = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  return (hue * 60 + 360) % 360;
-}
-function boardNearestJewel(hex){
-  const h = boardHue(hex), dist = j => { const x = Math.abs(boardHue(j) - h); return Math.min(x, 360 - x); };
-  return [...BOARD_JEWELS].sort((a, b) => dist(a) - dist(b))[0];
+/* U-082: a tile's color, and its gradient when it has one */
+function paintBoardTile(tile, c){
+  const col = boardTileColor(c), grad = isGradient(c.accent) ? safeCssColor(c.accent) : "";
+  tile.style.setProperty("--bc", col);
+  tile.classList.toggle("has-grad", !!grad);
+  if (grad) tile.style.setProperty("--bgrad", grad); else tile.style.removeProperty("--bgrad");
+  return col;
 }
 function boardTileShape(c){
   /* b225: a shortcut wears its board's shape */
@@ -11743,10 +11742,10 @@ function boardTileShape(c){
 }
 /* U-071: fill a board tile anywhere (board card, column row, album cell) */
 function fillBoardTile(tile, c){
-  const col = boardTileColor(c);
+  const col = paintBoardTile(tile, c);
   tile.classList.add("bt-new");
   if (c.iconTone) tile.classList.add("tone-" + c.iconTone); else if (!accentIsLight(col)) tile.classList.add("ink-soft");
-  tile.style.setProperty("--bc", col); tile.dataset.shape = boardTileShape(c);
+  tile.dataset.shape = boardTileShape(c);
   const fill = document.createElement("span"); fill.className = "bshape"; tile.appendChild(fill);
   tile.appendChild(boardIconEl(boardIcon(c), c.iconTone, 48));
 }
@@ -14360,17 +14359,18 @@ function bdPaintPreview(){
   const title = $("#bdTitle").value.trim() || "Untitled board";
   t.innerHTML = ""; t.className = "bd-prevtile" + (bdTone && bdTone !== "normal" ? " tone-" + bdTone : "");
   t.style.background = bdAccent || "var(--surface-hi)";
+  if (bdAccent) t.style.setProperty("--bc", boardTileColor({accent:bdAccent})); else t.style.removeProperty("--bc");
   t.classList.toggle("is-shiny", bdAccent === SHINY_CSS);
-  t.classList.toggle("ink-soft", (!bdTone || bdTone === "normal") && !!bdAccent && !accentIsLight(bdAccent));
+  t.classList.toggle("ink-soft", (!bdTone || bdTone === "normal") && !!bdAccent && !accentIsLight(boardTileColor({accent:bdAccent})));
   t.appendChild(boardIconEl(bdIconSel || autoIcon(title), bdTone, 64));
   bdPaintArt();
 }
 /* the drawings in the grid sit on the board's color, as they will on the board */
 function bdPaintArt(){
   for (const b of document.querySelectorAll("#bdEmojiGrid button.is-art")){
-    const col = bdAccent && bdAccent !== SHINY_CSS ? boardTileColor({accent:bdAccent}) : BOARD_JEWELS[0];
-    if (b.dataset.on === col) continue;
-    b.dataset.on = col; b.style.setProperty("--bc", col); b.style.background = col; b.replaceChildren(pxIconEl(b.dataset.pick, 36));
+    const on = bdAccent || BOARD_JEWELS[0];
+    if (b.dataset.on === on) continue;
+    b.dataset.on = on; b.style.setProperty("--bc", boardTileColor({accent:on})); b.style.background = on; b.replaceChildren(pxIconEl(b.dataset.pick, 36));
   }
 }
 function openBoardDialog(c){
@@ -44107,6 +44107,9 @@ addEventListener("keydown", e => {
 }, true);
 
 const PATCH_NOTES = [
+  ["b258", [
+    "Fixed gradients and Shiny not showing on boards.",
+  ]],
   ["b257", [
     "Adding a photo you already have reuses the stored one.",
     "Settings \u203a Board & canvas \u203a Duplicate photos: find copies and keep one.",
