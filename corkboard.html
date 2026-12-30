@@ -174,7 +174,9 @@ body.in-card #cloudWrap{z-index:171;}
 #gearMenu.open{visibility:visible; pointer-events:auto; clip-path:inset(0 -40px -50px -40px); transition:clip-path .28s cubic-bezier(.2, .7, .2, 1), visibility 0s;}
 #gearMenu > div{display:flex; flex-direction:column; gap:2px; min-width:164px; padding:6px 8px 10px; border-radius:0 0 0 8px; background:var(--chrome, var(--surface-hi)); box-shadow:0 12px 22px -8px rgba(0,0,0,.22); transform:translateY(-14px); transition:transform .24s cubic-bezier(.3, 0, .2, 1);}
 #gearMenu.open > div{transform:none; transition:transform .28s cubic-bezier(.2, .7, .2, 1);}
-@media (prefers-reduced-motion:reduce){ #gearMenu, #gearMenu.open, #gearMenu > div, #gearMenu.open > div{transition:none;} }
+#btnSettings > *{transition:rotate .24s cubic-bezier(.3, 0, .2, 1);}
+#gearWrap:has(#gearMenu.open) #btnSettings > *{rotate:180deg; transition:rotate .28s cubic-bezier(.2, .7, .2, 1);}   /* in time with the menu; closing turns it back the way it came */
+@media (prefers-reduced-motion:reduce){ #gearMenu, #gearMenu.open, #gearMenu > div, #gearMenu.open > div, #btnSettings > *, #gearWrap:has(#gearMenu.open) #btnSettings > *{transition:none;} }
 #gearMenu button{display:flex; align-items:center; gap:12px; height:42px; padding:0 14px 0 8px; border-radius:5px; color:var(--text); font-size:13px; text-align:left; white-space:nowrap; transition:background .15s;}
 #gearMenu .pxel{display:grid; place-items:center; width:28px; height:28px; flex:none;}
 #gearMenu button[hidden]{display:none;}
@@ -274,7 +276,7 @@ body.narrow-nav #crumbs button, body.narrow-nav #cpCrumbs button{max-width:160px
 #barMoreMenu button{text-align:left; padding:8px 10px; border-radius:2.5px; font-size:13px; color:var(--text);}
 #barMoreMenu button:hover{background:var(--surface);}
 .barsep{width:2px; height:20px; flex:none;}   /* an even gap between groups, no line */
-.barsep.line{background:color-mix(in srgb, var(--bar-text, var(--text)) 20%, transparent); margin:0 2px;}   /* sync | search, Photos, calendar | you and Settings */
+.barsep.line{width:1px; background:color-mix(in srgb, var(--bar-text, var(--text)) 9%, transparent); margin:0 1px;}   /* sync | search, Photos, calendar | you and Settings */
 /* Scoped to #topbar, not #barCentre: the zoom control was moved out of the
    absolutely-positioned #barCentre into the bar's normal flow (so its panel
    stops opening under the canvas). These two rules kept the old ancestor and
@@ -569,11 +571,10 @@ body.in-card #toolDraw{display:none;}
 @media (max-width:600px){ #binFloat{left:6px; bottom:14px;} }
 body.focus-mode #binFloat{display:none !important;}
 /* a thin line between groups of tools */
-.railDivider{width:44px; height:14px; margin:0; background:linear-gradient(color-mix(in srgb, var(--text) 22%, transparent) 0 0) center/36px 2px no-repeat;}
-#railMore + .railDivider{background:none;}   /* the gap under More stays a gap */
+.railDivider{width:40px; height:9px; margin:0; background:linear-gradient(color-mix(in srgb, var(--text) 12%, transparent) 0 0) center/28px 1px no-repeat;}
 #railCardPage .railDivider + .railDivider{display:none;}
 /* a short window: the tools sit closer together before the toolbar has to scroll */
-#rail.tight .tool:not(:where(#railText .tool, .railfly .tool)){height:34px;} #rail.tight .railDivider{height:10px;} body.in-card #rail.tight .railfly .tool{height:34px;}
+#rail.tight .tool:not(:where(#railText .tool, .railfly .tool)){height:34px;} #rail.tight .railDivider{height:7px;} body.in-card #rail.tight .railfly .tool{height:34px;}
 .tool.armed{background:var(--accent);} #rail .tool.armed svg{stroke:#14181c; fill:none;}
 /* cards lighter than the board, lifted by a shadow instead of an outline */
 .card.type-note, .card.type-todo, .card.type-link, .card.type-table, .card.type-file, .card.type-card{
@@ -5380,7 +5381,7 @@ body.note-full-open #textBar{visibility:hidden !important;}
 
 /* ---- b213 chunkier: a little more size and room in the app's frame ----
    One block, so it can be tuned in one place. */
-:root{--topbar-h:38px; --rail-w:56px;}
+:root{--topbar-h:38px; --rail-w:48px;}
 @media (hover:none){ :root{--topbar-h:44px;} }
 .barbtn{font-size:13.5px;}
 #topbar .barSet .iconbtn, #topbar .barGroup .iconbtn{padding:4px 7px; border-radius:4.5px;}
@@ -5435,21 +5436,23 @@ body.note-full-open #textBar{visibility:hidden !important;}
 
 /* b216: the rail shows icons only, bigger; names stay in the tooltip and in fly-outs and More */
 /* b225: the text-editing rail (#railText) keeps its letters; only the tool rail goes icon-only */
-#rail .tool:not(:where(#railText .tool)){font-size:0; font-size-adjust:none; width:50px; height:40px;}
+#rail .tool:not(:where(#railText .tool)){font-size:0; font-size-adjust:none; width:44px; height:36px;}
+/* the toolbar stays quieter than the board (the user, 2026-12-30) */
+#rail .tool:not(:where(#railText .tool, .railfly .tool)) > :is(.pxicon, svg){opacity:.9;} #rail .tool:is(:hover, :focus-visible, .armed, .on) > :is(.pxicon, svg){opacity:1;}
 #rail{gap:2px !important;}
 /* the view tools under the logo, as small and close as they go, in the text color
    only (the user's note, 2026-12-30); the toolbar starts below them */
 /* small and touching, no accent color, 60% (the user's, 2026-12-30) */
 :root{--strip-h:0px;} body.narrow-nav{--strip-h:36px;}
-#viewStrip{flex:none; display:flex; align-items:center; gap:4px;}
+#viewStrip{flex:none; display:flex; align-items:center; gap:10px;}
 #viewStrip .barbtn{width:auto; height:26px; min-width:0; min-height:0; margin:0; padding:0; display:grid; place-items:center; place-content:center; position:relative; overflow:visible; border-radius:3px; color:var(--text); opacity:.6;}
 #viewStrip .barbtn:is(:hover, :focus-visible){opacity:1;} #viewStrip .barbtn:hover{border-color:transparent; box-shadow:none; color:var(--text);}
-#viewStrip #zoomBtn{font-size:10px; font-weight:600;} #viewStrip #zoomPct{padding:2px 4px;}
+#viewStrip #zoomBtn{font-size:13px; font-weight:600;} #viewStrip #zoomPct{padding:3px 7px;} #viewStrip #zoomCtl{margin-right:6px;}   /* used the most: bigger, first, and a little apart */
 #viewStrip #btnPan{width:10px;} #viewStrip #btnRecenter{width:11px;} #viewStrip #btnSnap{width:13px;}
-#viewStrip .barbtn::after{content:""; position:absolute; inset:-3px -2px;}
+#viewStrip .barbtn::after{content:""; position:absolute; inset:0 -5px;}
 @media (hover:none){ #viewStrip{gap:0;} #viewStrip .barbtn{height:40px; opacity:.75;} #viewStrip :is(#btnPan, #btnRecenter, #btnSnap){width:38px;} #viewStrip #zoomBtn{width:46px;} #viewStrip .barbtn::after{inset:0;} }
 /* one finger already moves the board on a phone, so the hand isn't there */
-body.narrow-nav:not(.cardpage-open) #viewStrip{position:absolute; left:0; top:calc(100% + 39px); z-index:106; height:var(--strip-h); padding:0 2px; background:var(--chrome, var(--surface-hi)); border-radius:0 0 4px 0;}
+body.narrow-nav:not(.cardpage-open) #viewStrip{position:absolute; left:0; top:calc(100% + 39px); z-index:106; height:var(--strip-h); padding:0 4px 0 6px; background:var(--chrome, var(--surface-hi)); border-radius:0 0 4px 0;}
 body.narrow-nav #viewStrip .barbtn{height:36px;} body.narrow-nav #viewStrip #btnPan{display:none;}
 #viewStrip .pxicon{image-rendering:pixelated; display:block; margin:0;}
 @media (hover:none){ #viewStrip{gap:8px; padding:0 6px;} #viewStrip .barbtn::after{inset:-8px -4px;} }
@@ -5465,7 +5468,8 @@ body.image-tools:not(.text-editing) #btnLabels{display:none !important;}   /* a 
 #rail .railfly .tool > span:not(.railtri), #morePop .tool > span:not(.railtri){display:inline;}
 #rail .tool:not(:where(#railText .tool)) svg, #rail .tool:not(:where(#railText .tool)):hover svg{width:32px !important; height:32px !important; margin-bottom:0;}
 /* b225: in a card page the fly-out tools join the rail: icon-only like the rest */
-body.in-card #rail .railfly .tool{font-size:0; height:40px; min-height:0;}
+body.in-card #rail .railfly .tool{font-size:0; height:36px; min-height:0;}
+@media (hover:none){ #rail:not(.tight, .tighter) .tool:not(:where(#railText .tool, .railfly .tool)){height:42px;} body.in-card #rail:not(.tight, .tighter) .railfly .tool{height:42px;} }   /* fingers need the room */
 body.in-card #rail .railfly .tool > span:not(.railtri){display:none;}
 #rail .railfly .tool svg, #morePop .tool svg{width:28px !important; height:28px !important; margin-bottom:2px;}
 #rail .tool .pxicon{margin-bottom:0;}
@@ -5978,6 +5982,12 @@ img.pic-waiting:not([src]){visibility:hidden;}
   </button>
   <!-- the view tools: beside the sync dot (the user's arrow, 2026-12-30). On a phone they hang under the path. -->
     <div id="viewStrip" role="group" aria-label="View">
+    <div id="zoomCtl">
+    <button class="barbtn" id="zoomBtn" title="Zoom: scroll here, or drag up and down">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V5a1 1 0 0 1 1-1h4 M20 9V5a1 1 0 0 0-1-1h-4 M4 15v4a1 1 0 0 0 1 1h4 M20 15v4a1 1 0 0 1-1 1h-4 M12 9v6 M9 12h6"/></svg>
+      <span id="zoomPct">100%</span>
+    </button>
+    </div>
     <button class="barbtn iconbtn small" id="btnPan" title="Move tool: drag anywhere to move around the board" aria-pressed="false">
     </button>
     <button class="barbtn iconbtn small" id="btnRecenter" title="Center the view on this board's content">
@@ -5986,12 +5996,6 @@ img.pic-waiting:not([src]){visibility:hidden;}
     <button class="barbtn iconbtn" id="btnSnap" data-pxkey="snapSoft" data-pxsize="18" title="Snapping (S)">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9h16 M4 15h16 M9 4v16 M15 4v16"/></svg>
     </button>
-    <div id="zoomCtl">
-    <button class="barbtn" id="zoomBtn" title="Zoom: scroll here, or drag up and down">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V5a1 1 0 0 1 1-1h4 M20 9V5a1 1 0 0 0-1-1h-4 M4 15v4a1 1 0 0 0 1 1h4 M20 15v4a1 1 0 0 1-1 1h-4 M12 9v6 M9 12h6"/></svg>
-      <span id="zoomPct">100%</span>
-    </button>
-    </div>
     </div>
   <!-- the sync chip sits beside Photos and the calendar -->
   <div id="cloudWrap">
@@ -6007,6 +6011,7 @@ img.pic-waiting:not([src]){visibility:hidden;}
       <button class="wide" id="cmSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Sync settings…</button>
     </div>
   </div>
+  <div class="barsep line"></div>
   <!-- Favorites opens from inside Search, the board folder from the sync menu, shortcuts from the ? key -->
   <div class="barSet">
   <button class="barbtn" id="phoneBtn" title="Notes as a list">Notes</button>
@@ -6031,6 +6036,7 @@ img.pic-waiting:not([src]){visibility:hidden;}
     <button class="barbtn iconbtn small" id="barMore" title="More" aria-haspopup="true">•••</button>
     <div id="barMoreMenu" role="menu"></div>
   </div>
+  <div class="barsep line"></div>
   <div class="barGroup">
     <button class="barbtn" id="focusChip" title="Focus session: click for the timer"><i></i><span id="focusChipT">0:00</span></button>
     <div id="gearWrap">
@@ -7437,7 +7443,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b272";
+window.BUILD = "b273";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -19991,9 +19997,12 @@ const railV5 = l => { const keep = m => (m || []).map(k => Array.isArray(k) ? k.
 const RAIL_GROUPED = railV5(RAIL_GROUPED_B270);
 /* the default: the user's own arrangement (2026-12-30). Hidden tools still work
    from their key, on a card's page and from Settings; Upload is in Library. */
-const RAIL_SIMPLE = {main:[["note", "heading"], "board", "todo", ["doc", "link"], "|", "column", "|", "grid", "railMore", ["toolDraw", "toolLine", "toolArrow"], "toolWidget"],
+const RAIL_SIMPLE = {main:[["note", "heading"], "board", ["doc", "link"], "todo", "|", "grid", "column", "|", ["toolDraw", "toolLine", "toolArrow"], "toolWidget", "|", "railMore"],
   more:["sheet", "card", "palette", "table"],
   hidden:["image", "block", "toolShare", "toolUpload", "comment", "toolLibrary", "toolShape"]};
+/* the default until b273. Someone who never changed it gets today's; an arranged toolbar stays. */
+const RAIL_SIMPLE_B272 = {...RAIL_SIMPLE, main:[["note", "heading"], "board", "todo", ["doc", "link"], "|", "column", "|", "grid", "railMore", ["toolDraw", "toolLine", "toolArrow"], "toolWidget"]};
+const railSimpleNow = l => railNorm({main:l.main, more:l.more}) === railNorm({main:RAIL_SIMPLE_B272.main, more:RAIL_SIMPLE_B272.more}) ? JSON.parse(JSON.stringify(RAIL_SIMPLE)) : l;
 const RAIL_BUILTIN = {simple:"Simple", grouped:"Grouped", classic:"Classic"}, railOwn = () => !Object.hasOwn(RAIL_BUILTIN, railActive);
 /* b181 had a gap between Column and Arrow; an unchanged Grouped toolbar loses it (b182) */
 const railNoShape = m => m.map(k => Array.isArray(k) ? k.filter(x => x !== "toolShape") : k);   /* Shape came in b246 */
@@ -20004,7 +20013,7 @@ const RAIL_GROUPED_B181 = {...RAIL_GROUPED_B270, main:railNoShape([...RAIL_GROUP
 /* an unchanged older Grouped toolbar becomes today's */
 const railOldGrouped = l => [RAIL_GROUPED_B270, RAIL_GROUPED_B246, RAIL_GROUPED_B181, {...RAIL_GROUPED_B270, main:railNoShape(RAIL_GROUPED_B246.main)}].some(x => railNorm(l) === railNorm(x));
 /* what the default took the place of in v5: an unchanged Grouped, or the same arrangement made by hand */
-const railWasDefault = l => railNorm(l) === railNorm(RAIL_GROUPED) || railOldGrouped(l) || railNorm({main:railV5(l).main}) === railNorm({main:RAIL_SIMPLE.main});
+const railWasDefault = l => railNorm(l) === railNorm(RAIL_GROUPED) || railOldGrouped(l) || [RAIL_SIMPLE, RAIL_SIMPLE_B272].some(x => railNorm({main:railV5(l).main}) === railNorm({main:x.main}));
 const RAIL_TEMPLATES_KEY = "cb_railTemplates";
 let railActive = "simple";
 function railTemplates(){ try { const t = JSON.parse(SAFE_STORE.get(RAIL_TEMPLATES_KEY) || "[]"); return Array.isArray(t) ? t.filter(x => x && x.id && Array.isArray(x.main)) : []; } catch (_) { return []; } }
@@ -20036,7 +20045,7 @@ function railApplyShared(){
     railActive = typeof sh.active === "string" ? sh.active : "simple";
     /* a device that hasn't updated yet still sends the old default */
     const old = (sh.v || 0) < 6 && railActive !== "simple"; if (old){ railToSimple(sh.layout, sh.v || 0, railActive); railActive = "simple"; }
-    applyRailLayout(old ? JSON.parse(JSON.stringify(RAIL_SIMPLE)) : sh.layout); saveRailLayout(); queueFitTopbar?.();
+    applyRailLayout(old ? JSON.parse(JSON.stringify(RAIL_SIMPLE)) : (sh.v || 0) < 7 && railActive === "simple" ? railSimpleNow(sh.layout) : sh.layout); saveRailLayout(); queueFitTopbar?.();
   } finally { railSharedApplying = false; }
   SAFE_STORE.set(RAIL_SHARED_AT_KEY, String(sh.at || 0));
   return true;
@@ -20118,7 +20127,7 @@ addEventListener("pointerup", () => { const el = railFlyPending; railFlyPending 
 document.addEventListener("pointerdown", e => { if (railFlyOpen && !railFlyOpen.contains(e.target)) closeRailFly(); }, true);
 /* v3 (b170): Heading and Link moved into More, by request; a saved toolbar
    is upgraded once, and anything arranged after that stays as it is */
-const RAIL_LAYOUT_VERSION = 6;
+const RAIL_LAYOUT_VERSION = 7;
 function saveRailLayout(){
   const L = readRailLayout();
   SAFE_STORE.set(RAIL_LAYOUT_KEY, JSON.stringify({...L, v:RAIL_LAYOUT_VERSION, active:railActive}));
@@ -20168,7 +20177,8 @@ function loadRailLayout(){
   if (saved && saved.v >= 4 && Array.isArray(saved.main)){
     railActive = saved.active && railTemplateLayout(saved.active) ? saved.active : "simple";
     /* v6: everyone gets the new default once; a toolbar arranged by hand is kept as a template */
-    if (saved.v < 6){ railToSimple(saved, saved.v, railActive); applyRailLayout(saved.v === 5 && railActive === "simple" ? saved : JSON.parse(JSON.stringify(RAIL_SIMPLE))); railActive = "simple"; saveRailLayout(); return; }
+    if (saved.v < 6){ railToSimple(saved, saved.v, railActive); applyRailLayout(saved.v === 5 && railActive === "simple" ? railSimpleNow(saved) : JSON.parse(JSON.stringify(RAIL_SIMPLE))); railActive = "simple"; saveRailLayout(); return; }
+    if (saved.v < 7 && railActive === "simple"){ applyRailLayout(railSimpleNow(saved)); saveRailLayout(); return; }
     applyRailLayout(saved); return;
   }
   /* b181: everyone moves to the built-in toolbar; a toolbar arranged by hand
@@ -31280,12 +31290,6 @@ function pxThemeImg(key){
   }
   return '<img class="pcf-art" src="' + url + '" alt="" draggable="false">';
 }
-/* the accent color, stronger: the Widgets drawing */
-function pxVivid(v){
-  const [r, g, b] = cssRgb3(v).map(x => x / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l = (mx + mn) / 2; if (d < .04) return v;
-  const h = 60 * (mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4), sat = d / (1 - Math.abs(2 * l - 1));
-  return "hsl(" + Math.round(h) + " " + Math.round(Math.max(85, Math.min(100, sat * 170))) + "% " + Math.round(Math.max(42, Math.min(60, l * 100))) + "%)";
-}
 function pxIconsApply(force){
   if (!Object.keys(pxIconData).length) return;
   ribbonsAgain(); binsPaint(); tagIconsAgain();
@@ -31327,20 +31331,19 @@ function pxIconsApply(force){
     /* a screen too coarse for whole pixels at this size: shrink it smoothly rather than grow the button */
     const tooBig = data.w * k / scale > want * 1.12;
     if (tooBig){ cv.style.width = cv.style.height = want + "px"; }
-    /* on the toolbar these sit a tenth smaller than whole pixels allow; drawn at twice the size so they stay sharp */
-    if (rail){ const w = (tooBig ? want : data.w * k / scale) * .9; cv.width = data.w * k * 2; cv.height = data.h * k * 2; cv.style.width = w + "px"; cv.style.height = w * data.h / data.w + "px"; k *= 2; }
+    /* on the toolbar these sit a quarter smaller than whole pixels allow; drawn at twice the size so they stay sharp */
+    if (rail){ const w = (tooBig ? want : data.w * k / scale) * .75; cv.width = data.w * k * 2; cv.height = data.h * k * 2; cv.style.width = w + "px"; cv.style.height = w * data.h / data.w + "px"; k *= 2; }
     cv.classList.toggle("px-soft", tooBig || rail);
     cv.style.setProperty("--lift", -2 / scale + "px");
     const x = cv.getContext("2d"); x.clearRect(0, 0, cv.width, cv.height);
     /* on a D&D sheet: the color of the words beside it, and the sheet's own accent made brighter. Pictures (hearts, fire, eyes) stay as drawn. */
     const onSheet = !!el.closest(".bz, .se-ed") && getComputedStyle(el), asDrawn = PX_FIXED.has(key) || (onSheet || el.dataset.pxon) && (!!BOARD_ART[key] || PX_BOARD_RAW.has(key));
-    const vivid = key === "blocks" ? pxVivid(acc) : "";
     const inkC = onSheet ? onSheet.color : text, accC = onSheet ? boardTint(cssRgb3(onSheet.getPropertyValue("--acc").trim() || "#5A4A2E"), false) : el.closest("#viewStrip") ? (key === "hand" || key === "snapSoft" ? pxIconColor("color-mix(in srgb, var(--text) 45%, var(--surface-hi))") : text) : acc;   /* the hand keeps its lines, and strong snapping its outline */
     for (let i = 0; i < data.w * data.h; i++){
       const r = data.d[i * 4], g = data.d[i * 4 + 1], b = data.d[i * 4 + 2], a = data.d[i * 4 + 3];
       if (a < 24) continue;
       /* near-black: the theme's text color; pure red: its accent; any other color stays as drawn */
-      x.globalAlpha = a / 255; x.fillStyle = el.dataset.pxink && PX_BOARD_RAW.has(key) ? "rgb(" + r + "," + g + "," + b + ")" : el.dataset.pxink ? (r < 80 && g < 80 && b < 80 ? PX_BOARD_INK : r > 110 && g < 80 && b < 80 && !PX_FIXED.has(key) ? pxRedOn(el, acc) : "rgb(" + r + "," + g + "," + b + ")") : vivid ? vivid : asDrawn ? "rgb(" + r + "," + g + "," + b + ")" : r > 110 && g < 80 && b < 80 ? accC : r < 80 && g < 80 && b < 80 ? inkC : "rgb(" + r + "," + g + "," + b + ")";
+      x.globalAlpha = a / 255; x.fillStyle = el.dataset.pxink && PX_BOARD_RAW.has(key) ? "rgb(" + r + "," + g + "," + b + ")" : el.dataset.pxink ? (r < 80 && g < 80 && b < 80 ? PX_BOARD_INK : r > 110 && g < 80 && b < 80 && !PX_FIXED.has(key) ? pxRedOn(el, acc) : "rgb(" + r + "," + g + "," + b + ")") : key === "blocks" ? acc : asDrawn ? "rgb(" + r + "," + g + "," + b + ")" : r > 110 && g < 80 && b < 80 ? accC : r < 80 && g < 80 && b < 80 ? inkC : "rgb(" + r + "," + g + "," + b + ")";
       x.fillRect((i % data.w) * k, Math.floor(i / data.w) * k, k, k);
     }
   }
@@ -47940,6 +47943,12 @@ addEventListener("keydown", e => {
 }, true);
 
 const PATCH_NOTES = [
+  ["b273", [
+    "New default toolbar. One you arranged stays.",
+    "Smaller, fainter toolbar icons. Widgets icon matches your accent color.",
+    "Top bar has gaps between its sections. Zoom is bigger and comes first.",
+    "The gear turns when its menu opens and turns back when it closes.",
+  ]],
   ["b272", [
     "Split view is on for everyone, also if the old one was turned off.",
     "Every toolbar is now the new default. One you arranged is kept in Settings, Toolbar.",
@@ -47965,10 +47974,6 @@ const PATCH_NOTES = [
     "Settings gear drops down: Settings, Focus mode, Stopwatch, Music, Achievements.",
     "Removed the floating bar at the bottom right, Sketch and Share. Old sketches still open.",
     "Sync shows no time. A small message shows after 30 minutes without a sync.",
-    "New icons: List, Block, Draw, Line, Link, Widgets, Album.",
-    "Calendar has square corners. Everything else is half as round.",
-    "Clock and Timer are one widget. Double-click a widget's name to rename it.",
-    "Hold a board, note or document at the left or right edge to open it there. Drag and select across both.",
   ]],
 ];
 function renderPatchNotes(){
