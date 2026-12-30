@@ -4,10 +4,11 @@
 
    - App files: served from the device copy immediately. When online, the
      newest version is fetched in the background and used on the next launch.
+     Refreshing the page asks the server first, so one refresh is enough.
    - Libraries loaded on demand (Word layout, OCR, PDF pages): cached the
      first time they are used, then served offline.
    - Google sign-in and Drive: never cached; sync handles being offline.     */
-const SHELL = "corkbork-shell-v2";
+const SHELL = "corkbork-shell-v3";
 const LIBS = "corkbork-libs-v1";
 const SHELL_FILES = ["./", "./index.html", "./corkboard.html", "./privacy.html", "./terms.html", "./manifest.webmanifest",
   "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-512.png",
@@ -29,12 +30,16 @@ self.addEventListener("activate", event => {
   })());
 });
 
+/* one copy per file: an address with ?anything must not leave an older one behind */
+function plain(request){ const u = new URL(request.url); u.search = ""; u.hash = ""; return u.href; }
+/* the page was refreshed: wait this long for the server before opening the device copy */
+const REFRESH_WAIT = 5000;
 async function refreshShell(request, cache){
   try {
     const fresh = await fetch(request, {cache:"no-cache"});
     if (fresh.ok){
-      const old = await cache.match(request);
-      await cache.put(request, fresh.clone());
+      const key = plain(request), old = await cache.match(key);
+      await cache.put(key, fresh.clone());
       const before = old ? old.headers.get("etag") || old.headers.get("last-modified") : null;
       const after = fresh.headers.get("etag") || fresh.headers.get("last-modified");
       if (old && before !== after)
@@ -57,8 +62,13 @@ self.addEventListener("fetch", event => {
   if (url.origin === self.location.origin){
     event.respondWith((async () => {
       const cache = await caches.open(SHELL);
-      const hit = await cache.match(request, {ignoreSearch:true});
-      if (hit){ event.waitUntil(refreshShell(request, cache)); return hit; }
+      const hit = await cache.match(plain(request)) || await cache.match(request, {ignoreSearch:true});
+      if (hit){
+        const fresh = refreshShell(request, cache); event.waitUntil(fresh);
+        if (request.mode === "navigate" && ["no-cache", "reload", "no-store"].includes(request.cache))
+          return await Promise.race([fresh, new Promise(r => setTimeout(r, REFRESH_WAIT))]) || hit;
+        return hit;
+      }
       const fresh = await refreshShell(request, cache);
       if (fresh) return fresh;
       /* any page of the app falls back to the cached app file */

@@ -192,7 +192,7 @@ body.in-card #cloudWrap{z-index:171;}
 #cloudChip .cc-text{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
 #cloudChip .cc-dot{width:9px; height:9px; border-radius:50%; flex:none; background:#8A8F98;}
 #cloudChip[data-state="ok"] .cc-dot{background:#3FB37F;}
-#cloudChip[data-state="syncing"] .cc-dot,#cloudChip[data-state="pending"] .cc-dot{background:#4C8DF6; animation:saveWarnPulse 1.2s ease-in-out infinite;}
+#cloudChip[data-state="syncing"] .cc-dot,#cloudChip[data-state="pending"] .cc-dot{background:#4C8DF6;}
 #cloudChip[data-state="reconnect"] .cc-dot{background:#E2A33B;}
 #cloudChip[data-state="error"] .cc-dot{background:#D2554A;}
 #topbar .backup-primary{
@@ -264,9 +264,9 @@ body.narrow-nav #crumbs button, body.narrow-nav #cpCrumbs button{max-width:160px
 #topbar, #rail{touch-action:manipulation;}
 #topbar.squeezed .barsep, #topbar.squeezed #buildStamp, #topbar.squeezed #wordmark{display:none;}
 #topbar.tight #cloudChip .cc-text{display:none;}
-/* while music plays, a sync that is going fine is only its dot, up against the icons */
-body.music-on #cloudChip:is([data-state="ok"], [data-state="syncing"], [data-state="pending"]) .cc-text{display:none;}
-body.music-on #cloudChip:is([data-state="ok"], [data-state="syncing"], [data-state="pending"]){padding-left:4px; padding-right:4px; margin-right:-4px;}
+/* a sync that is going fine is only its dot, up against the icons; words come only with a problem */
+#cloudChip:is([data-state="ok"], [data-state="syncing"], [data-state="pending"], [data-state="local"]) .cc-text{display:none;}
+#cloudChip:is([data-state="ok"], [data-state="syncing"], [data-state="pending"], [data-state="local"]){padding-left:6px; padding-right:6px; margin-right:-4px;}
 #barMoreWrap{position:relative; flex:none;}
 #barMoreMenu{position:absolute; right:0; top:34px; z-index:60; display:none; flex-direction:column; min-width:200px; padding:6px;
   background:var(--surface-hi); border:1px solid var(--border); border-radius:3.5px; box-shadow:0 6px 18px rgba(0,0,0,.35);}
@@ -346,7 +346,7 @@ body.cardpage-open #cpCrumbs{display:flex; align-items:center; gap:2px; overflow
    bugs, settings, zoom) at 20px, and the reference tools (labels, cards)
    deliberately smaller so the bar has a hierarchy rather than one
    undifferentiated row. */
-#btnFavs svg, #btnSearch svg, #btnBugs svg, #btnSettings svg{width:20px; height:20px;}
+#btnFavs svg, #btnSearch svg, #btnSettings svg{width:20px; height:20px;}
 #btnTags svg{width:16px; height:16px;}
 #btnTags{padding:6px;}
 .iconbtn.disabled{opacity:.32; cursor:default;}
@@ -510,6 +510,7 @@ body.in-card #railMore{display:none;}    /* Sheet/Card/D&D sheet are board-only;
 .tool[data-type="board"]{--ic:oklch(55% .15 25) !important;}
 .tool[data-type="todo"]{--ic:oklch(55% .15 355) !important;}
 #toolWidget{--ic:oklch(55% .15 320) !important;}
+#rail #toolWidget{position:relative;} #rail #toolWidget::after{content:""; position:absolute; right:3px; bottom:3px; border-left:5px solid transparent; border-bottom:5px solid var(--text); opacity:.55;}
 .tool[data-type="column"], .tool[data-type="grid"]{--ic:oklch(55% .13 285) !important;}
 #toolArrow, #toolDraw, #toolLine, .tool[data-type="sketch"]{--ic:oklch(55% .14 245) !important;}
 .tool[data-type="sheet"], .tool[data-type="card"]{--ic:oklch(55% .11 195) !important;}
@@ -526,6 +527,7 @@ body.in-card #railMore{display:none;}    /* Sheet/Card/D&D sheet are board-only;
 .railtri::after{content:""; position:absolute; right:-5px; bottom:-6px; width:18px; height:18px;}
 .railfly{display:none; position:fixed; z-index:108; gap:4px; padding:6px; background:var(--surface-hi); border:1px solid var(--border); border-radius:6px; box-shadow:0 8px 24px rgba(0,0,0,.22);}
 .railgrp.open .railfly{display:flex;}
+#main > #rail:has(#morePop.open, .railgrp.open){z-index:120;}   /* its menus open over the calendar and To-dos windows */
 .railgrp.open > .tool:first-child{background:color-mix(in srgb, var(--hue) calc(var(--tint, 15%) + 13%), transparent);}
 .railgrp > .tool[data-type="sheet"] span{font-size:8px !important; letter-spacing:-.3px !important; margin-right:6px;}
 .railhid{display:none;}
@@ -662,6 +664,7 @@ body.focus-mode #binFloat{display:none !important;}
 .cal-big .cal-views button{white-space:nowrap;}
 .cal-big .cal-today{padding:7px 12px; font-size:12.5px;}
 .cal-big .cal-views button{min-width:0; padding:6px 10px; font-size:12px;}
+.cal-big.slim .cal-views button{padding:6px 5px; font-size:11px;}
 .cal-newev{padding:7px 13px; border-radius:0; font-size:12.5px; font-weight:800; background:var(--accent); color:#fff;}
 .cal-big .cal-chip{padding:4px 11px 4px 8px; font-size:12px;}
 .cal-big .cal-grid.cal-month{gap:3px;}
@@ -805,56 +808,49 @@ body.focus-mode #binFloat{display:none !important;}
 .cal-help{font-size:12px; line-height:1.5; color:var(--text-dim); margin-top:4px;}
 .cal-help b{color:var(--text);}
 /* lists: colour dot, calendar switch, due dates */
-.list-color{width:14px; height:14px; border-radius:50%; flex:none; padding:0; box-shadow:inset 0 0 0 2px var(--text-dim); opacity:0; transition:opacity .12s;}
-.list-color.set{background:var(--lcol); box-shadow:none; opacity:1;}
-
-.list-cal{font-size:13px; padding:0 2px; flex:none; filter:grayscale(1); opacity:.45;}
-.list-cal.on{filter:none; opacity:1;}
+.list-tools > button{flex:none; min-width:22px; height:22px; padding:0;}
+.list-cal:not(.on) .pxicon{opacity:.35;}   /* off the calendar */
 /* a list's own controls (colour, calendar, type) only show while you're on
-   that list: hovering, selected or editing it. Otherwise just the list (U-032) */
+   that list: it's selected or you're typing in it (the To-dos window: under the pointer). Otherwise just the list (U-032) */
 .list-head .list-color, .list-head .list-color.set, .list-head .list-cal, .list-head .list-cal.on, .list-head .list-mode{opacity:0; pointer-events:none; transition:opacity .12s;}
-.card.type-todo:hover .list-tools > *, .card.type-todo.selected .list-tools > *, .card.type-todo:focus-within .list-tools > *,
+.card.selected .list-tools > *, .card.type-todo:focus-within .list-tools > *,
 .tw-list:hover .list-tools > *, .tw-list:focus-within .list-tools > *, .dp-list:hover .list-tools > *, .dp-list:focus-within .list-tools > *{opacity:1; pointer-events:auto;}
 .list-head{position:relative;}
 .list-tools{position:absolute; right:4px; top:50%; transform:translateY(-50%); display:flex; align-items:center; gap:4px; padding-left:18px; pointer-events:none;
   background:linear-gradient(to right, transparent, var(--surface) 16px);}
 .tw-card .list-tools{background:linear-gradient(to right, transparent, color-mix(in srgb, var(--text) 4%, var(--surface-hi)) 16px);}
-.card.type-todo:not(:hover):not(.selected):not(:focus-within) .list-tools, .tw-list:not(:hover):not(:focus-within) .list-tools, .dp-list:not(:hover):not(:focus-within) .list-tools{background:none;}
-@media (hover:none){ .list-tools > *{opacity:1 !important; pointer-events:auto !important;} }
+.card:not(.selected):not(:focus-within) .list-tools, .tw-list:not(:hover):not(:focus-within) .list-tools, .dp-list:not(:hover):not(:focus-within) .list-tools{background:none;}
 /* "+ Add an item" only while you're on the list (b212); always there on touch screens */
 @media (hover:hover){
   .card.type-todo .todo-add, .tw-list .todo-add{transition:opacity .12s ease;}
   .card.type-todo:not(:hover):not(.selected):not(:focus-within) .todo-add, .tw-list:not(:hover):not(:focus-within) .todo-add{opacity:0;}
 }
-.card.type-todo:hover .list-cal:not(.on), .tw-list:hover .list-cal:not(.on){opacity:.45;}
-/* in the To-dos window they're smaller */
-.tw-card .list-color{width:10px; height:10px;}
-.tw-card .list-mode{width:17px; height:16px; font-size:9px;}
-.tw-card .list-cal{font-size:11px;}
 /* adding an item: a plain row like the others, no box and no example text */
 .todo-item.todo-adding .todo-fakebox{width:14px; height:14px; margin-top:3px; flex:none; border:1.5px solid var(--text-dim); border-radius:1.5px; opacity:.7;}
 /* each item's drag handle shows on hover */
-.todo-drag{flex:none; width:14px; color:var(--text-dim); cursor:grab; opacity:0; font-size:13px; line-height:20px; text-align:center; touch-action:none; user-select:none;}
+.todo-drag{flex:none; width:20px; color:var(--text-dim); cursor:grab; opacity:0; font-size:13px; line-height:20px; text-align:center; touch-action:none; user-select:none;}
 .todo-item:hover .todo-drag{opacity:.75;}
 .todo-item.todo-moving{opacity:.6; background:color-mix(in srgb, var(--accent) 12%, transparent); border-radius:2px;}
 .todo-item{position:relative;}
 .todo-tools{position:absolute; right:-6px; top:0; bottom:0; display:flex; gap:1px; align-items:flex-start; padding:2px 2px 0 16px;
   background:linear-gradient(to right, transparent, var(--surface) 14px); opacity:0; pointer-events:none; transition:opacity .1s;}
 .tw-card .todo-tools{background:linear-gradient(to right, transparent, color-mix(in srgb, var(--text) 4%, var(--surface-hi)) 14px);}
-.todo-item:hover .todo-tools, .todo-item:focus-within .todo-tools{opacity:1; pointer-events:auto;}
-.todo-tools .rm, .todo-tools .due-btn{visibility:visible;}
+/* on a board, only while the list is selected; a side window's lists have no selection, so there it's the row you're on */
+.card.selected .todo-item:hover .todo-tools, :is(.tw-list, .dp-list) .todo-item:hover .todo-tools, .todo-item:focus-within .todo-tools{opacity:1; pointer-events:auto;}
+/* a due date keeps its place: the row's tools open to its left */
+.todo-end{position:relative; flex:none; display:flex;} .todo-end .todo-tools{right:100%;}
+.todo-tools > *, .list-tools > button{display:flex; align-items:center; justify-content:center;}
+.todo-item .todo-tools .rm, .todo-item .todo-tools .due-btn{visibility:visible;}
 .todo-tools .todo-drag{opacity:.75;}
-@media (hover:none){ .todo-item{padding-right:58px;} .todo-tools{opacity:1; pointer-events:auto; background:none;} }
+@media (hover:none){ .card.selected .todo-tools, :is(.tw-list, .dp-list) .todo-item:is(:hover, :focus-within) .todo-tools{position:static; padding:2px 0 0; opacity:1; pointer-events:auto; background:none;} .todo-end{flex-direction:row-reverse;} }   /* in line on touch, so they cover nothing */
 .todo-item label{flex:0 1 auto; min-width:0; margin-right:auto;}   /* b213: the space after the words drags the list */
 .todo-due{flex:none; margin-top:1px; padding:0 7px; border-radius:4.5px; font-size:11px; font-weight:800; line-height:18px; color:var(--text);
   background:color-mix(in srgb, var(--lcol, var(--edit)) 20%, transparent);}
 .todo-due.late{background:color-mix(in srgb, #E06363 22%, transparent); color:#C94848;}
 .todo-item.done .todo-due{opacity:.5;}
-.due-btn{flex:none; font-size:12px; padding:0 3px; visibility:hidden; filter:grayscale(1); opacity:.6;}
+.due-btn{flex:none; padding:0 3px; visibility:hidden; opacity:.75;}
 .todo-item:hover .due-btn, .card.type-todo.selected .due-btn{visibility:visible;}
-.due-btn:hover{filter:none; opacity:1;}
-/* phones and iPads can't hover: the date button is always there, faintly */
-@media (hover:none){ .due-btn{visibility:visible; opacity:.45;} }
+.due-btn:hover{opacity:1;}
 /* mood tracker: each face's bubble carries the colour it will be in the log */
 .wd-body.wd-mood{align-items:stretch; justify-content:flex-start; gap:7px; padding:8px 10px; text-align:left;}
 .md-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px;}
@@ -996,8 +992,8 @@ body.focus-mode #binFloat{display:none !important;}
 .wd-modes{display:flex; gap:2px; flex:none; margin:0 -4px 0 auto;}
 /* its name sits above the time, selected or not; one place to read it and to change it */
 .wd-clean .wd-strip{position:relative;}
-.wd-time .wd-title{position:absolute; left:58px; right:58px; line-height:28px; text-align:center;}
-.card.wd-time:not(.selected) .wd-title{left:6px; right:6px;}
+.wd-time .wd-title{position:absolute; left:8px; right:62px; line-height:28px; text-align:left;}
+.card.wd-time:not(.selected) .wd-title{left:6px; right:6px; text-align:center;}
 .card.wd-time .wd-title:not(:empty), .wd-clean .wd-title.renaming{visibility:visible;}
 .wd-time .wd-title:empty::before{content:"Name"; color:var(--text-dim); opacity:.7;}
 .wd-name{cursor:text;}
@@ -1030,12 +1026,12 @@ svg.shp{width:100%; height:100%; pointer-events:none; overflow:visible;} svg.shp
 .card.type-sketch.shape.selected{outline:1px dashed var(--accent); outline-offset:3px;}
 #shapePop .shp-i .shp.box.round{border-radius:7px;}
 /* the Widget tool's picker */
-#widgetPop{gap:4px; padding:10px;}
+#widgetPop{gap:1px; padding:6px; min-width:0; width:158px !important;}
 #widgetPop .wp-head{font-weight:900; font-size:14px; padding:2px 4px 4px;}
 #widgetPop.dragging{opacity:0; pointer-events:none;}
-#widgetPop .wp-row{touch-action:none; display:flex; align-items:center; gap:10px; padding:6px; border-radius:6px; font-weight:800; font-size:13px; text-align:left;}
+#widgetPop .wp-row{touch-action:none; display:flex; align-items:center; gap:8px; padding:3px 5px; border-radius:4px; font-weight:800; font-size:13px; text-align:left;}
 #widgetPop .wp-row:hover{background:color-mix(in srgb, var(--text) 7%, transparent);}
-#widgetPop .wp-ic{width:30px; height:30px; border-radius:5px; display:flex; align-items:center; justify-content:center; font-size:15px; flex:none;}
+#widgetPop .wp-ic{width:28px; height:28px; border-radius:5px; display:flex; align-items:center; justify-content:center; font-size:15px; flex:none;}
 
 /* editing the toolbar */
 body.rail-edit #railTools > .tool, body.rail-edit #morePop .tool{animation:railWiggle .32s ease-in-out infinite alternate; cursor:grab; touch-action:none;}
@@ -1744,7 +1740,7 @@ details[open] > summary .se-chev{transform:rotate(-135deg); margin-top:4px;}
 
 /* rail popups (color / text style) */
 .railpop{
-  position:fixed; left:calc(var(--rail-w) + 6px); top:60px; z-index:108; background:var(--surface-hi);
+  position:fixed; left:calc(var(--rail-w) + 6px); top:60px; z-index:120; background:var(--surface-hi);
   border:1px solid var(--border); border-radius:2.5px; padding:10px; display:none;
   flex-direction:column; gap:8px; width:220px; box-shadow:0 8px 24px rgba(0,0,0,.45);
 }
@@ -2182,7 +2178,7 @@ body.focus-mode #focusExit{display:flex;}
 .su-main > b{font-family:var(--font-serif); font-weight:var(--hw,700); font-size:18px; line-height:1.15;}
 .su-sub{color:var(--text-dim);}
 .su-psst{font-size:12px; opacity:.38;}
-.su-state{font-size:13px; color:var(--text-dim); max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.su-state{font-size:13px; color:var(--text-dim); max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;} #setupDriveState{white-space:normal;}
 .su-fonts{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:7px;}
 .su-font{display:flex; flex-direction:column; gap:3px; padding:10px 12px; border-radius:6px; text-align:left; color:var(--text); background:color-mix(in srgb, var(--text) 7%, transparent);}
 .su-font b{font-size:20px; line-height:1.1;} .su-font span{font-size:13px; line-height:1.25;}
@@ -2207,6 +2203,7 @@ body.focus-mode #focusExit{display:flex;}
   width:max-content; max-width:calc(100vw - 32px); padding:10px 12px 10px 16px; border-radius:4.5px; background:var(--surface-hi); color:var(--text);
   border:1px solid var(--border); box-shadow:0 8px 26px rgba(0,0,0,.3); font-size:13.5px; opacity:0; pointer-events:none;
   transition:transform .28s ease, opacity .28s ease; flex-wrap:wrap;}
+@media (max-width:900px){ #welcomeBar{max-width:min(520px, calc(100vw - 32px));} #welcomeBar > span{flex:1 0 100%;} }   /* b272: the buttons stay together */
 #welcomeBar.show{transform:translate(-50%,0); opacity:1; pointer-events:auto;}
 body.narrow-nav #welcomeBar{top:calc(var(--topbar-h) + 44px + var(--strip-h));}   /* clear of the path and the view tools */
 #welcomeBar button{padding:6px 12px; border-radius:3px; font-weight:600; font-size:12.5px; background:var(--surface); border:1px solid var(--border); color:var(--text);}
@@ -2880,7 +2877,6 @@ body.focus-mode #sharedNotice, #drawerFab.hidden ~ #sharedNotice{display:none;}
 .dp-list .card-title{padding:0; font-size:14px;}
 .dp-list .list-head{padding-right:0; margin-bottom:4px;}
 .dp-list.dp-short .todo-item:nth-child(n+7){display:none;}
-@media (hover:none){ .dp-list .todo-item{padding-right:58px;} }
 .dp-more{display:block; padding:6px 0 2px; text-align:left; cursor:pointer;}
 .dp-more:hover{color:var(--text);}
 .ditem .dp-list .card-title, .ditem .dp-note, .ditem .dp-heading, .ditem .dp-colt{cursor:text;}
@@ -2970,7 +2966,7 @@ body.focus-mode .board-about{display:none;} body.drawing .board-about, body.line
 .tg-newrow{display:flex; gap:6px; align-items:center;} .tg-newrow input{flex:1 1 0; min-width:0 !important; margin-left:0 !important; margin-right:0 !important;}
 .tg-newic{flex:none; min-width:42px; min-height:30px; padding:4px 8px; border-radius:3px; border:1px solid var(--border); background:var(--surface); color:var(--text-dim); font-size:12.5px;}
 .tg-newic .tg-ic{margin:0; font-size:15px;}
-.toppanel .tg-newrow{margin:0 10px;} #tagMgrNew{width:100%;} .btnrow .tg-newrow{flex:1; min-width:200px;}
+.toppanel .tg-newrow{margin:0 10px;} #tagMgrNew{width:100%;} .btnrow .tg-newrow{flex:1 1 230px; min-width:200px;} .btnrow .tg-newrow > button{flex:none;}   /* b272: the name box was squeezed to 40px on phones */
 #hicPop .hic-bar{display:flex; gap:6px;} #hicPop .hic-bar button{flex:none; padding:5px 10px; border-radius:3px; font-size:12.5px; background:var(--surface); border:1px solid var(--border); color:var(--text);}
 #hicPop .emoji-grid{max-height:min(320px, 48vh); overflow-y:auto; padding:6px; align-content:start;}
 #hicPop .emoji-grid button{position:relative; height:40px; padding:0;}
@@ -3388,6 +3384,7 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
 }
 .gcell.drag-src{opacity:.35;}
 .gcell.selected:not(.g-board), .gcell.g-board.selected .g-tile{outline:2px solid var(--accent); outline-offset:2px;}
+.colchild .cc-btitle.renaming{overflow:visible; text-overflow:clip; outline:none; min-width:24px; cursor:text; user-select:text; -webkit-user-select:text;}
 .gcell .g-name.renaming{overflow:visible; text-overflow:clip; color:var(--text); outline:none; min-width:24px; cursor:text;}
 /* b208: Photos, every picture in CORKBORK in one window */
 .set-row[hidden]{display:none;}
@@ -3463,6 +3460,7 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
 .ph-cover b{font-size:14px; display:flex; align-items:center; gap:6px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 .ph-cover b i{width:10px; height:10px; border-radius:50%; flex:0 0 auto;}
 .ph-cover span{font-size:12.5px; color:var(--text-dim);}
+.ph-cover .pc-img .sp-ic{scale:2.4;}
 .ph-cover:hover .pc-img{filter:brightness(.93);}
 #phEmpty{padding:60px 20px; text-align:center; color:var(--text-dim); font-size:15px;}
 #phScrub{position:absolute; right:4px; top:60px; bottom:12px; width:36px; cursor:pointer; touch-action:none; user-select:none;}
@@ -3650,7 +3648,7 @@ button.tw-board:hover{color:var(--text); background:var(--surface);}
 @container (max-width:200px){ .sc-keys .sc-rep{display:none;} } @container (max-width:185px){ .sc-keys .sc-prev{display:none;} }
 /* the tiny player, in the top bar beside the sync dot. Faded until it's pointed at,
    except the cover. */
-#mpBar{position:absolute; left:50%; top:100%; display:none; align-items:center; gap:0; height:32px; padding:0 5px; border-radius:5px; color:var(--text); background:color-mix(in srgb, var(--canvas) 72%, transparent); font-family:"Gaegu", system-ui, sans-serif; font-size:17px; font-size-adjust:none; letter-spacing:0; font-weight:700; cursor:pointer; visibility:visible; transition:background .15s;}
+#mpBar{position:absolute; left:50%; top:100%; display:none; align-items:center; gap:0; height:30px; padding:0 5px; border-radius:5px; color:var(--text); background:color-mix(in srgb, var(--canvas) 72%, transparent); font-family:"Gaegu", system-ui, sans-serif; font-size:17px; font-size-adjust:none; letter-spacing:0; font-weight:700; cursor:pointer; visibility:visible; transition:background .15s;}
 #mpBar.show{display:flex;}
 #mpBar.inbar{background:none;}
 #mpBar:is(:hover, :focus-within){background:var(--surface-hi);}
@@ -4017,7 +4015,7 @@ body.focus-mode #textBarWrap{display:none;}
 .tutorial-card b{color:var(--text); font-size:14px;}.tutorial-card span{color:var(--text-dim); font-size:12px; line-height:1.45;}
 #personalizePanel{width:min(620px,100%); max-height:min(78vh,700px); overflow:auto; padding:24px; gap:13px;}
 .personalize-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px;}
-.personalize-grid label{margin:0;}.personalize-check{display:flex; flex-direction:row; align-items:flex-start; gap:8px;
+.personalize-grid label{margin:0;}#personalizePanel .personalize-check{display:flex; flex-direction:row; align-items:flex-start; gap:8px;
   color:var(--text); font-size:13px; line-height:1.4;}
 .personalize-check input{width:15px; height:15px; flex:0 0 auto; margin-top:2px;}
 .panel h2{font-size:15px;}
@@ -4542,6 +4540,8 @@ select.cp-pill{appearance:none; padding-right:22px;
 }
 #ghost.gh-text{padding:10px 12px; border:0; opacity:.92;} #ghost .gh-note{max-width:210px; font-size:13px; line-height:1.4; overflow-wrap:anywhere;}
 #ghost.gh-pic{padding:0; border:0; background:none; box-shadow:none; opacity:.4;} #ghost img{display:block; max-width:130px; max-height:130px; border-radius:2px;}
+#ghost.gh-card{padding:0; border:0; background:none;} #ghost.gh-card .ditem{max-width:210px; min-width:120px; max-height:150px; border:0;}
+#ghost.gh-tool{padding:0; border:0; background:none; box-shadow:none;} #ghost.gh-tool canvas{margin:0 !important;}
 #ghost svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.7;
   stroke-linecap:round; stroke-linejoin:round; flex:none;}
 
@@ -4549,14 +4549,7 @@ select.cp-pill{appearance:none; padding-right:22px;
    card will actually land, so placing something is aimed rather than guessed */
 #dropPreview{
   position:absolute; display:none; pointer-events:none; z-index:6;
-  border:1.5px dashed var(--accent); border-radius:2.5px;
-  background:linear-gradient(135deg, rgba(110,158,196,.10), rgba(150,110,210,.12));
-  box-shadow:0 0 0 1px rgba(0,0,0,.25) inset;
-}
-#dropPreview .dp-label{
-  position:absolute; left:0; right:0; top:50%; transform:translateY(-50%);
-  text-align:center; font-size:12px; color:var(--accent); opacity:.9;
-  padding:0 6px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  border-radius:2px; background:var(--surface-hi); opacity:.7; box-shadow:0 6px 18px rgba(0,0,0,.2);
 }
 
 @media (prefers-reduced-motion:reduce){
@@ -4655,11 +4648,8 @@ select.cp-pill{appearance:none; padding-right:22px;
 .list-head{display:flex; align-items:center; gap:6px; padding-right:6px;}
 .list-head .card-title{flex:1; min-width:0;}
 .list-mode{
-  flex:none; width:22px; height:20px; border-radius:2px; cursor:pointer;
-  font-size:11px; line-height:1; background:var(--canvas); color:var(--text-dim);
-  border:1px solid var(--border);
+  cursor:pointer; font-size:13px; line-height:1; color:var(--text);
 }
-.list-mode:hover{color:var(--edit); border-color:var(--edit);}
 .list-mark{
   flex:none; width:18px; text-align:right; font-size:12px; font-weight:700;
   color:var(--edit); user-select:none;
@@ -4957,14 +4947,16 @@ body.split-on :is(#btnPhotos, #btnTodos, #crumbs button){touch-action:none;}
 #todoWin.sp-in :is(.tw-grip, #twResize), #calWin.sp-in :is(.tw-grip, #cwResize), #noteFull.sp-in :is(#noteFullDone, .nf-back){display:none !important;}
 body.split-on:has(#todoWin.sp-in) #drawerFab{visibility:visible;}
 #todoWin.sp-in #twHead, #calWin.sp-in #cwHead{cursor:default;}
+#todoWin.sp-in.under-fab #twBody{padding-top:48px;} body:has(#todoWin.sp-in.under-fab) #drawerFab{width:40px; height:40px;}
+#todoWin.sp-in.thin #twHead{gap:3px; padding-left:10px; padding-right:6px;} #todoWin.sp-in.thin #twCount{display:none;} #todoWin.sp-in.thin #twHead button{padding-left:7px; padding-right:7px;}
 #noteFull.sp-in{background:color-mix(in srgb, #1b181b 78%, var(--canvas)); -webkit-backdrop-filter:none; backdrop-filter:none;}
 #noteFull.sp-in :is(#docOutline, #noteFullTitle){display:none !important;}
-#noteFull.sp-in .nf-right{margin-left:auto;}
+#noteFull.sp-in .nf-right{margin-left:auto;} #noteFull.sp-in #nfBar{flex-wrap:wrap; justify-content:center; overflow:visible;}
 body:has(#noteFull.sp-in :focus) #textBar{visibility:hidden !important;}
 #calWin.sp-w640 #cwCals{display:inline-flex;}
 .sp-pane.solo .sp-head{display:none !important;}
 .sp-head{cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none;}
-#mp.sp-in{display:flex;} #mp.sp-in :is(#mpMini, #mpClose){display:none !important;} #mp.sp-in #mpHead{cursor:default;}
+#mp.sp-in{display:flex;} #mp.sp-in #mpMini{display:none !important;}
 /* windows: square and close together, loose only while one moves */
 .sp-pane, .sp-pane.act{border-radius:0; box-shadow:none;}
 body.split-multi #main > :is(#canvas, .side-canvas), .sp-strip, .sp-body, .sp-in{border-radius:0 !important; transition:border-radius .2s, opacity .2s, clip-path .2s;}
@@ -4977,7 +4969,7 @@ body.split-moving.split-multi #main > :is(#canvas, .side-canvas), body.split-mov
 .sp-div i{width:3px;} .sp-div.h i{height:3px;}
 #barPair{display:flex; align-items:center; gap:7px; min-width:0;} #barCentre.pair > :is(#barTitle, #barTitleChip){display:none;}
 #barPair button{min-width:0; font-family:var(--font-serif); font-size:16px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--bar-text, var(--text)); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:4px 0; opacity:.6; transition:opacity .15s;} #barPair button:is(.act, :hover){opacity:1;}
-#barPair > :not(button){flex:none;} .sp-and{font-size:15px; font-weight:700; margin:0 4px; color:var(--bar-text, var(--text)); opacity:.6;} #barPair .crumbedit{font-weight:inherit; letter-spacing:inherit; text-transform:inherit; max-width:100%;}
+#barPair > :not(button), #barPair .tl{flex:none;} .sp-and{font-size:15px; font-weight:700; margin:0 4px; color:var(--bar-text, var(--text)); opacity:.6;} .sp-comma{margin:0 2px 0 -5px;} #barPair .crumbedit{font-weight:inherit; letter-spacing:inherit; text-transform:inherit; max-width:100%;}
 .sp-pane.sp-toolwin .sp-head{left:0; width:100%; margin:0; height:16px; background:var(--surface-hi); display:flex; justify-content:center;} .sp-pane.sp-toolwin .sp-dots{height:16px; position:relative;} .sp-pane.sp-toolwin .sp-dots::after{inset:0;} .sp-pane.sp-toolwin.sp-dark .sp-head{background:#2c292c;} .sp-pane.sp-toolwin.sp-dark .sp-dots{color:#fff;}
 #mpBar{user-select:none; -webkit-user-select:none;}
 body.split-on:has(#todoWin.sp-in) #drawerFab, body.split-on #drawerFab{visibility:visible;}
@@ -5004,9 +4996,15 @@ body.split-offer #ghost{visibility:hidden;}
 @media (prefers-reduced-motion:reduce){ #splitZone, #splitGhost, .sp-ghostout, #splitStage::before, #splitStage::after, .sp-in, body.split-multi #main > :is(#canvas, .side-canvas){transition:none !important; animation:none;} }
 /* held long enough: let go for the small view */
 .sp-ready{transform:scale(1.07); transition:transform .12s ease-out;} @media (prefers-reduced-motion:reduce){ .sp-ready{transition:none;} }
+/* a window's dots open one row of boxes */
+#ctx.sp-menu{flex-direction:row; gap:5px; padding:5px; min-width:0; width:max-content; max-width:none; border-radius:5px; animation:spMenu .16s cubic-bezier(.2, .7, .2, 1);}
+#ctx.sp-menu button{height:36px; padding:0 13px; justify-content:center; font-size:13px; white-space:nowrap; border-radius:3px; background:color-mix(in srgb, var(--text) 9%, transparent);}
+#ctx.sp-menu button:is(:hover, :focus-visible){background:color-mix(in srgb, var(--text) 18%, transparent);} #ctx.sp-menu .sp-art{width:40px; padding:0;}
+@keyframes spMenu{from{opacity:0; translate:0 -6px;}} @media (prefers-reduced-motion:reduce){ #ctx.sp-menu{animation:none;} }
 .sp-tiledots{position:absolute; left:50%; bottom:calc(100% + 3px); width:52px; height:24px; margin-left:-26px; padding:0; display:flex; align-items:center; justify-content:center; gap:4px; border:none; background:none; color:var(--text); opacity:.45; cursor:grab; touch-action:none; pointer-events:auto; z-index:3; animation:spDots .15s ease-out;}
 .sp-tiledots i{width:4px; height:4px; border-radius:50%; background:currentColor;} .sp-tiledots:is(:hover, :focus-visible){opacity:.9;}
-.card.dragging .sp-tiledots, .card.lifted .sp-tiledots, .side-canvas .sp-peekbox .sp-tiledots{visibility:hidden;}
+.colchild:has(> .sp-tiledots){position:relative;} .colchild > .sp-tiledots{bottom:auto; top:0; width:80px; margin-left:-40px; height:12px;}   /* a column's row clips what sticks out */
+.gcell.drag-src .sp-tiledots, .colchild.drag-src .sp-tiledots, .card.dragging .sp-tiledots, .card.lifted .sp-tiledots, .side-canvas .sp-peekbox .sp-tiledots{visibility:hidden;}
 @keyframes spDots{from{opacity:0;}} @media (prefers-reduced-motion:reduce){ .sp-tiledots{animation:none;} }
 .sp-peekfoot .sp-more{flex:0 0 auto; padding:8px 14px;}
 body.split-carry:has(#splitZone.on) #searchPanel{opacity:.15;} #searchPanel{transition:opacity .15s;}
@@ -5382,10 +5380,11 @@ body.note-full-open #textBar{visibility:hidden !important;}
 
 /* ---- b213 chunkier: a little more size and room in the app's frame ----
    One block, so it can be tuned in one place. */
-:root{--topbar-h:50px; --rail-w:56px;}
+:root{--topbar-h:38px; --rail-w:56px;}
+@media (hover:none){ :root{--topbar-h:44px;} }
 .barbtn{font-size:13.5px;}
-#topbar .barSet .iconbtn, #topbar .barGroup .iconbtn{padding:6px 8px; border-radius:4.5px;}
-#topbar .barSet .iconbtn svg, .barGroup .iconbtn svg{width:23px; height:23px;}
+#topbar .barSet .iconbtn, #topbar .barGroup .iconbtn{padding:4px 7px; border-radius:4.5px;}
+#topbar .barSet .iconbtn svg, .barGroup .iconbtn svg{width:19px; height:19px;}
 .tool{width:56px; height:44px; border-radius:5px; font-size:9px;}
 .tool svg, .tool:hover svg{width:27px; height:27px;}
 #rail{gap:3px;}
@@ -5440,17 +5439,23 @@ body.note-full-open #textBar{visibility:hidden !important;}
 #rail{gap:2px !important;}
 /* the view tools under the logo, as small and close as they go, in the text color
    only (the user's note, 2026-12-30); the toolbar starts below them */
-:root{--strip-h:26px;} @media (hover:none){ :root{--strip-h:32px;} }
-#viewStrip{position:absolute; left:0; top:calc(100% + 1px); z-index:106; height:var(--strip-h); padding:0 4px 0 3px; display:flex; align-items:center; gap:0; background:var(--chrome, var(--surface-hi)); border-radius:0 0 4px 0;}
-body.narrow-nav:not(.cardpage-open) #viewStrip{top:calc(100% + 39px);}   /* under the path's own bar */
-body.in-card #viewStrip{z-index:170;}
-#viewStrip .barbtn{width:18px; height:calc(var(--strip-h) - 4px); min-width:0; min-height:0; margin:0; padding:0; display:grid; place-items:center; border-radius:3px; color:var(--text); opacity:.6;}
+/* small and touching, no accent color, 60% (the user's, 2026-12-30) */
+:root{--strip-h:0px;} body.narrow-nav{--strip-h:36px;}
+#viewStrip{flex:none; display:flex; align-items:center; gap:4px;}
+#viewStrip .barbtn{width:auto; height:26px; min-width:0; min-height:0; margin:0; padding:0; display:grid; place-items:center; place-content:center; position:relative; overflow:visible; border-radius:3px; color:var(--text); opacity:.6;}
 #viewStrip .barbtn:is(:hover, :focus-visible){opacity:1;} #viewStrip .barbtn:hover{border-color:transparent; box-shadow:none; color:var(--text);}
-#viewStrip #zoomBtn{width:auto; font-size:10px; font-weight:600;} #viewStrip #zoomPct{padding:2px 4px;} #viewStrip #btnPan{width:16px;}
+#viewStrip #zoomBtn{font-size:10px; font-weight:600;} #viewStrip #zoomPct{padding:2px 4px;}
+#viewStrip #btnPan{width:10px;} #viewStrip #btnRecenter{width:11px;} #viewStrip #btnSnap{width:13px;}
+#viewStrip .barbtn::after{content:""; position:absolute; inset:-3px -2px;}
+@media (hover:none){ #viewStrip{gap:0;} #viewStrip .barbtn{height:40px; opacity:.75;} #viewStrip :is(#btnPan, #btnRecenter, #btnSnap){width:38px;} #viewStrip #zoomBtn{width:46px;} #viewStrip .barbtn::after{inset:0;} }
+/* one finger already moves the board on a phone, so the hand isn't there */
+body.narrow-nav:not(.cardpage-open) #viewStrip{position:absolute; left:0; top:calc(100% + 39px); z-index:106; height:var(--strip-h); padding:0 2px; background:var(--chrome, var(--surface-hi)); border-radius:0 0 4px 0;}
+body.narrow-nav #viewStrip .barbtn{height:36px;} body.narrow-nav #viewStrip #btnPan{display:none;}
 #viewStrip .pxicon{image-rendering:pixelated; display:block; margin:0;}
-@media (hover:none){ #viewStrip .barbtn:not(#zoomBtn){width:26px;} }
+@media (hover:none){ #viewStrip{gap:8px; padding:0 6px;} #viewStrip .barbtn::after{inset:-8px -4px;} }
 #rail{position:relative; padding-top:calc(var(--strip-h) + 5px) !important;}
 #btnLabels{position:sticky; bottom:0; z-index:1;}
+body.image-tools:not(.text-editing) #btnLabels{display:none !important;}   /* a picture's own tools already have Tags */
 #libraryPanel{padding-top:calc(var(--strip-h) + 10px);}
 /* a long toolbar in a short window */
 #rail.tighter .tool:not(:where(#railText .tool, .railfly .tool)){height:32px;}
@@ -5471,7 +5476,8 @@ body.in-card #rail .railfly .tool > span:not(.railtri){display:none;}
 
 /* syllabus import (b217): class, then date, then task, then type */
 #twFoot{display:flex; align-items:center; border-top:1px solid var(--border); flex:none; padding-right:22px;}
-#twFoot #twHiddenBtn{border-top:none; flex:1;}
+#twFoot{container-type:inline-size;} #twFoot > button{white-space:nowrap;} #twFoot i{font-style:normal;} #twFoot #twHiddenBtn{border-top:none; flex:none;}
+@container (max-width:300px){ #twFoot i{display:none;} }
 #twImport{margin-left:auto; font-size:12px; font-weight:600; color:var(--text-dim); padding:6px 10px; border-radius:3.5px; white-space:nowrap;}
 #twImport:hover{color:var(--text); background:var(--surface);}
 .syl-panel{width:min(820px, calc(100vw - 24px)); max-height:min(88vh, 900px); display:flex; flex-direction:column; padding:0; overflow:hidden;}
@@ -5970,7 +5976,23 @@ img.pic-waiting:not([src]){visibility:hidden;}
   <button class="barbtn iconbtn" id="btnTags" title="Cards" style="display:none">
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8" cy="10.5" r="2"/><path d="M5.5 16c.4-1.6 1.4-2.4 2.5-2.4s2.1.8 2.5 2.4 M14 9.5h4 M14 13h4"/></svg>
   </button>
-  <span class="barsep"></span>
+  <!-- the view tools: beside the sync dot (the user's arrow, 2026-12-30). On a phone they hang under the path. -->
+    <div id="viewStrip" role="group" aria-label="View">
+    <button class="barbtn iconbtn small" id="btnPan" title="Move tool: drag anywhere to move around the board" aria-pressed="false">
+    </button>
+    <button class="barbtn iconbtn small" id="btnRecenter" title="Center the view on this board's content">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3.2 M12 18.3v3.2 M2.5 12h3.2 M18.3 12h3.2"/></svg>
+    </button>
+    <button class="barbtn iconbtn" id="btnSnap" data-pxkey="snapSoft" data-pxsize="18" title="Snapping (S)">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9h16 M4 15h16 M9 4v16 M15 4v16"/></svg>
+    </button>
+    <div id="zoomCtl">
+    <button class="barbtn" id="zoomBtn" title="Zoom: scroll here, or drag up and down">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V5a1 1 0 0 1 1-1h4 M20 9V5a1 1 0 0 0-1-1h-4 M4 15v4a1 1 0 0 0 1 1h4 M20 15v4a1 1 0 0 1-1 1h-4 M12 9v6 M9 12h6"/></svg>
+      <span id="zoomPct">100%</span>
+    </button>
+    </div>
+    </div>
   <!-- the sync chip sits beside Photos and the calendar -->
   <div id="cloudWrap">
     <button class="barbtn" id="cloudChip" data-state="local" title="Cloud save" aria-live="polite" aria-haspopup="true">
@@ -5985,7 +6007,6 @@ img.pic-waiting:not([src]){visibility:hidden;}
       <button class="wide" id="cmSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Sync settings…</button>
     </div>
   </div>
-  <span class="barsep line"></span>
   <!-- Favorites opens from inside Search, the board folder from the sync menu, shortcuts from the ? key -->
   <div class="barSet">
   <button class="barbtn" id="phoneBtn" title="Notes as a list">Notes</button>
@@ -6010,12 +6031,8 @@ img.pic-waiting:not([src]){visibility:hidden;}
     <button class="barbtn iconbtn small" id="barMore" title="More" aria-haspopup="true">•••</button>
     <div id="barMoreMenu" role="menu"></div>
   </div>
-  <span class="barsep line"></span>
   <div class="barGroup">
     <button class="barbtn" id="focusChip" title="Focus session: click for the timer"><i></i><span id="focusChipT">0:00</span></button>
-    <button class="barbtn iconbtn small" id="btnBugs" style="display:none" title="Bugs &amp; suggestions">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8V6a3 3 0 0 1 6 0v2 M6 10h12v6a6 6 0 0 1-12 0v-6z M4 10l2.5 1.5 M20 10l-2.5 1.5 M4 17l2.5-1.5 M20 17l-2.5-1.5 M12 10v9"/></svg>
-    </button>
     <div id="gearWrap">
     <button class="barbtn iconbtn small" id="btnSettings" title="Settings">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.5-2-3.4-2.4.6a7.6 7.6 0 0 0-2.6-1.5L14 2h-4l-.4 2.7a7.6 7.6 0 0 0-2.6 1.5l-2.4-.6-2 3.4 2 1.5a7.7 7.7 0 0 0 0 3l-2 1.5 2 3.4 2.4-.6a7.6 7.6 0 0 0 2.6 1.5L10 22h4l.4-2.7a7.6 7.6 0 0 0 2.6-1.5l2.4.6 2-3.4z"/></svg>
@@ -6026,28 +6043,11 @@ img.pic-waiting:not([src]){visibility:hidden;}
       <button id="mbTimer" type="button" title="Focus timer and stopwatch" role="menuitem"><i class="pxel" data-pxkey="stopwatch" data-pxtone="text" data-pxsize="24"></i>Stopwatch</button>
       <button id="btnMusic" type="button" role="menuitem"><i class="pxel" data-pxkey="play" data-pxtone="text" data-pxsize="24"></i>Music</button>
       <button id="btnDone" type="button" role="menuitem"><i class="pxel" data-pxkey="threeDone" data-pxsize="24"></i>Achievements</button>
+      <button id="btnBugs" type="button" role="menuitem"><i class="pxel" data-pxkey="bug" data-pxsize="24"></i>Bugs &amp; suggestions</button>
       <button id="gmShare" hidden type="button" title="Share and export" role="menuitem"><i class="pxel" data-pxkey="sendOut" data-pxtone="text" data-pxsize="24"></i>Share</button>
     </div></div>
     </div>
   </div>
-  <!-- the view tools hang under the logo. The strip is part of the top bar, so it
-       goes wherever the bar goes (card pages too). -->
-    <div id="viewStrip" role="group" aria-label="View">
-    <button class="barbtn iconbtn small" id="btnPan" title="Move tool: drag anywhere to move around the board" aria-pressed="false">
-    </button>
-    <button class="barbtn iconbtn small" id="btnRecenter" title="Center the view on this board's content">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3.2 M12 18.3v3.2 M2.5 12h3.2 M18.3 12h3.2"/></svg>
-    </button>
-    <button class="barbtn iconbtn" id="btnSnap" data-pxkey="snapSoft" data-pxsize="18" title="Snapping (S)">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9h16 M4 15h16 M9 4v16 M15 4v16"/></svg>
-    </button>
-    <div id="zoomCtl">
-    <button class="barbtn" id="zoomBtn" title="Zoom: scroll here, or drag up and down">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V5a1 1 0 0 1 1-1h4 M20 9V5a1 1 0 0 0-1-1h-4 M4 15v4a1 1 0 0 0 1 1h4 M20 15v4a1 1 0 0 1-1 1h-4 M12 9v6 M9 12h6"/></svg>
-      <span id="zoomPct">100%</span>
-    </button>
-    </div>
-    </div>
 </div>
 
 <div id="zoomPanel">
@@ -6202,8 +6202,8 @@ img.pic-waiting:not([src]){visibility:hidden;}
     <button id="twNew" type="button" title="New list">＋<span class="tw-newword"> New list</span></button><button id="twClose" type="button" title="Close">✕</button></div>
   <div id="twSelBar"><span id="twSelN"></span><button type="button" id="twSelHide">Hide</button><button type="button" id="twSelClear">Clear</button></div>
   <div id="twBody"></div>
-  <div id="twFoot"><button type="button" id="twHiddenBtn" aria-label="Hidden lists">‹ Hidden lists <span id="twHiddenN"></span></button>
-  <button type="button" id="twImport" title="Read a syllabus or task sheet (PDF, Word, text) and make a list from it">Import syllabus…</button></div>
+  <div id="twFoot"><button type="button" id="twHiddenBtn" aria-label="Hidden lists"><span class="tw-h">Hidden<i> lists</i></span><span id="twHiddenN"></span></button>
+  <button type="button" id="twImport" title="Read a syllabus or task sheet (PDF, Word, text) and make a list from it">Import<i> syllabus</i>…</button></div>
   <span id="twResize" title="Resize"></span>
 </div>
 <!-- the lists hidden from To-dos, beside the window -->
@@ -6282,7 +6282,7 @@ img.pic-waiting:not([src]){visibility:hidden;}
     <!-- Flyout for the rail tools that are real but rarely reached
          for: Sheet, Card, the D&D character sheet and Block. Same popup pattern as
          the note colour/labels popups (#colorPop, #labelPop) below. -->
-    <div id="morePop" class="railpop" style="width:226px;">
+    <div id="morePop" class="railpop" style="width:272px;">
       <div style="display:flex; flex-wrap:wrap; gap:4px; justify-content:center;">
       <button class="tool" data-type="heading" title="Heading [H]">
         <svg viewBox="0 0 24 24"><path d="M5 5h6 M8 5v14 M13 12h6 M16 12v7"/></svg>Heading</button>
@@ -6739,7 +6739,7 @@ img.pic-waiting:not([src]){visibility:hidden;}
       <div class="mus-opts"><label id="spVolRow">Volume<input type="range" id="spVol" min="0" max="100" value="50"></label></div>
       <div id="spWarn" role="status" hidden></div>
       <div id="spTools"><button type="button" class="mus-chip" id="spTag">Tag song</button><button type="button" class="mus-chip" id="spAdd">Add to board</button></div>
-      <div class="sp-foot"><a class="sp-brand" id="spOpen" href="https://open.spotify.com/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>Open Spotify</a><button type="button" class="mus-chip" id="spOff">Disconnect</button></div>
+      <div class="sp-foot"><a class="sp-brand" id="spOpen" href="https://open.spotify.com/" target="_blank" rel="noopener" title="Spotify" aria-label="Spotify"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg></a><button type="button" class="mus-chip" id="spOff">Disconnect</button></div>
       <div id="spLists">
         <div id="spFind"><input type="search" id="spQ" placeholder="Search" aria-label="Search playlists, albums and songs" autocomplete="off"><select id="spSort" aria-label="Sort"><option value="">Spotify order</option><option value="name">Name</option><option value="tag">Tag</option></select></div>
         <div id="spKinds"></div><div id="spTags"></div><div id="spRows"></div>
@@ -7068,7 +7068,7 @@ img.pic-waiting:not([src]){visibility:hidden;}
       <label>Backup method
         <select id="personalizeBackup"><option value="archive">Readable archive folder (default)</option>
           <option value="copies">Download backup copies myself</option><option value="later">Decide later</option></select>
-        <span class="meta">The archive is the durable master folder. The browser keeps a fast working cache and image previews.</span>
+        <span class="meta">CORKBORK saves a copy of your boards and files in a folder you pick.</span>
       </label>
     </div>
     <label class="personalize-check"><input id="personalizeFit" type="checkbox" checked>
@@ -7084,7 +7084,7 @@ img.pic-waiting:not([src]){visibility:hidden;}
 <div class="overlay" id="campOverlay"><div id="campPanel" role="dialog" aria-label="Campaign"></div></div>
 <div class="overlay" id="wtOverlay"><div id="wtPanel" role="dialog" aria-label="World tree"></div></div>
 <div class="overlay" id="tnOverlay"><div id="tnPanel" role="dialog" aria-label="Then and now"></div></div>
-<div class="overlay" id="doneOverlay"><div id="donePanel" role="dialog" aria-label="Done"></div></div>
+<div class="overlay" id="doneOverlay"><div id="donePanel" role="dialog" aria-label="Achievements"></div></div>
 <div id="praisePop" aria-live="polite"><b></b><span></span></div>
 <div class="overlay" id="settingsOverlay">
   <div class="panel settings-panel">
@@ -7168,7 +7168,6 @@ img.pic-waiting:not([src]){visibility:hidden;}
         <div class="btnrow"><button id="tbGap">+ Gap</button><button id="tbSave">Save as template&hellip;</button><button id="tbRename">Rename template</button><button id="tbDelete">Delete template</button><button id="tbUndo">Undo my changes</button></div>
         <div class="btnrow"><button id="setEditRail">Edit toolbar in place…</button></div>
         <div class="set-label">Top toolbar</div>
-        <div class="set-card"><label class="set-row"><div class="set-t"><b>Bugs &amp; suggestions button</b></div><input type="checkbox" id="barBugsToggle"></label></div>
         <details id="toolListFold" class="synchelp"><summary>What each tool does</summary>
         <div class="tool-list">
           <div class="tool-row" data-t="note"><b>Note</b><kbd>N</kbd><span>A sticky note for writing.</span></div>
@@ -7438,7 +7437,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b271";
+window.BUILD = "b272";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -11561,8 +11560,8 @@ let focusAddTodo = null;   // {key:list, after, edit}: the row to be typing in a
    number. Ticking only exists in check mode — a numbered shopping list has
    nothing to tick. */
 const LIST_MODES = [
-  { id:"check",  glyph:"\u2713", label:"Checklist" },
-  { id:"bullet", glyph:"\u2022", label:"Bulleted"  },
+  { id:"check",  glyph:"\u2713", art:"todos", label:"Checklist" },
+  { id:"bullet", glyph:"\u2022", art:"dot", label:"Bulleted"  },
   { id:"number", glyph:"1.",      label:"Numbered"  }
 ];
 /* A list shortcut (linkTo) shows and edits the list it points at, so a list
@@ -11591,7 +11590,7 @@ function buildTodo(c, el, where = "board"){
   if (c.color){ t.style.color = "color-mix(in oklab, " + c.color + " 72%, var(--text))"; el.style.setProperty("--lcol", c.color); }
   const cyc = document.createElement("button"); cyc.className = "list-mode";
   const def = LIST_MODES.find(m => m.id === mode) || LIST_MODES[0];
-  cyc.textContent = def.glyph;
+  if (def.art) cyc.appendChild(pxEl(def.art, 18)); else cyc.textContent = def.glyph;   /* no drawing for numbers yet */
   cyc.title = def.label + " — click to change";
   stop(cyc);
   cyc.addEventListener("click", e => {
@@ -11602,7 +11601,7 @@ function buildTodo(c, el, where = "board"){
     markDirty(); renderBoard();
   });
   const dot = document.createElement("button"); dot.className = "list-color" + (c.color ? " set" : "");
-  dot.title = "List color (also its color on the calendar)"; stop(dot);
+  dot.appendChild(pxEl("color", 18)); dot.title = "List color (also its color on the calendar)"; stop(dot);
   dot.addEventListener("click", e => { e.stopPropagation(); openColorPicker({current:c.color || "", allowNone:true, onPick:v => { if (!isGradient(v)) setListColor(c.id, v); }}); });
   /* b213: the buttons float over the title's end on hover, so the title gets the whole width */
   const tools = document.createElement("span"); tools.className = "list-tools";
@@ -11611,7 +11610,7 @@ function buildTodo(c, el, where = "board"){
   if ((c.items || []).some(it => it.due)){
     const on = c.calOn !== false;
     const cal = document.createElement("button"); cal.className = "list-cal" + (on ? " on" : "");
-    cal.textContent = "\u{1F4C5}"; cal.title = on ? "On the calendar \u2014 click to hide it there" : "Hidden from the calendar \u2014 click to show it"; stop(cal);
+    cal.appendChild(pxEl("calendar", 18)); cal.title = on ? "On the calendar \u2014 click to hide it there" : "Hidden from the calendar \u2014 click to show it"; stop(cal);
     cal.addEventListener("click", e => { e.stopPropagation(); setListOnCalendar(c.id, !on); });
     tools.appendChild(cal);
   }
@@ -11658,10 +11657,10 @@ function buildTodo(c, el, where = "board"){
       const late = it.due < calKeyOf(new Date()) && !(it.done && mode === "check");
       if (late) due.classList.add("late");
       due.title = "Due " + it.due + " \u2014 click to change";
-    } else { due.textContent = "\u{1F4C5}"; due.title = "Add a due date"; }
+    } else { due.appendChild(pxEl("calendar", 16)); due.title = "Add a due date"; }
     stop(due);
     due.addEventListener("click", e => { e.stopPropagation(); pickDueDate(c.id, it.id, due); });
-    const rm = document.createElement("button"); rm.className = "rm"; rm.textContent = "✕"; rm.title = "Remove item";
+    const rm = document.createElement("button"); rm.className = "rm"; rm.appendChild(pxEl("deleteBin", 16)); rm.title = "Remove item";
     stop(rm);
     rm.addEventListener("click", () => {
       pushUndo();
@@ -11669,15 +11668,15 @@ function buildTodo(c, el, where = "board"){
       markDirty(); renderBoard();
     });
     /* drag the handle up or down to put the item somewhere else in the list */
-    const grip = document.createElement("span"); grip.className = "todo-drag"; grip.textContent = "\u2261"; grip.title = "Drag to move";
+    const grip = document.createElement("span"); grip.className = "todo-drag"; grip.appendChild(pxEl("more", 16)); grip.title = "Drag to move";
     grip.addEventListener("pointerdown", e => todoDragItem(e, row, list, c.id));
     row.dataset.item = it.id;
     /* the row's tools float over its end on hover, so the text gets the whole width;
        a due date that's set is part of the item and stays in line */
     const tools = document.createElement("span"); tools.className = "todo-tools";
-    if (it.due){ row.append(cb, lb, due); tools.append(rm, grip); }
-    else { row.append(cb, lb); tools.append(due, rm, grip); }
-    row.appendChild(tools); list.appendChild(row);
+    if (it.due){ const end = document.createElement("span"); end.className = "todo-end"; tools.append(rm, grip); end.append(due, tools); row.append(cb, lb, end); }
+    else { tools.append(due, rm, grip); row.append(cb, lb, tools); }
+    list.appendChild(row);
   }
 
   const addWrap = document.createElement("div"); stop(addWrap);
@@ -12016,7 +12015,7 @@ function startChildDrag(e, dEl, colId, kidId){
     const beside = splitCarryEnd(), to = moved && acrossView; cleanup(ev);
     if (beside){ splitCarryDrop(beside); return; }
     if (!moved){
-      if (dEl.classList.contains("gcell") && card(kidId) && !isEditing()) setSelection(ev.shiftKey || ev.ctrlKey || ev.metaKey ? [...selection, kidId] : [kidId]);
+      if (card(kidId) && !isEditing()) setSelection(ev.shiftKey || ev.ctrlKey || ev.metaKey ? [...selection, kidId] : [kidId]);
       return;
     }
     if (to && card(kidId)){ const c = card(kidId); dropAcross(ev, to, {x:0, y:0}, [{id:kidId, x:-(c.w || 200) / 2, y:-(c.h || 150) / 2}]); return; }
@@ -13575,6 +13574,8 @@ function drawerNews(b){
   if (fresh && splitWins().length < 2 && innerWidth > 700) drawerOpen();
 }
 function drawerOpen(){ $("#drawer").classList.remove("collapsed"); $("#drawerFab").classList.add("hidden"); }
+/* b272: a window that opens at the side would sit behind the tray */
+function drawerShut(){ if (!$("#drawer").classList.contains("collapsed")) $("#drawerClose").click(); }
 function renderDrawer(){
   const b = unsortedHost(), list = $("#drawerList"), badge = $("#drawerBadge");
   if (!b){ list.innerHTML = ""; drawerFilter(); return; }
@@ -13659,12 +13660,13 @@ function wireDrawerDrag(el, c){
       }
       if (moved){
         ghostAt(ev); if (SPLIT && ev.clientX < $("#drawer").getBoundingClientRect().left - 8) document.body.classList.add("sp-trayout");
-        clearTrayTargets();
+        clearTrayTargets(); dropPreviewHide();
         if (splitCarry(ev, splitItemOf(c))){ clearCrumbHighlights(); return; }
         highlightCrumbAt(ev);
         const page = trayPageAt(ev), over = !page && srowCanvasAt(ev), t = over && trayTargetAt(ev, over, c.id);
         page?.classList.add("cp-droptgt");
         (t?.tile || t?.ent)?.classList.add("droptgt"); t?.col?.classList.add("colhover");
+        if (over && !t.tile && !t.ent && !t.col) withView(over, () => dropPreviewShow(ev, c.type, {w:c.w || 220, h:c.h || 120}));
       }
     };
     const stop = () => {
@@ -13673,7 +13675,7 @@ function wireDrawerDrag(el, c){
       el.removeEventListener("pointerup", up);
       el.removeEventListener("pointercancel", stop);
       $("#ghost").style.display = "none";
-      el.classList.remove("dragging-out"); document.body.classList.remove("sp-trayout");
+      el.classList.remove("dragging-out"); document.body.classList.remove("sp-trayout"); dropPreviewHide();
       clearCrumbHighlights(); clearTrayTargets(); splitCarryEnd();
     };
     const up = ev => {
@@ -13805,6 +13807,7 @@ function openBoard(id){
   if (!board(id)){ toast("That board no longer exists."); return; }
   if (SPLIT && splitBeforeOpen(id)) return;
   if (typeof noteFullId !== "undefined" && noteFullId && !splitHeld("note")) closeNoteFull();   /* the top bar stays usable over a document */
+  if (id !== currentBoardId && innerWidth <= 700) drawerShut();   /* b272: on a phone the tray hid half of the next board */
   currentBoardId = id;
   board(id).lastViewedAt = now();
   countBoardOpen(id);
@@ -14347,6 +14350,9 @@ function defaultSize(type){
            widget:{w:200,h:178}, sketch:{w:420,h:300}, line:{w:208,h:28}, comment:{w:280,h:110},
            doc:{w:150,h:160}, palette:{w:292,h:120} }[type];
 }
+/* notes, headings and lists are only as tall as what's in them; empty ones land this tall */
+const LAND_H = {note:60, heading:60, todo:73};
+const landSize = type => { const s = defaultSize(type); return s && LAND_H[type] ? {w:s.w, h:LAND_H[type]} : s; };
 const isContainer = c => c && (c.type === "column" || c.type === "grid");
 function maxZ(){
   return cur().cardIds.reduce((m,id) => Math.max(m, card(id).z), 0);
@@ -14664,7 +14670,7 @@ function setSelection(ids){
   selection = new Set(ids);
   if (typeof scheduleTagSuggest === "function") scheduleTagSuggest();
   for (const id of [...albumFree]) if (!selection.has(id)){ albumFree.delete(id); worldEl.querySelector('.card[data-id="' + id + '"]')?.classList.remove("album-free"); }
-  worldEl.querySelectorAll(".card, .gcell").forEach(el =>
+  worldEl.querySelectorAll(".card, .gcell, .colchild[data-id]").forEach(el =>
     el.classList.toggle("selected", selection.has(el.dataset.id)));
   cullCards();
   raiseSelection();
@@ -15517,7 +15523,7 @@ function editNote(c, el, at){
   const wasEmpty = c.type === "note" && !String(c.text || "").trim();
   editing = true;
   const tray = !!el.closest("#drawerList");   /* typed in the Unsorted tray, where its size on the board doesn't apply */
-  const old = el.querySelector(c.type === "heading" ? ".h-text, .dp-heading" : ".note-text, .dp-note"); if (old) old.remove();
+  const old = el.querySelector(c.type === "heading" ? ".h-text, .dp-heading, .cc-heading" : ".note-text, .dp-note, .cc-note"); if (old) old.remove();
   const ed = document.createElement("div");
   ed.className = "note-edit"; ed.spellcheck = false;
   /* set as an ATTRIBUTE, not only the property: the text toolbar finds its
@@ -15606,7 +15612,9 @@ function editNote(c, el, at){
 /* Renaming happens in the title itself: the words turn editable where they
    are, in their own font, with no box laid over the card. A card with no
    title element of its own falls back to the small box below. */
-const RENAME_TARGETS = ".btitle, .bk-t, .wd-title, .chead, .card-title, .ltitle, .g-name";
+const RENAME_TARGETS = ".btitle, .bk-t, .wd-title, .chead, .card-title, .ltitle, .g-name, .cc-btitle";
+/* a name inside a column or album is drawn by the card around it */
+const renameRedraw = (c, el) => { invalidateCardEls(c.id); const o = el?.matches?.(".colchild, .gcell") && el.closest(".card[data-id]"); if (o) invalidateCardEls(o.dataset.id); renderAll(); };
 function editTitleInline(c, el, field, cb, placeholder, targetSel = RENAME_TARGETS){
   const target = el?.querySelector(targetSel);
   if (!target) return editTitleInlineBox(c, el, field, cb);
@@ -15641,8 +15649,7 @@ function editTitleInline(c, el, field, cb, placeholder, targetSel = RENAME_TARGE
     target.removeAttribute("contenteditable"); target.classList.remove("renaming");
     if (document.activeElement === target) target.blur();
     if (v !== was || (rich && !cancelled && lineHtml(v, line.html) !== wasHtml)){ pushUndo(); cb(v, line?.html); markDirty(); }
-    invalidateCardEls(c.id);
-    renderAll();
+    renameRedraw(c, el);
   };
   target.addEventListener("blur", () => { if (!(rich && tbHoldEdit)) finish(); });
   target.addEventListener("keydown", e => {
@@ -15674,9 +15681,9 @@ function editTitleInlineBox(c, el, field, cb){
     editing = false;
     const v = inp.value.trim();
     if (v !== c[field]){ pushUndo(); cb(v); markDirty(); }
-    renderAll();
+    inp.remove(); renameRedraw(c, el);   /* closed with nothing changed, the box used to stay */
   };
-  inp.addEventListener("blur", commit);
+  inp.addEventListener("blur", commit, {once:true});
   inp.addEventListener("keydown", e => {
     e.stopPropagation();
     if (e.key === "Enter") inp.blur();
@@ -18315,7 +18322,7 @@ function renderBarTitle(){
 /* The title is centered on the window and floats over the bar. It gets the room
    between its neighbors and shortens to fit; with next to none left (a phone, a
    split screen) it hides; the path names the board too. */
-const TITLE_MIN = 90;
+const TITLE_MIN = 90, SPLIT_TITLE_MIN = 260;   /* "A & B" needs more room before the path gives way */
 function fitBarTitle(){
   const centre = $("#barCentre"), bar = $("#topbar"); if (!centre || !bar) return;
   centre.classList.remove("crowded"); centre.style.maxWidth = "";
@@ -18324,7 +18331,7 @@ function fitBarTitle(){
   const measure = () => {
     let left = -Infinity, right = Infinity;
     for (const el of bar.children){
-      if (el === centre || el.id === "barSpacer" || el.id === "viewStrip" || getComputedStyle(el).display === "none") continue;
+      if (el === centre || el.id === "barSpacer" || getComputedStyle(el).position === "absolute" || getComputedStyle(el).display === "none") continue;
       const r = el.getBoundingClientRect(); if (!r.width) continue;
       if (r.left + r.width / 2 < mid) left = Math.max(left, r.right); else right = Math.min(right, r.left);
     }
@@ -18332,7 +18339,7 @@ function fitBarTitle(){
   };
   /* the path shows every name in full, or at least this board's, unless that alone would hide the title */
   const names = m => { path.classList.toggle("full", m === "full"); path.classList.toggle("fullhere", m === "fullhere"); };
-  const fits = m => { names(m); return path.scrollWidth <= path.clientWidth + 1 && [...path.querySelectorAll(m === "full" ? "button" : "button.current")].every(b => b.scrollWidth <= b.clientWidth + 1); }, min = Math.min(c.width, TITLE_MIN * uiz());
+  const fits = m => { names(m); return path.scrollWidth <= path.clientWidth + 1 && [...path.querySelectorAll(m === "full" ? "button" : "button.current")].every(b => b.scrollWidth <= b.clientWidth + 1); }, min = Math.min(c.width, (SPLIT ? SPLIT_TITLE_MIN : TITLE_MIN) * uiz());
   const whole = ["full", "fullhere"].filter(fits);
   names(whole.find(m => { names(m); return measure() >= min; }) || (names(""), measure() < min && whole[0]) || "");
   const room = measure(), short = room < c.width;
@@ -18343,7 +18350,7 @@ function fitBarTitle(){
 }
 /* Least-needed first. Settings, the bug list, zoom and the cloud status
    always stay in the bar. */
-const BAR_FOLD_ORDER = ["#btnBugs", "#btnTags", "#btnBoardFolder", "#btnShortcuts", "#btnTextBar", "#btnFavs", "#btnPhotos", "#btnSearch"];
+const BAR_FOLD_ORDER = ["#btnTags", "#btnBoardFolder", "#btnShortcuts", "#btnTextBar", "#btnFavs", "#btnPhotos", "#btnSearch"];
 const BAR_LABELS = {btnBoardFolder:"Board folder", btnTextBar:"Text formatting", btnFavs:"Favorites", btnSearch:"Search"};
 function barItemLabel(el){
   if (BAR_LABELS[el.id]) return BAR_LABELS[el.id];
@@ -19187,7 +19194,6 @@ function openCtx(x, y, c, host = null){
       add("\u{1F465} Sharing\u2026", () => openShareDialog(c.boardId));
       add("Stop sharing", () => stopSharing(c.boardId));
     }
-    else if (!shareSessionForBoard(c.boardId) && !boardIsPrivate(c.boardId)) add("\u{1F465} Share", () => openShareDialog(c.boardId));
   }
   else if (c.type === "card"){ add("Open card page…", () => openCardPage(c.id)); add("World tree…", () => openWorldTree(c.id)); }
   else if (c.type === "sheet"){
@@ -19328,6 +19334,7 @@ function openCtx(x, y, c, host = null){
   });
   sep();
   if (isBoard) sub("Export\u2026", ex => {
+    /* the user's call (2026-12-30): nothing starts sharing for now; openShareDialog stays for boards that are shared already */
     ex("Export as picture (.png)", () => exportBoardPicture(c.boardId, "png"));
     ex("Export as PDF", () => exportBoardPicture(c.boardId, "pdf"));
     ex("Export images (.zip)", () => exportBoardImages(c.boardId));
@@ -19421,7 +19428,7 @@ function closeCtxSubs(){
   for (const o of ctx.querySelectorAll(".ctxpop.open")) o.classList.remove("open");
   for (const b of ctx.querySelectorAll(".ctxsub.on")) b.classList.remove("on");
 }
-function closeCtx(){ closeCtxSubs(); ctx.classList.remove("open"); }
+function closeCtx(){ closeCtxSubs(); ctx.classList.remove("open", "sp-menu"); }
 document.addEventListener("pointerdown", e => { if (!ctx.contains(e.target)) closeCtx(); }, true);
 
 /* ---- internal clipboard: Ctrl+C / Ctrl+X / Ctrl+V on cards ---- */
@@ -19739,7 +19746,7 @@ const TYPE_LABELS = { todo:"to-do", grid:"album", sheet:"D&D sheet" };
 const typeLabel = t => TYPE_LABELS[t] || t || "card";
 function ghostShow(verb, type, iconSvg){
   const g = $("#ghost");
-  g.innerHTML = ""; g.classList.remove("gh-pic", "gh-text");
+  g.innerHTML = ""; g.classList.remove("gh-pic", "gh-text", "gh-card", "gh-tool");
   if (iconSvg){
     const cl = iconSvg.cloneNode(true);
     try { cl.style.stroke = getComputedStyle(iconSvg).stroke || ""; } catch(_){}
@@ -19750,11 +19757,18 @@ function ghostShow(verb, type, iconSvg){
   g.appendChild(sp);
   g.style.display = "flex";
 }
+/* a new card from the toolbar: the tool's own picture; the empty card is drawn under it */
+function ghostTool(from){
+  const g = $("#ghost"), i = from?.querySelector("canvas") || from?.querySelector("svg"); g.innerHTML = ""; g.classList.remove("gh-pic", "gh-text", "gh-card"); g.classList.add("gh-tool");
+  if (i){ const k = i.cloneNode(true); if (i.tagName === "CANVAS") try { k.getContext("2d").drawImage(i, 0, 0); } catch (_) {} g.append(k); }
+  g.style.display = "flex";
+}
 /* a card being placed: the first words of a note, or its picture, small and see-through */
 function ghostCard(verb, c, from){
   const pic = c?.type === "image" && from?.querySelector("img"), text = c?.type === "note" && ghostWords(c);
-  if (!pic && !text) return ghostShow(verb, c?.type);
-  const g = $("#ghost"); g.innerHTML = ""; g.classList.remove("gh-pic", "gh-text");
+  if (!c) return ghostShow(verb, "");
+  const g = $("#ghost"); g.innerHTML = ""; g.classList.remove("gh-pic", "gh-text", "gh-card", "gh-tool");
+  if (!pic && !text){ const d = document.createElement("div"); d.className = "ditem"; drawerPreview(c, d, false); g.append(d); g.classList.add("gh-card"); g.style.display = "flex"; return; }
   if (pic){ const i = document.createElement("img"); i.src = pic.currentSrc || pic.src; i.alt = ""; g.append(i); }
   else { const w = document.createElement("div"); w.className = "gh-note"; w.textContent = text; g.append(w); }
   g.classList.add(pic ? "gh-pic" : "gh-text"); g.style.display = "flex";
@@ -19765,7 +19779,9 @@ function ghostWords(c){
 }
 function ghostAt(ev){
   const z = uiz(), g = $("#ghost");
-  g.style.left = (ev.clientX + 12)/z + "px"; g.style.top = (ev.clientY + 12)/z + "px";
+  /* the picture sits centered on the mouse, where it will land; only a line of words hangs beside it */
+  const on = g.matches(".gh-pic, .gh-text, .gh-card, .gh-tool"), off = on ? 0 : 12; g.style.transform = on ? "translate(-50%, -50%)" : "";
+  g.style.left = (ev.clientX + off)/z + "px"; g.style.top = (ev.clientY + off)/z + "px";
 }
 const guidesEl = document.createElement("div");
 guidesEl.id = "guides"; guidesEl.style.cssText = "position:absolute;left:0;top:0;pointer-events:none;";
@@ -19774,7 +19790,6 @@ worldEl.appendChild(guidesEl);
 /* ---- drop preview ---- */
 const dropPreviewEl = document.createElement("div");
 dropPreviewEl.id = "dropPreview";
-dropPreviewEl.innerHTML = '<span class="dp-label"></span>';
 canvasEl.appendChild(dropPreviewEl);
 function dropPreviewShow(ev, type, size){
   const sz = size || defaultSize(type);
@@ -19790,7 +19805,6 @@ function dropPreviewShow(ev, type, size){
   dropPreviewEl.style.top  = (cy - h/2) + "px";
   dropPreviewEl.style.width = w + "px";
   dropPreviewEl.style.height = h + "px";
-  dropPreviewEl.querySelector(".dp-label").textContent = typeLabel(type);
   dropPreviewEl.style.display = "block";
 }
 function dropPreviewHide(){ dropPreviewEl.style.display = "none"; }
@@ -20021,8 +20035,8 @@ function railApplyShared(){
     if (Array.isArray(sh.templates)) SAFE_STORE.set(RAIL_TEMPLATES_KEY, JSON.stringify(sh.templates.filter(t => t && t.id && Array.isArray(t.main))));
     railActive = typeof sh.active === "string" ? sh.active : "simple";
     /* a device that hasn't updated yet still sends the old default */
-    const old = (sh.v || 0) < 5 && railActive === "grouped" && railWasDefault(sh.layout); if (old) railActive = "simple";
-    applyRailLayout(old ? JSON.parse(JSON.stringify(RAIL_SIMPLE)) : (sh.v || 0) < 5 ? railV5(sh.layout) : sh.layout); saveRailLayout(); queueFitTopbar?.();
+    const old = (sh.v || 0) < 6 && railActive !== "simple"; if (old){ railToSimple(sh.layout, sh.v || 0, railActive); railActive = "simple"; }
+    applyRailLayout(old ? JSON.parse(JSON.stringify(RAIL_SIMPLE)) : sh.layout); saveRailLayout(); queueFitTopbar?.();
   } finally { railSharedApplying = false; }
   SAFE_STORE.set(RAIL_SHARED_AT_KEY, String(sh.at || 0));
   return true;
@@ -20104,7 +20118,7 @@ addEventListener("pointerup", () => { const el = railFlyPending; railFlyPending 
 document.addEventListener("pointerdown", e => { if (railFlyOpen && !railFlyOpen.contains(e.target)) closeRailFly(); }, true);
 /* v3 (b170): Heading and Link moved into More, by request; a saved toolbar
    is upgraded once, and anything arranged after that stays as it is */
-const RAIL_LAYOUT_VERSION = 5;
+const RAIL_LAYOUT_VERSION = 6;
 function saveRailLayout(){
   const L = readRailLayout();
   SAFE_STORE.set(RAIL_LAYOUT_KEY, JSON.stringify({...L, v:RAIL_LAYOUT_VERSION, active:railActive}));
@@ -20140,16 +20154,21 @@ function railUpgradeB113(saved){
   const head = m.slice(0, i).filter(k => k !== "toolWidget"), tail = m.slice(i + run.length).filter(k => k !== "toolWidget");
   return Object.assign({}, saved, {main:[...head, ...RAIL_NEW_RUN.filter(k => !inMore || k !== "toolWidget"), ...tail]});
 }
+const RAIL_KEPT = "before272";
+function railToSimple(l, v, active){
+  if (v === 5 && active === "simple") return;
+  if (active === "grouped" ? railWasDefault(l) : active !== "classic" || !railDefault ? true : railNorm({main:l.main, more:l.more}) === railNorm({main:railDefault.main, more:railDefault.more})) return;
+  const list = railTemplates(); if (list.some(t => t.id === RAIL_KEPT)) return;
+  const k = v < 5 ? railV5(l) : l; list.push({id:RAIL_KEPT, name:"My toolbar (before b272)", main:k.main, more:k.more || [], hidden:k.hidden || []});
+  SAFE_STORE.set(RAIL_TEMPLATES_KEY, JSON.stringify(list));
+}
 function loadRailLayout(){
   if (!railDefault) railDefault = readRailLayout();   /* the classic toolbar, as shipped */
   let saved = null; try { saved = JSON.parse(SAFE_STORE.get(RAIL_LAYOUT_KEY) || "null"); } catch (_) {}
   if (saved && saved.v >= 4 && Array.isArray(saved.main)){
     railActive = saved.active && railTemplateLayout(saved.active) ? saved.active : "simple";
-    /* v5: an unchanged Grouped becomes Simple. Anything arranged by hand stays */
-    if (saved.v < 5){
-      const old = railActive === "grouped" && railWasDefault(saved); if (old) railActive = "simple";
-      applyRailLayout(old ? JSON.parse(JSON.stringify(RAIL_SIMPLE)) : railV5(saved)); saveRailLayout(); return;
-    }
+    /* v6: everyone gets the new default once; a toolbar arranged by hand is kept as a template */
+    if (saved.v < 6){ railToSimple(saved, saved.v, railActive); applyRailLayout(saved.v === 5 && railActive === "simple" ? saved : JSON.parse(JSON.stringify(RAIL_SIMPLE))); railActive = "simple"; saveRailLayout(); return; }
     applyRailLayout(saved); return;
   }
   /* b181: everyone moves to the built-in toolbar; a toolbar arranged by hand
@@ -20205,7 +20224,7 @@ function renderToolbarSettings(){
     });
     pick.appendChild(b);
   }
-  $("#tbShared").checked = !!railShared()?.on; $("#barBugsToggle").checked = !!state.settings?.barBugs;
+  $("#tbShared").checked = !!railShared()?.on;
   const own = railOwn(), edited = railEdited();
   $("#tbState").textContent = "· " + railTemplateName(railActive) + (own ? " (your template; changes are kept)" : edited ? " (changed)" : "");
   $("#tbRename").style.display = $("#tbDelete").style.display = own ? "" : "none";
@@ -20310,9 +20329,6 @@ document.addEventListener("pointerdown", e => {
 $("#tbShared").addEventListener("change", e => {
   railSetShared(e.target.checked);
   toast(e.target.checked ? "This toolbar is now used on all your devices." : "Each device keeps its own toolbar from now on.");
-});
-$("#barBugsToggle").addEventListener("change", e => {
-  state.settings = Object.assign({}, state.settings, {barBugs:e.target.checked}); markDirty(); applyUiPrefs(); pxIconsSoon?.();
 });
 $("#tbGap").addEventListener("click", () => tbarCommit(rows => { rows.push({gap:true}); }));
 $("#tbUndo").addEventListener("click", () => { railUseTemplate(railActive); renderToolbarSettings(); });
@@ -23155,7 +23171,7 @@ document.querySelectorAll(".tool[data-type]").forEach(btn => {
     const move = ev => {
       if (!moved && Math.hypot(ev.clientX-sx, ev.clientY-sy) > 5){
         moved = true;
-        ghostShow("New", type, btn.querySelector("svg"));
+        ghostTool(btn);
       }
       if (moved){
         ghostAt(ev);
@@ -23167,7 +23183,7 @@ document.querySelectorAll(".tool[data-type]").forEach(btn => {
           const over = cr && ev.clientX >= cr.left && ev.clientX <= cr.right &&
                              ev.clientY >= cr.top  && ev.clientY <= cr.bottom;
           cpEl && cpEl.classList.toggle("cp-droptgt", !!over);
-        } else withView(viewUnder(ev) || view, () => dropPreviewShow(ev, type));
+        } else withView(viewUnder(ev) || view, () => { const col = toolColumnAt(ev, type); clearColumnHighlights(); col?.classList.add("colhover"); col ? dropPreviewHide() : dropPreviewShow(ev, type, landSize(type)); });
       }
     };
     const up = ev => {
@@ -23175,7 +23191,7 @@ document.querySelectorAll(".tool[data-type]").forEach(btn => {
       btn.removeEventListener("pointermove", move);
       btn.removeEventListener("pointerup", up);
       ghost.style.display = "none";
-      dropPreviewHide();
+      dropPreviewHide(); for (const v of VIEWS) withView(v, clearColumnHighlights);
       $("#cpScroll")?.classList.remove("cp-droptgt");
       /* Dropping into an open card page attaches the new thing to that card
          instead of placing it on the board behind it. */
@@ -23193,7 +23209,7 @@ document.querySelectorAll(".tool[data-type]").forEach(btn => {
       const over = viewUnder(ev), onCanvas = !!over; if (over) activateView(over);
       const p = moved && onCanvas ? screenToWorld(ev.clientX, ev.clientY) : viewCenterWorld();
       if (moved && !onCanvas) return;                 // dragged but dropped off-canvas: cancel
-      createFromTool(type, p);
+      const col = toolColumnAt(ev, type); if (col) createInColumn(type, col, ev); else createFromTool(type, p);
     };
     btn.addEventListener("pointermove", move);
     btn.addEventListener("pointerup", up);
@@ -23289,6 +23305,17 @@ function cpRevealBlock(key){
   el.classList.add("cpb-flash");
   setTimeout(() => el.classList.remove("cpb-flash"), 1200);
 }
+/* a new thing dropped on a column (or a board on an album) goes in it, like one that's already on the board */
+const toolColumnAt = (ev, type) => ["column", "grid", "link", "image", "sketch"].includes(type) ? null : columnElAt(ev, [], albumTakes({type}));
+function createInColumn(type, col, ev){
+  const c = addCard(type, 0, 0);
+  cur().cardIds = cur().cardIds.filter(x => x !== c.id);
+  containerInsert(col, [c.id], ev, null); markDirty(); renderAll(); setSelection([c.id]);
+  const el = worldEl.querySelector('.colchild[data-id="' + c.id + '"], .gcell[data-id="' + c.id + '"]'); if (!el) return;
+  if (type === "note" || type === "heading") editNote(c, el);
+  else if (type === "board") renameBoardCard(c, el);
+  else if (type === "doc") openNoteFull(c.id);
+}
 function createFromTool(type, p){
   if (!type || !defaultSize(type)) return;   /* never create a typeless card */
   if (type === "link"){ openLinkDialog(null); return; }
@@ -23301,7 +23328,13 @@ function createFromTool(type, p){
      instant you let go of the mouse. */
   /* card placed: open the entity dialog for first-time setup, NOT the full page */
   if (type === "card"){ setTimeout(() => { const el=worldEl.querySelector(`.card[data-id="${c.id}"]`); if(el) el.classList.add('new-card'); }, 0); }
-  /* a fresh board just appears, in a jewel gradient; Edit is on its right-click menu */
+  /* b272: a new board waits for its name. Typing one used to set off the letter shortcuts (P drew, N made a note). */
+  if (type === "board" || type === "column" || type === "grid"){
+    const el = worldEl.querySelector('.card[data-id="' + c.id + '"]');
+    if (el && type === "board") renameBoardCard(c, el); else if (el) editTitleInline(c, el, "title", v => patchCard(c.id, {title:v || (type === "grid" ? "" : "Column")}));
+  }
+  /* a note is as tall as its words, so it's centered by the height it really has */
+  if (LAND_H[type]){ const el = worldEl.querySelector('.card[data-id="' + c.id + '"]'), h = type === "todo" ? LAND_H.todo : el?.offsetHeight; if (el && h){ patchCard(c.id, {y:Math.round(p.y - h / 2)}); el.style.top = card(c.id).y + "px"; } }
   if (type === "todo"){ focusAddTodo = {key:"board:" + c.id}; invalidateCardEls(c.id); renderBoard(); }
   if (type === "comment") openComments(c.id, true);
   if (type === "doc") openNoteFull(c.id);
@@ -24312,7 +24345,7 @@ async function addImageCard(blob, wx, wy, toUnsorted){
       catch (err){ detachEverywhere([c.id]); delete state.cards[c.id]; markDirty(); renderAll();
         toast("Could not store that image in the master archive: " + (err?.message || "unknown error"), 9000); return null; }
     } else if (archiveDir) archiveAccessHint();
-    patchCard(c.id, { w: sz.w, h: sz.h });
+    patchCard(c.id, { w: sz.w, h: sz.h, x: Math.round(wx - sz.w / 2), y: Math.round(wy - sz.h / 2) });   /* its own size, still centered on the mouse */
     markDirty(); renderAll(); return c;
   } catch(e){ toast("Couldn't read that image (" + (blob.type || "unknown type") + ")."); }
 }
@@ -27003,14 +27036,28 @@ function phCoverEl(title, sub, it, color, onClick, tag){
   b.append(box, t, s); b.addEventListener("click", onClick);
   return b;
 }
+/* boards with no pictures of their own, for the Boards page: the same Shared, Private and search rules */
+function phPlainBoards(all, prefs){
+  const has = new Set(all.map(it => it.bid)), priv = workspacePrivacy().boards; if (PH.tags.length) return [];
+  return Object.values(state.boards).filter(b => {
+    if (has.has(b.id) || b.id === TRASH_ID || b.id !== state.rootBoardId && !boardCardFor(b.id)) return false;
+    const up = boardUpChain(b.id); if (up.includes(TRASH_ID) || !prefs.shared && up.some(x => board(x)?.joined)) return false;
+    if (priv.has(b.id) && (!prefs.priv || state.settings?.photosHidePrivate)) return false;
+    return !PH.q || PH.q.split(/\s+/).every(w => (b.title || "").toLowerCase().includes(w));
+  }).map(b => b.id);
+}
 function phRenderCovers(){
   const host = $("#phCovers"); host.innerHTML = "";
   const prefs = phPrefs(), all = phCollect().filter(it => phMatches(it, prefs)).sort((a, b) => b.at - a.at);
   const n = k => k + (k === 1 ? " item" : " items");
   if (PH.view === "boards"){
     const by = new Map(); for (const it of all){ if (!by.has(it.bid)) by.set(it.bid, []); by.get(it.bid).push(it); }
+    for (const bid of phPlainBoards(all, prefs)) by.set(bid, []);   /* every board, pictures or not */
     const rows = [...by].sort((a, b) => (board(a[0])?.title || "").localeCompare(board(b[0])?.title || ""));
-    for (const [bid, its] of rows) host.appendChild(phCoverEl(board(bid)?.title || "Untitled board", n(its.length), its.find(x => x.src), null, () => { PH.board = bid; phSetView("all"); }));
+    for (const [bid, its] of rows) {
+      const pics = its.length, el = phCoverEl(board(bid)?.title || "Untitled board", pics ? n(pics) : "No pictures", its.find(x => x.src), null, () => { if (!pics){ closePhotos(); openBoard(bid); return; } PH.board = bid; phSetView("all"); });
+      if (!pics) el.querySelector(".pc-img").replaceChildren(splitIcon("b:" + bid)); host.appendChild(el);
+    }
   } else if (PH.view === "tags"){
     for (const {l} of tagsInOrder()){
       const fam = tagFamily(l.id), its = all.filter(it => it.tags.some(t => fam.has(t))); if (!its.length) continue;
@@ -27044,7 +27091,7 @@ function phRenderChips(){
 function phRenderNav(){
   const prefs = phPrefs(), all = phCollect().filter(it => phMatches(it, prefs));
   const counts = {
-    all:all.length, boards:new Set(all.map(it => it.bid)).size,
+    all:all.length, boards:new Set(all.map(it => it.bid)).size + phPlainBoards(all, prefs).length,
     tags:phWithParents(new Set(all.flatMap(it => it.tags))).size,
     albums:Object.values(state.cards).filter(c => c?.type === "grid" && !c.linkTo).length,
     library:phLibItems().length};
@@ -27572,8 +27619,7 @@ $("#pcfQ").addEventListener("input", e => { PCF.q = e.target.value.trim(); pcfAr
 for (const b of document.querySelectorAll(".pcf-seg button")) b.addEventListener("click", () => { SAFE_STORE.set("cb_pcfView", b.dataset.v); pcfPaint(); });
 $("#pcfBoard").addEventListener("click", () => { const f = PCF.list?.find(x => x.fid === PCF.fid); if (f) pcfOpenAsBoard(f, PCF.path); });
 $("#btnPcf").hidden = $("#pcfSide").hidden = !pcfSupported();
-/* the gear's menu: rest on it, or press the down arrow. A click opens Settings; a tap opens the menu,
-   since a finger can't rest on anything */
+/* the gear's menu: rest on it, click it or press the down arrow. Settings is its first line. */
 {
   const wrap = $("#gearWrap"), menu = $("#gearMenu"); let t = 0, touch = false;
   const show = on => { clearTimeout(t); menu.classList.toggle("open", on); if (on) tipHide(); };
@@ -27587,7 +27633,7 @@ $("#btnPcf").hidden = $("#pcfSide").hidden = !pcfSupported();
     e.preventDefault(); show(true); const l = items(), i = l.indexOf(document.activeElement);
     l[i < 0 ? 0 : l[i + step] ? i + step : i].focus();
   });
-  $("#btnSettings").addEventListener("click", () => { if (touch) show(!menu.classList.contains("open")); else { show(false); openSettings(); } });
+  $("#btnSettings").addEventListener("click", () => { if (touch) show(!menu.classList.contains("open")); else show(true); });
   menu.addEventListener("click", () => show(false));
   $("#gmSettings").addEventListener("click", () => openSettings());
   $("#gmShare").addEventListener("click", () => $("#toolShare").click());
@@ -28050,6 +28096,8 @@ function mpMediaKeys(el, on){
 
 /* the window */
 function mpShow(tab = mpTab()){
+  /* with split view it is a window: bottom right, under To-dos when that is open */
+  if (SPLIT && !splitBusy && !splitHeld("mp")){ splitTool("mp"); if (splitHeld("mp")) mpShow(tab); return; }
   SAFE_STORE.set("cb_mpTab", tab); $("#mp").classList.add("open"); $("#mp").classList.toggle("mini", SAFE_STORE.get("cb_mpMini") === "1" && !splitHeld("mp"));
   for (const b of document.querySelectorAll(".mus-tab")) b.classList.toggle("on", b.dataset.t === tab);
   $("#mpMine").hidden = tab !== "mine"; $("#mpSpotify").hidden = tab !== "spotify"; mpMiniMark();
@@ -28068,8 +28116,10 @@ $("#btnMusic").addEventListener("click", () => mpOpen() ? mpHide() : mpShow());
 $("#mpClose").addEventListener("click", mpHide);
 $("#mpMini").addEventListener("click", () => { const mini = $("#mp").classList.toggle("mini"); SAFE_STORE.set("cb_mpMini", mini ? "1" : "0"); mpMiniMark(); mpPlace(); });
 for (const b of document.querySelectorAll(".mus-tab")) b.addEventListener("click", () => mpShow(b.dataset.t));
-$("#mpHead").addEventListener("pointerdown", e => {
-  if (e.button > 0 || e.target.closest("button") || splitHeld("mp")) return;
+$("#mp").addEventListener("pointerdown", e => {   /* any empty part of it moves it */
+  if (e.button > 0 || e.target.closest("button, input, select, a, label, progress, video, .sl-row, #mpList, [role=slider]")) return;
+  if (e.pointerType === "touch" && !e.target.closest("#mpHead")) return;   /* a finger scrolls the rest */
+  if (splitHeld("mp")){ const w = splitWins().find(x => x.item === "mp"); if (e.target.closest("#mpHead")){ splitUse(w); splitLift(e, $("#mpHead"), "mp", w); } return; }
   e.preventDefault(); const h = $("#mpHead"), el = $("#mp"), z = uiz(), r0 = parseFloat(el.style.right), b0 = parseFloat(el.style.bottom), x = e.clientX, y = e.clientY; h.setPointerCapture?.(e.pointerId); h.classList.add("moving");
   const move = ev => mpPlace({r:r0 - (ev.clientX - x) / z, b:b0 - (ev.clientY - y) / z});
   const up = () => { h.classList.remove("moving"); for (const [k, f] of [["pointermove", move], ["pointerup", up], ["pointercancel", up]]) h.removeEventListener(k, f); SAFE_STORE.set("cb_mpAt", JSON.stringify({r:parseFloat(el.style.right), b:parseFloat(el.style.bottom)})); };
@@ -28376,11 +28426,11 @@ async function spPlay(ref, shuffle = null){
   } catch (e){ const words = e.words || spWords(e); if (e.status !== 401){ SP.warn = words; toast(words, 6000); } }
   finally { SP.busy = false; SP.waiting = ""; spPaint(); }
 }
-async function spSetShuffle(on){ try { await spCall("PUT", "/shuffle?state=" + on); if (SP.now) SP.now = {...SP.now, shuffle_state:on}; } catch (e){ toast(spWords(e)); } spPaint(); }
+async function spSetShuffle(on){ try { await spCall("PUT", "/shuffle?state=" + on); SP.seq++; if (SP.now) SP.now = {...SP.now, shuffle_state:on}; } catch (e){ toast(spWords(e)); } spPaint(); }
 /* off, the whole list, this song, off: Spotify's own order */
 async function spNextRepeat(){
   const no = SP.now?.actions?.disallows || {}, order = ["off", ...(no.toggling_repeat_context ? [] : ["context"]), ...(no.toggling_repeat_track ? [] : ["track"])], to = order[(order.indexOf(SP.now?.repeat_state || "off") + 1) % order.length];
-  try { await spCall("PUT", "/repeat?state=" + to); if (SP.now) SP.now = {...SP.now, repeat_state:to}; } catch (e){ toast(spWords(e)); } spPaint();
+  try { await spCall("PUT", "/repeat?state=" + to); SP.seq++; /* an answer asked for before this is out of date */ if (SP.now) SP.now = {...SP.now, repeat_state:to}; } catch (e){ toast(spWords(e)); } spPaint();
 }
 function spShuffleCard(ref){ if (spIsNow(ref.uri)) spSetShuffle(!SP.now.shuffle_state); else spPlay(ref, true); }
 
@@ -28395,7 +28445,7 @@ function mpBarWhat(){
   const no = n.actions?.disallows || {};
   return {on:!!n.is_playing, prev:!no.skipping_prev, shuffle:!!n.shuffle_state, canShuffle:!no.toggling_shuffle, repeat:n.repeat_state || "off", canRepeat:!(no.toggling_repeat_context && no.toggling_repeat_track), name:it.name, more:[it.show?.name || (it.artists || []).map(a => a.name).join(", "), list].filter(Boolean).join(" \u00b7 "), pic:spPic(it.album?.images || it.images), next:!no.skipping_next, link:it.external_urls?.spotify};
 }
-let mpBarNow = null, mpBarHover = false;
+let mpBarNow = null, mpBarHover = false, mpBarNeed = 1e4, mpBarName = "";
 function mpBarPaint(){
   if (mpPlaying()) SP.last = "mine"; else if (SP.now?.is_playing) SP.last = "spotify";
   const w = mpBarNow = mpBarWhat(), bar = $("#mpBar"), was = bar.classList.contains("show"); bar.classList.toggle("show", !!w);
@@ -28407,12 +28457,12 @@ function mpBarPaint(){
   $("#mpBarNext").disabled = !w.next; $("#mpBarPrev").disabled = !w.prev;
   const sh = $("#mpBarShuffle"), rp = $("#mpBarRepeat"); sh.disabled = !w.canShuffle; sh.classList.toggle("on", w.shuffle); sh.setAttribute("aria-pressed", w.shuffle);
   rp.disabled = !w.canRepeat; mpRepeatMark(rp, w.repeat);
-  mpBarWords(); if (!was) mpBarFit();
+  mpBarWords(); if (!was || (mpBarName !== w.name && !mpBarHover)){ mpBarName = w.name; mpBarFit(); }
 }
 /* pointing at it runs the whole line past, like a music player's display */
 function mpBarWords(){
   const w = mpBarNow, box = $("#mpBarText"); if (!w) return;
-  const still = matchMedia("(prefers-reduced-motion:reduce)").matches, run = mpBarHover && !still, text = run || mpBarHover ? [w.name, w.more].filter(Boolean).join(" \u00b7 ") : w.name, sig = run + text;
+  const still = matchMedia("(prefers-reduced-motion:reduce)").matches, run = mpBarHover && !still && !!w.more, text = run || mpBarHover ? [w.name, w.more].filter(Boolean).join(" \u00b7 ") : w.name, sig = run + text;
   if (box.dataset.sig === sig) return; box.dataset.sig = sig; box.title = still ? [w.name, w.more].filter(Boolean).join(" \u00b7 ") : "";
   if (!run){ box.textContent = text; return; }
   const r = document.createElement("span"); r.className = "run"; for (let i = 0; i < 2; i++){ const s = document.createElement("span"); s.textContent = text; if (i) s.setAttribute("aria-hidden", "true"); r.appendChild(s); }
@@ -28424,24 +28474,27 @@ function mpBarWords(){
 function mpBarFit(){
   const bar = $("#mpBar"), c = $("#barCentre").getBoundingClientRect(), z = uiz(); if (!bar.classList.contains("show")) return;
   const at = q => { const e = $(q), r = e?.getBoundingClientRect(); return r?.width && getComputedStyle(e).visibility !== "hidden" ? r : null; };
-  const put = (x, y, w) => { bar.classList.toggle("slim", w < 210 * z); bar.classList.toggle("tiny", w < 165 * z);
+  const slim = w => { bar.classList.toggle("slim", w < 210 * z); bar.classList.toggle("tiny", w < 165 * z); };
+  /* never wider than the song's name needs; pointing at it doesn't resize it */
+  const need = () => { if (!mpBarHover && mpBarNow){ bar.style.width = "max-content"; mpBarNeed = bar.getBoundingClientRect().width + 1; } return mpBarNeed; };
+  const put = (x, y, w) => {
     bar.style.width = w / z + "px"; bar.style.left = (x - c.left) / z + "px"; bar.style.top = (y - c.top) / z + "px"; mpBarWords(); };
   const cls = document.body.classList, tb = $("#topbar").getBoundingClientRect(), under = tb.bottom, sync = at("#cloudWrap");
   let from = $("#barCentre").classList.contains("crowded") ? tb.left : c.right, to = tb.right;
   for (const e of $("#topbar").children){
-    if (e.id === "barCentre" || e.id === "barSpacer" || e.id === "viewStrip" || e.classList.contains("barsep")) continue;
+    if (e.id === "barCentre" || e.id === "barSpacer" || getComputedStyle(e).position === "absolute" || e.classList.contains("barsep")) continue;
     const q = e.getBoundingClientRect(); if (!q.width) continue;
     if (q.left + q.width / 2 < innerWidth / 2) from = Math.max(from, q.right); else to = Math.min(to, q.left);
   }
   const free = to - from - 16 * z, inBar = !!sync && free >= 150 * z;
   bar.classList.toggle("inbar", inBar);
-  if (inBar){ const w = Math.min(250 * z, free); put(to - 4 * z - w, tb.top + (tb.height - 32 * z) / 2, w); return; }
+  if (inBar){ slim(Math.min(250 * z, free)); const w = Math.min(250 * z, free, need()); put(to - 8 * z - w, tb.top + (tb.height - bar.getBoundingClientRect().height) / 2, w); return; }
   const top = under + (cls.contains("narrow-nav") ? 40 * z : 0) + (cls.contains("split-multi") ? 22 : 5) * z, end = top + 34 * z;
   let L = at("#rail")?.right || 0, R = innerWidth;
   const strip = at("#viewStrip"); if (strip && strip.bottom > top) L = Math.max(L, strip.right);
   const bin = at("#drawerFab"); if (bin && bin.top < end && bin.left > innerWidth / 2) R = bin.left;
   if (cls.contains("split-multi") && SPLIT){ const p = splitWins().map(w => w.el.getBoundingClientRect()).filter(r => r.width && r.top < end).sort((a, b) => b.width - a.width)[0]; if (p){ L = Math.max(L, p.left); R = Math.min(R, p.right); } }
-  const room = R - L - 16 * z, w = Math.max(0, Math.min(250 * z, room)), x = clamp(innerWidth / 2 - w / 2, L + 8 * z, Math.max(L + 8 * z, R - 8 * z - w));
+  const room = R - L - 16 * z, most = Math.max(0, Math.min(250 * z, room)), w = (slim(most), Math.min(most, need())), x = clamp(innerWidth / 2 - w / 2, L + 8 * z, Math.max(L + 8 * z, R - 8 * z - w));
   put(x, top, w);
 }
 if (typeof ResizeObserver !== "undefined"){ const ro = new ResizeObserver(() => mpBarFit()); for (const q of ["#barSpacer", "#barCentre", "#viewStrip", "#rail", "#main"]) if ($(q)) ro.observe($(q)); }
@@ -29270,7 +29323,7 @@ function renderTodoWin(force){
   todoWinSig = sig;
   const body = $("#twBody"), top = body.scrollTop; body.innerHTML = "";
   $("#twCount").textContent = lists.length || "";
-  $("#twHiddenN").textContent = hiddenN ? "\u00b7 " + hiddenN : ""; $("#twHiddenBtn").classList.toggle("none", !hiddenN);
+  $("#twHiddenN").textContent = hiddenN ? hiddenN : ""; $("#twHiddenBtn").classList.toggle("none", !hiddenN);
   $("#twSelBar").classList.toggle("on", twSel.size > 0); $("#twSelN").textContent = twSel.size + " selected";
   if ($("#twHiddenPop").classList.contains("open")) renderTodoHidden();
   for (const c of lists){
@@ -29405,6 +29458,7 @@ addEventListener("resize", () => { if (plannerNarrow() && $("#todoWin")?.classLi
 function openTodoWin(on){
   if (SPLIT && splitPlanner("todos", on, "cal")) return;
   if (on && plannerNarrow() && $("#calWin")?.classList.contains("open")) openCalWin(false);
+  if (on && plannerNarrow()) drawerShut();
   const w = $("#todoWin"), p = todoWinPrefs(); syncTodoHideDone();
   w.classList.toggle("open", on); plannerButtonState();
   if (!on) $("#twHiddenPop").classList.remove("open");
@@ -29798,7 +29852,7 @@ function renderLibrary(){
     el.addEventListener("click", () => { const p = viewCenterWorld(); placeLibraryItem(it, p.x, p.y); });
     el.addEventListener("keydown", e => { if (e.key === "Enter"){ const p = viewCenterWorld(); placeLibraryItem(it, p.x, p.y); } });
     el.addEventListener("dragstart", e => {
-      e.dataTransfer.setData("text/x-corkbork-lib", it.id);
+      e.dataTransfer.setData("text/x-corkbork-lib", it.id); const g = el.querySelector("img"); if (g) e.dataTransfer.setDragImage(g, g.offsetWidth / 2, g.offsetHeight / 2);
       e.dataTransfer.effectAllowed = "copy";
     });
     grid.appendChild(el);
@@ -31188,13 +31242,13 @@ const PX_SLOTS = [
   ["#tbHandle", "chunkyArrow", 14], ["#tbClose", "chunkyArrow", 14], ["#lbPrev", "thinArrow", 22], ["#lbNext", "thinArrow", 22], ["#lbDownload", "bringIn", 22],
   ["#searchFavs", "paleHeart", 18], ["#searchTags", "tags", 18], ["#twCal", "calendar", 18], ["#twHiddenBtn", "hidden", 16],
   ['.ph-nav[data-v="all"]', "photos", 20], ['.ph-nav[data-v="boards"]', "board", 20], ['.ph-nav[data-v="tags"]', "tags", 20],
-  ['.ph-nav[data-v="albums"]', "placeholder", 20], ['.ph-nav[data-v="library"]', "upload", 20], [".ph-search", "search", 18],
-  ["#btnFavs", "paleHeart", 22], ["#btnBoardFolder", "barFolder", 22], ["#btnBugs", "bug", 22], ["#saveWarn", "bang", 18],
+  ['.ph-nav[data-v="albums"]', "widgets", 20], ['.ph-nav[data-v="library"]', "upload", 20], [".ph-search", "search", 18],
+  ["#btnFavs", "paleHeart", 22], ["#btnBoardFolder", "barFolder", 22], ["#saveWarn", "bang", 18],
   /* the top bar */
-  ["#crumbs .crumbhome", "home", 22], ["#btnSearch", "search", 22], ["#btnLabels", "tags", 24], ["#btnPhotos", "photos", 22],
-  ["#btnTodos", "todos", 22], ["#btnSettings", "settings", 22], ["#btnRecenter", "recenter", 18],
+  ["#crumbs .crumbhome", "home", 18], ["#btnSearch", "search", 18], ["#btnLabels", "tags", 24], ["#btnPhotos", "photos", 18],
+  ["#btnTodos", "todos", 18], ["#btnSettings", "settings", 18], ["#btnRecenter", "recenter", 18],
   ['.tool[data-type="card"]', "card"], ['.tool[data-type="sheet"]', "sheet"], ['.tool[data-type="table"]', "table"], ["#railMore", "more"],
-  ["#btnBugs", "bug", 22], ["#bugOpen", "bug", 26]];
+  ["#bugOpen", "bug", 26]];
 /* drawn in their own colours in every theme: the mood faces and the "3 done" smirk */
 const PX_FIXED = new Set(["blocks", "binBlue", "binBlueOpen", "binRed", "binRedOpen", "color", "tanFolder", "rainbowCat", "placeholder", "moodAwful", "moodBad", "moodOkay", "moodOkay2", "moodGood", "moodGreat", "threeDone"]);
 /* a fixed-colour pixel picture as an image at about want CSS px, whole screen pixels per art pixel */
@@ -31225,6 +31279,12 @@ function pxThemeImg(key){
     url = cv.toDataURL(); pxFixedCache.set(ck, url);
   }
   return '<img class="pcf-art" src="' + url + '" alt="" draggable="false">';
+}
+/* the accent color, stronger: the Widgets drawing */
+function pxVivid(v){
+  const [r, g, b] = cssRgb3(v).map(x => x / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l = (mx + mn) / 2; if (d < .04) return v;
+  const h = 60 * (mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4), sat = d / (1 - Math.abs(2 * l - 1));
+  return "hsl(" + Math.round(h) + " " + Math.round(Math.max(85, Math.min(100, sat * 170))) + "% " + Math.round(Math.max(42, Math.min(60, l * 100))) + "%)";
 }
 function pxIconsApply(force){
   if (!Object.keys(pxIconData).length) return;
@@ -31274,12 +31334,13 @@ function pxIconsApply(force){
     const x = cv.getContext("2d"); x.clearRect(0, 0, cv.width, cv.height);
     /* on a D&D sheet: the color of the words beside it, and the sheet's own accent made brighter. Pictures (hearts, fire, eyes) stay as drawn. */
     const onSheet = !!el.closest(".bz, .se-ed") && getComputedStyle(el), asDrawn = PX_FIXED.has(key) || (onSheet || el.dataset.pxon) && (!!BOARD_ART[key] || PX_BOARD_RAW.has(key));
+    const vivid = key === "blocks" ? pxVivid(acc) : "";
     const inkC = onSheet ? onSheet.color : text, accC = onSheet ? boardTint(cssRgb3(onSheet.getPropertyValue("--acc").trim() || "#5A4A2E"), false) : el.closest("#viewStrip") ? (key === "hand" || key === "snapSoft" ? pxIconColor("color-mix(in srgb, var(--text) 45%, var(--surface-hi))") : text) : acc;   /* the hand keeps its lines, and strong snapping its outline */
     for (let i = 0; i < data.w * data.h; i++){
       const r = data.d[i * 4], g = data.d[i * 4 + 1], b = data.d[i * 4 + 2], a = data.d[i * 4 + 3];
       if (a < 24) continue;
       /* near-black: the theme's text color; pure red: its accent; any other color stays as drawn */
-      x.globalAlpha = a / 255; x.fillStyle = el.dataset.pxink && PX_BOARD_RAW.has(key) ? "rgb(" + r + "," + g + "," + b + ")" : el.dataset.pxink ? (r < 80 && g < 80 && b < 80 ? PX_BOARD_INK : r > 110 && g < 80 && b < 80 && !PX_FIXED.has(key) ? pxRedOn(el, acc) : "rgb(" + r + "," + g + "," + b + ")") : asDrawn ? "rgb(" + r + "," + g + "," + b + ")" : r > 110 && g < 80 && b < 80 ? accC : r < 80 && g < 80 && b < 80 ? inkC : "rgb(" + r + "," + g + "," + b + ")";
+      x.globalAlpha = a / 255; x.fillStyle = el.dataset.pxink && PX_BOARD_RAW.has(key) ? "rgb(" + r + "," + g + "," + b + ")" : el.dataset.pxink ? (r < 80 && g < 80 && b < 80 ? PX_BOARD_INK : r > 110 && g < 80 && b < 80 && !PX_FIXED.has(key) ? pxRedOn(el, acc) : "rgb(" + r + "," + g + "," + b + ")") : vivid ? vivid : asDrawn ? "rgb(" + r + "," + g + "," + b + ")" : r > 110 && g < 80 && b < 80 ? accC : r < 80 && g < 80 && b < 80 ? inkC : "rgb(" + r + "," + g + "," + b + ")";
       x.fillRect((i % data.w) * k, Math.floor(i / data.w) * k, k, k);
     }
   }
@@ -31479,9 +31540,6 @@ function renderStyleLab(){
 function applyUiPrefs(){
   try { applyAppStyle(); } catch (e){ console.warn("Style:", e); }
   const s = state.settings || {};
-  /* b222: the bug list opens from Settings › Help; its top-bar button is a choice (P-095) */
-  const bugsOn = s.barBugs ? "" : "none";
-  if ($("#btnBugs").style.display !== bugsOn){ $("#btnBugs").style.display = bugsOn; queueFitTopbar(); }
   const wanted = UI_SCALES[s.uiScale || "medium"] || 1;
   /* CSS pixels already include Windows display scaling. Re-evaluating this
      cap on resize therefore follows the app between differently scaled
@@ -32276,8 +32334,8 @@ function focusStop(why){
     const q = doneQuiet; doneQuiet = 0;
     doneEntryAdd("focus", secs, f.id, info);
     doneQuiet = q;
-    toast(why === "idle" ? "Your focus session ended itself after 2 quiet hours: " + doneDur(secs) + " kept. Trim it in Done if you'd stepped away."
-      : why === "done" ? "Timer done: " + doneDur(secs) + " of focus. It's in your Done log." : "Focused for " + doneDur(secs) + ". It's in your Done log.", 6000);
+    toast(why === "idle" ? "Your focus session ended itself after 2 quiet hours: " + doneDur(secs) + " kept. Trim it in Achievements if you'd stepped away."
+      : why === "done" ? "Timer done: " + doneDur(secs) + " of focus. It's in Achievements." : "Focused for " + doneDur(secs) + ". It's in Achievements.", 6000);
   } else if (why !== "idle") toast("Under a minute, so it wasn't kept.");
   focusPaint();
 }
@@ -32340,7 +32398,7 @@ function openFocusPanel(anchor){
     const row = mk("div", "fz-row"), go = mk("button", "fz-btn go"), stop = mk("button", "fz-btn", "Stop");
     go.id = "focusGo"; stop.id = "focusStop";
     row.append(go, stop);
-    const note = mk("div", "fz-note", "Counts toward your Done log. It stops by itself after 2 hours with nothing happening in CORKBORK.");
+    const note = mk("div", "fz-note", "Counts toward Achievements. It stops by itself after 2 hours with nothing happening in CORKBORK.");
     for (const m of [15, 25, 45, 60]){
       const b = mk("button", "mp-chip", m + "m"); b.dataset.min = m;
       b.addEventListener("click", () => { focusDur = m * 60; focusPrefs(); paint(); });
@@ -32369,7 +32427,7 @@ function openFocusPanel(anchor){
     return go;
   }, {width:250, onClose:() => { focusUI = null; }});
 }
-$("#mbTimer").addEventListener("click", e => openFocusPanel(e.currentTarget));
+$("#mbTimer").addEventListener("click", e => { if (!focusGet()) focusMode = "up"; openFocusPanel($("#btnSettings")); });   /* its name is Stopwatch, so it opens on Stopwatch */
 $("#focusChip").addEventListener("click", e => openFocusPanel(e.currentTarget));
 
 /* ---- stickers ----------------------------------------------------------
@@ -33008,7 +33066,7 @@ function renderDonePage(){
   const keep = panel.scrollTop;
   const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   panel.innerHTML = "";
-  const top = mk("div", "dn-top"); top.appendChild(mk("h2", "", "Done"));
+  const top = mk("div", "dn-top"); top.appendChild(mk("h2", "", "Achievements"));
   const seg = mk("div", "mp-seg");
   for (const [k, l] of [["today", "Today"], ["week", "This week"], ["month", "Month"], ["all", "All time"]]){
     const b = mk("button", doneRange === k ? "on" : "", l); b.dataset.range = k;
@@ -33095,7 +33153,7 @@ function renderDonePage(){
   const meter = mk("div", "dn-meter"), pp = pullProgress();
   meter.append(mk("div", "", "Next pack: " + pp.say));
   const bar = mk("div", "bar"), bi = mk("i"); bi.style.width = Math.round(pp.frac * 100) + "%"; bar.appendChild(bi); meter.appendChild(bar);
-  meter.appendChild(mk("p", "", "A pack of 3 for every 10 things ticked, 500 words, hour of focus or finished list. Common, rare and shiny. Some are only in packs opened at night, some only by day. These are placeholder stickers until you draw the real set."));
+  meter.appendChild(mk("p", "", "A pack of 3 for every 10 things ticked, 500 words, hour of focus or finished list. Common, rare and shiny. Some are only in packs opened at night, some only by day."));
   stk.append(packBtn, meter); panel.appendChild(stk);
   const book = mk("div", "dn-book");
   for (const s of STICKERS) book.appendChild(owned[s.id] ? stickerEl(s, owned[s.id]) : stickerEl(null));
@@ -33169,9 +33227,9 @@ setTimeout(() => { focusPaint(); focusTick(); donePullDot(); }, 0);
    app closes; a once-a-second ticker repaints whatever is on screen and
    announces any timer that has finished anywhere. */
 const WIDGET_KINDS = {
-  clock:    {name:"Clock",     hue:"#A98BD6", icon:"\u{1F552}", size:{w:200, h:100}},
-  timer:    {name:"Timer",     hue:"#3FAF62", icon:"⏱",    size:{w:200, h:100}},
-  countdown:{name:"Countdown", hue:"#E2673F", icon:"⏳",    size:{w:200, h:100}},
+  clock:    {name:"Clock",     hue:"#A98BD6", icon:"\u{1F552}", size:{w:176, h:100}},
+  timer:    {name:"Timer",     hue:"#3FAF62", icon:"⏱",    size:{w:176, h:100}},
+  countdown:{name:"Countdown", hue:"#E2673F", icon:"⏳",    size:{w:176, h:100}},
   mood:     {name:"Mood",      hue:"#E8B93A", icon:"\u{1F642}", size:{w:300, h:258}},
   calendar: {name:"Calendar",  hue:"#4C8DF6", icon:"\u{1F4C5}", size:{w:460, h:420}}
 };
@@ -33191,9 +33249,11 @@ function tightenWidget(c){
     const [w, h] = c.moodView === "month" ? [300, 480] : c.moodView === "year" ? [340, 410] : [300, 268], s = c.w / w;
     return {...c, fit:1, ...(Math.abs(c.h - h * s) <= 2 ? {h:Math.round((h - 10) * s)} : {})};
   }
-  if (c?.type !== "widget" || c.fit || !(c.widget === "clock" || c.widget === "timer" || c.widget === "countdown")) return c;
-  const n = {...c, fit:1}; if (!(c.w > 0) || !(c.h > 0)) return n;
-  const H = 100 + (c.widget === "clock" && c.zone ? 20 : 0), w = Math.min(c.w, 200), s = w / 200;
+  if (c?.type !== "widget" || c.fit > 1 || !(c.widget === "clock" || c.widget === "timer" || c.widget === "countdown")) return c;
+  /* b272: 24 px less empty room beside the text; one still in its own shape follows */
+  if (c.fit) return {...c, fit:2, ...(c.w > 0 && [100, 120].some(k => Math.abs(c.h - c.w * k / 200) <= 2) ? {w:Math.round(c.w * .88), x:Math.round((c.x || 0) + c.w * .06)} : {})};
+  const n = {...c, fit:2}; if (!(c.w > 0) || !(c.h > 0)) return n;
+  const H = 100 + (c.widget === "clock" && c.zone ? 20 : 0), s = Math.min(c.w, 200) / 200, w = Math.round(176 * s);
   const mid = (c.y || 0) + 40 + Math.max(0, c.h - 40) / 2;
   return Object.assign(n, {w, h:Math.round(H * s), x:Math.round((c.x || 0) + (c.w - w) / 2), y:Math.round(mid - (WD_STRIP + (H - WD_STRIP) / 2) * s)});
 }
@@ -33331,14 +33391,14 @@ document.fonts?.addEventListener?.("loadingdone", () => {
 });
 /* the clock tools and the countdown: as big as their text and no bigger */
 function timeToolBase(c){
-  let w = 200, lines = 1;
+  let w = 176, lines = 1;
   if (c.widget === "countdown"){
-    const sub = "days until " + (c.label || ""), sw = wordWidth(sub, "wd-sub"); if (c.target && sw > 180) lines = 2;
+    const sub = "days until " + (c.label || ""), sw = wordWidth(sub, "wd-sub"); if (c.target && sw > 156) lines = 2;
     w = Math.max(w, wordWidth(String(countdownDays(c) === 0 ? "Today" : Math.abs(countdownDays(c) || 0)), "wd-big wd-accent") + 26);
   } else if (c.widget === "clock"){
     const zone = validZone(c.mainZone) || undefined;
-    w = Math.max(w, wordWidth(new Date(2000, 0, 1, 22, 58).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"}), "wd-big") + 26);
-    w = Math.max(w, wordWidth(new Date(2025, 8, 24).toLocaleDateString([], {weekday:"long", month:"short", day:"numeric"}) + (zone ? " \u00b7 " + zoneCity(zone) : ""), "wd-sub") + 26);
+    w = Math.max(w, wordWidth(new Date(2000, 0, 1, 22, 58).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"}), "wd-big") + 20);
+    w = Math.max(w, wordWidth(new Date(2025, 8, 24).toLocaleDateString([], {weekday:"long", month:"short", day:"numeric"}) + (zone ? " \u00b7 " + zoneCity(zone) : ""), "wd-sub") + 20);
     if (c.zone) lines = 2;
   } else {
     w = Math.max(w, wordWidth(c.duration >= 3600 ? "00:00:00" : "00:00", "wd-big") + 26);
@@ -33574,7 +33634,7 @@ function widgetSize(kind){ return kind === "mood" || kind === "calendar" ? WIDGE
 function addWidget(kind, at){
   const k = WIDGET_KINDS[kind]; if (!k) return null;
   const p = at || viewCenterWorld();
-  const extra = {widget:kind, label:"", fit:1};
+  const extra = {widget:kind, label:"", fit:2};
   if (kind === "timer") Object.assign(extra, {duration:1500, remaining:1500});
   if (kind === "countdown"){ const d = new Date(Date.now() + 7 * 86400000); extra.target = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   const c = addCard("widget", p.x, p.y, extra), size = widgetSize(kind);
@@ -34722,8 +34782,8 @@ function placeCalWin(){
   let x = p.x, y = p.y, wd = p.w, ht = p.h;
   if (x == null){
     const t = $("#todoWin"), tr = t.classList.contains("open") ? t.getBoundingClientRect() : null;
-    const right = tr ? tr.left / z - 12 : vw - 24;
-    wd = wd || Math.max(520, Math.min(860, right - 80)); x = Math.max(70, right - wd); y = 56;
+    const right = tr ? tr.left / z - 12 : vw - 84;   /* the Unsorted button stays in view */
+    wd = wd || Math.max(520, Math.min(860, right - 80)); x = Math.max(70, right - wd); y = x < 130 ? 84 : 56;   /* clear of the view tools */
   }
   wd = Math.max(520, Math.min(wd || 760, vw - 16)); ht = Math.max(360, Math.min(ht || Math.min(vh * .84, 820), vh - 16));
   x = Math.min(Math.max(0, x), vw - 120); y = Math.min(Math.max(0, y), vh - 40);
@@ -34762,7 +34822,7 @@ function renderCalWin(force){
   if (!force && sig === calWinSig) return;
   calWinSig = sig;
   const keep = host.querySelector(".cal-hscroll")?.scrollTop;
-  const body = document.createElement("div"); body.id = "cwCal"; body.className = "wd-body";
+  const body = document.createElement("div"); body.id = "cwCal"; body.className = "wd-body" + (host.clientWidth < 380 ? " slim" : "");
   buildCalendarWidget(c, body, {big:true, h:host.clientHeight || 600});
   host.replaceWith(body);
   if (keep != null){ const s = body.querySelector(".cal-hscroll"); if (s){ s.scrollTop = keep; s.dataset.scrolled = "1"; } }
@@ -35295,9 +35355,8 @@ function widgetRowDrag(row, kind, name){
     try { row.setPointerCapture(e.pointerId); } catch (_) {}
     const move = ev => {
       if (ev.pointerId !== e.pointerId) return;
-      if (!dragged){ if (Math.hypot(ev.clientX - sx, ev.clientY - sy) <= 5) return; dragged = true; pop.classList.add("dragging"); ghostShow("New", "widget"); const s = $("#ghost span"); if (s) s.textContent = "New " + name; }
+      if (!dragged){ if (Math.hypot(ev.clientX - sx, ev.clientY - sy) <= 5) return; dragged = true; pop.classList.add("dragging"); ghostTool(row); }
       ghostAt(ev); withView(viewUnder(ev) || view, () => dropPreviewShow(ev, "widget", widgetSize(kind)));
-      const label = dropPreviewEl.querySelector(".dp-label"); if (label) label.textContent = name;
     };
     const end = ev => {
       if (ev.pointerId !== e.pointerId) return;
@@ -36098,7 +36157,7 @@ $("#toolShare").addEventListener("click", async () => {
     body.appendChild(menu); return {};
   }, buttons:[{label:"Close", value:null}]});
   if (v === "live"){
-    if (currentBoardId === state.rootBoardId || currentBoardId === TRASH_ID) toast("Home and the Recycle Bin can\u2019t be shared. Open a board, or right-click a board card and choose Share live.", 7000);
+    if (currentBoardId === state.rootBoardId || currentBoardId === TRASH_ID) toast("Home and the Recycle Bin can\u2019t be shared. Open a board first.", 7000);
     else openShareDialog(currentBoardId);
   }
   else if (v === "join") openJoinDialog();
@@ -36967,7 +37026,7 @@ const TOUR_STEPS = [
     done(){ const n = !activeEditor && tourCards().find(c => c.type === "note" && String(c.text || "").trim()); if (n) TOUR.note = n.id; return !!n; }},
   {target:() => $('#railTools .tool[data-type="board"]') || $("#railTools"), title:"Make a board",
     text:"Boards go inside boards. Drag <b>Board</b> next to your note.",
-    done(){ const b = !activeEditor && tourCards().find(c => c.type === "board" && !c.shortcut); if (b) TOUR.sub = b.boardId; return !!b; }},
+    done(){ const b = !isEditing() && tourCards().find(c => c.type === "board" && !c.shortcut); if (b) TOUR.sub = b.boardId; return !!b; }},
   {target:tourTile, title:"Sort it", text:"Drag your note onto the new board.",
     start(){ tourNeed("note"); tourNeed("board"); },
     done(){ return !!board(TOUR.sub) && [...board(TOUR.sub).cardIds, ...board(TOUR.sub).unsortedIds].includes(TOUR.note); }},
@@ -46978,7 +47037,7 @@ async function bootHydrateRest(){
   }
   /* bootPending stays while any picture is still in storage: its board reads it in when opened */
   if (bootPending && !Object.values(state.cards).some(hasAssetToken)) bootPending = null;
-  if (!workspaceLoadFailure){ setTimeout(migrateSharedAssetStorage, 500); setTimeout(resumeMasterArchiveMigration, 1200); }
+  if (!workspaceLoadFailure){ setTimeout(migrateSharedAssetStorage, 500); setTimeout(() => resumeMasterArchiveMigration(), 1200); }
 }
 (async function boot(){
   loadRailLayout();   /* the saved toolbar order (needs SAFE_STORE, defined above boot) */
@@ -47038,7 +47097,9 @@ async function bootHydrateRest(){
   if (!lastIntegrityReport.ok) saveBroken = true;
   if (!workspaceLoadFailure) tabBase = cloneWorkspaceForSave(state);
   renderAll(); phoneViewStart(); smallLoad();
-  if (firstRun && !state.settings.firstRunDone) setTimeout(welcomeNewPerson, 400);
+  /* b272: a new person has First time setup. The older window ("Make CORKBORK fit you") used to open over their second visit. */
+  if (firstRun) state.settings.personalizationVersion = PERSONALIZATION_VERSION;
+  if (!workspaceLoadFailure && !state.settings.firstRunDone && !personalizationIsDue()) setTimeout(welcomeNewPerson, 400);
   else if (!workspaceLoadFailure && personalizationIsDue()) openPersonalization();
   /* Snapshot what we LOADED, before any edit can touch it. If this session
      goes wrong, the state you opened with is always recoverable. */
@@ -47062,7 +47123,7 @@ async function bootHydrateRest(){
   }
   else {
     if (!workspaceLoadFailure) setTimeout(migrateSharedAssetStorage, 500);
-    if (!workspaceLoadFailure) setTimeout(resumeMasterArchiveMigration, 1200);
+    if (!workspaceLoadFailure) setTimeout(() => resumeMasterArchiveMigration(), 1200);
   }
   if (workspaceLoadFailure) setTimeout(() => toast(recoveredSnapshot
     ? "Local storage is incomplete. A readable restore point is open, but saving is blocked until you restore or import a valid copy."
@@ -47101,7 +47162,9 @@ const SPLIT_FEEL = {
   fits:640};                      /* narrower screens have no split view */
 const SPLIT_HEAD = 0;
 var SPLIT = null, splitBusy = false, splitQuiet = false;   /* var: the first render can come before this line */
-const splitWanted = () => SAFE_STORE.get("cb_split") !== "0";
+/* b272: a new key. Turning off the old three-dots split view (before b271) must not
+   switch off the new one, which is where To-dos, Music and dragged boards open. */
+const splitWanted = () => SAFE_STORE.get("cb_split2") !== "0";
 const splitFits = () => innerWidth / uiz() >= SPLIT_FEEL.fits;
 const splitWins = () => SPLIT ? SPLIT.cols.flatMap(c => c.wins) : [];
 const splitCol = w => SPLIT.cols.find(c => c.wins.includes(w));
@@ -47127,7 +47190,7 @@ function splitIcon(it){
   const i = bzEl("span", "sp-ic");
   if (isBoardItem(it)){
     const c = boardCardFor(it.slice(2));
-    if (c){ const t = bzEl("span", "stile sp-tile"); fillBoardTile(t, c); i.append(t); } else i.append(pxIconEl("px:home", 32));
+    if (c){ const t = bzEl("span", "stile sp-tile"); fillBoardTile(t, c); i.append(t); } else i.append(pxEl("home", 32));
   } else { const p = bzEl("i"); p.dataset.pxkey = {photos:"photos", todos:"todos", cal:"calendar", mp:"play"}[it] || "placeholder"; p.dataset.pxsize = 32; i.append(p); pxIconsSoon(); }
   return i;
 }
@@ -47174,7 +47237,7 @@ function splitStop(){
   if (keep.slice(2) !== VIEWS[0].boardId && board(keep.slice(2))) openBoard(keep.slice(2)); else { renderAll(); }
 }
 $("#splitToggle").addEventListener("change", e => {
-  SAFE_STORE.set("cb_split", e.target.checked ? "1" : "0");
+  SAFE_STORE.set("cb_split2", e.target.checked ? "1" : "0");
   if (e.target.checked) splitStart(); else { splitStop(); try { sessionStorage.removeItem(SPLIT_KEEP); } catch (_) {} }
 });
 addEventListener("resize", () => { if (!splitWanted()) return; if (SPLIT && !splitFits()) splitStop(); else if (!SPLIT) splitStart(); else splitLayout(); });
@@ -47227,7 +47290,7 @@ function splitRender(){
       const w = wins.find(x => splitKey(x.item) === k), t = SPLIT_TOOLS[k], el = k === "cal" && !w ? $("#calWin") : t.el();
       if (!w){ if (el?.classList.contains("sp-in")) splitRelease(k); continue; }
       if (k === "note" && noteFullId && noteFullId !== w.item.slice(2)) t.close();
-      el.classList.add("sp-in"); if (k === "note") document.body.classList.remove("note-full-open");
+      el.classList.add("sp-in"); if (k === "mp") el.classList.remove("mini"); if (k === "note") document.body.classList.remove("note-full-open");
       if (!t.isOpen()) t.open(w);
     }
     /* frames */
@@ -47324,7 +47387,9 @@ function splitLayout(){
     if (!tool) continue; h.style.left = ""; if (over){ const el = SPLIT_TOOLS[splitKey(w.item)].el(), d = (vs.bottom - sr.top) / z - r.top; if (r.height > d + 60){ h.style.height = d + "px"; h.style.paddingLeft = Math.min(over, r.width - 76) + "px"; el.style.setProperty("top", Math.round(r.top + sr.top / z + d) + "px", "important"); el.style.setProperty("height", Math.round(r.height - d) + "px", "important"); } } }
   /* the Unsorted button is always in the top right corner; over a tool it sits below the tool's own buttons */
   const f = $("#drawerFab"), corner = wins.find(w => { const r = at.get(w); return r && r.top <= 1 && r.left + r.width >= W - 1; });
-  f.style.display = f.style.right = ""; f.style.top = corner && !corner.view && corner.item !== "pick" && !corner.el.classList.contains("strip") ? "76px" : "";
+  f.style.display = f.style.right = ""; f.style.top = corner && !corner.view && corner.item !== "pick" && !corner.el.classList.contains("strip") ? isNoteItem(corner.item) ? Math.max(118, Math.ceil(($("#noteFullBar").getBoundingClientRect().bottom - $("#main").getBoundingClientRect().top) / z) + 10) + "px" : "76px" : "";
+  /* b272: the lists start below the Unsorted button, and a thin To-dos keeps its close button */
+  { const td = $("#todoWin"), tw = wins.find(w => w.item === "todos"); td.classList.toggle("under-fab", !!tw && tw === corner && !!f.style.top); td.classList.toggle("thin", !!tw && (at.get(tw)?.width || 999) < 300); }
   for (const w of wins) if (w.view && at.get(w)) withView(w.view, () => { const r = w.view.canvas.getBoundingClientRect(); w.view.w = r.width; w.view.h = r.height; applyViewport(false); });
   if (splitHeld("cal") && at.size && !SPLIT.dividing) renderCalWin(true);
 }
@@ -47378,13 +47443,14 @@ function splitShut(w){
 function splitDropTool(k){ const w = splitWins().find(x => splitKey(x.item) === k); if (w){ SPLIT.maxNew = SPLIT.max === w; splitShut(w); } }
 function splitBeside(item, from){
   if (!SPLIT) return;
+  drawerShut();
   from = from || splitWins().find(w => w.view === activeView) || SPLIT.act; SPLIT.max = null;
   const k = splitKey(item), had = k && splitWins().find(w => splitKey(w.item) === k);
   if (had) return splitShow(had, item);
   if (SPLIT.cols.length < 2){ const w = splitWin(item); SPLIT.cols.push({wins:[w], h:.5}); SPLIT.w = .5; SPLIT.act = w; return splitRender(); }
   const c = SPLIT.cols.find(x => !x.wins.includes(from)) || SPLIT.cols[1];
   splitRoom(c);
-  if (c.wins.length < 2){ const w = splitWin(item); c.wins.push(w); c.h = .5; SPLIT.act = w; return splitRender(); }
+  if (c.wins.length < 2){ const w = splitWin(item); if (c.wins[0].item === "mp") c.wins.unshift(w); else c.wins.push(w); c.h = splitHeldRow(c); SPLIT.act = w; return splitRender(); }
   splitShow(c.wins.at(-1), item);
 }
 /* openBoard() from anywhere: it lands in the board window in use, or takes over a tool's window if no board is showing */
@@ -47425,20 +47491,23 @@ function splitPicker(w){
   grid("Boards", boards.map(b => "b:" + b.id));
 }
 function splitMenu(w, at){
-  const n = splitWins().length, items = [], add = (label, fn) => items.push([label, fn]);
+  const n = splitWins().length, items = [], add = (...it) => items.push(it);
   if (w.hist.length) add("Back", () => splitBack(w));
-  if (SPLIT.max) add("Back to split", () => { SPLIT.max = null; splitRender(); });
+  if (SPLIT.max) add("Back to split", () => { SPLIT.max = null; splitRender(); }, "M4 1h2v5H1V4h3zM10 1h2v3h3v2h-5zM1 10h5v5H4v-3H1zM10 10h5v2h-3v3h-2z");
   else {
-    if (n > 1) add("Full screen", () => { SPLIT.max = SPLIT.act = w; SPLIT.maxNew = false; splitRender(); });
+    if (n > 1) add("Full screen", () => { SPLIT.max = SPLIT.act = w; SPLIT.maxNew = false; splitRender(); }, "M1 1h5v2H3v3H1zM10 1h5v5h-2V3h-3zM1 10h2v3h3v2H1zM13 10h2v5h-5v-2h3z");
     if (SPLIT.cols.length > 1) add("Swap sides", () => { SPLIT.cols.reverse(); SPLIT.w = 1 - SPLIT.w; splitRender(); });
-    const c = splitCol(w); if (c.wins.length > 1) add("Swap top and bottom", () => { c.wins.reverse(); c.h = 1 - c.h; splitRender(); });
+    const c = splitCol(w); if (c.wins.length > 1) add("Swap rows", () => { c.wins.reverse(); c.h = 1 - c.h; splitRender(); });
   }
-  if (n > 1) add("Close", () => { SPLIT.maxNew = SPLIT.max === w; splitShut(w); });
+  if (n > 1) add("Close", () => { SPLIT.maxNew = SPLIT.max === w; splitShut(w); }, "M2 2h2v2H2zM4 4h2v2H4zM6 6h4v4H6zM10 4h2v2h-2zM12 2h2v2h-2zM4 10h2v2H4zM2 12h2v2H2zM10 10h2v2h-2zM12 12h2v2h-2z");
   closeCtx(); ctx.innerHTML = "";
-  for (const [label, fn] of items){ const b = bzEl("button"); b.type = "button"; b.append(bzEl("span", "ctx-t", label)); b.addEventListener("click", () => { closeCtx(); fn(); }); ctx.append(b); }
-  ctx.classList.add("open");
+  for (const [label, fn, art] of items){
+    const b = bzEl("button", art ? "sp-art" : "", art ? undefined : label); b.type = "button"; b.setAttribute("aria-label", label); if (art){ b.title = label; b.innerHTML = '<svg viewBox="0 0 16 16" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="' + art + '"/></svg>'; }
+    b.addEventListener("click", () => { closeCtx(); fn(); }); ctx.append(b);
+  }
+  ctx.classList.add("open", "sp-menu");
   const z = uiz(), r = at.getBoundingClientRect(), cr = ctx.getBoundingClientRect();
-  ctx.style.left = clamp((r.left + r.width / 2 - cr.width / 2) / z, 4, (innerWidth - cr.width) / z - 4) + "px"; ctx.style.top = clamp((r.bottom + 4) / z, 4, (innerHeight - cr.height) / z - 4) + "px";
+  ctx.style.left = clamp((r.left + r.width / 2 - cr.width / 2) / z, 4, (innerWidth - cr.width) / z - 4) + "px"; ctx.style.top = clamp((r.bottom + 2) / z, 4, (innerHeight - cr.height) / z - 4) + "px";
 }
 /* the only window goes to one side; the other side asks what to open */
 function splitPickBeside(side){
@@ -47578,11 +47647,11 @@ function splitTitle(){
   if (!box){ box = bzEl("div"); box.id = "barPair"; $("#barTitle").before(box); }
   box.dataset.key = key; box.replaceChildren();
   wins.forEach((w, i) => {
-    if (i) box.append(bzEl("span", "sp-and", i === wins.length - 1 ? "&" : ","));
-    const b = bzEl("button", w === SPLIT.act ? "act" : "", splitName(w.item)); b.type = "button"; b.title = w === SPLIT.act && isBoardItem(w.item) ? "Click to rename" : splitName(w.item);
+    if (i) box.append(i === wins.length - 1 ? bzEl("span", "sp-and", "&") : bzEl("span", "sp-and sp-comma", ","));
+    const b = bzEl("button", (w === SPLIT.act ? "act" : "") + (/^[bn]:/.test(w.item) ? "" : " tl"), splitName(w.item)); b.type = "button"; b.title = w === SPLIT.act && isBoardItem(w.item) ? "Click to rename" : splitName(w.item);
     b.addEventListener("click", () => { if (b.querySelector(".crumbedit")) return; if (SPLIT.act !== w){ splitUse(w); return splitTitle(); } const o = isBoardItem(w.item) && board(w.item.slice(2)); if (o){ renameBoardInline(b, o); fitBarTitle(); } });
     box.append(b);
-    if (isBoardItem(w.item)) box.append(boardCardFor(w.item.slice(2)) ? boardChip(w.item.slice(2)) : pxIconEl("px:home", 16));
+    if (isBoardItem(w.item)) box.append(boardCardFor(w.item.slice(2)) ? boardChip(w.item.slice(2)) : pxEl("home", 16));
   });
   if (typeof pxIconsSoon === "function") pxIconsSoon();
   queueFitTopbar();
@@ -47644,12 +47713,14 @@ function splitCarryDrop(z){
 /* a board or note going into a tool's narrow side gets half the screen */
 function splitRoom(c){ if (c && SPLIT.cols.length > 1){ const a = c === SPLIT.cols[0] ? SPLIT.w : 1 - SPLIT.w; if (a < .4) SPLIT.w = .5; } }
 /* To-dos and the music player open straight into the small side */
+const splitHeldRow = c => c.wins[1]?.item === "mp" ? .58 : .5;   /* Music takes a little less than half */
 function splitTool(k){
+  drawerShut();
   const had = splitWins().find(w => w.item === k); SPLIT.max = null;
   if (had){ SPLIT.act = had; return splitRender(); }
   const w = splitWin(k); SPLIT.act = w;
   if (SPLIT.cols.length < 2){ const W = SPLIT.stage.getBoundingClientRect().width / uiz(); SPLIT.cols.push({wins:[w], h:.5}); SPLIT.w = 1 - clamp(Math.max(SPLIT_FEEL.tool, SPLIT_FEEL.toolMin / W), .1, .5); return splitRender(); }
-  const c = SPLIT.cols[1]; if (c.wins.length < 2){ c.wins.push(w); c.h = .5; return splitRender(); }
+  const c = SPLIT.cols[1]; if (c.wins.length < 2){ if (k !== "mp" && c.wins[0].item === "mp") c.wins.unshift(w); else c.wins.push(w); c.h = splitHeldRow(c); return splitRender(); }
   splitShow(c.wins.find(x => splitKey(x.item) && x.item !== "note") || c.wins.at(-1), k);
 }
 /* Press and hold a board: a small view of it. A click only selects. With a
@@ -47682,14 +47753,14 @@ addEventListener("contextmenu", e => { if (splitTouchHold){ e.preventDefault(); 
    click them for the small view */
 let splitTileDots = null;
 function splitTileMark(){
-  const v = activeView, id = SPLIT && splitPointer === "mouse" && v.selection.size === 1 ? [...v.selection][0] : "", c = id && card(id), tile = c && c.type === "board" && board(c.boardId) && v.els.get(id)?.el?.querySelector(".btile");
+  const v = activeView, id = SPLIT && splitPointer === "mouse" && v.selection.size === 1 ? [...v.selection][0] : "", c = id && card(id), tile = c && c.type === "board" && board(c.boardId) && (v.els.get(id)?.el?.querySelector(".btile") || v.canvas.querySelector('.gcell.g-board[data-id="' + CSS.escape(id) + '"] .g-tile, .colchild[data-id="' + CSS.escape(id) + '"]:has(.cc-tile)'));
   if (!tile){ splitTileDots?.remove(); return; }
   if (!splitTileDots){
     const d = splitTileDots = splitDots(); d.className = "sp-tiledots"; d.title = "Click for a small view, or drag to a side"; d.setAttribute("aria-label", "Show small view");
-    const mine = () => { const el = d.closest(".card"); return el && card(el.dataset.id); };
+    const mine = () => { const el = d.closest(".gcell[data-id], .colchild[data-id], .card"); return el && card(el.dataset.id); };
     for (const t of ["dblclick", "mousedown"]) d.addEventListener(t, e => e.stopPropagation());
     d.addEventListener("pointerdown", e => { e.stopPropagation(); const k = mine(); if (k) splitLift(e, d, splitItemOf(k), null); });
-    d.addEventListener("click", e => { e.stopPropagation(); const k = mine(); if (!k) return; const v = VIEWS.find(x => x.canvas.contains(d)) || view; splitPeekOpen(k, v, splitWins().find(w => w.view === v) || SPLIT.act, null, e.pointerType === "touch" || null); if (splitPeek) splitPeek.style.pointerEvents = ""; });
+    d.addEventListener("click", e => { e.stopPropagation(); const k = mine(); if (!k) return; const v = VIEWS.find(x => x.canvas.contains(d)) || view; splitPeekOpen(k, v, splitWins().find(w => w.view === v) || SPLIT.act, d.closest(".gcell, .colchild"), e.pointerType === "touch" || null); if (splitPeek) splitPeek.style.pointerEvents = ""; });
   }
   if (splitTileDots.parentNode !== tile) tile.append(splitTileDots);
 }
@@ -47869,32 +47940,35 @@ addEventListener("keydown", e => {
 }, true);
 
 const PATCH_NOTES = [
+  ["b272", [
+    "Split view is on for everyone, also if the old one was turned off.",
+    "Every toolbar is now the new default. One you arranged is kept in Settings, Toolbar.",
+    "One refresh opens the newest version.",
+    "Thinner top bar. View tools sit beside the sync dot. Bugs & suggestions is under the gear.",
+    "Sync is only a dot unless something is wrong.",
+    "Clicking the gear opens its menu.",
+    "A window's 3 dots open one row of buttons.",
+    "Music opens at the bottom right, under To-dos. Drag it by its top.",
+    "Widgets icon follows your accent color.",
+    "The 3 dots show above boards inside albums and columns.",
+    "What you place is centered on the mouse and lands there.",
+    "New notes drop into columns. Cards inside a column can be selected.",
+    "New boards, columns and albums wait for you to type a name.",
+    "Library shows every board.",
+    "Clock, Timer and Countdown are narrower.",
+    "Fixed covered or cut-off buttons in To-dos, notes, the calendar, and on tablet and phone.",
+  ]],
   ["b271", [
-    "New default toolbar. Toolbars you arranged stay.",
+    "New default toolbar.",
     "Photos, Library and Computer files are one tool: Library, in the top bar.",
     "Library and Calendar share a switch. To-dos has its own button.",
     "Settings gear drops down: Settings, Focus mode, Stopwatch, Music, Achievements.",
-    "Move, center, snapping and zoom are smaller, closer and fainter.",
-    "Removed the floating bar at the bottom right.",
-    "Removed Sketch and Share. Old sketches still open.",
-    "Smaller toolbar, Recycle Bin and Trash. The bins are less colorful.",
-    "Placing a note shows its words, placing an image shows the image.",
-    "Tags shows on the toolbar only while something is selected.",
-    "Unsorted opens when something new lands in it.",
-    "Music player is shorter and sits in the top bar. Sync shows only its dot beside it.",
+    "Removed the floating bar at the bottom right, Sketch and Share. Old sketches still open.",
     "Sync shows no time. A small message shows after 30 minutes without a sync.",
     "New icons: List, Block, Draw, Line, Link, Widgets, Album.",
     "Calendar has square corners. Everything else is half as round.",
-    "Clock and Timer are one widget. Icons at the top right switch.",
-    "Double-click a widget's name to rename it.",
-    "Clock, Timer and Countdown: no box, less empty space. Shorter title bars.",
-    "Drag widgets from the menu onto the board.",
-    "Split view is on. Settings can turn it off.",
-    "Hold a board, note or document at the left or right edge to open it there.",
-    "Drag and select cards across both boards.",
-    "Press and hold a board for a small view.",
-    "To-dos and Music open in the small side. Calendar floats.",
-    "Search: filter buttons keep their size.",
+    "Clock and Timer are one widget. Double-click a widget's name to rename it.",
+    "Hold a board, note or document at the left or right edge to open it there. Drag and select across both.",
   ]],
 ];
 function renderPatchNotes(){
