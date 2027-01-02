@@ -164,7 +164,7 @@ body.lib-open #binFloat{left:calc(300px + 10px);}
 #cloudWrap{position:relative; flex:none; z-index:107;}   /* its menu opens over the view tools and the toolbar */
 body.in-card #cloudWrap{z-index:171;}
 #cloudMenu{position:absolute; right:0; top:34px; background:var(--surface); border:none;
-  border-radius:7px; display:none; flex-direction:column; width:270px; padding:8px; gap:2px;
+  border-radius:7px; display:none; flex-direction:column; width:300px; padding:8px; gap:2px;
   box-shadow:0 2px 6px rgba(0,0,0,.08), 0 14px 34px rgba(0,0,0,.18);}
 #cloudMenu.open{display:flex;}
 /* resting on the gear drops this down */
@@ -185,11 +185,46 @@ body.in-card #cloudWrap{z-index:171;}
   display:flex; align-items:center; gap:10px;}
 #cloudMenu button:hover{background:color-mix(in srgb, var(--text) 6%, transparent);}
 #cloudMenu button svg{width:16px; height:16px; flex:none;}
-#cloudMenu .meta{font-size:12px; line-height:1.45; color:var(--text-dim); padding:6px 8px 8px; display:flex; gap:9px; align-items:flex-start;}
-/* the same green / blue / amber / red dot as the chip */
-#cloudMenu .meta::before{content:""; width:9px; height:9px; border-radius:50%; flex:none; margin-top:4px; background:var(--cm-dot, #8A8F98);}
-#cloudMenu #cmBackup{background:var(--accent); color:#fff; justify-content:center; font-weight:700; margin:2px 0 4px;}
-#cloudMenu #cmBackup:hover{background:color-mix(in srgb, var(--accent) 88%, #000);}
+/* Google Drive and this device: dot, name, how it's doing; what's wrong or under way goes below it */
+#cloudMenuStatus{display:flex; flex-direction:column; gap:9px; padding:6px 8px 10px; font-size:12px; line-height:1.35;}
+.cm-row{display:grid; grid-template-columns:10px auto minmax(0, 1fr); column-gap:9px; row-gap:2px; align-items:center;}
+.cm-row[hidden], .cm-row [hidden]{display:none;}
+.cm-row i{width:10px; height:10px; background:var(--cm-dot, #8A8F98); -webkit-mask:var(--px-dot) center/100% 100% no-repeat; mask:var(--px-dot) center/100% 100% no-repeat;}
+.cm-row[data-s="ok"]{--cm-dot:#3FB37F;}
+.cm-row[data-s="busy"]{--cm-dot:#4C8DF6;}
+.cm-row[data-s="warn"]{--cm-dot:#E2A33B;}
+.cm-row[data-s="bad"]{--cm-dot:#D2554A;}
+.cm-row b{font-weight:600; color:var(--text); white-space:nowrap;}
+.cm-row span{text-align:right; font-size:11px; color:color-mix(in srgb, var(--text-dim) 82%, var(--surface));}
+.cm-row[data-s="bad"] span, .cm-row[data-s="warn"] span{color:var(--text); font-size:12px; font-weight:600;}
+.cm-row em{grid-column:2 / -1; font-style:normal; font-size:11px; color:color-mix(in srgb, var(--text-dim) 82%, var(--surface)); overflow-wrap:anywhere;}
+.cm-fix{grid-column:2 / -1; display:flex; flex-direction:column; gap:4px; margin:4px 0 5px; font-size:12px; overflow-wrap:anywhere;}
+.cm-fix strong{font-weight:600;} .cm-fix p{margin:0; color:var(--text-dim);}
+.cm-fix > div{display:flex; flex-wrap:wrap; gap:6px; margin-top:4px;}
+.cm-fix[hidden], .cm-fix [hidden], .cm-bar[hidden]{display:none;}
+#cloudMenu .cm-fix button, .set-t .cm-fix button{padding:6px 10px; border:none; border-radius:4.5px; color:var(--text); font-size:12px; font-weight:700; background:color-mix(in srgb, var(--text) 7%, transparent);}
+#cloudMenu .cm-fix button:hover, .set-t .cm-fix button:hover{background:color-mix(in srgb, var(--text) 13%, transparent);}
+.cm-bar{grid-column:2 / -1; height:4px; margin:3px 0 1px; background:color-mix(in srgb, var(--text) 12%, transparent);}
+.cm-bar u{display:block; height:100%; width:0; background:#4C8DF6;}
+/* Drive is the one to read first */
+.cm-row[data-k="drive"]{font-size:14px; padding-bottom:10px; margin-bottom:1px; border-bottom:1px solid color-mix(in srgb, var(--text) 9%, transparent);}
+.cm-row[data-k="drive"] b{font-weight:700;}
+.cm-row[data-k="drive"] .cm-bar{height:6px; margin:5px 0 3px;}
+.cm-acts{display:flex; gap:6px;}
+#cloudMenu .cm-acts button{flex:1 1 auto; justify-content:center; font-weight:700; white-space:nowrap;}
+#cloudMenu .cm-acts button:disabled{opacity:.5; cursor:default;}
+#cloudMenu #cmSync{background:var(--accent); color:#fff;}
+#cloudMenu #cmSync:hover{background:color-mix(in srgb, var(--accent) 88%, #000);}
+#cloudMenu #cmMore{background:color-mix(in srgb, var(--text) 7%, transparent);}
+#cloudMenu #cmMore:hover, #cloudMenu #cmMore[aria-expanded="true"]{background:color-mix(in srgb, var(--text) 13%, transparent);}
+#cloudMenu #cmSync[hidden]{display:none;}
+#cloudMenu .cm-acts #cmMore{flex:0 0 36px; padding:0;} #cloudMenu .cm-acts #cmSync[hidden] + #cmMore{flex:1; height:32px;}
+#cmMoreList{display:flex; flex-direction:column; gap:2px;}
+#cmMoreList[hidden]{display:none;}
+#cmMoreList > button{display:grid; grid-template-columns:20px minmax(0, 1fr) auto; column-gap:10px;}   /* names line up whatever the icon's width */
+#cmMoreList > button[hidden]{display:none;}
+#cmMoreList > button > .pxicon{justify-self:center;}
+#cmCopyAt, #cmBackupAt{font-size:11px; color:color-mix(in srgb, var(--text-dim) 82%, var(--surface)); white-space:nowrap;}
 #cloudChip{gap:7px; font-size:12px; font-weight:600; color:var(--text); max-width:190px;}
 #cloudChip .cc-text{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
 #cloudChip .cc-dot{width:9px; height:9px; border-radius:50%; flex:none; background:#8A8F98;}
@@ -2120,6 +2155,7 @@ body.focus-mode #focusExit{display:flex;}
    the accent button at the top is the only filled one, so it's seen first */
 .sb{display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 2fr); gap:8px 28px; align-items:start; padding:22px 0;}
 .sb + .sb{border-top:1px solid color-mix(in srgb, var(--text) 10%, transparent);}
+.sb.sb-mid{grid-template-columns:minmax(0, 2fr); justify-content:center;} .sb-mid > .sb-card{width:calc((100% - 28px) * 2 / 3); justify-self:center;}
 .setsec[data-sec=data]{gap:0;}
 .sb-what{padding-top:13px;}
 .sb-what .sethead{font-size:16px; line-height:1.3; margin:0 0 6px;}
@@ -2129,6 +2165,8 @@ body.focus-mode #focusExit{display:flex;}
 .sb-card .set-t span{display:block; margin-top:3px; line-height:1.45;} .sb-card .set-t span:empty{display:none;}
 .sb-card .set-row + .set-row, .sb-card .set-row + .sb-fold, .sb-card .sb-fold + .sb-fold, #syncActive > .set-row:first-child, #syncSetup > .sb-fold, .sb-note{border-top:1px solid color-mix(in srgb, var(--text) 9%, transparent);}
 .sb-main .set-t b{font-size:15px;}
+.sb-main[data-s="ok"]{--dot:#3FB37F;} .sb-main[data-s="busy"]{--dot:#4C8DF6;} .sb-main[data-s="warn"]{--dot:#E2A33B;} .sb-main[data-s="bad"]{--dot:#D2554A;}
+.sb-main .set-t span[hidden]{display:none;}
 .sb-dot{width:11px; height:11px; border-radius:50%; flex:none; align-self:flex-start; margin-top:19px; background:var(--dot, #8A8F98);}
 .sb-act{display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; flex:none; max-width:58%;}
 .set-btn{padding:8px 14px; border:none; border-radius:4.5px; background:color-mix(in srgb, var(--text) 8%, transparent); color:var(--text); font-size:12.5px; font-weight:700; flex:none;}
@@ -2140,8 +2178,8 @@ body.focus-mode #focusExit{display:flex;}
 .sb-fold{font-size:12px; line-height:1.55; color:var(--text-dim);} .sb-fold > summary{cursor:pointer; padding:14px 0; font-size:13px;} .sb-fold[open]{padding-bottom:16px;}
 .sb-fold p{margin:0 0 10px;} .sb-fold > input{width:100%; margin-bottom:6px;}
 .sb-btns{display:flex; flex-wrap:wrap; gap:8px;}
-.archive-actions > .set-row{width:100%;}
-@media (max-width:820px){ .sb{grid-template-columns:minmax(0, 1fr); padding:16px 0;} .sb-what{padding-top:0;} .sb-card{padding:0 14px;}
+.archive-actions > .set-row{width:100%; border-top:1px solid color-mix(in srgb, var(--text) 9%, transparent);}
+@media (max-width:820px){ .sb, .sb.sb-mid{grid-template-columns:minmax(0, 1fr); padding:16px 0;} .sb-mid > .sb-card{width:100%;} .sb-what{padding-top:0;} .sb-card{padding:0 14px;}
   .sb-card .set-row{flex-wrap:wrap;} .sb-card .set-t{flex:1 1 60%;} .sb-act{max-width:none; justify-content:flex-start;} .sb-main .sb-act{flex:1 1 100%;} }
 .settings-body .btnrow button, .settings-body button.wide:not(.primary-wide):not(.backup-primary){border:none; border-radius:4.5px; background:color-mix(in srgb, var(--text) 6%, transparent); color:var(--text); font-weight:700;}
 .settings-body .btnrow button:hover, .settings-body button.wide:not(.primary-wide):not(.backup-primary):hover{background:color-mix(in srgb, var(--text) 11%, transparent);}
@@ -5854,7 +5892,7 @@ body.pan-mode :is(#canvas, .side-canvas).panning, body.pan-mode :is(#canvas, .si
 .card.type-link .vthumb .play::after, .gcell .g-play::after, .ag-item .g-play::after{content:""; position:static; margin:0; border:0; width:58%; height:58%; background:#F6E8E9;
   -webkit-mask:var(--px-play) center/100% 100% no-repeat; mask:var(--px-play) center/100% 100% no-repeat; image-rendering:pixelated;}
 .gcell .g-play, .ag-item .g-play{display:flex; align-items:center; justify-content:center;}
-#cloudChip .cc-dot, #cloudMenu .meta::before{border-radius:0; -webkit-mask:var(--px-dot) center/100% 100% no-repeat; mask:var(--px-dot) center/100% 100% no-repeat; image-rendering:pixelated; width:10px; height:10px;}
+#cloudChip .cc-dot{border-radius:0; -webkit-mask:var(--px-dot) center/100% 100% no-repeat; mask:var(--px-dot) center/100% 100% no-repeat; image-rendering:pixelated; width:10px; height:10px;}
 #packStage .pc-back::after{content:""; inset:50% auto auto 50%; width:48px; height:48px; transform:translate(-50%,-50%); background:rgba(255,255,255,.55);
   -webkit-mask:var(--px-question) center/100% 100% no-repeat; mask:var(--px-question) center/100% 100% no-repeat; image-rendering:pixelated;}
 #tbClose > .pxicon, #lbPrev > .pxicon{transform:scaleX(-1);}
@@ -5909,7 +5947,8 @@ body:has(#cloudMenu.open) #syncBanner{visibility:hidden;}
 #syncBanner .sb-bar i{display:block; height:100%; width:2%; border-radius:2.5px; background:var(--accent); transition:width .3s;}
 #syncBanner .sb-bar[hidden]{display:none;}
 #syncBanner .sb-acts{display:flex; align-items:center; gap:6px; margin-top:8px;}
-#syncBanner .sb-acts button{border:none; border-radius:4.5px; padding:6px 12px; font:inherit; font-size:13px; font-weight:700; background:var(--accent); color:#fff; cursor:pointer;}
+#syncBanner .sb-acts button{white-space:nowrap; border:none; border-radius:4.5px; padding:6px 12px; font:inherit; font-size:13px; font-weight:700; background:var(--accent); color:#fff; cursor:pointer;}
+#syncBanner .sb-acts button:nth-child(2):not(.sb-more){background:color-mix(in srgb, var(--text) 8%, transparent); color:var(--text);}
 #syncBanner .sb-acts .sb-more{margin-left:auto; margin-right:-6px; padding:4px 6px; background:none; color:var(--accent);}
 #syncBanner .sb-more:hover{background:color-mix(in srgb, var(--accent) 12%, transparent);}
 #syncBanner .sb-x{position:absolute; top:6px; left:7px; width:26px; height:26px; border:none; border-radius:3.5px; background:none; color:var(--text-dim); font-size:13px; line-height:1; cursor:pointer;}
@@ -5973,7 +6012,7 @@ img.pic-waiting:not([src]){visibility:hidden;}
   </div>
   <div id="barCardGroup"></div>
   <div id="barSpacer"></div>
-  <!-- Favourites and Search sit as their own group before Save a copy. -->
+  <!-- Favourites and Search sit as their own group before Save Copy. -->
   <button class="barbtn iconbtn small" id="btnTextBar" style="display:none" title="Text formatting">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h9 M9.5 7v10 M14 12h5 M16.5 12v5"/><path d="M4 20l2 2 2-2" opacity=".55"/></svg>
   </button>
@@ -6003,12 +6042,17 @@ img.pic-waiting:not([src]){visibility:hidden;}
       <span class="cc-dot"></span><span class="cc-text">On this device</span>
     </button>
     <div id="cloudMenu" role="menu">
-      <div class="meta" id="cloudMenuStatus"></div>
-      <button class="wide backup-primary" id="cmBackup" title="Back up now">Back up now</button>
-      <button class="wide" id="cmSync"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4"/></svg><span>Sync now</span></button>
-      <button class="wide" id="cmCopy" title="Download a .corkbork backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Save a copy (.corkbork file)</button>
+      <div id="cloudMenuStatus"></div>
+      <div class="cm-acts">
+        <button class="wide" id="cmSync"><span>Sync now</span></button>
+        <button class="wide" id="cmMore" title="More" aria-label="More" aria-expanded="false" aria-controls="cmMoreList"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4z"/></svg></button>
+      </div>
+      <div id="cmMoreList" hidden>
+      <button class="wide" id="cmBackup" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span>Back up now</span><small id="cmBackupAt"></small></button>
+      <button class="wide" id="cmCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Save Copy (.corkbork)</span><small id="cmCopyAt"></small></button>
       <button class="wide" id="cmFolder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h6l2 2h10v10H3z"/></svg>Open this board’s folder</button>
       <button class="wide" id="cmSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Sync settings…</button>
+      </div>
     </div>
   </div>
   <div class="barsep line"></div>
@@ -7290,11 +7334,11 @@ img.pic-waiting:not([src]){visibility:hidden;}
         <h2 class="set-title">Sync &amp; backups</h2>
         <!-- each group: what it is in the left third, its controls in the other two -->
         <section class="sb">
-          <div class="sb-what"><h3 class="sethead">Cloud sync</h3>
+          <div class="sb-what"><h3 class="sethead">Google Drive</h3>
             <p><a href="privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="terms.html" target="_blank" rel="noopener">Terms</a></p></div>
           <div class="sb-card">
-            <div class="set-row sb-main"><i class="sb-dot" id="syncDot"></i>
-              <div class="set-t"><b>Google Drive</b><span id="syncStatus" aria-live="polite"></span></div>
+            <div class="set-row sb-main" id="syncStatus"><i class="sb-dot"></i>
+              <div class="set-t"><b></b><div class="cm-bar" hidden><u></u></div><div class="cm-fix" hidden><strong></strong><p></p><div></div></div><span></span><span></span></div>
               <div class="sb-act"><button type="button" class="set-btn primary" id="syncConnect">Connect Google Drive</button><button type="button" class="set-btn primary" id="syncNow">Sync now</button><button type="button" class="set-btn plain" id="syncOff">Disconnect</button></div></div>
             <div class="sb-note" id="syncFileNote"></div>
             <div id="syncSetup" style="display:none;">
@@ -7337,47 +7381,42 @@ img.pic-waiting:not([src]){visibility:hidden;}
         </section>
 
         <section class="sb">
-          <div class="sb-what"><h3 class="sethead">Backups</h3><p>Automatic. Kept for up to 14 days.</p></div>
+          <div class="sb-what"><h3 class="sethead">This device</h3><p>Backs up automatically. Backups are kept for up to 14 days.</p></div>
           <div class="sb-card">
-            <div class="set-row"><div class="set-t"><b>Restore point</b><span>On this device only.</span></div><button type="button" class="set-btn" id="snapNow">Back up now</button></div>
-            <div class="set-row"><div class="set-t"><b>Bring back a board</b><span>From the restore points on this device.</span></div><button type="button" class="set-btn" id="boardBack">Choose&hellip;</button></div>
-            <div class="set-row"><div class="set-t"><b>Backup file</b></div>
-              <div class="sb-act"><button type="button" class="set-btn" id="btnSaveCopy2">Save a copy</button><button type="button" class="set-btn" id="btnOpenFile">Open a copy…</button></div></div>
+            <div class="set-row sb-main" id="deviceStatus"><i class="sb-dot"></i>
+              <div class="set-t"><b></b><div class="cm-bar" hidden><u></u></div><div class="cm-fix" hidden><strong></strong><p></p><div></div></div><span></span><span></span></div></div>
+            <div class="set-row"><div class="set-t"><b>Bring back a board</b></div><button type="button" class="set-btn" id="boardBack">Choose&hellip;</button></div>
             <details class="sb-fold">
               <summary>Restore an earlier version</summary>
               <div id="snapList" class="snaplist"></div>
             </details>
-          </div>
-        </section>
-
-        <section class="sb">
-          <div class="sb-what"><h3 class="sethead">Folder on this computer</h3><p>Optional. Stores your original files.</p></div>
-          <div class="sb-card">
-            <div class="sb-note" id="archiveUnsupported" style="display:none;">Requires Chrome or Edge on a computer.</div>
-            <div class="archive-actions">
-              <div class="set-row"><div class="set-t"><b id="folderName">No folder yet</b><span id="folderState" aria-live="polite" hidden></span></div>
-                <div class="sb-act"><button type="button" class="set-btn" id="archiveReconnect" hidden>Reconnect folder</button><button type="button" class="set-btn" id="archiveChoose">Set up Archive</button><button type="button" class="set-btn" id="archiveNow" hidden>Update archive folder</button></div></div>
-              <details class="sb-fold" id="archiveMore" hidden>
-                <summary>More</summary>
-                <div class="sb-btns"><button type="button" class="set-btn" id="archiveVerify">Verify archive</button><button type="button" class="set-btn" id="archiveCopy">Copy to another folder…</button><button type="button" class="set-btn plain" id="archiveForget">Forget folder</button></div>
-              </details>
-            </div>
-          </div>
-        </section>
-
-        <section class="sb">
-          <div class="sb-what"><h3 class="sethead">Storage</h3><p id="statsLine"></p></div>
-          <div class="sb-card">
             <details class="sb-fold">
               <summary>Storage health and repair</summary>
+              <p id="statsLine"></p>
               <div id="storageHealth" class="storage-health" aria-live="polite"></div>
               <div class="sb-btns"><button type="button" class="set-btn" id="integrityNow">Check integrity</button><button type="button" class="set-btn" id="storagePersist">Protect storage</button><button type="button" class="set-btn" id="storageCompact">Compact storage</button></div>
             </details>
             <details class="sb-fold">
               <summary>Start fresh</summary>
-              <p>Restore points are kept.</p>
+              <p>Backups are kept.</p>
               <div class="sb-btns"><button type="button" class="set-btn danger" id="btnEraseAll">Erase workspace…</button></div>
             </details>
+          </div>
+        </section>
+
+        <section class="sb sb-mid" aria-label="Save Copy and archive folder">
+          <div class="sb-card">
+            <div class="set-row"><div class="set-t"><b>Save Copy (.corkbork)</b><span id="copyAt"></span></div>
+              <div class="sb-act"><button type="button" class="set-btn" id="btnSaveCopy2">Save Copy</button><button type="button" class="set-btn" id="btnOpenFile">Open a copy…</button></div></div>
+            <div class="sb-note" id="archiveUnsupported" style="display:none;">Archive folder requires Chrome or Edge on a computer.</div>
+            <div class="archive-actions">
+              <div class="set-row"><div class="set-t"><b>Archive folder</b><span id="folderName"></span><span id="folderState" aria-live="polite" hidden></span></div>
+                <div class="sb-act"><button type="button" class="set-btn" id="archiveReconnect" hidden>Reconnect folder</button><button type="button" class="set-btn" id="archiveChoose">Set up Archive</button></div></div>
+              <details class="sb-fold" id="archiveMore" hidden>
+                <summary>More</summary>
+                <div class="sb-btns"><button type="button" class="set-btn" id="archiveNow">Update archive folder</button><button type="button" class="set-btn" id="archiveVerify">Verify archive</button><button type="button" class="set-btn" id="archiveCopy">Copy to another folder…</button><button type="button" class="set-btn plain" id="archiveForget">Forget folder</button></div>
+              </details>
+            </div>
           </div>
         </section>
       </div>
@@ -7443,7 +7482,7 @@ window.__errs = [];
    bar next to the wordmark, so there is never any doubt about which file
    is actually running.
    ===================================================================== */
-window.BUILD = "b273";
+window.BUILD = "b274";
 
 /* =====================================================================
    PROJECT INTENT AND CURRENT BACKLOG
@@ -8470,9 +8509,10 @@ async function takeSnapshotLocked(force){
   lastSnapAt = t;
   try {
     const stable = cloneWorkspaceForSave(state);
-    await idbSet(snapKey(t), await packWorkspaceForStorage(stable));
-    await pruneSnapshotsLocked();
-  } catch (err){ /* a snapshot failing must never break the real save */ }
+    await idbSet(snapKey(t), await packWorkspaceForStorage(stable)); snapFailedAt = 0;
+  } catch (err){ snapFailedAt = t; return false; }   /* a snapshot failing must never break the real save */
+  try { await pruneSnapshotsLocked(); } catch (_) {}
+  return true;
 }
 /* Replacing the whole workspace (Start fresh, opening a backup, restoring a
    restore point) while Drive sync is on: ask whether other devices follow.
@@ -8552,7 +8592,7 @@ async function snapshotFile(ts, max = CATALOG_MAX){
   for (const [token, n] of used){
     const pic = await idbGetRaw(ASSET_KEY_PREFIX + token.slice(ASSET_TOKEN_PREFIX.length));
     if (typeof pic !== "string") continue;   /* still on its way from Drive */
-    size += pic.length * n; if (size > max) throw new Error("it is too big for one file. Use Save a copy");
+    size += pic.length * n; if (size > max) throw new Error("it is too big for one file. Use Save Copy");
     blobs.set(token, new Blob([pic]));
   }
   const parts = [];
@@ -9012,8 +9052,10 @@ if (tabChannel){
 }
 let saveFailWarned = false;
 let saveBroken = false;          /* sticky: shown in the bar until a save works */
+let saveBrokenWhy = "";
 let workspaceLoadFailure = null; /* never overwrite a stored copy that failed to hydrate */
 let lastSaveVerifiedAt = 0;
+let snapFailedAt = 0;            /* the latest restore point could not be written */
 let saveInFlight = null;
 const WORKSPACE_STAMP_KEY = "workspace:stamp";
 /* A write that silently did not land is worse than one that threw, so the
@@ -9044,7 +9086,7 @@ async function saveNowLocked(retried){
        copy back onto the main thread after every edit. The same read checks
        every attachment it points at is still stored. */
     const stamp = {rev:revision, root:stable.rootBoardId,
-      cards:Object.keys(stable.cards || {}).length, boards:Object.keys(stable.boards || {}).length};
+      cards:Object.keys(stable.cards || {}).length, boards:Object.keys(stable.boards || {}).length, at:Date.now()};
     await idbSet("workspace", packed, {[WORKSPACE_STAMP_KEY]: stamp});
     const refs = [...collectAssetTokens(packed).keys()].map(id => ASSET_KEY_PREFIX + id);
     const back = await idbCheck(WORKSPACE_STAMP_KEY, refs);
@@ -9077,10 +9119,10 @@ async function saveNowLocked(retried){
     /* Every action retriggers autosave, so one toast per failure would be an
        endless popup. The BAR carries the state instead — a warning you cannot
        miss and that does not go away while the problem is real. */
-    saveBroken = true; refreshSaveHealth();
+    saveBroken = true; saveBrokenWhy = e.message || ""; refreshSaveHealth();
     if (!saveFailWarned){
       saveFailWarned = true;
-      toast("Autosave isn't working (" + e.message + "). Use \u201CSave a copy\u201D now.", 9000);
+      toast("Autosave isn't working (" + e.message + "). Use \u201CSave Copy\u201D now.", 9000);
     }
     return false;
   }
@@ -9120,6 +9162,7 @@ function refreshSaveHealth(){
     ? "Saving is blocked because the workspace failed an integrity check. Open Backup & data for details."
     : "Autosave is failing — click to download a copy now";
   el.style.display = saveBroken ? "flex" : "none";
+  cloudMenuFill();
 }
 window.addEventListener("beforeunload", e => {
   if (dirty){ e.preventDefault(); e.returnValue = ""; }
@@ -29601,7 +29644,7 @@ function stamp(){
 async function backupNow(){
   const saved = await saveNow();
   if (!saved){ toast("Backup could not verify the current save. Download a copy instead.", 7000); return false; }
-  await takeSnapshot(true);
+  if (await takeSnapshot(true) === false){ toast("Backup failed. Use \u201CSave Copy\u201D.", 7000); return false; }
   await renderSnapshots();
   await refreshStorageStatus();
   toast("Backup verified and added to local version history.");
@@ -29616,7 +29659,8 @@ async function backupNow(){
    in after opening are included too. */
 const PACKAGE_VERSION = 2;
 async function saveCopy(){
-  if (!await saveNow()) return false;
+  /* when saving is what's broken, the copy is made from what's on screen: that's when it's needed most */
+  if (!await saveNow() && (workspaceLoadFailure || tabPaused)){ toast(workspaceLoadFailure ? "The stored workspace didn't load. Restore a backup first." : "Continue in the other CORKBORK window.", 7000); return false; }
   try {
     const packed = await packWorkspaceForStorage(cloneWorkspaceForSave(state));
     packed._packageVersion = PACKAGE_VERSION;
@@ -29660,44 +29704,154 @@ async function saveCopy(){
     toast("Building a self-contained CORKBORK copy\u2026",5000);
     const zip=await createZipFile(files,"corkbork-package.zip",["Assets","Stored Files","Drive Files"]);
     const packageFile=new File([zip],`corkbork-${stamp()}.corkbork`,{type:"application/x-corkbork+zip"});
-    downloadBlob(packageFile,packageFile.name);
+    downloadBlob(packageFile,packageFile.name); SAFE_STORE.set("cb_copyAt", String(Date.now()));
     toast("Copy downloaded: "+packageFile.name+" \u2014 "+pictures+" picture"+(pictures===1?"":"s")+(seen.size?", "+seen.size+" original"+(seen.size===1?"":"s"):"")+(missing.length?". "+missing.length+" missing (see above).":"."),9000);
     return true;
   } catch (err){ toast("Could not make a complete copy: "+(err?.message||"unknown error"),9000); return false; }
 }
-/* The chip opens a small menu: what the cloud state is, and the backup
-   actions that used to sit in the bar, without going through Settings. */
+/* The chip opens a small menu with two lines, Google Drive and this device.
+   This device covers its saves and its restore points. The archive folder has
+   a line only while something is wrong with it: attached files can live there
+   and nowhere else, so that must not go unseen. Times live only here; the bar
+   keeps to its dot. */
+function cmWhen(t){
+  const d = new Date(t), y = new Date(), time = d.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"});
+  if (d.toDateString() === y.toDateString()) return time;
+  y.setDate(y.getDate() - 1);
+  return d.toDateString() === y.toDateString() ? "yesterday " + time
+    : d.toLocaleDateString([], {month:"short", day:"numeric", ...(d.getFullYear() === new Date().getFullYear() ? {} : {year:"numeric"})});
+}
+const cmTimes = {saved:0, synced:0, snaps:[], folder:null};
+let cmBackingUp = false, cmTimer = null, cmBusyAt = 0, cmAsked = false;
+/* what the menu needs from storage; the rest is already in memory */
+async function cloudMenuRead(){
+  if (!cmTimer) cmTimer = setInterval(cloudMenuRead, 15000);
+  if (!$("#cloudMenu").classList.contains("open") && !$("#settingsOverlay").classList.contains("open")){ clearInterval(cmTimer); cmTimer = null; return; }   /* something else shut it */
+  try { cmTimes.saved = Number((await idbGetRaw(WORKSPACE_STAMP_KEY))?.at) || 0; } catch (_) {}
+  try { cmTimes.synced = Number((await syncMeta()).at) || 0; } catch (_) {}
+  try { cmTimes.snaps = await listSnapshots(); } catch (_) {}
+  try {
+    const handle = await archiveHandle();
+    cmTimes.folder = handle ? {name:handle.name || "", at:Number(await idbGet(ARCHIVE_LAST_KEY)) || 0,
+      allowed:await archivePermission(handle, false).catch(() => false), result:await idbGet(ARCHIVE_RESULT_KEY)} : null;
+  } catch (_) {}
+  cloudMenuFill();
+}
+function cmDevice(){
+  const at = Math.max(lastSaveVerifiedAt, cmTimes.saved), last = at ? "Last saved " + cmWhen(at) : "", snap = cmTimes.snaps[0] || 0;
+  if (workspaceLoadFailure) return {s:"bad", v:"Needs recovery", d:last, fix:{text:"Restore a backup in Sync settings.", does:["settings", "report"]}};
+  if (saveBroken) return {s:"bad", v:"Save failed", d:[saveBrokenWhy || lastIntegrityReport?.errors?.[0], last], fix:{text:"Save a copy before closing CORKBORK." + (/quota|space|disk|full/i.test(saveBrokenWhy) ? " Then free up space on this device." : ""), does:["copy", "report"]}};
+  if (cmBackingUp) return {s:"busy", v:"Backing up"};
+  if (snapFailedAt > snap) return {s:"bad", v:"Backup failed", d:[last, snap ? "Last backed up " + cmWhen(snap) : ""], fix:{text:"Save a copy instead.", does:["copy"]}};
+  return {s:"ok", v:last || "Saved"};
+}
+function cmDrive(){
+  if (!syncAvailable()) return {s:"off", v:"Web version only"};
+  if (!SYNC.clientId) return {s:"off", v:"Not connected"};
+  const at = Math.max(SYNC.lastSync || 0, cmTimes.synced), last = at ? "Last synced " + cmWhen(at) : "Never synced";
+  const stage = (SYNC.detail || SYNC.stage || "").replace(/…$/, "");
+  if (SYNC.slow && (SYNC.status === "syncing" || SYNC.status === "off")) return {s:"warn", v:"No progress", d:[stage, last], fix:{text:"Reload the page to start sync again.", does:["reload"]}};
+  /* the regular check with Drive is over in a second: the menu doesn't change and change back for it */
+  if (SYNC.status !== "syncing") cmBusyAt = 0;
+  else if (!cmBusyAt){ cmBusyAt = Date.now(); setTimeout(cloudMenuFill, 1300); }
+  if (SYNC.status === "syncing" && !(at && !cmAsked && SYNC.progress == null && !SYNC.firstSync && Date.now() - cmBusyAt < 1200)){
+    if (SYNC.picturesLeft > 0 && SYNC.picturesTotal > 1) return {s:"busy", v:SYNC.picturesLeft.toLocaleString() + " pictures left", p:(1 - SYNC.picturesLeft / SYNC.picturesTotal) * 100};
+    const p = SYNC.progress ?? (SYNC.firstSync ? SYNC.firstPct : null);
+    return {s:"busy", v:"Syncing" + (p ? " " + Math.round(p) + "%" : ""), p, d:[stage, last]};
+  }
+  if (SYNC.status === "off") return {s:"busy", v:"Connecting", d:[stage, last]};
+  if (SYNC.status === "offline") return {s:"off", v:"Offline", d:last, fix:syncAdvice()};
+  if (SYNC.status === "reconnect") return {s:"warn", v:"Sign in to sync", d:last, fix:syncAdvice()};
+  if (SYNC.status === "error"){ const a = syncAdvice(); return {s:"bad", v:"Sync failed", d:[a.title === "Sync failed" && SYNC.lastError, last], fix:a}; }
+  if (SYNC.stale) return {s:"warn", v:"Not synced", d:[stage, last]};
+  if (SYNC.pending) return {s:"busy", v:"Waiting to sync", d:[stage, last]};
+  return {s:"ok", v:at ? last : "Synced"};
+}
+function cmFolder(){
+  const f = cmTimes.folder; if (!f) return null;
+  const st = FOLDER.state && FOLDER.state !== "ok" ? FOLDER.state : f.allowed ? "" : "permission", why = f.result?.time > f.at && (f.result.fatal || f.result.verifyError);
+  if (!st && !why) return null;
+  return {s:"warn", v:"Not updating", d:f.at ? "Last updated " + cmWhen(f.at) : "", fix:{text:st ? FOLDER_SAYS[st].replace("Paused. ", "") : why, does:[st === "permission" ? "folder" : "settings"]}};
+}
+/* what went wrong and how to fix it, with buttons that go straight there */
+function cmFixFill(el, fix, here){
+  const does = (fix?.does || []).filter(k => k !== "signin" && k !== "again" && k !== here);   /* the main button is already that */
+  const key = fix ? [fix.title, fix.text, does].join("|") : "";
+  if ((el.dataset.key || "") === key) return;
+  el.dataset.key = key; el.hidden = !fix; if (!fix) return;
+  const [t, p, acts] = el.children, title = fix.title && !/^(Offline|Sign in to sync|Sync failed)$/.test(fix.title) ? fix.title : "";
+  t.textContent = title.length > 140 ? title.slice(0, 139) + "…" : title; t.hidden = !title; p.textContent = fix.text; acts.textContent = ""; acts.hidden = !does.length;
+  for (const k of does){ const b = document.createElement("button"); b.type = "button"; b.dataset.fix = k; b.textContent = SYNC_FIX[k][0]; b.addEventListener("click", () => SYNC_FIX[k][1]()); acts.appendChild(b); }
+}
+const cmPut = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+function cmLineFill(row, x, lines, subs, here){
+  if (row.dataset.s !== x.s) row.dataset.s = x.s;
+  const bar = row.querySelector(".cm-bar"); bar.hidden = x.p == null; bar.firstChild.style.width = Math.max(2, Math.min(100, x.p || 0)) + "%";
+  cmFixFill(row.querySelector(".cm-fix"), x.fix, here);
+  lines = [].concat(lines || []).filter(Boolean);
+  subs.forEach((el, i) => { const t = lines[i] || ""; el.hidden = !t; cmPut(el, t.length > 140 ? t.slice(0, 139) + "…" : t); el.title = t.length > 140 ? t : ""; });
+}
+/* Settings › Sync & backups says the same as the menu, in the same words */
+function syncSettingsFill(){
+  if (!$("#settingsOverlay")?.classList.contains("open")) return;
+  for (const [id, x, fine] of [["#syncStatus", cmDrive(), "Synced"], ["#deviceStatus", cmDevice(), "Saved"]]){
+    const row = $(id), ok = x.s === "ok";
+    cmPut(row.querySelector("b"), ok ? fine : x.v);
+    cmLineFill(row, x, ok ? (x.v === fine ? "" : x.v) : x.v === "Not connected" ? "CORKBORK can only open the folder it creates in your Drive." : x.d, row.querySelectorAll(".set-t > span"), "settings");
+  }
+  cmPut($("#syncNow"), SYNC.status === "reconnect" ? "Sign in" : "Sync now");
+  const copied = Number(SAFE_STORE.get("cb_copyAt")) || 0; cmPut($("#copyAt"), copied ? "Last copy " + cmWhen(copied) : "");
+}
+function cloudMenuFill(){
+  syncSettingsFill();
+  const m = $("#cloudMenu"); if (!m?.classList.contains("open")) return;
+  const host = $("#cloudMenuStatus"), put = cmPut;
+  /* the lines stay put and only their words change, so nothing blinks while syncing */
+  for (const [key, name, x] of [["drive", "Google Drive", cmDrive()], ["device", "This device", cmDevice()], ["folder", "Archive folder", cmFolder()]]){
+    let row = host.querySelector('[data-k="' + key + '"]');
+    if (!row){
+      row = document.createElement("div"); row.className = "cm-row"; row.dataset.k = key;
+      row.innerHTML = '<i></i><b></b><span></span><div class="cm-bar" hidden><u></u></div><div class="cm-fix" hidden><strong></strong><p></p><div></div></div><em></em><em></em>';
+      row.querySelector("b").textContent = name; host.appendChild(row);
+    }
+    row.hidden = !x; if (!x) continue;
+    put(row.querySelector("span"), x.v); cmLineFill(row, x, x.d, row.querySelectorAll("em"));
+  }
+  const sync = $("#cmSync"); sync.hidden = !syncAvailable();
+  put(sync.querySelector("span"), !SYNC.clientId ? "Connect…" : SYNC.status === "reconnect" ? "Sign in" : "Sync now");
+  $("#cmBackup").disabled = cmBackingUp;
+  const copied = Number(SAFE_STORE.get("cb_copyAt")) || 0; put($("#cmCopyAt"), copied ? cmWhen(copied) : "");
+  put($("#cmBackupAt"), cmTimes.snaps[0] ? cmWhen(cmTimes.snaps[0]) : "");
+}
 function closeCloudMenu(){ $("#cloudMenu").classList.remove("open"); }
 $("#cloudChip").addEventListener("click", e => {
   e.stopPropagation();
   const m = $("#cloudMenu"), opening = !m.classList.contains("open");
-  if (opening){
-    updateCloudChip();
-    $("#cloudMenuStatus").textContent = $("#cloudChip").dataset.tip || "";
-    const connected = !!SYNC.clientId && syncAvailable();
-    $("#cmSync").querySelector("span").textContent = connected ? "Sync now" : syncAvailable() ? "Connect Google Drive…" : "Cloud sync needs the app's web address";
-    const dot = {ok:"#3FB37F", syncing:"#4C8DF6", pending:"#4C8DF6", reconnect:"#E2A33B", error:"#D2554A"}[$("#cloudChip").dataset.state] || "#8A8F98";
-    $("#cloudMenu").style.setProperty("--cm-dot", dot);
-    $("#cmSync").disabled = !syncAvailable();
-  }
-  m.classList.toggle("open", opening);
+  if (!opening){ closeCloudMenu(); return; }
+  cmMoreShow(false); m.classList.add("open"); updateCloudChip(); cloudMenuRead();
   /* on a phone the status sits near the left edge: keep the whole menu on screen */
   m.style.right = "";
-  const z = uiz(), r = m.getBoundingClientRect(); if (opening && r.left < 8 * z) m.style.right = (r.left / z - 8) + "px";
+  const z = uiz(), r = m.getBoundingClientRect(); if (r.left < 8 * z) m.style.right = (r.left / z - 8) + "px";
 });
 document.addEventListener("pointerdown", e => { if (!e.target.closest?.("#cloudWrap")) closeCloudMenu(); }, true);
+function cmMoreShow(on){ $("#cmMoreList").hidden = !on; $("#cmMore").setAttribute("aria-expanded", String(on)); }
+$("#cmMore").addEventListener("click", () => cmMoreShow($("#cmMoreList").hidden));
+/* both stay open while they work: the lines above show how it goes */
 $("#cmSync").addEventListener("click", async () => {
-  closeCloudMenu();
-  if (!SYNC.clientId){ openSettings(); document.querySelector('.setnav[data-sec="data"]')?.click(); return; }
+  if (!SYNC.clientId){ syncSettings(); return; }
   try { await getToken(true); } catch (e){ toast("Google sign-in didn't finish: " + e.message); return; }
-  if (await requestCloudSync()) toast("Synced.");
+  cmAsked = true;
+  try { if (await requestCloudSync() && !$("#cloudMenu").classList.contains("open")) toast("Synced."); }
+  finally { cmAsked = false; cloudMenuFill(); }
 });
-$("#cmBackup").addEventListener("click", () => { closeCloudMenu(); backupNow(); });
+$("#cmBackup").addEventListener("click", async () => {
+  if (cmBackingUp) return;
+  cmBackingUp = true; cloudMenuFill();
+  try { await backupNow(); } finally { cmBackingUp = false; await cloudMenuRead(); }
+});
 $("#cmCopy").addEventListener("click", () => { closeCloudMenu(); saveCopy(); });
 $("#cmFolder").addEventListener("click", () => { closeCloudMenu(); openBoardFolderPanel(); });
-$("#cmSettings").addEventListener("click", () => {
-  closeCloudMenu(); openSettings(); document.querySelector('.setnav[data-sec="data"]')?.click();
-});
+$("#cmSettings").addEventListener("click", () => syncSettings());
 $("#btnSaveCopy2").addEventListener("click", saveCopy);
 /* ---------------- Library (like Canva's Uploads) ----------------
    A shelf of your images, videos and files, separate from any board. Each
@@ -29918,7 +30072,7 @@ function loadPickerApi(){
   });
 }
 async function addFromGoogleDrive(){
-  if (!SYNC.clientId){ toast("Connect Google Drive first (Settings → Cloud sync)."); return; }
+  if (!SYNC.clientId){ toast("Connect Google Drive first (Settings › Sync & backups)."); return; }
   let token;
   try { token = await getToken(true); await loadPickerApi(); }
   catch (e){ toast(e.message); return; }
@@ -30555,7 +30709,7 @@ async function archivePermission(handle, ask){
 let archiveHintShown = false;
 function archiveAccessHint(){
   if (archiveHintShown) return; archiveHintShown = true;
-  toast("Added. The master archive folder needs your OK again (browsers ask after a restart): Settings \u203a Your data \u203a Update archive folder copies it there.", 9000);
+  toast("Added. The master archive folder needs your OK again (browsers ask after a restart): Settings \u203a Sync & backups \u203a Update archive folder copies it there.", 9000);
 }
 async function archiveHandle(){ try { return await idbGet(ARCHIVE_DIR_KEY); } catch (_) { return null; } }
 async function resumeMasterArchiveMigration(){
@@ -30811,7 +30965,7 @@ async function updateArchiveFolderLocked(handle, askPermission){
 $("#archiveChoose").addEventListener("click", () => chooseArchiveFolder());
 async function chooseArchiveFolder(ask = true){
   if (typeof showDirectoryPicker !== "function"){
-    toast("Archive folders need Chrome or Edge on a computer. Save a copy still works.", 7000); return;
+    toast("Archive folders need Chrome or Edge on a computer. Save Copy still works.", 7000); return;
   }
   if (ask && !await askConfirm({
     title:"Select a folder for CORKBORK's archive and storage.",
@@ -30885,7 +31039,7 @@ async function confirmWorkspaceReplacement(data, name){
     const names = (label, list) => { if (!list.length) return; const d = bzEl("div", "wsprev-l"); d.append(bzEl("b", "", label + " (" + list.length + ")"),
       bzEl("span", "", list.slice(0, 8).map(b => b.title || "Untitled").join(", ") + (list.length > 8 ? " and " + (list.length - 8) + " more" : ""))); body.append(d); };
     names("Boards here that aren't in the file", lost); names("Boards only in the file", added);
-    body.append(bzEl("div", "meta", "A restore point is made first. Settings \u203a Backups can bring this back."));
+    body.append(bzEl("div", "meta", "A restore point is made first. Settings \u203a Sync & backups can bring this back."));
     return {};
   }, buttons:[{label:"Cancel", value:false}, {label:"Replace", value:true, primary:true, danger:true}]})) === true;
 }
@@ -31248,7 +31402,7 @@ const PX_SLOTS = [
   /* a picture's own tools, and a note's */
   ["#imTags", "tags"], ['.tool[data-type="image"]', "photos"], ["#cpToolBack", "board"], ["#cpDelete", "deleteBin", 22], ["#imMore", "more"], ["#rcColor", "color"], ["#rcLabels", "tags"],
   /* menus and side windows */
-  ["#cmFolder", "folder", 18], ["#cmSettings", "settings", 18], ["#cmSync", "placeholder", 18], ["#cmCopy", "bringIn", 18],
+  ["#cmMore", "more", 18], ["#cmBackup", "clock", 18], ["#cmFolder", "folder", 18], ["#cmSettings", "settings", 18], ["#cmCopy", "bringIn", 18],
   ["#tbHandle", "chunkyArrow", 14], ["#tbClose", "chunkyArrow", 14], ["#lbPrev", "thinArrow", 22], ["#lbNext", "thinArrow", 22], ["#lbDownload", "bringIn", 22],
   ["#searchFavs", "paleHeart", 18], ["#searchTags", "tags", 18], ["#twCal", "calendar", 18], ["#twHiddenBtn", "hidden", 16],
   ['.ph-nav[data-v="all"]', "photos", 20], ['.ph-nav[data-v="boards"]', "board", 20], ['.ph-nav[data-v="tags"]', "tags", 20],
@@ -36570,9 +36724,9 @@ async function refreshStorageStatus(){
     row.append(b, span); host.appendChild(row);
   }
   renderFolderState();
-  $("#folderName").textContent = handle ? handle.name || "Chosen folder" : "No folder yet";
+  $("#folderName").textContent = handle ? handle.name || "Chosen folder" : "Updates by itself. Attached files are kept in it instead of in the browser.";
   $("#archiveChoose").textContent = handle ? "Change folder\u2026" : "Set up Archive";
-  $("#archiveNow").hidden = $("#archiveMore").hidden = !handle;
+  $("#archiveMore").hidden = !handle;
   $("#archiveNow").disabled = !handle;
   $("#archiveVerify").disabled = !handle;
   $("#archiveCopy").disabled = !handle;
@@ -36624,10 +36778,7 @@ async function renderSnapshots(){
   for (const ts of list){
     const row = document.createElement("div"); row.className = "snaprow";
     const when = document.createElement("span"); when.className = "when";
-    const age = Date.now() - ts;
-    const mins = Math.round(age / 60000);
-    when.textContent = new Date(ts).toLocaleString() +
-      (mins < 60 ? "  (" + (mins < 1 ? "just now" : mins + " min ago") + ")" : "");
+    when.textContent = new Date(ts).toLocaleString([], {month:"short", day:"numeric", hour:"numeric", minute:"2-digit"});
     const restore = document.createElement("button");
     restore.textContent = "Restore";
     restore.addEventListener("click", async () => {
@@ -36658,7 +36809,6 @@ async function renderSnapshots(){
     host.appendChild(row);
   }
 }
-$("#snapNow").addEventListener("click", backupNow);
 $("#boardBack").addEventListener("click", e => openBoardRestore(e.currentTarget));
 $("#saveWarn").addEventListener("click", () => saveCopy());
 $("#pdfDone").addEventListener("click", closePdfReader);
@@ -37188,7 +37338,7 @@ function fillSettings(){
   $("#panFingersSel").value = String(panFingers()); $("#panFingersRow").hidden = !(navigator.maxTouchPoints > 0);
   $("#tipsToggle").checked = !tipsOff();
   $("#boundedPanToggle").checked = state.settings?.boundedPan !== false;
-  refreshSyncUI(); refreshDriveCacheUI();
+  refreshSyncUI(); refreshDriveCacheUI(); cloudMenuRead();
   const bytes = jsonSize(state, 4);
   const mb = bytes / (1024*1024);
   const nb = Object.keys(state.boards).length, nc = Object.keys(state.cards).length;
@@ -44230,7 +44380,10 @@ async function runPool(items, limit, fn, {keepGoing = false} = {}){
   const worker = async () => {
     while (!failed && next < items.length){ const i = next++; try { await fn(items[i], i); } catch (e){ failed = true; throw e; } }
   };
-  await Promise.all(Array.from({length:Math.min(limit, items.length)}, worker));
+  const all = Array.from({length:Math.min(limit, items.length)}, worker);
+  /* the others finish what they started first: a picture that lands after the run gave up would be sent again next time */
+  if (!keepGoing) await Promise.allSettled(all);
+  await Promise.all(all);
 }
 /* a handful of new pictures: one lookup each is cheaper than listing the folder */
 async function driveAssetLookup(ids, folder){
@@ -44900,7 +45053,7 @@ async function cloudSyncOnce(){
   const blocked = tabPaused ? "another tab or window has an older CORKBORK open. Close or refresh it"
     : workspaceLoadFailure ? "this device's copy couldn't be opened. Restore or import a copy first"
     : (() => { const v = validateWorkspace(state); return v.ok ? "" : "this device's copy failed its check (" + v.errors[0] + ")"; })();
-  if (blocked){ SYNC.status = "error"; SYNC.lastError = blocked; syncStage(""); tabShareSync(); return false; }
+  if (blocked){ SYNC.status = "error"; SYNC.lastError = blocked; SYNC.errInfo = null; syncStage(""); tabShareSync(); return false; }
   if (navigator.onLine === false){ SYNC.status = "offline"; SYNC.pending = false; refreshSyncUI(); return false; }
   SYNC.inLock = true;
   try {
@@ -45080,23 +45233,44 @@ function updateCloudChip(){
   chip.querySelector(".cc-text").textContent = text;
   chip.dataset.tip = tip;
   chip.title = tip + " Click for sync and backups.";
-  if ($("#cloudMenu")?.classList.contains("open")) $("#cloudMenuStatus").textContent = tip;
+  cloudMenuFill();
   syncAlert(st);
 }
-/* U-073: what went wrong, in plain words, and the one thing to do about it.
-   The raw message stays in Settings › Sync & backups for bug reports. */
+/* U-073: what went wrong, in plain words, and how to fix it. `does` names the
+   buttons that help (SYNC_FIX). The raw message stays in Settings › Sync &
+   backups and goes into a report. */
 function syncAdvice(){
   const i = SYNC.errInfo || {}, m = (SYNC.lastError || "") + " " + (i.reason || "");
-  if (SYNC.status === "reconnect" || i.needsSignIn) return {title:"Sign in to sync", text:"Google needs you to sign in again. Your work is safe on this device.", act:"signin"};
-  if (SYNC.status === "offline") return {title:"Offline", text:"No internet right now. Everything is saved on this device and syncs when you're back online."};
-  if (/storageQuota|quotaExceeded/i.test(m)) return {title:"Google Drive is full", text:"Your Google Drive has no space left. Free up some space in Drive, then try again.", act:"retry"};
-  if (i.name === "QuotaExceededError" || /QuotaExceeded/.test(m)) return {title:"This browser is full", text:"This browser has run out of space for CORKBORK. Free up space on this device, or use Save a copy in Settings.", act:"details"};
-  if (/rateLimit|429/i.test(m)) return {title:"Google Drive is busy", text:"Google Drive asked CORKBORK to slow down. It tries again on its own in a minute.", act:"retry"};
-  if (/another tab|older CORKBORK/i.test(m)) return {title:"Another window is open", text:"Another CORKBORK window has an older version open. Close or refresh it, then try again.", act:"retry"};
-  if (/integrity|failed its check|not readable/i.test(m)) return {title:"Sync stopped to keep your boards safe", text:"Drive's copy didn't pass a safety check, so nothing was changed on this device.", act:"details"};
-  if (i.timeout || /stopped sending|didn't answer|no answer|timed out/i.test(m)) return {title:"Google Drive isn't answering", text:"Check your internet connection. CORKBORK tries again on its own.", act:"retry"};
-  return {title:"Sync hit a problem", text:"Your work is safe on this device. Try again, or open the details to send them to the developer.", act:"retry"};
+  if (SYNC.status === "reconnect" || i.needsSignIn) return {title:"Sign in to sync", text:"Google needs you to sign in again. If no window opens, allow pop-ups for this site.", does:["signin"]};
+  if (SYNC.status === "offline") return navigator.onLine === false
+    ? {title:"Offline", text:"Connect this device to the internet. Sync starts by itself.", does:[]}
+    : {title:"Can't reach Google Drive", text:"Check the internet connection. A VPN or ad blocker can also block Google Drive.", does:["again"]};
+  if (/storageQuota|quotaExceeded/i.test(m) && i.name !== "QuotaExceededError") return {title:"Google Drive is full", text:"Delete large files in Google Drive, empty its trash, then sync again.", does:["again", "drive"]};
+  if (i.name === "QuotaExceededError" || /QuotaExceeded/.test(m)) return {title:"This browser is full", text:"Free up space on this device, or remove CORKBORK's offline files in Sync settings.", does:["settings"]};
+  if (/rateLimit|429/i.test(m)) return {title:"Google Drive is busy", text:"Wait a minute, then sync again.", does:["again"]};
+  if (/another tab|older CORKBORK/i.test(m)) return {title:"An older CORKBORK is open", text:"Close or refresh the other CORKBORK window, then sync again.", does:["again"]};
+  if (/this device's copy/i.test(m)) return {title:"This device's copy is damaged", text:"Restore a backup in Sync settings, then sync again.", does:["settings", "report"]};
+  if (/integrity|not readable/i.test(m)) return {title:"The copy in Google Drive is damaged", text:"Sync stopped before changing this device. Send a report to get it repaired.", does:["report"]};
+  if (i.status === 403) return {title:"Google Drive refused access", text:"Sign in again and allow every permission Google asks for.", does:["fresh"]};
+  if (i.timeout || /stopped sending|didn't answer|no answer|timed out/i.test(m)) return {title:"Google Drive isn't answering", text:"Check the internet connection, then sync again.", does:["again"]};
+  if (i.status >= 500) return {title:"Google Drive has a problem", text:"Wait a few minutes, then sync again.", does:["again"]};
+  return {title:"Sync failed", text:"Reload the page. If it fails again, send a report.", does:["reload", "report"]};
 }
+const syncSettings = () => { closeCloudMenu(); openSettings(); document.querySelector('.setnav[data-sec="data"]')?.click(); };
+const SYNC_FIX = {
+  copy:["Save Copy", () => saveCopy()],
+  folder:["Reconnect folder", async () => { await reconnectFolder(); cloudMenuRead(); }],
+  signin:["Sign in", () => $("#syncNow").click()],
+  again:["Try again", () => requestCloudSync()],
+  drive:["Open Google Drive", () => window.open("https://drive.google.com/drive/quota", "_blank", "noopener")],   /* its files, largest first */
+  settings:["Open Sync settings", () => { syncBubbleClose(); syncSettings(); }],
+  reload:["Reload", async () => { await saveNow(); location.reload(); }],
+  fresh:["Sign in again", () => { SYNC.token = null; SYNC.tokenExp = 0; SAFE_STORE.del("cb_token"); SAFE_STORE.del("cb_refresh"); $("#syncNow").click(); }],
+  report:["Send a report", () => {
+    const text = "Sync failed: " + (SYNC.lastError || "no message");
+    syncBubbleClose(); closeCloudMenu(); openBugList();
+    const i = $("#bugInput"); if (!i.value.includes(text)) i.value = (i.value.trim() ? i.value.trim() + "\n" : "") + text; i.focus(); }]
+};
 let syncBannerShut = "";
 function renderSyncBanner(){
   let b = $("#syncBanner");
@@ -45134,14 +45308,14 @@ function renderSyncBanner(){
   } else {
     const a = syncAdvice();
     t.textContent = a.title; l.textContent = a.text; bar.hidden = true;
-    if (a.act === "signin") btn("Sign in", () => $("#syncNow").click());
-    if (a.act === "retry") btn("Try again", () => requestCloudSync());
+    for (const k of a.does) btn(...SYNC_FIX[k]);
   }
   if (mode !== "stale") btn("Show more\u2026", () => { syncBubbleClose(); if (!$("#cloudMenu").classList.contains("open")) $("#cloudChip").click(); }, true);
   b.classList.add("open"); placeSyncBubble();
 }
 function syncBubbleClose(){
-  const b = $("#syncBanner"), mode = b.dataset.mode;
+  const b = $("#syncBanner"); if (!b?.classList.contains("open")) return;
+  const mode = b.dataset.mode;
   if (mode === "note") SYNC.note = ""; else syncBannerShut = mode === "stale" ? "stale:" + SYNC.stale : mode === "error" ? SYNC.status + ":" + (SYNC.lastError || "") : "progress";
   b.classList.remove("open");
 }
@@ -45200,8 +45374,7 @@ setInterval(() => {
 }, window.__syncWatchMs ?? 5000);
 function refreshSyncUI(){
   updateCloudChip();
-  const st = $("#syncStatus"), setup = $("#syncSetup"), active = $("#syncActive");
-  if (!st) return;
+  const setup = $("#syncSetup"), active = $("#syncActive");
   const connected = !!SYNC.clientId;
   /* Google will not issue a token to a file:// page — it has no origin to
      trust. Saying "not connected" there is misleading: connecting is not
@@ -45217,26 +45390,12 @@ function refreshSyncUI(){
   setup.style.display = (connected || blocked) ? "none" : "";
   active.style.display = connected && !blocked ? "" : "none";
   $("#syncConnect").hidden = connected || blocked; $("#syncNow").hidden = $("#syncOff").hidden = !connected || blocked;
-  $("#syncDot").style.setProperty("--dot", !connected || blocked ? "#8A8F98" : {ok:"#3FB37F", syncing:"#4C8DF6", reconnect:"#E2A33B", offline:"#8A8F98", error:"#D2554A"}[SYNC.status] || "#3FB37F");
   const builtin = !!builtinClientId();
   const help = $("#syncHelp"); if (help) help.style.display = connected || builtin ? "none" : "";
   const own = $("#syncOwnId");
   if (own){
     own.querySelector("summary").style.display = builtin ? "" : "none";
     if (!builtin) own.open = true;
-  }
-  if (!connected){
-    st.textContent = blocked ? "Not available from a file on disk."
-      : "Not connected. CORKBORK can only open the folder it creates in your Drive.";
-  } else {
-    st.textContent = {
-      ok: "Connected. Synced.",
-      syncing: SYNC.detail || "Syncing…",
-      reconnect: "Signed out of Google. Press Sync now to sign in.",
-      offline: "Offline. Changes sync when you reconnect.",
-      error: "Sync problem: " + SYNC.lastError,
-      off: "Connected."
-    }[SYNC.status] || "Connected.";
   }
 }
 $("#syncConnect").addEventListener("click", connectDrive);
@@ -46691,7 +46850,7 @@ async function shareTakeLinkFromAddress(){
   const p = shareParseLink(location.hash);
   if (!p) return;
   history.replaceState(null, "", location.pathname + location.search);   /* the key shouldn't sit in the address bar */
-  if (workspaceLoadFailure){ toast("Fix local storage first (Settings › Your data), then open the link again.", 8000); return; }
+  if (workspaceLoadFailure){ toast("Fix local storage first (Settings › Sync & backups), then open the link again.", 8000); return; }
   const known = Object.values(state.boards).find(b => b.share?.room === p.room || b.joined?.room === p.room);
   if (known){ openBoard(known.id); return; }
   $("#welcomeBar").classList.remove("show");
@@ -47943,6 +48102,14 @@ addEventListener("keydown", e => {
 }, true);
 
 const PATCH_NOTES = [
+  ["b274", [
+    "The sync menu shows Google Drive and This device, and when each last worked.",
+    "When sync fails, the menu says how to fix it and has a button for it.",
+    "Sync & backups in Settings matches the menu.",
+    "Save Copy (.corkbork) is under the 3 dots and shows the date of the last copy.",
+    "Save Copy works when saving is broken.",
+    "A backup that failed is no longer reported as done.",
+  ]],
   ["b273", [
     "New default toolbar. One you arranged stays.",
     "Smaller, fainter toolbar icons. Widgets icon matches your accent color.",
@@ -47966,14 +48133,6 @@ const PATCH_NOTES = [
     "Library shows every board.",
     "Clock, Timer and Countdown are narrower.",
     "Fixed covered or cut-off buttons in To-dos, notes, the calendar, and on tablet and phone.",
-  ]],
-  ["b271", [
-    "New default toolbar.",
-    "Photos, Library and Computer files are one tool: Library, in the top bar.",
-    "Library and Calendar share a switch. To-dos has its own button.",
-    "Settings gear drops down: Settings, Focus mode, Stopwatch, Music, Achievements.",
-    "Removed the floating bar at the bottom right, Sketch and Share. Old sketches still open.",
-    "Sync shows no time. A small message shows after 30 minutes without a sync.",
   ]],
 ];
 function renderPatchNotes(){
